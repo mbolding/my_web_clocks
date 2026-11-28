@@ -60,6 +60,18 @@ them self-contained single files like the clocks, but don't expect the
 clock-file conventions (the `_clock.html` naming, the category directories) to
 apply.
 
+`games/four_wells.html` is Four Wells, Klondike patience with a rival. The four
+foundations are Wells: each card in one is a point of power a turn. An uncovered
+card can be spent instead of moved, for an effect set by its school (Ember burns
+the House, Dawn mends you, Grove grows thorns that hurt the House every turn,
+Tide weakens its strike), and drawing from the stock ends the turn, when the
+House strikes you for an amount that grows as the game goes on. There are no
+creatures or combat: an earlier version had them and they were taken out. The
+rules are in the page's Rules dialog, and the three difficulty rows are the
+`LEVELS` table. It shows the time in its header. `window.fourWells` exposes the
+state and the moves, which is how a bot can be run through it to check the
+balance after a rules change.
+
 `brain/` is Brain Explorer, a three-plane MNI152 viewer with eight public
 atlases, listed under "Other Apps" and not counted as a clock. Unlike the clocks
 it is not a single file: `brain/index.html` fetches its volumes and label tables
