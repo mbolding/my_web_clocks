@@ -52,32 +52,9 @@
     .bar .life b { color: var(--bad); }
     .bar .mana b { color: var(--gold); }
     .bar .sp { margin-left: auto; }
-    #foeBar.targetable { outline: 2px dashed var(--gold); outline-offset: 3px; border-radius: 4px; cursor: crosshair; }
-    .field { display: flex; gap: 4px; min-height: clamp(58px, 9vw, 74px); margin-top: 6px; }
-    .field:empty::after { content: attr(data-empty); color: var(--dim); font-style: italic; align-self: center; opacity: 0.7; }
-    .unit {
-        flex: 1 1 0; min-width: 0; max-width: 110px; border-radius: 6px; padding: 3px 4px;
-        background: #2a323c; border: 2px solid #46525f; cursor: pointer; text-align: center;
-        display: flex; flex-direction: column; justify-content: space-between; position: relative;
-        transition: transform 0.15s, opacity 0.15s;
-    }
-    .unit .nm { font-size: clamp(9px, 1.5vw, 12px); line-height: 1.1; overflow: hidden; }
-    .unit .pt { font-size: clamp(15px, 2.6vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; }
-    .unit .pt .hurt { color: var(--bad); }
-    .unit .kw { font-size: clamp(8px, 1.3vw, 11px); color: var(--dim); min-height: 1.1em; }
-    .unit.ember { border-color: var(--ember); } .unit.dawn { border-color: var(--dawn); }
-    .unit.grove { border-color: var(--grove); } .unit.tide { border-color: var(--tide); }
-    .unit.tapped { transform: rotate(7deg) scale(0.94); opacity: 0.6; }
-    .unit.frozen { background: #22384f; border-style: dashed; }
-    .unit.sel { box-shadow: 0 0 0 2px var(--gold); }
-    .unit.attacking { box-shadow: 0 0 0 2px var(--bad); transform: translateY(6px); opacity: 1; }
-    .unit.can { box-shadow: 0 0 0 1px var(--gold) inset; }
-    .unit.targetable { outline: 2px dashed var(--gold); cursor: crosshair; }
-    .unit .badge {
-        position: absolute; top: -7px; right: -5px; background: var(--gold); color: #222; border-radius: 9px;
-        font-size: 10px; font-weight: 700; padding: 0 5px; line-height: 16px;
-    }
-
+    .bar + .bar { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .bar .who { min-width: 5.5em; }
+    .bar .thorn b { color: #6cc48e; }
     #info {
         min-height: 3.6em; padding: 6px 8px; margin-bottom: 6px; border-left: 3px solid var(--gold);
         background: #191e25; border-radius: 0 6px 6px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
@@ -155,7 +132,6 @@
     dialog ul { padding-left: 1.2em; }
     dialog .end { text-align: right; margin-top: 12px; }
     .e { color: #ef7b6f; } .d { color: #e2b94a; } .g { color: #6cc48e; } .t2 { color: #7fb0f5; }
-    @media (prefers-reduced-motion: reduce) { .unit { transition: none; } }
 </style>
 </head>
 <body>
@@ -180,11 +156,7 @@
     </header>
 
     <section class="side">
-        <div class="bar" id="foeBar" data-z="foeface"></div>
-        <div class="field" id="foeField" data-empty="The House has no creatures."></div>
-    </section>
-    <section class="side">
-        <div class="field" id="myField" data-empty="You have no creatures. Cast a Knave, Queen, King or a Grove spell."></div>
+        <div class="bar" id="foeBar"></div>
         <div class="bar" id="myBar"></div>
     </section>
 
@@ -198,26 +170,23 @@
 
 <dialog id="rules">
     <h2>Four Wells</h2>
-    <p>Klondike patience, played as a duel. You start at 30 life. Bring the House to 0 before it does the same to you.</p>
+    <p>Klondike patience with a rival. The House hits you every time you draw, and harder as the game goes on. Bring its life to 0 before it does the same to you.</p>
     <h3>The patience</h3>
     <ul>
         <li>Build columns downward, alternating warm schools (<span class="e">Ember</span>, <span class="d">Dawn</span>) with cool ones (<span class="g">Grove</span>, <span class="t2">Tide</span>). Any card or run may fill an empty column.</li>
         <li>The four Wells build upward by school from the Ace. Tap a card, then tap where it should go. Double-tap sends a card to its Well.</li>
-        <li>Moves are free. Tapping the stock <b>ends your turn</b>: the House plays, then you draw one card.</li>
+        <li>Moves are free. Tapping the stock <b>ends your turn</b>: the House strikes, then you draw one card.</li>
         <li>When the stock runs out the waste is turned over, and it costs you 2 life the first time, 4 the next, and so on.</li>
     </ul>
-    <h3>The sorcery</h3>
+    <h3>The Wells</h3>
     <ul>
-        <li>Every card in a Well is one mana each turn, of any school. A card put in a Well gives its mana at once.</li>
-        <li>An uncovered card (the last in a column, or the top of the waste) can be <b>cast</b> instead of moved, if its school's Well is open. It leaves the game. The number in the coin is its cost.</li>
-        <li><span class="e">Ember</span> 2 to 10 burn a target. <span class="d">Dawn</span> mends your life. <span class="g">Grove</span> grows a Sprout creature. <span class="t2">Tide</span> freezes the House's strongest creatures, so they can't block now or attack next turn.</li>
-        <li>Knaves (2/2), Queens (3/3) and Kings (4/4) are creatures. Ember ones have Haste, Dawn ones Vigil (attacking doesn't tap them), Grove ones are Sturdy (+2 toughness) and Tide ones are Elusive (can't be blocked).</li>
-    </ul>
-    <h3>The fighting</h3>
-    <ul>
-        <li>Tap one of your creatures and press Attack. It can't attack the turn it arrives, and attacking taps it, so it can't block until your next turn.</li>
-        <li>The House's Guards never attack and always block. Its other creatures attack every turn, and block only when they'd win.</li>
-        <li>When the House attacks, choose blockers: tap your untapped creature, then the attacker. Unblocked damage comes off your life. Damage on creatures heals at the end of each turn.</li>
+        <li>Every card in a Well gives you one power each turn. A card put in a Well gives its power at once.</li>
+        <li>An uncovered card (the last in a column, or the top of the waste) can be <b>spent</b> instead of moved, if its school's Well is open. It leaves the game. The number in the coin is what it costs.</li>
+        <li><span class="e">Ember</span> burns the House.</li>
+        <li><span class="d">Dawn</span> mends your life.</li>
+        <li><span class="g">Grove</span> grows thorns, which hurt the House at the end of every turn from then on.</li>
+        <li><span class="t2">Tide</span> chills the House, weakening its strike for the rest of the game.</li>
+        <li>Higher cards cost more and do more. Aces only open Wells.</li>
     </ul>
     <div class="end"><button id="closeRules" class="primary">Play</button></div>
 </dialog>
@@ -240,36 +209,15 @@
     ];
     const RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     const RANKNAME = ['', 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Knave', 'Queen', 'King'];
-    const FACE = { 11: [2, 2, 2], 12: [3, 3, 3], 13: [4, 4, 4] };   // cost, power, toughness
-    const KW = {
-        ember: ['Haste', 'it can attack the turn it arrives'],
-        dawn: ['Vigil', 'attacking does not tap it, so it can still block'],
-        grove: ['Sturdy', 'it has 2 extra toughness'],
-        tide: ['Elusive', 'it cannot be blocked']
-    };
-    // The House's deck. g: a Guard, which never attacks and always blocks.
-    const FOE = [
-        { n: 'Gutter Rat', c: 1, p: 1, t: 1, q: 3 },
-        { n: 'Ash Hound', c: 2, p: 2, t: 1, q: 3 },
-        { n: 'Bog Lurker', c: 3, p: 2, t: 3, q: 3 },
-        { n: 'Iron Reaver', c: 4, p: 4, t: 3, q: 2 },
-        { n: 'Dread Colossus', c: 6, p: 6, t: 6, q: 1 },
-        { n: 'Shield Wall', c: 2, p: 0, t: 4, g: true, q: 2 },
-        { n: 'Bone Sentry', c: 3, p: 1, t: 5, g: true, q: 2 },
-        { n: 'Hex Bolt', c: 2, sp: 'bolt', q: 2 },
-        { n: 'Leech', c: 3, sp: 'leech', q: 2 }
-    ];
-    // Per difficulty: the House's life, turns per extra mana, its mana cap.
+    // Per difficulty: your life, the House's life, its first strike, and how many turns pass before the strike grows by one.
     const LEVELS = [
-        { you: 30, life: 25, ramp: 6, cap: 5, every: 2, hand: 0 },
-        { you: 30, life: 30, ramp: 5, cap: 6, every: 2, hand: 2 },
-        { you: 25, life: 35, ramp: 4, cap: 6, every: 1, hand: 2 }
+        { you: 30, life: 30, start: 1, ramp: 7 },
+        { you: 30, life: 40, start: 1, ramp: 6 },
+        { you: 30, life: 50, start: 2, ramp: 4 }
     ];
-    const BOARD_MAX = 6;
 
     const $ = id => document.getElementById(id);
     let S = null;          // the game state; replaced wholesale by newGame()
-    let uid = 0;
     let fast = false;      // tests set this to skip the pauses
     const wait = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 
@@ -281,36 +229,18 @@
         return a;
     }
 
-    // What a card does when cast.
+    // What a card does when spent. Cost: 2,3 cost 1; 4,5 cost 2; up to Queen and King at 6.
     function info(c) {
         const sc = SCHOOLS[c.s];
         const title = RANKNAME[c.r] + ' of ' + sc.name;
         if (c.r === 1) {
-            return { type: 'ace', title, cost: 0, short: 'Well', text: 'Opens the ' + sc.name + ' Well. It cannot be cast.' };
+            return { type: 'ace', title, cost: 0, short: 'Well', text: 'Opens the ' + sc.name + ' Well. It cannot be spent.' };
         }
-        if (c.r >= 11) {
-            const [cost, p, t0] = FACE[c.r];
-            const t = t0 + (sc.id === 'grove' ? 2 : 0);
-            const kw = KW[sc.id];
-            return {
-                type: 'creature', title, cost, p, t, kw: kw[0], short: p + '/' + t + ' ' + kw[0],
-                text: 'A ' + p + '/' + t + ' creature with ' + kw[0] + ': ' + kw[1] + '.'
-            };
-        }
-        const n = c.r >> 1;   // 2,3 cost 1 ... 10 costs 5
-        if (sc.id === 'ember') {
-            return { type: 'spell', title, cost: n, n: n + 1, short: 'Burn ' + (n + 1), text: 'Deal ' + (n + 1) + ' damage to the House or to one of its creatures.' };
-        }
-        if (sc.id === 'dawn') {
-            return { type: 'spell', title, cost: n, n: n + 2, short: 'Mend ' + (n + 2), text: 'Gain ' + (n + 2) + ' life.' };
-        }
-        if (sc.id === 'grove') {
-            return { type: 'spell', title, cost: n, n, short: 'Sprout ' + n + '/' + (n + 1), text: 'Grow a ' + n + '/' + (n + 1) + ' Sprout creature.' };
-        }
-        return {
-            type: 'spell', title, cost: n, n, short: 'Frost ' + n,
-            text: 'Freeze the House\'s ' + (n === 1 ? 'strongest creature' : n + ' strongest creatures') + ': no blocking this turn, no attacking on its next.'
-        };
+        const cost = c.r >> 1, half = (cost + 1) >> 1;
+        if (sc.id === 'ember') return { title, cost, n: cost + 1, short: 'Burn ' + (cost + 1), text: 'The House loses ' + (cost + 1) + ' life.' };
+        if (sc.id === 'dawn') return { title, cost, n: cost + 2, short: 'Mend ' + (cost + 2), text: 'You gain ' + (cost + 2) + ' life.' };
+        if (sc.id === 'grove') return { title, cost, n: half, short: 'Thorns +' + half, text: 'The House loses ' + half + ' more life at the end of every turn.' };
+        return { title, cost, n: half, short: 'Chill ' + half, text: 'The House\'s strike is ' + half + ' weaker for the rest of the game.' };
     }
 
     function newGame() {
@@ -325,12 +255,10 @@
         }
         S = {
             cols, stock: deck, waste: [], wells: [[], [], [], []],
-            life: lv.you, mana: 0, board: [], turn: 0, passes: 0,
-            foe: { life: lv.life, mana: 0, deck: [], hand: [], board: [], lv },
-            phase: 'play', sel: null, target: null, attackers: [], blocks: {}, pick: null, resolve: null,
-            log: []
+            life: lv.you, power: 0, turn: 0, passes: 0,
+            foe: { life: lv.life, thorns: 0, chill: 0, lv },
+            phase: 'play', sel: null, log: []
         };
-        for (let i = 0; i < lv.hand; i++) foeDraw();
         $('over').close();
         log('A new game. The House has ' + lv.life + ' life.', true);
         startTurn();
@@ -345,7 +273,8 @@
 
     const stacks = (card, onto) => onto.r === card.r + 1 && SCHOOLS[onto.s].warm !== SCHOOLS[card.s].warm;
     const canWell = card => S.wells[card.s].length === card.r - 1;
-    const maxMana = () => S.wells.reduce((n, w) => n + w.length, 0);
+    const maxPower = () => S.wells.reduce((n, w) => n + w.length, 0);
+    const strike = () => Math.max(0, S.foe.lv.start + Math.floor(Math.max(S.turn - 1, 0) / S.foe.lv.ramp) - S.foe.chill);
 
     function validRun(i, k) {
         const col = S.cols[i];
@@ -354,23 +283,18 @@
         return true;
     }
 
-    // The cards a selection refers to, and whether it is a single uncovered card.
+    // The cards a selection refers to.
     function selCards(sel) {
         if (!sel) return [];
         if (sel.zone === 'waste') return S.waste.slice(-1);
-        if (sel.zone === 'col') return S.cols[sel.i].slice(sel.k);
-        return [];
+        return S.cols[sel.i].slice(sel.k);
     }
-    const uncovered = sel => selCards(sel).length === 1;
 
     function take(sel) {
-        let cards;
-        if (sel.zone === 'waste') cards = [S.waste.pop()];
-        else {
-            const col = S.cols[sel.i];
-            cards = col.splice(sel.k);
-            if (col.length) col[col.length - 1].up = true;
-        }
+        if (sel.zone === 'waste') return [S.waste.pop()];
+        const col = S.cols[sel.i];
+        const cards = col.splice(sel.k);
+        if (col.length) col[col.length - 1].up = true;
         return cards;
     }
 
@@ -389,95 +313,50 @@
     }
 
     function toWell(sel) {
-        if (S.phase !== 'play' || !uncovered(sel)) return false;
-        const card = selCards(sel)[0];
-        if (!canWell(card)) return false;
+        const cards = selCards(sel);
+        if (S.phase !== 'play' || cards.length !== 1 || !canWell(cards[0])) return false;
         take(sel);
-        S.wells[card.s].push(card);
-        S.mana++;
+        S.wells[cards[0].s].push(cards[0]);
+        S.power++;
         S.sel = null;
         return true;
     }
 
-    // ---------- the sorcery ----------
+    // ---------- spending cards ----------
 
-    // Why a card can't be cast right now, or '' if it can.
-    function castBlock(sel) {
+    // Why a card can't be spent right now, or '' if it can.
+    function spendBlock(sel) {
         const cards = selCards(sel);
         if (!cards.length) return 'Nothing is selected.';
         const card = cards[0], i = info(card), sc = SCHOOLS[card.s];
         if (i.type === 'ace') return 'Aces only open Wells.';
-        if (cards.length > 1) return 'Only an uncovered card can be cast.';
+        if (cards.length > 1) return 'Only an uncovered card can be spent.';
         if (!S.wells[card.s].length) return 'The ' + sc.name + ' Well is not open yet: find its Ace.';
-        if (S.mana < i.cost) return 'It costs ' + i.cost + ' mana and you have ' + S.mana + '.';
-        if ((i.type === 'creature' || sc.id === 'grove') && S.board.length >= BOARD_MAX) return 'Your side of the field is full.';
+        if (S.power < i.cost) return 'It costs ' + i.cost + ' power and you have ' + S.power + '.';
         return '';
     }
 
-    function unit(o) {
-        return Object.assign({ uid: ++uid, dmg: 0, tapped: false, sick: true, frozen: false, kw: '' }, o);
-    }
-    const rem = u => u.t - u.dmg;
-
-    // Cast the selected card. Burn needs a target: a House creature's uid, or 'face'.
-    function cast(sel, target) {
-        if (S.phase !== 'play' || castBlock(sel)) return false;
-        const card = selCards(sel)[0], i = info(card), sc = SCHOOLS[card.s];
-        if (i.type === 'spell' && sc.id === 'ember' && target == null) {
-            if (S.foe.board.length) {
-                S.target = sel;
-                return true;
-            }
-            target = 'face';
-        }
+    function spend(sel) {
+        if (S.phase !== 'play' || spendBlock(sel)) return false;
+        const card = selCards(sel)[0], i = info(card), id = SCHOOLS[card.s].id;
         take(sel);
-        S.mana -= i.cost;
+        S.power -= i.cost;
         S.sel = null;
-        S.target = null;
-        if (i.type === 'creature') {
-            S.board.push(unit({ name: i.title, p: i.p, t: i.t, kw: i.kw, c: i.cost, school: sc.id }));
-            log('You cast the ' + i.title + ', ' + i.p + '/' + i.t + ' ' + i.kw + '.');
-        } else if (sc.id === 'ember') {
-            if (target === 'face') {
-                S.foe.life -= i.n;
-                log('You burn the House for ' + i.n + '.');
-            } else {
-                const u = S.foe.board.find(x => x.uid === target);
-                if (u) {
-                    u.dmg += i.n;
-                    log('You burn the ' + u.name + ' for ' + i.n + '.');
-                    bury();
-                }
-            }
-        } else if (sc.id === 'dawn') {
+        if (id === 'ember') {
+            S.foe.life -= i.n;
+            log('The ' + i.title + ' burns the House for ' + i.n + '.');
+        } else if (id === 'dawn') {
             S.life += i.n;
-            log('You mend ' + i.n + ' life.');
-        } else if (sc.id === 'grove') {
-            S.board.push(unit({ name: 'Sprout', p: i.n, t: i.n + 1, c: i.cost, school: 'grove' }));
-            log('You grow a ' + i.n + '/' + (i.n + 1) + ' Sprout.');
+            log('The ' + i.title + ' mends ' + i.n + ' life.');
+        } else if (id === 'grove') {
+            S.foe.thorns += i.n;
+            log('The ' + i.title + ' grows the thorns to ' + S.foe.thorns + '.');
         } else {
-            const pool = S.foe.board.filter(u => !u.frozen).sort((a, b) => b.p - a.p || b.t - a.t).slice(0, i.n);
-            pool.forEach(u => { u.frozen = true; });
-            log(pool.length ? 'You freeze ' + pool.map(u => 'the ' + u.name).join(', ') + '.' : 'Your frost finds nothing to freeze.');
+            S.foe.chill += i.n;
+            log('The ' + i.title + ' chills the House. It now strikes for ' + strike() + '.');
         }
         checkEnd();
         return true;
-    }
-
-    // Remove the dead from both sides.
-    function bury() {
-        for (const side of [S.board, S.foe.board]) {
-            for (let i = side.length - 1; i >= 0; i--) {
-                if (rem(side[i]) <= 0) {
-                    log((side === S.board ? 'Your ' : 'The ') + side[i].name + ' dies.');
-                    side.splice(i, 1);
-                }
-            }
-        }
-    }
-    function heal() {
-        S.board.forEach(u => { u.dmg = 0; });
-        S.foe.board.forEach(u => { u.dmg = 0; });
     }
 
     function checkEnd() {
@@ -485,14 +364,13 @@
         let title = '', text = '';
         if (S.foe.life <= 0) {
             title = 'The House folds';
-            text = 'You won on turn ' + S.turn + ' with ' + Math.max(S.life, 0) + ' life left and ' + maxMana() + ' cards in the Wells.';
+            text = 'You won on turn ' + S.turn + ' with ' + Math.max(S.life, 0) + ' life left and ' + maxPower() + ' cards in the Wells.';
         } else if (S.life <= 0) {
             title = 'The House wins';
             text = 'You fell on turn ' + S.turn + ', with the House at ' + S.foe.life + ' life.';
         } else return false;
         S.phase = 'over';
-        S.sel = S.target = null;
-        if (S.resolve) S.resolve();
+        S.sel = null;
         log(title + '.', true);
         $('overTitle').textContent = title;
         $('overText').textContent = text;
@@ -500,148 +378,26 @@
         return true;
     }
 
-    // ---------- the fighting ----------
-
-    function attackBlock(u) {
-        if (u.tapped) return 'It is tapped until your next turn.';
-        if (u.sick && u.kw !== 'Haste') return 'It only just arrived. It can attack next turn.';
-        if (u.p <= 0) return 'It has no power.';
-        return '';
-    }
-
-    // Which House creature steps in front of your attacker, if any.
-    function foeBlocker(a) {
-        if (a.kw === 'Elusive') return null;
-        const c = S.foe.board.filter(x => !x.tapped && !x.frozen);
-        if (!c.length) return null;
-        const kills = x => x.p >= rem(a), lives = x => rem(x) > a.p;
-        const winner = c.filter(x => kills(x) && lives(x)).sort((x, y) => x.c - y.c)[0];
-        if (winner) return winner;
-        const guards = c.filter(x => x.g).sort((x, y) => rem(y) - rem(x));
-        if (guards.length) return guards[0];
-        if (a.p >= S.foe.life) return c.sort((x, y) => x.c - y.c)[0];
-        return null;
-    }
-
-    function attack(id) {
-        if (S.phase !== 'play') return false;
-        const a = S.board.find(u => u.uid === id);
-        if (!a || attackBlock(a)) return false;
-        if (a.kw !== 'Vigil') a.tapped = true;
-        S.sel = null;
-        const b = foeBlocker(a);
-        if (b) {
-            b.dmg += a.p;
-            a.dmg += b.p;
-            log('Your ' + a.name + ' attacks and the ' + b.name + ' blocks it.');
-            bury();
-        } else {
-            S.foe.life -= a.p;
-            log('Your ' + a.name + ' hits the House for ' + a.p + '.');
-        }
-        checkEnd();
-        return true;
-    }
-
-    function foeDraw() {
-        const f = S.foe;
-        if (!f.deck.length) {
-            FOE.forEach(c => { for (let i = 0; i < c.q; i++) f.deck.push(c); });
-            shuffle(f.deck);
-        }
-        f.hand.push(f.deck.pop());
-    }
-
-    function foePlay(c) {
-        const f = S.foe;
-        f.mana -= c.c;
-        f.hand.splice(f.hand.indexOf(c), 1);
-        if (c.sp === 'bolt') {
-            const prey = S.board.filter(u => rem(u) <= 3).sort((a, b) => b.p - a.p)[0];
-            if (prey) {
-                prey.dmg += 3;
-                log('The House casts Hex Bolt at your ' + prey.name + '.');
-                bury();
-            } else {
-                S.life -= 3;
-                log('The House casts Hex Bolt at you for 3.');
-            }
-        } else if (c.sp === 'leech') {
-            S.life -= 2;
-            f.life += 2;
-            log('The House casts Leech: you lose 2 life and it gains 2.');
-        } else {
-            f.board.push(unit({ name: c.n, p: c.p, t: c.t, c: c.c, g: !!c.g, kw: c.g ? 'Guard' : '' }));
-            log('The House plays ' + c.n + ', ' + c.p + '/' + c.t + (c.g ? ' Guard' : '') + '.');
-        }
-    }
+    // ---------- turns ----------
 
     async function endTurn() {
         if (S.phase !== 'play') return;
-        const game = S, f = S.foe;
+        const game = S;
         S.phase = 'foe';
-        S.sel = S.target = null;
-        heal();
-        render();
-        await wait(350);
-        if (S !== game) return;
-
-        f.board.forEach(u => { u.tapped = false; u.sick = false; });
-        f.mana = Math.min(f.lv.cap, 1 + Math.floor((S.turn - 1) / f.lv.ramp));
-        if (S.turn % f.lv.every === 0) foeDraw();
-        for (;;) {
-            const c = f.hand
-                .filter(x => x.c <= f.mana && (x.sp || f.board.length < BOARD_MAX))
-                .sort((a, b) => b.c - a.c)[0];
-            if (!c) break;
-            foePlay(c);
+        S.sel = null;
+        if (S.foe.thorns) {
+            S.foe.life -= S.foe.thorns;
+            log('The thorns cost the House ' + S.foe.thorns + ' life.');
             if (checkEnd()) return render();
-            render();
-            await wait(550);
-            if (S !== game) return;
         }
-
-        const att = f.board.filter(u => !u.g && !u.sick && !u.frozen && u.p > 0);
-        if (att.length) {
-            att.forEach(u => { u.tapped = true; });
-            S.attackers = att.map(u => u.uid);
-            S.blocks = {};
-            S.pick = null;
-            log('The House attacks with ' + att.map(u => u.name).join(', ') + '.');
-            if (S.board.some(u => !u.tapped)) {
-                S.phase = 'block';
-                render();
-                await new Promise(r => { S.resolve = r; });
-                if (S !== game || S.phase === 'over') return;
-                S.resolve = null;
-                S.phase = 'foe';
-            } else {
-                render();
-                await wait(550);
-                if (S !== game) return;
-            }
-            let hit = 0;
-            for (const a of att) {
-                const b = S.board.find(u => u.uid === S.blocks[a.uid]);
-                if (b) {
-                    b.dmg += a.p;
-                    a.dmg += b.p;
-                    log('Your ' + b.name + ' blocks the ' + a.name + '.');
-                } else hit += a.p;
-            }
-            bury();
-            if (hit) {
-                S.life -= hit;
-                log('You take ' + hit + ' damage.');
-            }
-            S.attackers = [];
-            S.blocks = {};
+        const hit = strike();
+        if (hit) {
+            S.life -= hit;
+            log('The House strikes you for ' + hit + '.');
+            if (checkEnd()) return render();
         }
-        heal();
-        f.board.forEach(u => { u.frozen = false; });
-        if (checkEnd()) return render();
         render();
-        await wait(350);
+        await wait(300);
         if (S !== game) return;
         startTurn();
     }
@@ -649,8 +405,7 @@
     function startTurn() {
         S.turn++;
         S.phase = 'play';
-        S.board.forEach(u => { u.tapped = false; u.sick = false; });
-        S.mana = maxMana();
+        S.power = maxPower();
         log('Turn ' + S.turn + '.', true);
         if (!S.stock.length && S.waste.length) {
             S.passes++;
@@ -674,14 +429,7 @@
     // ---------- input ----------
 
     function click(z, d) {
-        if (S.phase === 'block') return blockClick(z, d);
         if (S.phase !== 'play') return;
-        if (S.target) {
-            if (z === 'foe') cast(S.target, +d.u);
-            else if (z === 'foeface') cast(S.target, 'face');
-            else S.target = null;
-            return;
-        }
         const sel = S.sel;
         if (z === 'stock') return void endTurn();
         if (z === 'waste') {
@@ -689,31 +437,12 @@
         } else if (z === 'card') {
             const i = +d.i, k = +d.k;
             if (sel && sel.zone === 'col' && sel.i === i && sel.k === k) S.sel = null;
-            else if (sel && (sel.zone === 'waste' || sel.zone === 'col') && move(sel, i)) { /* moved */ }
+            else if (sel && move(sel, i)) { /* moved */ }
             else S.sel = validRun(i, k) ? { zone: 'col', i, k } : null;
         } else if (z === 'col') {
             if (!(sel && move(sel, +d.i))) S.sel = null;
         } else if (z === 'well') {
             if (!(sel && toWell(sel))) S.sel = null;
-        } else if (z === 'mine' || z === 'foe') {
-            S.sel = sel && sel.u === +d.u ? null : { zone: z, u: +d.u };
-        } else {
-            S.sel = null;
-        }
-    }
-
-    function blockClick(z, d) {
-        const id = +d.u;
-        if (z === 'mine') {
-            const u = S.board.find(x => x.uid === id);
-            if (!u || u.tapped) return;
-            for (const a in S.blocks) if (S.blocks[a] === id) delete S.blocks[a];
-            S.pick = S.pick === id ? null : id;
-        } else if (z === 'foe' && S.attackers.includes(id)) {
-            if (S.pick) {
-                S.blocks[id] = S.pick;
-                S.pick = null;
-            } else delete S.blocks[id];
         }
     }
 
@@ -721,18 +450,15 @@
         const b = e.target.closest('[data-do]');
         if (b) {
             const act = b.dataset.do;
-            if (act === 'cast') cast(S.sel);
+            if (act === 'end') return void endTurn();
+            if (act === 'spend') spend(S.sel);
             else if (act === 'well') toWell(S.sel);
-            else if (act === 'attack') attack(S.sel.u);
-            else if (act === 'cancel') S.target = null;
-            else if (act === 'end') return void endTurn();
-            else if (act === 'fight' && S.resolve) return S.resolve();
             return render();
         }
         const el = e.target.closest('[data-z]');
         if (!el) {
             if (!e.target.closest('button, select, dialog, #info') && S.phase === 'play') {
-                S.sel = S.target = null;
+                S.sel = null;
                 render();
             }
             return;
@@ -743,7 +469,7 @@
 
     document.addEventListener('dblclick', e => {
         const el = e.target.closest('[data-z]');
-        if (!el || S.phase !== 'play' || S.target) return;
+        if (!el || S.phase !== 'play') return;
         let sel = null;
         if (el.dataset.z === 'waste') sel = { zone: 'waste' };
         else if (el.dataset.z === 'card') sel = { zone: 'col', i: +el.dataset.i, k: +el.dataset.k };
@@ -752,7 +478,7 @@
 
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && S.phase === 'play') {
-            S.sel = S.target = null;
+            S.sel = null;
             render();
         }
     });
@@ -767,41 +493,8 @@
         return '<div class="card up ' + sc.id + ' ' + cls + '" ' + attrs + '>' +
             '<div class="strip"><span>' + RANK[c.r] + '</span>' + glyph(sc.id) +
             (i.cost ? '<i class="coin">' + i.cost + '</i>' : '') + '</div>' +
-            '<div class="mid">' + (i.type === 'creature' ? i.p + '/' + i.t : glyph(sc.id)) + '</div>' +
-            '<div class="foot">' + (i.type === 'creature' ? i.kw : i.short) + '</div></div>';
-    }
-
-    function unitHTML(u, mine) {
-        const sel = S.sel && S.sel.u === u.uid;
-        const cls = ['unit', u.school || ''];
-        let badge = '';
-        if (u.tapped) cls.push('tapped');
-        if (u.frozen) cls.push('frozen');
-        if (sel || S.pick === u.uid) cls.push('sel');
-        if (S.attackers.includes(u.uid)) {
-            cls.push('attacking');
-            badge = String(S.attackers.indexOf(u.uid) + 1);
-        }
-        if (mine) {
-            for (const a in S.blocks) if (S.blocks[a] === u.uid) badge = 'blocks ' + (S.attackers.indexOf(+a) + 1);
-            if (S.phase === 'play' && !attackBlock(u)) cls.push('can');
-        } else if (S.target) cls.push('targetable');
-        const state = u.frozen ? 'Frozen' : u.kw || (mine && u.sick ? 'New' : '');
-        return '<div class="' + cls.join(' ') + '" data-z="' + (mine ? 'mine' : 'foe') + '" data-u="' + u.uid + '">' +
-            (badge ? '<span class="badge">' + badge + '</span>' : '') +
-            '<div class="nm">' + u.name + '</div>' +
-            '<div class="pt">' + u.p + '/<span class="' + (u.dmg ? 'hurt' : '') + '">' + rem(u) + '</span></div>' +
-            '<div class="kw">' + state + '</div></div>';
-    }
-
-    function unitText(u, mine) {
-        let s = '<b>' + u.name + '</b>, ' + u.p + '/' + u.t + (u.dmg ? ' with ' + u.dmg + ' damage' : '') + '. ';
-        if (u.g) s += 'A Guard: it never attacks and always blocks. ';
-        else if (!mine) s += 'It attacks every turn and blocks only when it would win. ';
-        const k = Object.values(KW).find(x => x[0] === u.kw);
-        if (k) s += u.kw + ': ' + k[1] + '. ';
-        if (u.frozen) s += 'Frozen: it cannot block now or attack on its next turn. ';
-        return s;
+            '<div class="mid">' + glyph(sc.id) + '</div>' +
+            '<div class="foot">' + i.short + '</div></div>';
     }
 
     function infoHTML() {
@@ -809,64 +502,38 @@
             '<button data-do="' + act + '" class="' + (cls || '') + '"' + (off ? ' disabled' : '') + '>' + label + '</button>';
         const end = btn('end', 'End turn &amp; draw', 'go');
         if (S.phase === 'over') return '<div class="txt">The game is over.</div>';
-        if (S.phase === 'foe') return '<div class="txt">The House is playing&hellip;</div>';
-        if (S.phase === 'block') {
-            const total = S.attackers.reduce((n, id) => {
-                const a = S.foe.board.find(u => u.uid === id);
-                return n + (a && !S.blocks[id] ? a.p : 0);
-            }, 0);
-            return '<div class="txt"><b>The House attacks.</b> ' +
-                (S.pick ? 'Now tap the attacker to block.' : 'Tap one of your untapped creatures, then the attacker it should block.') +
-                ' <span class="why">Unblocked damage: ' + total + '.</span></div>' +
-                '<div class="acts">' + btn('fight', 'Resolve combat', 'go') + '</div>';
-        }
-        if (S.target) {
-            return '<div class="txt"><b>' + info(selCards(S.target)[0]).short + '.</b> Choose a target: one of the House\'s creatures, or the House itself.</div>' +
-                '<div class="acts">' + btn('cancel', 'Cancel') + '</div>';
-        }
-        const sel = S.sel;
-        if (sel && (sel.zone === 'mine' || sel.zone === 'foe')) {
-            const mine = sel.zone === 'mine';
-            const u = (mine ? S.board : S.foe.board).find(x => x.uid === sel.u);
-            if (u) {
-                const why = mine ? attackBlock(u) : '';
-                return '<div class="txt">' + unitText(u, mine) + (why ? '<span class="why">' + why + '</span>' : '') + '</div>' +
-                    '<div class="acts">' + (mine ? btn('attack', 'Attack', 'primary', !!why) : '') + end + '</div>';
-            }
-        }
-        const cards = selCards(sel);
+        if (S.phase === 'foe') return '<div class="txt">The House strikes&hellip;</div>';
+        const cards = selCards(S.sel);
         if (cards.length) {
-            const i = info(cards[0]), why = castBlock(sel);
+            const i = info(cards[0]), why = spendBlock(S.sel);
             const wellOk = cards.length === 1 && canWell(cards[0]);
             return '<div class="txt"><b>' + i.title + '</b>' + (cards.length > 1 ? ' and ' + (cards.length - 1) + ' more' : '') +
                 (i.cost ? ' &middot; ' + i.short + ' &middot; costs ' + i.cost : '') + '. ' + i.text +
                 (why && i.type !== 'ace' ? ' <span class="why">' + why + '</span>' : '') + '</div>' +
                 '<div class="acts">' +
-                (i.type !== 'ace' ? btn('cast', 'Cast (' + i.cost + ')', 'primary', !!why) : '') +
+                (i.type !== 'ace' ? btn('spend', 'Spend (' + i.cost + ')', 'primary', !!why) : '') +
                 (wellOk ? btn('well', 'To Well', '') : '') + end + '</div>';
         }
-        return '<div class="txt">' + (maxMana()
-            ? 'Move cards, cast what is uncovered, attack, then end the turn to draw.'
-            : 'Play it like Klondike. Get an Ace into a Well to start making mana.') + '</div>' +
+        return '<div class="txt">' + (maxPower()
+            ? 'Move cards, spend what is uncovered, then end the turn to draw.'
+            : 'Play it like Klondike. Get an Ace into a Well to start making power.') +
+            ' <span class="why">Ending the turn costs you ' + strike() + ' life.</span></div>' +
             '<div class="acts">' + end + '</div>';
     }
 
     function render() {
         const f = S.foe, sel = S.sel, play = S.phase === 'play';
-        $('foeBar').className = 'bar' + (S.target ? ' targetable' : '');
         $('foeBar').innerHTML = '<span class="who">The House</span>' +
             '<span class="stat life">Life <b>' + Math.max(f.life, 0) + '</b></span>' +
-            '<span class="stat mana">Mana <b>' + Math.min(f.lv.cap, 1 + Math.floor(Math.max(S.turn - 1, 0) / f.lv.ramp)) + '</b></span>' +
-            '<span class="stat">Hand <b>' + f.hand.length + '</b></span>';
-        $('foeField').innerHTML = f.board.map(u => unitHTML(u, false)).join('');
-        $('myField').innerHTML = S.board.map(u => unitHTML(u, true)).join('');
+            '<span class="stat">Strikes for <b>' + strike() + '</b></span>' +
+            (f.thorns ? '<span class="stat thorn">Thorns <b>' + f.thorns + '</b></span>' : '');
         $('myBar').innerHTML = '<span class="who">You</span>' +
             '<span class="stat life">Life <b>' + Math.max(S.life, 0) + '</b></span>' +
-            '<span class="stat mana">Mana <b>' + S.mana + '</b> / ' + maxMana() + '</span>' +
+            '<span class="stat mana">Power <b>' + S.power + '</b> / ' + maxPower() + '</span>' +
             '<span class="stat sp">Turn <b>' + S.turn + '</b></span>';
         $('info').innerHTML = infoHTML();
 
-        const ready = s => play && !castBlock(s) ? 'ready' : '';
+        const ready = s => play && !spendBlock(s) ? 'ready' : '';
         let top = '<div class="slot" data-z="stock" title="End your turn and draw">' +
             (S.stock.length ? '<div class="card down"></div>' : (S.waste.length ? 'turn<br>over' : 'empty')) +
             '<span class="count">' + S.stock.length + ' left</span></div>';
@@ -917,14 +584,14 @@
     window.fourWells = {
         get state() { return S; },
         set fast(v) { fast = v; },
-        LEVELS, info, canWell, canMove, castBlock, attackBlock, validRun, rem,
-        move, toWell, cast, attack, endTurn, newGame, render
+        LEVELS, info, canWell, canMove, spendBlock, validRun, strike,
+        move, toWell, spend, endTurn, newGame, render
     };
 
     newGame();
     try {
-        if (!localStorage.getItem('fourwells.seen')) {
-            localStorage.setItem('fourwells.seen', '1');
+        if (!localStorage.getItem('fourwells.seen2')) {
+            localStorage.setItem('fourwells.seen2', '1');
             $('rules').showModal();
         }
     } catch (e) { /* optional */ }
