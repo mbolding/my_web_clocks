@@ -27,6 +27,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── brain/                     # Brain Explorer: MNI152 atlas viewer + prebuilt data, listed under "Other Apps"
 ├── automata/                  # Digraph Automata Bench: single-file cellular automata on directed graphs, listed under "Other Apps"
 ├── carbon13/                  # 13C Carrier Calculator: single-file Prisma 13C MRS carrier frequency calculator, listed under "Other Apps"
+├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Command Bar, Soma Player, Dial Timer, Month Calendar, Scratch Pad, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Widget Bar — not web pages
@@ -97,6 +98,16 @@ shift, returns the ¹³C frequency to enter, and tabulates where the glycogen,
 urea and lipid resonances fall relative to the carrier. It fetches nothing. It
 is listed under "Other Apps" and not counted as a clock. Don't apply the
 clock-file conventions to it.
+
+`phosphorus31/` is the 31P Carrier Calculator, the ³¹P counterpart of
+`carbon13/`: one self-contained `phosphorus31/index.html`. It takes the
+session's ¹H system frequency and a target shift on the in vivo scale (PCr = 0),
+returns the ³¹P frequency to enter, and tabulates where the PCr, Pi, ATP and
+phosphoester resonances fall relative to the carrier, with the excitation a
+rectangular pulse of a given length gives each. Ξ(³¹P) refers to 85 % H₃PO₄, so
+where PCr sits on that scale is an input of its own. It also gives pH from the
+Pi shift. It fetches nothing. It is listed under "Other Apps" and not counted
+as a clock. Don't apply the clock-file conventions to it.
 
 `galaxy_mri/` is Galaxy Traveling-Subject MRI, an interactive teaching page on a
 multi-site traveling-subject MRI study, with the sites renamed as Star Wars planets

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>31P carrier calculator — Prisma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6570; --line:#d9dee3; --accent:#1f4e9c; --warn:#b35806; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 760px; margin: 28px auto; padding: 0 18px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input[type=number], input[type=text] { width:100%; padding:8px 10px; font: 16px ui-monospace, SFMono-Regular, Menlo, monospace; border:1px solid var(--line); border-radius:6px; }
+  input:focus { outline: 2px solid #c9d8f0; border-color: var(--accent); }
+  .pH { font-size:24px; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .presets button { font-size:12px; padding:5px 9px; border:1px solid var(--line); background:#fff; border-radius:14px; cursor:pointer; color:var(--ink); }
+  .presets button.on { background: var(--accent); color:#fff; border-color: var(--accent); }
+  .result { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top: 4px; }
+  .big { font: 600 30px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); letter-spacing: .01em; }
+  .unit { color: var(--muted); }
+  .copy { font-size:12px; padding:5px 10px; border:1px solid var(--accent); color:var(--accent); background:#fff; border-radius:6px; cursor:pointer; }
+  .small { font-size: 13px; color: var(--muted); }
+  table { width:100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th, td { text-align:right; padding:5px 6px; border-bottom:1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color: var(--muted); font-weight: 600; }
+  .far { color: var(--warn); }
+  .err { color: var(--warn); font-size: 13px; margin-top: 6px; min-height: 1em; }
+  details { font-size: 13px; color: var(--muted); }
+  details summary { cursor: pointer; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>³¹P carrier calculator</h1>
+  <p class="sub">Siemens Prisma (B₀ ≈ 2.89 T). ³¹P frequency from the session's ¹H system frequency via Ξ(³¹P) = 40.480742 % (85 % H₃PO₄). Shifts are on the in vivo scale, PCr = 0 ppm.</p>
+
+  <section class="card">
+    <h2>Inputs</h2>
+    <div class="row">
+      <div>
+        <label for="fH">¹H frequency from the protocol (MHz)</label>
+        <input id="fH" type="number" step="0.000001" value="123.244602">
+      </div>
+      <div>
+        <label for="dw">Water ¹H shift assumed for that frequency (ppm)</label>
+        <input id="dw" type="number" step="0.01" value="4.80">
+        <div class="presets" id="dwPresets">
+          <button data-v="4.80" class="on">4.80 · project convention</button>
+          <button data-v="4.68">4.68 · water at 37 °C</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label for="tgt">Target ³¹P chemical shift for the carrier (ppm, PCr = 0)</label>
+        <input id="tgt" type="number" step="0.1" value="0">
+        <div class="presets" id="tgtPresets">
+          <button data-v="0" class="on">PCr · 0</button>
+          <button data-v="4.82">Pi · 4.82</button>
+          <button data-v="-2.48">γ-ATP · −2.48</button>
+          <button data-v="-4.7">Spectrum centre · −4.7</button>
+          <button data-v="-16.26">β-ATP · −16.26</button>
+        </div>
+      </div>
+      <div>
+        <label for="dpcr">PCr shift on the 85 % H₃PO₄ scale (ppm)</label>
+        <input id="dpcr" type="number" step="0.01" value="-2.50">
+        <p class="small">Known in vivo only to a few tenths of a ppm. Check PCr on the first spectrum and adjust this.</p>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card">
+    <h2>Enter this ³¹P frequency</h2>
+    <div class="result">
+      <span class="big" id="outMHz">—</span><span class="unit">MHz</span>
+      <button class="copy" id="copyBtn">Copy</button>
+    </div>
+    <p class="small" id="outHz"></p>
+  </section>
+
+  <section class="card">
+    <h2>Where resonances will fall</h2>
+    <div class="row">
+      <div>
+        <label for="tau">Rectangular excitation pulse length (ms)</label>
+        <input id="tau" type="number" step="0.01" min="0" value="0.30">
+      </div>
+      <div><p class="small" id="tauNote" style="margin-top:22px"></p></div>
+    </div>
+    <table id="tbl">
+      <thead><tr><th>Resonance</th><th>ppm</th><th>Offset from carrier (Hz)</th><th>Excitation</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="small">Excitation is the signal relative to on resonance for a rectangular pulse of that length, sin(πΔfτ)/(πΔfτ), a small-flip-angle estimate. Rows under 80 % are shown in orange. Pi and the phosphoesters move with pH and tissue; the shifts listed are typical resting values.</p>
+  </section>
+
+  <section class="card">
+    <h2>Check an existing protocol</h2>
+    <div class="row">
+      <div>
+        <label for="fPin">³¹P frequency already in the protocol (MHz)</label>
+        <input id="fPin" type="number" step="0.000001" value="49.889731">
+      </div>
+      <div>
+        <label>Carrier sits at</label>
+        <div class="result"><span class="big" id="revPpm" style="font-size:24px">—</span><span class="unit">ppm</span></div>
+        <p class="small" id="revNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>pH from the Pi shift</h2>
+    <div class="row">
+      <div>
+        <label for="dpi">Measured Pi shift from PCr (ppm)</label>
+        <input id="dpi" type="number" step="0.01" value="4.82">
+      </div>
+      <div>
+        <label>Intracellular pH</label>
+        <div class="result"><span class="big pH" id="outpH">—</span></div>
+        <p class="small" id="pHNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Formula and checks</summary>
+    <p><code>f_ref(³¹P) = f(¹H) / (1 + δ_water·10⁻⁶) × 0.40480742</code><br>
+       <code>f_PCr = f_ref(³¹P) × (1 + δ_PCr·10⁻⁶)</code><br>
+       <code>f(³¹P) = f_PCr × (1 + δ_target·10⁻⁶)</code><br>
+       <code>pH = 6.75 + log₁₀((δ_Pi − 3.27) / (5.69 − δ_Pi))</code></p>
+    <p>Recompute every session: the ³¹P frequency is stored as a fixed number and does not follow the ¹H frequency adjustment.
+       Ξ refers to external 85 % H₃PO₄, and where PCr sits against it in tissue depends on susceptibility and the reference used,
+       so the PCr value above carries an uncertainty of a few tenths of a ppm (0.3 ppm ≈ 15 Hz at ³¹P). After the first acquisition,
+       read where PCr actually falls and correct the PCr shift so later sessions land on it. In liver there is no PCr:
+       use γ-ATP at −2.48 or α-ATP at −7.52 ppm instead.
+       The difference between the 4.80 and 4.68 ppm water conventions is 0.12 ppm (≈ 6 Hz at ³¹P).
+       Keep one convention for a whole study so ppm axes agree.</p>
+    <p id="selftest"></p>
+  </details>
+</main>
+
+<script>
+const XI_P31 = 0.40480742;
+const RES = [
+  ["Phosphoethanolamine (PE)", 6.78], ["Phosphocholine (PC)", 5.88], ["Pi, extracellular", 5.24], ["Pi, intracellular", 4.82],
+  ["Glycerophosphoethanolamine (GPE)", 3.50], ["Glycerophosphocholine (GPC)", 2.95], ["PCr", 0],
+  ["γ-ATP", -2.48], ["α-ATP", -7.52], ["NAD(H)", -8.30], ["UDP-glucose", -9.60], ["β-ATP", -16.26]
+];
+const $ = id => document.getElementById(id);
+const fPCr = (fH, dw, dp) => fH / (1 + dw * 1e-6) * XI_P31 * (1 + dp * 1e-6);
+const f31 = (fH, dw, dp, d) => fPCr(fH, dw, dp) * (1 + d * 1e-6);
+const ppmOf = (fH, dw, dp, fP) => (fP / fPCr(fH, dw, dp) - 1) * 1e6;
+const excite = (offHz, tauMs) => { const x = Math.PI * offHz * tauMs * 1e-3; return x === 0 ? 1 : Math.abs(Math.sin(x) / x); };
+const pHof = d => 6.75 + Math.log10((d - 3.27) / (5.69 - d));
+const signed = (v, n) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n);
+
+function num(id) { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; }
+
+function update() {
+  const fH = num("fH"), dw = num("dw"), dp = num("dpcr"), tgt = num("tgt"), fPin = num("fPin"), tau = num("tau"), dpi = num("dpi");
+  let msg = "";
+  if (!(fH > 100 && fH < 150)) msg = "¹H frequency should be in MHz, around 123.2 for a Prisma.";
+  $("err").textContent = msg;
+
+  if (dpi > 3.27 && dpi < 5.69) {
+    $("outpH").textContent = pHof(dpi).toFixed(2);
+    $("pHNote").textContent = "pK 6.75, limiting shifts 3.27 and 5.69 ppm.";
+  } else {
+    $("outpH").textContent = "—";
+    $("pHNote").textContent = "The Pi shift must lie between 3.27 and 5.69 ppm.";
+  }
+
+  if (![fH, dw, dp, tgt].every(Number.isFinite)) return;
+
+  const fP = f31(fH, dw, dp, tgt);
+  $("outMHz").textContent = fP.toFixed(6);
+  $("outHz").textContent = `${Math.round(fP * 1e6).toLocaleString("en-US")} Hz · 1 ppm = ${fP.toFixed(2)} Hz at this field`;
+
+  const hasTau = tau > 0;
+  $("tauNote").textContent = hasTau
+    ? `80 % of on-resonance signal at ±${(0.3619 / (tau * 1e-3)).toFixed(0)} Hz, first null at ±${(1 / (tau * 1e-3)).toFixed(0)} Hz.`
+    : "Enter a pulse length to estimate excitation.";
+  const tb = $("tbl").querySelector("tbody"); tb.innerHTML = "";
+  for (const [name, d] of RES) {
+    const off = (f31(fH, dw, dp, d) - fP) * 1e6;
+    const e = hasTau ? excite(off, tau) : NaN;
+    const far = e < 0.8 ? ' class="far"' : "";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${name}</td><td>${d.toFixed(2).replace("-", "−")}</td><td${far}>${signed(off, 0)}</td><td${far}>${hasTau ? (e * 100).toFixed(0) + " %" : "—"}</td>`;
+    tb.appendChild(tr);
+  }
+
+  if (Number.isFinite(fPin)) {
+    const p = ppmOf(fH, dw, dp, fPin);
+    $("revPpm").textContent = p.toFixed(2).replace("-", "−");
+    const dP = (fPCr(fH, dw, dp) - fPin) * 1e6;
+    $("revNote").textContent = `PCr would be ${signed(dP, 0)} Hz from this carrier.`;
+  } else { $("revPpm").textContent = "—"; $("revNote").textContent = ""; }
+}
+
+function wirePresets(groupId, inputId) {
+  const g = $(groupId);
+  g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $(inputId).value = b.dataset.v;
+    g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    update();
+  });
+  $(inputId).addEventListener("input", () => {
+    g.querySelectorAll("button").forEach(x => x.classList.toggle("on", parseFloat(x.dataset.v) === num(inputId)));
+  });
+}
+wirePresets("dwPresets", "dw"); wirePresets("tgtPresets", "tgt");
+["fH", "dw", "dpcr", "tgt", "fPin", "tau", "dpi"].forEach(id => $(id).addEventListener("input", update));
+
+$("copyBtn").addEventListener("click", async () => {
+  const t = $("outMHz").textContent;
+  try { await navigator.clipboard.writeText(t); $("copyBtn").textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("outMHz")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyBtn").textContent = "Selected"; }
+  setTimeout(() => $("copyBtn").textContent = "Copy", 1200);
+});
+
+// self-test: arithmetic worked independently of this page (not session measurements)
+(function selftest() {
+  const cases = [
+    ["123.244602 MHz, PCr → 49.889965", f31(123.244602, 4.80, -2.50, 0).toFixed(6), "49.889965"],
+    ["123.244602 MHz, β-ATP → 49.889154", f31(123.244602, 4.80, -2.50, -16.26).toFixed(6), "49.889154"],
+    ["49.889731 at 123.244602 → −4.69 ppm", ppmOf(123.244602, 4.80, -2.50, 49.889731).toFixed(2), "-4.69"],
+    ["Pi at 4.82 ppm → pH 7.00", pHof(4.82).toFixed(2), "7.00"],
+  ];
+  const ok = cases.every(c => c[1] === c[2]);
+  $("selftest").textContent = (ok ? "Self-test passed: " : "Self-test FAILED: ") + cases.map(c => `${c[0]} (${c[1]})`).join("; ");
+  $("selftest").style.color = ok ? "" : "#b35806";
+})();
+
+update();
+</script>
+</body>
+</html>
