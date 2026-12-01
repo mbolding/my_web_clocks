@@ -106,7 +106,7 @@ returns the ³¹P frequency to enter, and tabulates where the PCr, Pi, ATP and
 phosphoester resonances fall relative to the carrier, with the excitation a
 rectangular pulse of a given length gives each. Ξ(³¹P) refers to 85 % H₃PO₄, so
 where PCr sits on that scale is an input of its own. It also gives pH from the
-Pi shift. It fetches nothing. It is listed under "Other Apps" and not counted
+Pi shift, entered in ppm or as the Pi and PCr (or α-ATP) peak positions in Hz. It fetches nothing. It is listed under "Other Apps" and not counted
 as a clock. Don't apply the clock-file conventions to it.
 
 `galaxy_mri/` is Galaxy Traveling-Subject MRI, an interactive teaching page on a

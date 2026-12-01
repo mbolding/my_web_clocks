@@ -121,6 +121,21 @@
 
   <section class="card">
     <h2>pH from the Pi shift</h2>
+    <div class="row" style="margin-bottom:14px">
+      <div>
+        <label for="hzPi">Pi peak position on the scanner (Hz)</label>
+        <input id="hzPi" type="number" step="0.1" placeholder="optional">
+      </div>
+      <div>
+        <label for="hzRef">Reference peak position (Hz)</label>
+        <input id="hzRef" type="number" step="0.1" placeholder="optional">
+        <div class="presets" id="refPresets">
+          <button data-v="0" class="on">PCr</button>
+          <button data-v="-7.52">α-ATP · no PCr (liver)</button>
+        </div>
+      </div>
+    </div>
+    <p class="small" id="hzNote">Enter both positions as the scanner shows them and the shift below is filled in. Only their separation is used, so the zero of the Hz axis and its direction do not matter.</p>
     <div class="row">
       <div>
         <label for="dpi">Measured Pi shift from PCr (ppm)</label>
@@ -139,6 +154,7 @@
     <p><code>f_ref(³¹P) = f(¹H) / (1 + δ_water·10⁻⁶) × 0.40480742</code><br>
        <code>f_PCr = f_ref(³¹P) × (1 + δ_PCr·10⁻⁶)</code><br>
        <code>f(³¹P) = f_PCr × (1 + δ_target·10⁻⁶)</code><br>
+       <code>δ_Pi = |f_Pi − f_ref| / f(³¹P in MHz) + δ_ref</code><br>
        <code>pH = 6.75 + log₁₀((δ_Pi − 3.27) / (5.69 − δ_Pi))</code></p>
     <p>Recompute every session: the ³¹P frequency is stored as a fixed number and does not follow the ¹H frequency adjustment.
        Ξ refers to external 85 % H₃PO₄, and where PCr sits against it in tissue depends on susceptibility and the reference used,
@@ -166,10 +182,23 @@ const excite = (offHz, tauMs) => { const x = Math.PI * offHz * tauMs * 1e-3; ret
 const pHof = d => 6.75 + Math.log10((d - 3.27) / (5.69 - d));
 const signed = (v, n) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n);
 
+let refShift = 0;
+const HZ_HELP = $("hzNote").textContent;
+
 function num(id) { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; }
 
 function update() {
-  const fH = num("fH"), dw = num("dw"), dp = num("dpcr"), tgt = num("tgt"), fPin = num("fPin"), tau = num("tau"), dpi = num("dpi");
+  const fH = num("fH"), dw = num("dw"), dp = num("dpcr"), tgt = num("tgt"), fPin = num("fPin"), tau = num("tau");
+  const hzPi = num("hzPi"), hzRef = num("hzRef");
+  if (Number.isFinite(hzPi) && Number.isFinite(hzRef)) {
+    const hzPerPpm = fPCr(fH, dw, dp) * (1 + refShift * 1e-6);
+    if (Number.isFinite(hzPerPpm) && hzPerPpm > 0) {
+      const sep = Math.abs(hzPi - hzRef);
+      $("dpi").value = (sep / hzPerPpm + refShift).toFixed(2);
+      $("hzNote").textContent = `Separation ${sep.toFixed(1)} Hz ÷ ${hzPerPpm.toFixed(2)} Hz per ppm = ${(sep / hzPerPpm).toFixed(2)} ppm from ${refShift ? "α-ATP, which sits at −7.52 ppm" : "PCr"}.`;
+    } else $("hzNote").textContent = "A valid ¹H frequency is needed above to turn Hz into ppm.";
+  } else $("hzNote").textContent = HZ_HELP;
+  const dpi = num("dpi");
   let msg = "";
   if (!(fH > 100 && fH < 150)) msg = "¹H frequency should be in MHz, around 123.2 for a Prisma.";
   $("err").textContent = msg;
@@ -223,7 +252,15 @@ function wirePresets(groupId, inputId) {
   });
 }
 wirePresets("dwPresets", "dw"); wirePresets("tgtPresets", "tgt");
-["fH", "dw", "dpcr", "tgt", "fPin", "tau", "dpi"].forEach(id => $(id).addEventListener("input", update));
+$("refPresets").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  refShift = parseFloat(b.dataset.v);
+  $("refPresets").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  update();
+});
+// typing a ppm value directly takes over from the Hz entries
+$("dpi").addEventListener("input", () => { $("hzPi").value = ""; $("hzRef").value = ""; });
+["fH", "dw", "dpcr", "tgt", "fPin", "tau", "dpi", "hzPi", "hzRef"].forEach(id => $(id).addEventListener("input", update));
 
 $("copyBtn").addEventListener("click", async () => {
   const t = $("outMHz").textContent;
