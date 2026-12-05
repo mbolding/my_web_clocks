@@ -6,11 +6,9 @@ Small native Mac apps that float on the desktop: frosted, borderless windows tha
 | --- | --- |
 | **Clock Widget** (`Analog/`) | An analog clock with the weekday and date; second hand optional |
 | **Word Clock** (`Word/`) | The time spelled out on an 11×11 letter grid, a native port of [`clocks/art/word_clock.html`](../clocks/art/word_clock.html) |
-| **Command Bar** (`Command/`) | A floating zsh you can type into and drop folders onto, with history, Tab completion and the current git branch |
 | **Soma Player** (`Soma/`) | A small [SomaFM](https://somafm.com) radio with a channel menu and what's playing, and [tilderadio](https://tilderadio.org), the tildeverse's community station, as a floating window or a drawer at the screen edge |
 | **Dial Timer** (`Timer/`) | A round, up-to-an-hour timer: drag the face to set it, and a coloured wedge shows the time left. Also a stopwatch |
 | **Month Calendar** (`Calendar/`) | This month's calendar, with today picked out |
-| **Scratch Pad** (`Scratch/`) | A text pad that keeps what you type, with buttons to copy it all or save it to the Desktop |
 | **Text Drawer** (`Drawer/`) | A drawer at the edge of the screen for text you drop on it: a thin tab peeks in, and slides out to the last twenty drops as cards, to copy or drag back out |
 | **SDF Post** (`Post/`) | A drawer at the edge of the screen holding a pad that posts what's in it to your [SDF](https://sdf.org) site: a web blog, a gopher phlog and a Gemini gemlog at once, over ssh with your key |
 | **Server List** (`Servers/`) | A menu bar item listing your Macs and servers: choose one to open Screen Sharing (`vnc://`) or an SSH session in Terminal (`ssh://`), like Finder's Go → Connect to Server |
@@ -51,10 +49,10 @@ cd ~/repos/my_web_clocks
 desktop_widget/build.sh --install
 ```
 
-This builds every app, copies each to `~/Applications` and registers it with macOS (for Command Bar's Finder action). It reopens any that were already running but doesn't launch the rest, so open the ones you want from `~/Applications`. To install only some, name their folders, in any case; apps named this way are opened too:
+This builds every app, copies each to `~/Applications` and registers it with macOS (for any Finder action an app declares). It reopens any that were already running but doesn't launch the rest, so open the ones you want from `~/Applications`. To install only some, name their folders, in any case; apps named this way are opened too:
 
 ```bash
-desktop_widget/build.sh command soma --install
+desktop_widget/build.sh timer soma --install
 ```
 
 Other forms:
@@ -87,28 +85,20 @@ The apps don't add themselves to login. Add the ones you want under **Open at Lo
 Building on each Mac is simplest. If you'd rather copy `~/Applications/<App>.app` across (AirDrop, iCloud Drive, a USB stick), macOS will first refuse to open it, because it's signed only for the Mac that built it. Either click **Open Anyway** in **System Settings → Privacy & Security**, or clear the download flag before opening it:
 
 ```bash
-xattr -dr com.apple.quarantine ~/Applications/CommandBar.app
+xattr -dr com.apple.quarantine ~/Applications/DialTimer.app
 ```
 
 ## Using them
 
 All of them:
 
-- **Drag** the window to move it (on Command Bar, by its folder bar; on Dial Timer, by its rim, or anywhere as a stopwatch); the position is remembered.
+- **Drag** the window to move it (on Dial Timer, by its rim, or anywhere as a stopwatch); the position is remembered.
 - **Right-click** for the app's options, **Accent Color**, **Float on Top**, and **Quit**. Clock Widget, Word Clock, Month Calendar and Soma Player also have **Behind Desktop Icons**, which tucks the widget under the icons with its frosted background faded almost away, so it sits on the desktop picture. Clicks there go to the desktop, so to bring it back, open the widget again (from Widget Bar or Finder): it comes to the front for a few seconds, long enough to right-click it. Widget Bar's float button brings it straight back too. Soma Player's media keys still work while it's behind the icons.
 - **Accent Color** sets the highlight colour (the second hand, the timer's wedge, the pins and so on) for all of them at once. It starts as orange; **Match System** follows the accent colour in System Settings → Appearance.
 - Widget Bar has a **pin** at its right end showing whether it floats on top; click it to switch.
 - **⌘-click**, or **force click** on a trackpad, anywhere on a widget to flip its Float on Top. A force click doesn't also press what it lands on. While a widget floats on top, a thin edge in the accent colour runs around it, however the setting was changed: the menu, a click, a pin or Widget Bar.
 - Opening a widget that's already running (from Widget Bar's Show, Finder, or `open -a`) brings its window up above everything for a few seconds, so you can find it.
 - They follow the system's light or dark appearance.
-
-**Command Bar**
-
-- Type a command and press Return. It runs in your login zsh, with `.zshrc` sourced, so `cd`, variables and aliases carry over between commands.
-- Send it a folder by dropping the folder (or a file inside it) on the window, by right-clicking it in Finder and choosing **Open in Command Bar**, or from a terminal with `open -a "Command Bar" .`
-- **↑ / ↓** history, **Tab** completes commands and file names, **⌃C** stops a command (twice replaces the shell), **⌘K** clears.
-- It isn't a full terminal: full-screen and interactive programs (`vim`, `top`, `less`, password prompts) won't work, and colours are stripped.
-- Floats on top by default; the window resizes from its edges.
 
 **Soma Player**
 
@@ -137,19 +127,12 @@ The floating bar, when it's shown:
 - The dot under an icon is grey while that widget runs on the desktop and in the accent colour while it floats on top; no dot means it isn't running.
 - Click a widget that isn't running to open it. Click a running one to flip its Float on Top, or, for a drawer, to slide it out.
 - Right-click an icon to float it or put it on the desktop, **Show** it for a few seconds, or quit it.
-- **Update from GitHub…** is in the menu bar item's menu, and in the bar's right-click menu. After you confirm, it pulls the latest code into the checkout the apps were built from (fast-forward only, so local commits stop it) and runs `build.sh --update`, which rebuilds only the installed apps whose code changed and installs every app you don't have yet (the panel names them; they aren't opened). Each app records the commit it was built from (`SourceCommit` in its Info.plist), and an app is rebuilt when its own folder, a folder its `Sources.txt` names, `Shared/*.swift`, its row in build.sh's table or the rest of build.sh differ from that commit; an app built from uncommitted changes is always rebuilt. An app you delete from `~/Applications` comes back on the next update. Rebuilt apps that are running quit and reopen, Widget Bar too if it was rebuilt, so save your work in Markdown Editor first, and Command Bar starts a new shell. While it runs, the menu bar icon turns into arrows and a small panel in the top right-hand corner shows each step: pulling, then which app is building with a bar for how many are done. It stays put through Widget Bar's own restart, and at the end says what was updated (the new commits, the apps rebuilt and any new ones), that there was nothing new, or why it failed, with **Show Log** for the full log (`~/Library/Logs/Widget Bar Update.log`). **Hide** tucks it away while the update runs (it comes back when it's done, and choosing the menu item again shows it), and **Close** dismisses the result. If Widget Bar isn't running at the end, a notification says how it went instead, and a failed log opens in TextEdit. If there's nothing new on GitHub, or nothing an installed app is built from changed, nothing is rebuilt.
+- **Update from GitHub…** is in the menu bar item's menu, and in the bar's right-click menu. After you confirm, it pulls the latest code into the checkout the apps were built from (fast-forward only, so local commits stop it) and runs `build.sh --update`, which rebuilds only the installed apps whose code changed and installs every app you don't have yet (the panel names them; they aren't opened). Each app records the commit it was built from (`SourceCommit` in its Info.plist), and an app is rebuilt when its own folder, a folder its `Sources.txt` names, `Shared/*.swift`, its row in build.sh's table or the rest of build.sh differ from that commit; an app built from uncommitted changes is always rebuilt. An app you delete from `~/Applications` comes back on the next update. Rebuilt apps that are running quit and reopen, Widget Bar too if it was rebuilt, so save your work in Markdown Editor first. While it runs, the menu bar icon turns into arrows and a small panel in the top right-hand corner shows each step: pulling, then which app is building with a bar for how many are done. It stays put through Widget Bar's own restart, and at the end says what was updated (the new commits, the apps rebuilt and any new ones), that there was nothing new, or why it failed, with **Show Log** for the full log (`~/Library/Logs/Widget Bar Update.log`). **Hide** tucks it away while the update runs (it comes back when it's done, and choosing the menu item again shows it), and **Close** dismisses the result. If Widget Bar isn't running at the end, a notification says how it went instead, and a failed log opens in TextEdit. If there's nothing new on GitHub, or nothing an installed app is built from changed, nothing is rebuilt.
 - The **›** at the right end folds the bar into a small square at its right edge, to get it out of the way; click the square to open the bar again. It stays folded or open across restarts.
 
 **Clock Widget** has a **Show Seconds** option in its right-click menu.
 
 **Month Calendar** shows the current month, its weeks starting on the first day of the week set in System Settings, with weekends greyed and today on a circle of the accent colour. It moves on to the next day, and month, by itself. Click a day to open that week in Google Calendar, in Chrome (or your default browser if Chrome isn't installed). It starts just left of Clock Widget.
-
-**Scratch Pad**
-
-- Type or paste anything; it's kept as you type, across quits and restarts. The header shows the word count.
-- The two buttons at the top right copy everything to the clipboard, and save it as a new Markdown file on the Desktop. The file is named after the first line, with its words joined by underscores and only letters, digits and underscores kept, so nothing in it means anything to the shell (`# Ideas for the weekend!` saves as `Ideas_for_the_weekend.md`, and `well-known` as `well_known`), or by the date and time (`Scratch_20261028_194512.md`) if the first line is empty. A number is added (`_2`, `_3`) rather than overwrite a file of the same name. **⌘S** saves too. The first save asks for access to the Desktop folder.
-- The right-click menu (on the header; the text has its own) also has **Show Saved File in Finder** and **Clear**.
-- Floats on top by default; the window resizes from its edges.
 
 **Text Drawer**
 
@@ -355,10 +338,10 @@ The floating bar, when it's shown:
 Quit the app from its right-click menu, delete it from `~/Applications`, and if you like, remove its saved settings:
 
 ```bash
-defaults delete com.mbolding.commandbar
+defaults delete com.mbolding.dialtimer
 ```
 
-The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.commandbar`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.scratchpad`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
+The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
 
 ## How it's put together
 
@@ -369,11 +352,9 @@ desktop_widget/
 │   └── Markup/  The Markdown engine Reveal Codes and Pilcrow share: Markdown read as hidden codes, editing by WordPerfect's rules, and the file
 ├── Analog/         App.swift, Icon.swift, ClockFace.swift; Widget/ is a parked WidgetKit version
 ├── Word/           App.swift, Icon.swift, WordFace.swift
-├── Command/        App.swift, Icon.swift, the view and shell session, InfoPlistExtras.xml
 ├── Soma/           App.swift, Icon.swift, the view and player
 ├── Timer/          App.swift, Icon.swift, the dial, its view, the timer, the stopwatch and the chime
 ├── Calendar/       App.swift, Icon.swift, CalendarFace.swift
-├── Scratch/        App.swift, Icon.swift, the view and the pad
 ├── Drawer/         App.swift, Icon.swift, the cards and the drawer's view, run in Shared/'s edge drawer
 ├── Servers/        App.swift (the menu bar item), Icon.swift, the saved server list, InfoPlistExtras.xml
 ├── Dock/           App.swift, Icon.swift, DockTile.swift, InfoPlistExtras.xml; ClockFace.swift links to Analog's
@@ -394,7 +375,7 @@ desktop_widget/
 └── Launcher/       App.swift, Icon.swift, the menu bar item, the bar, the launcher that finds and drives the widgets, and the updater with its progress panel
 ```
 
-Each app is a folder: `App.swift` holds the `@main` entry (window size and any extra menu items), `Icon.swift` draws its app icon, and the rest is its face. App icons are drawn at build time from the app's own SwiftUI code, so no image files are checked in. Draw highlights with the `accent` environment value rather than a fixed colour, so they follow the shared Accent Color setting; it falls back to orange where no window sets it, as in the app icons. An app can add keys to its `Info.plist` with an `InfoPlistExtras.xml` file, as Command Bar does for its Finder action. Every app gets `LSUIElement` and the `DesktopWidget` key (which Widget Bar looks for) unless that file sets the key itself, as Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama and Planner do to show their Dock icons and stay out of Widget Bar, and Server List does to stay out of it. Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner and Server List don't use `DesktopClock.run` at all: their `App.swift` is an ordinary SwiftUI `App`, with a `WindowGroup` for Map Browser (with `Settings`), Text Extractor, DICOM Viewer, Stipple, Polyhedra and Gopher Browser, a `WindowGroup` and `Settings` for News Reader and Offsite, a single `Window` and `Settings` for Relay Chat, a single `Window` for Panorama and Planner, a `DocumentGroup` and `Settings` for Markdown Editor, a `DocumentGroup` for Reveal Codes and Pilcrow, and a `MenuBarExtra` for Server List. Text Drawer and SDF Post run `EdgeDrawer.run` (in `Shared/EdgeDrawer.swift`) instead, and Soma Player runs it in drawer mode (its `drawerMode` setting, which Widget Bar also reads): a tab at the screen edge that slides out to the app's panel, with its own edge and place along it, and a tab that takes drops. A window can be round (`round: true`, as Dial Timer is); if its face has drags of its own, turn off dragging by the background (`movableByBackground: false`) and put `MovesWindow` on the parts that should move it.
+Each app is a folder: `App.swift` holds the `@main` entry (window size and any extra menu items), `Icon.swift` draws its app icon, and the rest is its face. App icons are drawn at build time from the app's own SwiftUI code, so no image files are checked in. Draw highlights with the `accent` environment value rather than a fixed colour, so they follow the shared Accent Color setting; it falls back to orange where no window sets it, as in the app icons. An app can add keys to its `Info.plist` with an `InfoPlistExtras.xml` file (a drawer adds `DesktopWidgetDrawer` there, and the Dock apps set `LSUIElement`). Every app gets `LSUIElement` and the `DesktopWidget` key (which Widget Bar looks for) unless that file sets the key itself, as Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama and Planner do to show their Dock icons and stay out of Widget Bar, and Server List does to stay out of it. Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner and Server List don't use `DesktopClock.run` at all: their `App.swift` is an ordinary SwiftUI `App`, with a `WindowGroup` for Map Browser (with `Settings`), Text Extractor, DICOM Viewer, Stipple, Polyhedra and Gopher Browser, a `WindowGroup` and `Settings` for News Reader and Offsite, a single `Window` and `Settings` for Relay Chat, a single `Window` for Panorama and Planner, a `DocumentGroup` and `Settings` for Markdown Editor, a `DocumentGroup` for Reveal Codes and Pilcrow, and a `MenuBarExtra` for Server List. Text Drawer and SDF Post run `EdgeDrawer.run` (in `Shared/EdgeDrawer.swift`) instead, and Soma Player runs it in drawer mode (its `drawerMode` setting, which Widget Bar also reads): a tab at the screen edge that slides out to the app's panel, with its own edge and place along it, and a tab that takes drops. A window can be round (`round: true`, as Dial Timer is); if its face has drags of its own, turn off dragging by the background (`movableByBackground: false`) and put `MovesWindow` on the parts that should move it.
 
 To add one: make a folder with those files, then add a line to the `CLOCKS` table in `build.sh` (folder, executable name, bundle id, display name). An app that shares source with another names the shared folders in a `Sources.txt`, one to a line, as Reveal Codes and Pilcrow do for `Shared/Markup`. `build.sh` marks every app it builds with a `DesktopWidget` key in its `Info.plist`, which is how Widget Bar finds them, so a new widget appears on the bar once it's installed. A drawer's `InfoPlistExtras.xml` adds `DesktopWidgetDrawer`, so the bar leaves out its Float on Top. Each widget writes its `floatOnTop` setting to its own preferences domain and watches it, which is how the bar reads and flips it from outside.
 

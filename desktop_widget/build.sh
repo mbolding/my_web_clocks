@@ -41,12 +41,10 @@ COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
 CLOCKS=(
   Analog  ClockWidget  com.mbolding.clockwidget  "Clock Widget"
   Word    WordClock    com.mbolding.wordclock    "Word Clock"
-  Command CommandBar   com.mbolding.commandbar   "Command Bar"
   Soma    SomaPlayer   com.mbolding.somaplayer   "Soma Player"
   Timer   DialTimer    com.mbolding.dialtimer    "Dial Timer"
   Launcher WidgetBar   com.mbolding.widgetbar    "Widget Bar"
   Calendar MonthCalendar com.mbolding.monthcalendar "Month Calendar"
-  Scratch ScratchPad    com.mbolding.scratchpad   "Scratch Pad"
   Servers ServerList    com.mbolding.serverlist   "Server List"
   Dock    DockClock     com.mbolding.dockclock    "Dock Clock"
   Load    DockLoad      com.mbolding.dockload     "Dock Load"
