@@ -64,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 /// Makes this app the default for its schemes, for the ones another app (Finder, for ftp://)
-/// has. Already-default schemes are skipped, so macOS only asks about the ones that change.
+/// has. Already-default schemes are skipped, so the alert can say when there is nothing to do.
 enum DefaultHandler {
     static let schemes = ["gopher", "gemini", "spartan", "finger", "ftp"]
 
@@ -119,7 +119,7 @@ struct GopherCommands: Commands {
 
         // Declaring the schemes makes this a handler but not the default one, and Finder
         // already is for ftp://, so a link clicked elsewhere would go there. This asks Launch
-        // Services to make it the default for all of them; macOS confirms each change.
+        // Services to make it the default for all of them.
         CommandGroup(after: .appSettings) {
             Button("Open Gopher, Gemini and FTP Links Here") { DefaultHandler.claim() }
         }
