@@ -33,7 +33,7 @@ Still to do on the WordPerfect side:
 - **Page view** with the pages drawn as sheets, their edges and the gaps between, and printing them.
 - **Chicago.** The menu face isn't on today's Macs and can't be bundled; a free look-alike (ChiKareGo, say, if its licence allows) for the Ribbon and page box.
 - **The Ruler's indents** draggable, to nest a list item or set a quote's width, written back as Markdown indentation.
-- **Table glitches.** Tables show some small rendering glitches in use (reported 2026-11-19, details to come); look at them in both Reveal Codes and Pilcrow.
+- **Table glitches.** Reported 2026-11-19 without details. A read-through fixed what it found (up and down arrows stuck at a table's lines in Reveal Codes, cells shifted by spaces outside the pipes, blank lines in narrowed columns, new empty rows squashed flat in Pilcrow); anything still seen in use goes here. Known and left: a row with fewer cells than the table and no closing pipe has no lines round its missing cells in Pilcrow.
 - **Faster restyling.** Every edit restyles the whole document, which is fine for a few thousand words; past that, restyle only the paragraphs an edit touched.
 
 ## Future ideas

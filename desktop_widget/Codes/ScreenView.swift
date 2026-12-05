@@ -658,9 +658,16 @@ final class ScreenView: NSView, NSTextInputClient {
     private func vertical(_ delta: Int) {
         let here = layout.locate(editor.stop(atOrAfter: editor.cursor))
         let goal = goalCol ?? here.col
-        var row = here.row + delta
-        row = max(0, min(row, layout.rows.count - 1))
-        while layout.rows.indices.contains(row), layout.rows[row].isPageBreak { row += delta > 0 ? 1 : -1 }
+        let target = max(0, min(here.row + delta, layout.rows.count - 1))
+        // Over the rows the cursor can't be on, a page break or a table's line, onward; if
+        // that runs off the end of the document, back the other way.
+        let step = delta > 0 ? 1 : -1
+        var row = target
+        while layout.rows.indices.contains(row), !layout.hasPlaces(row: row) { row += step }
+        if !layout.rows.indices.contains(row) {
+            row = target
+            while layout.rows.indices.contains(row), !layout.hasPlaces(row: row) { row -= step }
+        }
         guard layout.rows.indices.contains(row), let offset = layout.offset(row: row, col: goal) else { return }
         editor.cursor = offset
         goalCol = goal

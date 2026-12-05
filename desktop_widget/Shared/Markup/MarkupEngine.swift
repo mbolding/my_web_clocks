@@ -320,6 +320,11 @@ struct Markup {
         return found
     }
 
+    /// A table row's cells, as source ranges between its pipes, without the whitespace
+    /// outside a leading or trailing pipe. Every view of a table cuts its rows up with this,
+    /// so they agree on which text is in which cell.
+    func cells(of line: Line) -> [Range<Int>] { cells(in: line.range) }
+
     /// A row's cells, between its pipes, leaving out the empty ends outside a leading or
     /// trailing pipe.
     private func cells(in span: Range<Int>) -> [Range<Int>] {
