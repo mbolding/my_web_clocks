@@ -37,6 +37,14 @@ struct Row {
     /// Where the row's end shows, when it isn't after its last cell (a table row's end is
     /// inside its last cell).
     var endCol: Int?
+    /// False when the end is shown on another row instead (`places` there): a table row whose
+    /// last cell finishes higher up than its tallest cell. The row still carries `end`, for
+    /// the [HRt] in Reveal Codes.
+    var endShown = true
+    /// Places the cursor can be that aren't on a cell of their own: a table row's end shown
+    /// on an earlier screen row, and the spaces hanging past a table column's edge, shown on
+    /// the column's right line.
+    var places: [(offset: Int, col: Int)] = []
     /// The row's number counting only rows of text, for the page and line in the status.
     var docRow = 0
 }
@@ -73,7 +81,8 @@ struct GridLayout {
                 for (col, cell) in row.cells.enumerated() where cell.role == .text {
                     if let offset = cell.offset { positions.append((offset, n, col)) }
                 }
-                if let end = row.end { positions.append((end, n, row.endCol ?? row.cells.count)) }
+                for place in row.places { positions.append((place.offset, n, place.col)) }
+                if let end = row.end, row.endShown { positions.append((end, n, row.endCol ?? row.cells.count)) }
                 rows.append(row)
             }
         }
@@ -99,6 +108,9 @@ struct GridLayout {
         guard !places.isEmpty else { return nil }
         return (places.last { $0.col <= col } ?? places.first!).offset
     }
+
+    /// Whether the cursor can be anywhere on a row; a page break or a table's line it can't.
+    func hasPlaces(row: Int) -> Bool { positions.contains { $0.row == row } }
 
     func firstOffset(row: Int) -> Int? { positions.first { $0.row == row }?.offset }
     func lastOffset(row: Int) -> Int? { positions.last { $0.row == row }?.offset }
@@ -188,24 +200,17 @@ struct GridLayout {
             let line = markup.lines[index]
             if case .tableRule = line.block { ruleLine = index; continue }
             guard case .tableRow(_, let header) = line.block else { continue }
-            var cells: [[Cell]] = [[]]
-            var sawText = false
+            // Each character into the cell whose source range holds it; whitespace outside a
+            // leading or trailing pipe is in none, and isn't shown.
+            let ranges = markup.cells(of: line)
+            var cells: [[Cell]] = Array(repeating: [], count: max(1, ranges.count))
             for piece in line.pieces {
-                switch piece {
-                case .code(let code) where markup.codes[code].kind == .cell:
-                    if sawText || cells.count > 1 || !cells[0].isEmpty { cells.append([]) }
-                    sawText = true
-                case .char(let offset, let style):
-                    var char = markup.chars[offset]
-                    if char == "\t" { char = " " }
-                    cells[cells.count - 1].append(Cell(char: char, style: style, offset: offset))
-                default:
-                    break
-                }
+                guard case .char(let offset, let style) = piece,
+                      let c = ranges.firstIndex(where: { $0.contains(offset) }) else { continue }
+                var char = markup.chars[offset]
+                if char == "\t" { char = " " }
+                cells[c].append(Cell(char: char, style: style, offset: offset))
             }
-            // A leading pipe leaves an empty first cell, a trailing one an empty last.
-            if cells.count > 1, cells[0].allSatisfy({ $0.char == " " }), cells[0].isEmpty { cells.removeFirst() }
-            if cells.count > columns, cells.last?.allSatisfy({ $0.char == " " }) == true, cells.last!.isEmpty { cells.removeLast() }
             // More cells than columns go in the last; fewer are left empty.
             while cells.count > columns { let extra = cells.removeLast(); cells[cells.count - 1] += extra }
             while cells.count < columns { cells.append([]) }
@@ -230,21 +235,39 @@ struct GridLayout {
             // Each cell wrapped to its column, then the row as tall as its tallest cell.
             let wrapped = content.cells.enumerated().map { c, cells in wrap(cells, to: widths[c]) }
             let height = wrapped.map(\.count).max() ?? 1
+            // The row's end shows after the text of its last cell that has any, on the screen
+            // row where that text finishes, not after whichever cell happens to reach lowest.
+            let lastCell = content.cells.lastIndex { !$0.isEmpty }
+            let endLine = lastCell.map { wrapped[$0].count - 1 } ?? 0
+            let end = markup.lines[content.line].end
             for h in 0..<height {
                 var cells = [Cell(char: "│", role: .decoration)]
-                var lastText = 1
+                var row = Row(cells: [], line: content.line)
+                var endCol = 1
                 for c in 0..<columns {
-                    let text = h < wrapped[c].count ? wrapped[c][h] : []
+                    let line = h < wrapped[c].count ? wrapped[c][h] : []
+                    // Spaces left hanging past the column's edge aren't drawn; the cursor
+                    // shows on the column's line while it's on one.
+                    let text = Array(line.prefix(widths[c]))
                     let room = widths[c] - text.count
                     let left = table.aligns.indices.contains(c) ? (table.aligns[c] == .right ? room : table.aligns[c] == .center ? room / 2 : 0) : 0
-                    cells += spaces(left) + text + spaces(room - left)
-                    if !text.isEmpty || c == 0 { lastText = cells.count }
+                    cells += spaces(left) + text
+                    if c == lastCell && h == endLine { endCol = cells.count }
+                    cells += spaces(room - left)
+                    if line.count > widths[c] {
+                        for cell in line.dropFirst(widths[c]) {
+                            if let offset = cell.offset { row.places.append((offset, cells.count)) }
+                        }
+                        if c == lastCell && h == endLine { endCol = cells.count }
+                    }
                     cells.append(Cell(char: "│", role: .decoration))
                 }
-                var row = Row(cells: cells, line: content.line)
+                row.cells = cells
+                if h == endLine && h < height - 1 { row.places.append((end, endCol)) }
                 if h == height - 1 {
-                    row.end = markup.lines[content.line].end
-                    row.endCol = lastText
+                    row.end = end
+                    row.endCol = endCol
+                    row.endShown = endLine == h
                 }
                 rows.append(row)
             }
@@ -257,17 +280,23 @@ struct GridLayout {
     }
 
     /// A cell's text in lines no wider than its column, broken after spaces where it can be.
+    /// A space that lands past the edge hangs there, as a space at the margin does in the
+    /// body text, rather than starting a line of its own; and the space padding the front of
+    /// a cell is never a place to break, or a long first word would leave a blank line.
     private static func wrap(_ cells: [Cell], to width: Int) -> [[Cell]] {
         var lines: [[Cell]] = []
         var current: [Cell] = []
         for cell in cells {
-            current.append(cell)
-            if current.count > width {
-                let cut = (current.lastIndex { $0.char == " " }).map { $0 + 1 } ?? width
-                let usable = cut > 0 && cut <= width ? cut : width
-                lines.append(Array(current[..<usable]))
-                current = Array(current[usable...])
+            if current.count >= width {
+                if cell.char == " " { current.append(cell); continue }
+                let space = current.indices.last { i in
+                    current[i].char == " " && current[..<i].contains { $0.char != " " }
+                }
+                let cut = space.map { $0 + 1 } ?? width
+                lines.append(Array(current[..<cut]))
+                current = Array(current[cut...])
             }
+            current.append(cell)
         }
         lines.append(current)
         return lines

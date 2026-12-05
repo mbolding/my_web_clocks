@@ -231,7 +231,8 @@ final class MarkupEditor {
     func insertTable(columns: Int = 2, rows: Int = 2) {
         if selection != nil { deleteSelection() }
         anchor = nil
-        let line = markup.lines[markup.lineIndex(at: cursor)]
+        let index = markup.lineIndex(at: cursor)
+        let line = markup.lines[index]
         let empty = "|" + String(repeating: "  |", count: columns)
         let rule = "|" + String(repeating: " --- |", count: columns)
         var text = ([empty, rule] + Array(repeating: empty, count: rows)).joined(separator: "\n")
@@ -240,7 +241,12 @@ final class MarkupEditor {
             at = line.range.upperBound
             text = "\n\n" + text
         }
-        if line.newline == nil || !line.range.isEmpty { text += "\n" }
+        if line.newline == nil || !line.range.isEmpty {
+            text += "\n"
+        } else if index + 1 < markup.lines.count, !markup.lines[index + 1].range.isEmpty {
+            // A blank line after it, or a line below with a `|` in it would join the table.
+            text += "\n"
+        }
         replace(at..<at, with: Array(text))
         cursor = at + (line.range.isEmpty ? 0 : 2) + 2
         tidy()

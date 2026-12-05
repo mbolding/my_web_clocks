@@ -201,11 +201,18 @@ enum Styler {
                     // Nothing to show: squash it flat.
                     paragraph.maximumLineHeight = 0.5
                     storage.addAttributes(vanish, range: r)
+                } else {
+                    // A cell's line is never shorter than the body's, even when all that's in
+                    // it is hidden, so a new, empty row is a row and not a sliver.
+                    paragraph.minimumLineHeight = cellLineHeight
                 }
                 storage.addAttributes([.paragraphStyle: paragraph, .tableCell: row * 1000 + column], range: r)
-                // The spaces padding a cell are hidden, so the padding is the cell's own.
-                for edge in [paragraphRange.lowerBound, paragraphRange.upperBound - 2] where edge >= paragraphRange.lowerBound {
-                    if edge < markup.chars.count, markup.chars[edge] == " " {
+                // The spaces padding a cell are hidden, so the padding is the cell's own. Not
+                // in a blank cell, though: its spaces are where the cursor goes, and hidden
+                // they'd leave it a speck.
+                let content = paragraphRange.lowerBound..<(n < bars.count ? bars[n] : line.range.upperBound)
+                if !isLeading, !isTrailing, !content.isEmpty, !chars(markup, content).allSatisfy(\.isWhitespace) {
+                    for edge in Set([content.lowerBound, content.upperBound - 1]) where markup.chars[edge] == " " {
                         storage.addAttributes(vanish, range: range(edge..<(edge + 1)))
                     }
                 }
@@ -215,6 +222,9 @@ enum Styler {
     }
 
     private static func chars(_ markup: Markup, _ r: Range<Int>) -> ArraySlice<Character> { markup.chars[r] }
+
+    /// The height of a line of body text, the least a table cell's line is given.
+    static let cellLineHeight = NSLayoutManager().defaultLineHeight(for: body)
 
     /// Markup inside a table is hidden by being set tiny and clear rather than by null
     /// glyphs, which leave the text system stepping each cell of a row down a line.
