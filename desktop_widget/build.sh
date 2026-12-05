@@ -211,7 +211,11 @@ for dir exe id name in $CLOCKS; do
       cp -R build/$exe.app ~/Applications/
       # Tell Launch Services and the Services menu about it now, for Open With and
       # any Finder service the app declares.
-      /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f ~/Applications/$exe.app
+      lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+      $lsregister -f ~/Applications/$exe.app
+      # Forget the copy left in build/, which Launch Services may have seen, so links and
+      # Open With go to the installed one rather than a stale build.
+      $lsregister -u build/$exe.app 2>/dev/null || true
       /System/Library/CoreServices/pbs -update
       # Reopen what was running, and open what was asked for by name; installing them
       # all doesn't launch them all.
