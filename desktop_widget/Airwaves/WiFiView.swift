@@ -143,14 +143,44 @@ struct BandChart: View {
                     ctx.stroke(p, with: .color(Pal.ink), lineWidth: 2)
                 }
 
-                // Name the strongest few, and whichever row the pointer is on.
-                var named = Array(aps.prefix(4))
-                if let h = aps.first(where: { $0.id == hovered }), !named.contains(h) { named.append(h) }
-                for ap in named {
-                    let mine = ap.bssid != nil && ap.bssid == connected
-                    let label = Text(String(ap.name.prefix(18))).font(serif(11, ap.id == hovered ? .semibold : .regular))
-                        .foregroundStyle(mine ? Pal.accent : Pal.ink)
-                    ctx.draw(label, at: CGPoint(x: px(ap.center), y: max(0, py(ap.rssi) - 3)), anchor: .bottom)
+                // Name the pointed-at row, this Mac's network and the strongest few. One access
+                // point often broadcasts several names from the same spot, so those share a label
+                // ("Home +2"); a label that would cover another moves up a line, with a hairline
+                // down to its network, or is left out if there's no room.
+                func samePlace(_ a: AP, _ b: AP) -> Bool {
+                    abs(a.center - b.center) < 1 && a.width == b.width && abs(a.rssi - b.rssi) <= 3
+                }
+                let isMine: (AP) -> Bool = { $0.bssid != nil && $0.bssid == connected }
+                var wanted: [AP] = []
+                if let h = aps.first(where: { $0.id == hovered }) { wanted.append(h) }
+                wanted += aps.filter(isMine)
+                wanted += aps.prefix(6)
+                var covered = Set<String>()
+                var placed: [CGRect] = []
+                for ap in wanted where !covered.contains(ap.id) {
+                    let group = aps.filter { samePlace($0, ap) }
+                    covered.formUnion(group.map(\.id))
+                    let mine = group.contains(where: isMine)
+                    let more = group.count > 1 ? " +\(group.count - 1)" : ""
+                    let label = ctx.resolve(Text(String(ap.name.prefix(18)) + more)
+                        .font(serif(11, group.contains { $0.id == hovered } ? .semibold : .regular))
+                        .foregroundStyle(mine ? Pal.accent : Pal.ink))
+                    let sz = label.measure(in: CGSize(width: 400, height: 40))
+                    let x = min(max(px(ap.center), left + sz.width / 2), right - sz.width / 2)
+                    let top0 = py(ap.rssi) - 3
+                    for lift in 0..<4 {
+                        let r = CGRect(x: x - sz.width / 2 - 3, y: top0 - sz.height - CGFloat(lift) * (sz.height + 1),
+                                       width: sz.width + 6, height: sz.height)
+                        guard r.minY >= 0 else { break }
+                        if placed.contains(where: { $0.intersects(r) }) { continue }
+                        placed.append(r)
+                        if lift > 0 {
+                            ctx.fill(Path(CGRect(x: px(ap.center) - 0.25, y: r.maxY, width: 0.5, height: top0 - r.maxY + 3)),
+                                     with: .color(Pal.muted.opacity(0.6)))
+                        }
+                        ctx.draw(label, at: CGPoint(x: x, y: r.maxY), anchor: .bottom)
+                        break
+                    }
                 }
             }
             .frame(height: 170)
