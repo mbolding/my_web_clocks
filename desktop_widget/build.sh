@@ -8,12 +8,21 @@
 #   ./build.sh analog --run     build, then (re)launch it
 #   ./build.sh --install        build, copy to ~/Applications, and reopen the ones that
 #                               were running (naming apps also opens those)
-#   ./build.sh --update         rebuild only the apps already in ~/Applications, and
-#                               reopen only the ones that were running
+#   ./build.sh --update         install every app in the table below that isn't in
+#                               ~/Applications yet, rebuild the installed ones whose code
+#                               changed since they were built, and reopen only the ones
+#                               that were running
 #   ./build.sh --update --since=REV
-#                               the same, and also install the apps added to the table
-#                               below since commit REV (Widget Bar's Update from GitHub
-#                               runs this after a git pull, with REV the commit before it)
+#                               the same, taking REV as the commit an installed app was
+#                               built from when its Info.plist doesn't say (Widget Bar's
+#                               Update from GitHub runs this after a git pull, with REV the
+#                               commit before it)
+#
+# Each app's Info.plist records the commit it was built from as SourceCommit, with -dirty
+# on the end if desktop_widget had uncommitted changes. --update rebuilds an installed app
+# when anything it's built from differs from that commit: its folder, the folders its
+# Sources.txt names, Shared/*.swift, its row in the table, or the rest of this script.
+# An app with no commit to compare against, or a dirty one, is always rebuilt.
 #
 # WidgetKit widget (parked): Analog/Widget is only built and embedded when an Apple
 # Development certificate exists (Xcode → Settings → Accounts → Manage Certificates),
@@ -23,6 +32,10 @@ cd "$(dirname "$0")"
 
 TARGET=arm64-apple-macos14.0
 IDENTITY=$(security find-identity -v -p codesigning | grep -m1 -o '"Apple Development[^"]*"' | tr -d '"' || true)
+
+# The commit these apps are built from, for --update to tell later which changed.
+COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
+[[ -n $COMMIT && -n $(git status --porcelain -- . 2>/dev/null) ]] && COMMIT+=-dirty
 
 # folder  executable  bundle id  name
 CLOCKS=(
@@ -95,6 +108,8 @@ build_clock() {
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <!-- The checkout it was built from, for Widget Bar's Update from GitHub. -->
     <key>SourceFolder</key><string>${PWD:h}</string>
+$([[ -n $COMMIT ]] && echo "    <!-- The commit it was built from, for build.sh --update to tell if it changed. -->
+    <key>SourceCommit</key><string>$COMMIT</string>")
 $(grep -qs "<key>LSUIElement</key>" $dir/InfoPlistExtras.xml || echo '    <key>LSUIElement</key><true/>')
 $(grep -qs "<key>DesktopWidget</key>" $dir/InfoPlistExtras.xml || echo '    <!-- Marks it as one of these widgets, for Widget Bar to find. -->
     <key>DesktopWidget</key><true/>')
@@ -153,33 +168,47 @@ for arg in "$@"; do
   esac
 done
 
-# This table as it was at --since, to tell the apps added after it. If that commit can't be
-# read, no app counts as new, rather than every one.
-old_table=
-if [[ -n $since ]]; then
-  old_table=$(git show "$since:desktop_widget/build.sh" 2>/dev/null) ||
-    echo "Couldn't read build.sh at $since, so no new apps are installed." >&2
-fi
-is_new() { [[ -n $old_table && $old_table != *" $1 "* ]] }
+# The script without its table of apps, so adding an app to the table doesn't rebuild the rest.
+recipe() { sed '/^CLOCKS=(/,/^)/d' }
 
-# Whether this run builds an app ($1 folder, $2 executable, $3 bundle id); sets new for
-# one --update installs for the first time.
-selected() {
-  new=
-  (( ${#wanted} )) && (( ! ${wanted[(Ie)${(L)1}]} )) && return 1
-  if [[ -n $update && ! -d ~/Applications/$2.app ]]; then
-    is_new $3 || return 1
-    new=1
+# Whether an installed app ($1 folder, $2 bundle id) was built from code that differs from
+# what's here now, with $3 the commit it was built from. Compares against the working tree,
+# so uncommitted edits count too. Anything it can't tell counts as changed.
+changed() {
+  local dir=$1 id=$2 base=$3 extra
+  [[ -n $base && $base != *-dirty ]] || return 0
+  git cat-file -e "$base^{commit}" 2>/dev/null || return 0
+  local paths=($dir ':(glob)Shared/*.swift')
+  if [[ -f $dir/Sources.txt ]]; then
+    for extra in ${(f)"$(<$dir/Sources.txt)"}; do paths+=($extra); done
   fi
-  return 0
+  if git diff --quiet $base -- $paths 2>/dev/null; then :; else return 0; fi
+  local old
+  old=$(git show "$base:desktop_widget/build.sh" 2>/dev/null) || return 0
+  [[ $(print -r -- $old | recipe) == $(recipe < build.sh) ]] || return 0
+  [[ $(print -r -- $old | grep -m1 " $id " || true) == $(grep -m1 " $id " build.sh || true) ]] || return 0
+  return 1
 }
+
+# What this run does with each app, by folder: "build", "new" for one --update installs
+# for the first time, or "current" for an installed one --update leaves alone.
+typeset -A plan
+total=0
+for dir exe id name in $CLOCKS; do
+  (( ${#wanted} )) && (( ! ${wanted[(Ie)${(L)dir}]} )) && continue
+  if [[ -z $update ]]; then
+    plan[$dir]=build
+  elif [[ ! -d ~/Applications/$exe.app ]]; then
+    plan[$dir]=new
+  else
+    base=$(/usr/libexec/PlistBuddy -c "Print :SourceCommit" ~/Applications/$exe.app/Contents/Info.plist 2>/dev/null || true)
+    if changed $dir $id ${base:-$since}; then plan[$dir]=build; else plan[$dir]=current; fi
+  fi
+  [[ ${plan[$dir]} == current ]] || (( ++total ))
+done
 
 # Widget Bar's Update from GitHub shows each step from the file named in UPDATE_STATUS:
 # "building", what's happening, and how many of the apps are done.
-total=0
-for dir exe id name in $CLOCKS; do
-  if selected $dir $exe $id; then (( ++total )); fi
-done
 step() {
   [[ -n $UPDATE_STATUS ]] || return 0
   { print -rl -- building "$1" "$built/$total" > "$UPDATE_STATUS.tmp" &&
@@ -189,7 +218,13 @@ step() {
 built=0 known=()
 for dir exe id name in $CLOCKS; do
   known+=(${(L)dir})
-  selected $dir $exe $id || continue
+  [[ -n ${plan[$dir]} ]] || continue
+  if [[ ${plan[$dir]} == current ]]; then
+    echo "Unchanged app: $name"
+    continue
+  fi
+  new=
+  [[ ${plan[$dir]} == new ]] && new=1
   step "Building $name…"
   build_clock $dir $exe $id $name
 
@@ -227,7 +262,7 @@ for dir exe id name in $CLOCKS; do
 done
 
 if (( ! built )) && [[ -n $update ]]; then
-  echo "None of the apps are installed in ~/Applications, so there's nothing to update."
+  echo "Every app is installed and none of their code changed, so nothing was rebuilt."
 elif (( ! built )); then
   echo "No clock named: ${wanted[*]}. Choose from: ${known[*]}" >&2
   exit 1
