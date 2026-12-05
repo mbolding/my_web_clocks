@@ -3,7 +3,7 @@
 // Float on Top), on every Space. Drag to move (position is remembered). Right-click
 // for the clock's own options, the accent colour all the widgets share, Float on Top,
 // and Quit. ⌘-click or force click anywhere flips Float on Top, and an accent edge shows
-// while it's on. An interactive window also takes typing, resizes
+// while it's on. An interactive window (the command bar) also takes typing, resizes
 // from its edges, and floats on top unless turned off. An app given `onOpen` receives
 // files and folders opened with it (open -a, Open With) or sent from its Finder service,
 // if its Info.plist declares them. A round window is cut to a circle; one whose face has
