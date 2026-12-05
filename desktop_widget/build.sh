@@ -52,6 +52,7 @@ CLOCKS=(
   Panorama Panorama     com.mbolding.panorama      "Panorama"
   Codes   RevealCodes   com.mbolding.revealcodes   "Reveal Codes"
   Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
+  Planner Planner       com.mbolding.planner       "Planner"
 )
 
 build_clock() {

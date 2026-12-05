@@ -30,7 +30,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Command Bar, Soma Player, Dial Timer, Month Calendar, Scratch Pad, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Command Bar, Soma Player, Dial Timer, Month Calendar, Scratch Pad, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -185,7 +185,11 @@ account's ZFS snapshots to look back through),
 Panorama (likewise: drop overlapping photos on it and it stitches them into
 one panorama, with its own corner matching, RANSAC and bundle adjustment in
 Swift, since Vision's image registration only follows small movements, and
-saves it at full size, or a burst as a GIF held steady on the background)
+saves it at full size, or a burst as a GIF held steady on the background),
+Planner (likewise: the Mac's calendars, read through EventKit and never
+changed, as a week planner, a day's timeline beside its events written out, a
+month of busy days and a year shaded by hours booked, a reinterpretation of the
+Android PixelCal; distinct from Month Calendar, which shows no events)
 and Widget Bar
 (a menu bar item, with an optional floating toolbar, that opens the others and
 flips their Float on Top; it finds them by
