@@ -1,6 +1,6 @@
 // Highlighter — light Markdown colouring, applied as text attributes as you type.
-// Only the paragraphs an edit touched are redone, unless it opened or closed a fenced
-// code block, which changes every line after it. The markup itself stays visible, dimmed.
+// Only the paragraphs an edit touched are redone (with the rest of a table it's in), unless
+// it opened or closed a fenced code block, which changes every line after it. The markup itself stays visible, dimmed.
 
 import AppKit
 
@@ -48,7 +48,7 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
             fenceShape = fences.shape
             highlight(storage, in: NSRange(location: 0, length: string.length), fences: fences)
         } else {
-            highlight(storage, in: string.paragraphRange(for: editedRange), fences: fences)
+            highlight(storage, in: PipeTable.run(around: string.paragraphRange(for: editedRange), in: string), fences: fences)
         }
     }
 
