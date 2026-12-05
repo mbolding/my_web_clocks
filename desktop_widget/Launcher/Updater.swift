@@ -3,8 +3,10 @@
 // then rebuilds and reinstalls the apps already in ~/Applications with build.sh --update,
 // and installs any app added since the last pull.
 // The work runs as a detached shell script writing to a log, since the update quits and
-// reopens Widget Bar itself partway through. The script posts a notification when it's
-// done, and opens the log in TextEdit if anything failed.
+// reopens Widget Bar itself partway through. The script also keeps a status file, which
+// UpdateProgress shows in a small panel: what it's doing, then what was updated or why it
+// failed. If Widget Bar isn't running when the script ends, it posts a notification
+// instead, and opens the log in TextEdit if anything failed.
 
 import AppKit
 
@@ -31,7 +33,7 @@ enum Updater {
                         "Build it once from a checkout of the repository with desktop_widget/build.sh, and it will remember that folder.")
         }
         if isRunning {
-            return tell("An update is already running", "It posts a notification when it's done.")
+            return UpdateProgress.shared.show()
         }
 
         let alert = NSAlert()
@@ -49,19 +51,22 @@ enum Updater {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        process.arguments = ["-c", script, "update", folder, log.path, pidFile.path]
+        process.arguments = ["-c", script, "update", folder, log.path, pidFile.path,
+                             UpdateProgress.statusFile.path]
         // Nothing tied to Widget Bar, so the script carries on when build.sh restarts it.
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
+        try? FileManager.default.removeItem(at: UpdateProgress.statusFile)
         do {
             try process.run()
+            UpdateProgress.shared.begin()
         } catch {
             tell("The update couldn't start", error.localizedDescription)
         }
     }
 
-    private static var isRunning: Bool {
+    static var isRunning: Bool {
         guard let text = try? String(contentsOf: pidFile, encoding: .utf8),
               let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) else { return false }
         return kill(pid, 0) == 0
@@ -74,19 +79,27 @@ enum Updater {
         alert.runModal()
     }
 
-    /// $1 the checkout, $2 the log, $3 the pid file. Only fast-forwards, so local commits
-    /// or a diverged branch stop it with the reason in the log rather than a merge.
+    /// $1 the checkout, $2 the log, $3 the pid file, $4 the status file. Only fast-forwards,
+    /// so local commits or a diverged branch stop it with the reason in the log rather than
+    /// a merge. The status file is a state (pulling, building, done, uptodate, failed), a
+    /// line of detail, "done/total" while building, then any lines to list; build.sh writes
+    /// the building steps itself, through UPDATE_STATUS. Each write replaces the file whole.
     private static let script = #"""
         cd "$1" || exit 1
         echo $$ > "$3"
         trap 'rm -f "$3"' EXIT
+        export UPDATE_STATUS="$4"
+        update_status() {
+          print -rl -- "$@" > "$UPDATE_STATUS.tmp" && mv -f "$UPDATE_STATUS.tmp" "$UPDATE_STATUS"
+        }
         notify() {
           osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Widget Bar"' \
             -e 'end run' "$1"
         }
+        update_status pulling "Pulling the latest code from GitHub…" ""
+        before=$(git rev-parse HEAD)
         (
           echo "Update from GitHub, $(date)"
-          before=$(git rev-parse HEAD)
           git pull --ff-only || exit 1
           if [[ $(git rev-parse HEAD) == $before ]]; then
             echo "Already up to date."
@@ -95,16 +108,29 @@ enum Updater {
           git log --oneline $before..HEAD
           desktop_widget/build.sh --update --since=$before
         ) > "$2" 2>&1
-        case $? in
+        result=$?
+        case $result in
           0)
             added=(${(f)"$(sed -n 's/^New app: //p' "$2")"})
-            if (( ${#added} )); then
-              notify "Updated to $(git log -1 --format=%s). New: ${(j:, :)added}."
-            else
-              notify "Updated to $(git log -1 --format=%s)"
-            fi ;;
-          2) notify "Already up to date." ;;
-          *) notify "The update failed. The log has the details."; open -e "$2" ;;
+            rebuilt=(${(f)"$(sed -n 's/^Updated app: //p' "$2")"})
+            commits=(${(f)"$(git log --format=%s $before..HEAD)"})
+            lines=()
+            (( ${#added} )) && lines+=("New: ${(j:, :)added} (in ~/Applications, not opened)")
+            (( ${#rebuilt} )) && lines+=("Rebuilt: ${(j:, :)rebuilt}")
+            lines+=("Changes:")
+            for c in ${commits[1,8]}; do lines+=("• $c"); done
+            (( ${#commits} > 8 )) && lines+=("• and $(( ${#commits} - 8 )) more")
+            update_status done "Updated to $(git log -1 --format=%s)" "" $lines
+            summary="Updated to $(git log -1 --format=%s)"
+            (( ${#added} )) && summary+=". New: ${(j:, :)added}."
+            pgrep -qx WidgetBar || notify "$summary" ;;
+          2)
+            update_status uptodate "There was nothing new on GitHub, so nothing was rebuilt." ""
+            pgrep -qx WidgetBar || notify "Already up to date." ;;
+          *)
+            last=$(grep -v '^[[:space:]]*$' "$2" | tail -n 1)
+            update_status failed "${last:-The update failed.}" "" "${(@f)$(grep -v '^[[:space:]]*$' "$2" | tail -n 8)}"
+            pgrep -qx WidgetBar || { notify "The update failed. The log has the details."; open -e "$2"; } ;;
         esac
         """#
 }
