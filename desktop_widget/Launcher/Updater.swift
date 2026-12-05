@@ -1,7 +1,7 @@
 // Updater — Widget Bar's Update from GitHub: pulls the latest code into the checkout the
 // apps were built from (build.sh writes its path into every Info.plist as SourceFolder),
-// then rebuilds and reinstalls the apps already in ~/Applications with build.sh --update,
-// and installs any app added since the last pull.
+// then runs build.sh --update, which rebuilds the installed apps whose code changed and
+// installs any app in its table that isn't in ~/Applications yet.
 // The work runs as a detached shell script writing to a log, since the update quits and
 // reopens Widget Bar itself partway through. The script also keeps a status file, which
 // UpdateProgress shows in a small panel: what it's doing, then what was updated or why it
@@ -40,8 +40,8 @@ enum Updater {
         alert.messageText = "Update from GitHub?"
         alert.informativeText = """
             Pulls the latest code into \((folder as NSString).abbreviatingWithTildeInPath), then rebuilds \
-            the apps installed in ~/Applications and installs any new ones, which takes a minute or \
-            two. Apps that are running \
+            the apps whose code changed and installs any that aren't in ~/Applications yet, which \
+            can take a minute or two. Rebuilt apps that are running \
             quit and reopen: Command Bar's shell session ends, and Markdown Editor closes without \
             saving, so save your work first.
             """
@@ -113,10 +113,14 @@ enum Updater {
           0)
             added=(${(f)"$(sed -n 's/^New app: //p' "$2")"})
             rebuilt=(${(f)"$(sed -n 's/^Updated app: //p' "$2")"})
+            unchanged=(${(f)"$(sed -n 's/^Unchanged app: //p' "$2")"})
             commits=(${(f)"$(git log --format=%s $before..HEAD)"})
             lines=()
             (( ${#added} )) && lines+=("New: ${(j:, :)added} (in ~/Applications, not opened)")
             (( ${#rebuilt} )) && lines+=("Rebuilt: ${(j:, :)rebuilt}")
+            (( ${#added} + ${#rebuilt} )) || lines+=("No app's code changed, so nothing was rebuilt.")
+            (( ${#unchanged} == 1 && ${#added} + ${#rebuilt} )) && lines+=("1 other app was already up to date.")
+            (( ${#unchanged} > 1 && ${#added} + ${#rebuilt} )) && lines+=("${#unchanged} other apps were already up to date.")
             lines+=("Changes:")
             for c in ${commits[1,8]}; do lines+=("• $c"); done
             (( ${#commits} > 8 )) && lines+=("• and $(( ${#commits} - 8 )) more")
