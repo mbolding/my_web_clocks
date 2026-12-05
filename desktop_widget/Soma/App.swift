@@ -17,7 +17,7 @@ enum SomaPlayerApp {
                 Divider()
             }
         } else {
-            // Starts below the command bar.
+            // Starts low on the right, below the other widgets.
             DesktopClock.run(size: CGSize(width: 330, height: 108),
                              defaultTop: 24 + 170 + 20 + 250 + 20 + 260 + 20, canSitBehindIcons: true) {
                 SomaView()
