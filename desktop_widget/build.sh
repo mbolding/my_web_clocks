@@ -66,6 +66,7 @@ CLOCKS=(
   Codes   RevealCodes   com.mbolding.revealcodes   "Reveal Codes"
   Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
   Planner Planner       com.mbolding.planner       "Planner"
+  Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
 )
 
 build_clock() {
