@@ -67,6 +67,11 @@ final class Store: ObservableObject {
     enum Access { case asking, granted, denied }
 
     let ek = EKEventStore()
+    /// Calendars other people share with you, which Calendar lists under an account's
+    /// Delegates (Google calendars shared from a work account come in this way). EventKit
+    /// keeps them out of the main store; they're read through a store of their own.
+    private var delegates: EKEventStore?
+    private var stores: [EKEventStore] { [ek] + (delegates.map { [$0] } ?? []) }
     @Published private(set) var access: Access = .asking
     @Published private(set) var calendars: [CalInfo] = []
     @Published var hidden: Set<String> {
@@ -85,6 +90,7 @@ final class Store: ObservableObject {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess:
             access = .granted
+            openDelegates()
             loadCalendars()
         case .notDetermined:
             ek.requestFullAccessToEvents { granted, _ in
@@ -101,18 +107,37 @@ final class Store: ObservableObject {
 
     /// Calendar's accounts sync on their own; this asks them to now, as Calendar's Refresh does.
     func refresh() {
-        ek.refreshSourcesIfNecessary()
+        stores.forEach { $0.refreshSourcesIfNecessary() }
         changed()
     }
 
     private func changed() {
+        openDelegates()
         cache.removeAll()
         loadCalendars()
         revision += 1
     }
 
+    /// Opens (or reopens, when the delegates change) the store for shared calendars.
+    private func openDelegates() {
+        let sources = ek.delegateSources
+        let ids = Set(sources.map(\.sourceIdentifier))
+        if ids == delegateIDs { return }
+        delegateIDs = ids
+        if let o = delegateObserver { NotificationCenter.default.removeObserver(o) }
+        delegateObserver = nil
+        delegates = sources.isEmpty ? nil : EKEventStore(sources: sources)
+        if let d = delegates {
+            delegateObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: d, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.changed() }
+            }
+        }
+    }
+    private var delegateIDs: Set<String> = []
+    private var delegateObserver: NSObjectProtocol?
+
     private func loadCalendars() {
-        calendars = ek.calendars(for: .event)
+        calendars = stores.flatMap { $0.calendars(for: .event) }
             .map { CalInfo(id: $0.calendarIdentifier, title: $0.title, source: $0.source?.title ?? "Other", cgColor: $0.cgColor) }
             .sorted { ($0.source, $0.title) < ($1.source, $1.title) }
     }
@@ -129,8 +154,8 @@ final class Store: ObservableObject {
         if let cached = cache[key] {
             raw = cached
         } else {
-            let pred = ek.predicateForEvents(withStart: from, end: to, calendars: nil)
-            raw = ek.events(matching: pred).map(Ev.init)
+            raw = stores.flatMap { $0.events(matching: $0.predicateForEvents(withStart: from, end: to, calendars: nil)) }
+                .map(Ev.init)
                 .sorted { ($0.allDay ? 0 : 1, $0.start, $0.title) < ($1.allDay ? 0 : 1, $1.start, $1.title) }
             if cache.count > 16 { cache.removeAll() }
             cache[key] = raw
