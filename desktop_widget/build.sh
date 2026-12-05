@@ -162,17 +162,36 @@ if [[ -n $since ]]; then
 fi
 is_new() { [[ -n $old_table && $old_table != *" $1 "* ]] }
 
+# Whether this run builds an app ($1 folder, $2 executable, $3 bundle id); sets new for
+# one --update installs for the first time.
+selected() {
+  new=
+  (( ${#wanted} )) && (( ! ${wanted[(Ie)${(L)1}]} )) && return 1
+  if [[ -n $update && ! -d ~/Applications/$2.app ]]; then
+    is_new $3 || return 1
+    new=1
+  fi
+  return 0
+}
+
+# Widget Bar's Update from GitHub shows each step from the file named in UPDATE_STATUS:
+# "building", what's happening, and how many of the apps are done.
+total=0
+for dir exe id name in $CLOCKS; do
+  if selected $dir $exe $id; then (( ++total )); fi
+done
+step() {
+  [[ -n $UPDATE_STATUS ]] || return 0
+  { print -rl -- building "$1" "$built/$total" > "$UPDATE_STATUS.tmp" &&
+    mv -f "$UPDATE_STATUS.tmp" "$UPDATE_STATUS" } 2>/dev/null || true
+}
+
 built=0 known=()
 for dir exe id name in $CLOCKS; do
   known+=(${(L)dir})
-  (( ${#wanted} )) && (( ! ${wanted[(Ie)${(L)dir}]} )) && continue
-  new=
-  if [[ -n $update && ! -d ~/Applications/$exe.app ]]; then
-    is_new $id || continue
-    new=1
-  fi
+  selected $dir $exe $id || continue
+  step "Building $name…"
   build_clock $dir $exe $id $name
-  (( ++built ))
 
   # Quit any running copy and wait for it to go, or open can race the exit and fail.
   running=
@@ -182,6 +201,7 @@ for dir exe id name in $CLOCKS; do
     while pgrep -qx $exe; do sleep 0.1; done
   fi
 
+  [[ -n $running ]] && step "Reopening $name…" || step "Installing $name…"
   case $action in
     --run)
       open build/$exe.app ;;
@@ -197,8 +217,9 @@ for dir exe id name in $CLOCKS; do
       # all doesn't launch them all.
       [[ -n $running || ( -z $update && ${#wanted} -gt 0 ) ]] && open ~/Applications/$exe.app
       echo "Installed to ~/Applications/$exe.app"
-      [[ -n $new ]] && echo "New app: $name" ;;
+      if [[ -n $new ]]; then echo "New app: $name"; else echo "Updated app: $name"; fi ;;
   esac
+  (( ++built ))
 done
 
 if (( ! built )) && [[ -n $update ]]; then

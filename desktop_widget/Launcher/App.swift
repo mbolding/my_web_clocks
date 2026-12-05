@@ -12,7 +12,7 @@ enum WidgetBarApp {
         let folded = UserDefaults.standard.bool(forKey: "collapsed")
         DesktopClock.run(size: folded ? LauncherBar.collapsedSize : LauncherBar.size(for: WidgetLauncher.shared.widgets.count),
                          defaultTop: .greatestFiniteMagnitude, floatsByDefault: true,
-                         onLaunch: { StatusMenu.shared.install() },
+                         onLaunch: { StatusMenu.shared.install(); UpdateProgress.shared.resume() },
                          onReopenWhileHidden: { StatusMenu.shared.popUp() }) {
             LauncherBar()
         } options: {
