@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On Growth and Form · interactive figures</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.55; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 32px) 56px; }
+    a { color: var(--red); }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 {
+        font-weight: normal;
+        font-variant: small-caps;
+        letter-spacing: 0.06em;
+        text-align: center;
+        font-size: clamp(1.8rem, 5vw, 3rem);
+        margin: 18px 0 0;
+    }
+    .byline { text-align: center; font-style: italic; color: var(--muted); margin: 4px 0 28px; }
+    .rule { border: 0; border-top: 1px solid var(--rule); width: 40%; margin: 0 auto 28px; }
+    p.intro { margin: 0 0 14px; }
+    ol.chapters { list-style: none; padding: 0; margin: 28px 0 0; }
+    ol.chapters li {
+        display: grid;
+        grid-template-columns: 4.4em 1fr;
+        gap: 0 12px;
+        padding: 10px 0;
+        border-bottom: 1px dotted var(--rule);
+    }
+    .num { font-variant: small-caps; color: var(--muted); text-align: right; }
+    .title { font-variant: small-caps; letter-spacing: 0.03em; }
+    .demo { display: block; margin-top: 2px; font-size: 0.95rem; }
+    .demo.planned { color: var(--muted); font-style: italic; }
+    .demo a { font-weight: 600; text-decoration: none; }
+    .demo a:hover { text-decoration: underline; }
+    .tag { font-size: 0.75rem; font-variant: small-caps; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--rule); padding: 0 5px; margin-left: 6px; font-style: normal; }
+    footer { margin-top: 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <a class="back" href="../">&larr; Web Clocks</a>
+    <h1>On Growth and Form</h1>
+    <p class="byline">D&rsquo;Arcy Wentworth Thompson, Cambridge, 1917 &middot; interactive figures</p>
+    <hr class="rule">
+
+    <p class="intro">Thompson&rsquo;s argument is that the shapes of living things are, in large part, what the forces of physics make of growing matter: surface tension rounds a cell, gravity limits a beast&rsquo;s size, a steady rate of growth winds a shell into a logarithmic spiral. Much of the book is quantitative, and most of it is easier to understand by changing the numbers and watching what happens.</p>
+    <p class="intro">These pages are built chapter by chapter during a slow reading of the first edition. Each one carries Thompson&rsquo;s own figures beside the working version, with page references to the 1917 text, and says where he was right, where he was wrong, and where modern work picked the idea up.</p>
+
+    <ol class="chapters">
+        <li><span class="num">I</span><span><span class="title">Introductory</span></span></li>
+        <li><span class="num">II</span><span><span class="title">On Magnitude</span>
+            <span class="demo planned">Square&ndash;cube law and the forces that win at each scale <span class="tag">planned</span></span></span></li>
+        <li><span class="num">III</span><span><span class="title">The Rate of Growth</span>
+            <span class="demo planned">Growth curves and relative growth <span class="tag">planned</span></span></span></li>
+        <li><span class="num">IV</span><span><span class="title">On the Internal Form and Structure of the Cell</span></span></li>
+        <li><span class="num">V</span><span><span class="title">The Forms of Cells</span>
+            <span class="demo planned">Plateau&rsquo;s surfaces of constant mean curvature <span class="tag">planned</span></span></span></li>
+        <li><span class="num">VI</span><span><span class="title">A Note on Adsorption</span></span></li>
+        <li><span class="num">VII&ndash;VIII</span><span><span class="title">The Forms of Tissues, or Cell-Aggregates</span>
+            <span class="demo planned">Foams, Plateau&rsquo;s rules and minimal partitions <span class="tag">planned</span></span></span></li>
+        <li><span class="num">IX</span><span><span class="title">On Concretions, Spicules, and Spicular Skeletons</span>
+            <span class="demo planned">Liesegang rings <span class="tag">planned</span></span></span></li>
+        <li><span class="num">X</span><span><span class="title">A Parenthetic Note on Geodetics</span></span></li>
+        <li><span class="num">XI&ndash;XII</span><span><span class="title">The Logarithmic Spiral &middot; The Shells of the Foraminifera</span>
+            <span class="demo planned">The equiangular spiral and coiled shells <span class="tag">planned</span></span></span></li>
+        <li><span class="num">XIII</span><span><span class="title">The Shapes of Horns, and of Teeth or Tusks</span></span></li>
+        <li><span class="num">XIV</span><span><span class="title">On Leaf-Arrangement, or Phyllotaxis</span>
+            <span class="demo planned">Divergence angles and the sunflower head <span class="tag">planned</span></span></span></li>
+        <li><span class="num">XV</span><span><span class="title">On the Shapes of Eggs, and of certain other Hollow Structures</span></span></li>
+        <li><span class="num">XVI</span><span><span class="title">On Form and Mechanical Efficiency</span>
+            <span class="demo planned">Bone as a girder <span class="tag">planned</span></span></span></li>
+        <li><span class="num">XVII</span><span><span class="title">On the Theory of Transformations</span>
+            <span class="demo"><a href="transformations.html">Cartesian transformations</a>: carry a fish, circle, crab or your own drawing through Thompson&rsquo;s deformed nets, watch the area and angle change cell by cell, and fit the same deformation from landmarks with a thin-plate spline.</span></span></li>
+    </ol>
+
+    <footer>
+        Thompson&rsquo;s figures come from the 1917 Cambridge edition by way of Project Gutenberg eBook #55264 and are in the public domain.
+    </footer>
+</div>
+</body>
+</html>

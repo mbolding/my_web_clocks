@@ -29,6 +29,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── carbon13/                  # 13C Carrier Calculator: single-file Prisma 13C MRS carrier frequency calculator, listed under "Other Apps"
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
+├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -118,6 +119,21 @@ fetches nothing beyond its own images and Google Fonts. It is listed under "Othe
 Apps" and not counted as a clock. Keep the site and volunteer names anonymized:
 don't add real site names, cities or a geographic route map. Don't apply the
 clock-file conventions to it.
+
+`growth_and_form/` holds interactive figures for D'Arcy Thompson's *On Growth
+and Form* (1917 edition), built chapter by chapter during a reading of the book.
+`index.html` is a contents page that lists every chapter, links the demos that
+exist and marks the rest as planned; each demo is its own self-contained page
+beside it (so far `transformations.html`, for Chapter XVII). Thompson's own
+figures, which are public domain, sit in `growth_and_form/img/` named by figure
+number, and each demo shows the relevant ones next to the working version with
+page references to the 1917 text. The pages share a look (cream paper, a serif
+face, sepia rules, red accent) written into each file's `<style>`, with no shared
+stylesheet. They fetch nothing beyond their own images. When adding a demo, add
+the page, link it from the chapter's entry in `index.html` in place of the
+"planned" line, and keep page references to the 1917 pagination. It is listed
+under "Other Apps" and not counted as a clock. Don't apply the clock-file
+conventions to it.
 
 `dicom/` is DICOM Explorer, a three-plane viewer and tag browser for DICOM files
 the user opens or drops in, listed under "Other Apps" and not counted as a

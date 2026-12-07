@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Theory of Transformations · On Growth and Form</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --blue: #2f5d8a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        line-height: 1.5;
+    }
+    a { color: var(--red); }
+    header {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 32px) 8px;
+    }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 {
+        font-weight: normal;
+        font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+        letter-spacing: 0.04em;
+        margin: 6px 0 2px;
+        font-variant: small-caps;
+    }
+    .sub { color: var(--muted); font-style: italic; margin: 0; }
+    main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 clamp(12px, 3vw, 32px) 48px;
+    }
+    .stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+    }
+    @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } }
+    figure.panel { margin: 0; }
+    figure.panel canvas {
+        display: block;
+        width: 100%;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        touch-action: none;
+    }
+    figure.panel figcaption {
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 4px;
+        font-style: italic;
+    }
+    .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 10px 24px;
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: var(--paper-2);
+        border: 1px solid var(--rule);
+    }
+    .controls label, .controls .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92rem;
+    }
+    .controls > *, .controls label > * { min-width: 0; }
+    .controls .full { grid-column: 1 / -1; flex-wrap: wrap; gap: 8px 18px; }
+    .controls label > span.lab { flex: 0 0 8.5em; }
+    .controls select { flex: 1; max-width: 100%; }
+    .controls input[type=range] { flex: 1; min-width: 80px; accent-color: var(--red); }
+    .controls output { min-width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; }
+    select, button {
+        font-family: var(--serif);
+        font-size: 0.92rem;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        padding: 3px 8px;
+        border-radius: 2px;
+    }
+    button { cursor: pointer; }
+    button:hover, select:hover { background: #fff8e8; }
+    button.on { background: var(--ink); color: var(--paper); }
+    .formula {
+        font-style: italic;
+        grid-column: 1 / -1;
+        color: var(--muted);
+        border-top: 1px dotted var(--rule);
+        padding-top: 8px;
+    }
+    #params { display: contents; }
+    .readout {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        align-items: center;
+    }
+    .readout b { color: var(--ink); font-weight: normal; font-variant-numeric: tabular-nums; }
+    .legend { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 90px; height: 10px; border: 1px solid var(--rule);
+        background: linear-gradient(to right, rgba(47,93,138,0.55), rgba(47,93,138,0), rgba(200,120,40,0), rgba(200,120,40,0.55)); }
+    .fold { display: inline-block; width: 12px; height: 10px; background: rgba(163,58,42,0.6); border: 1px solid var(--rule); }
+    .notes {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 24px;
+        margin-top: 24px;
+        align-items: start;
+    }
+    @media (max-width: 820px) { .notes { grid-template-columns: 1fr; } }
+    .notes h2 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 6px; font-size: 1.3rem; }
+    .notes p { margin: 0 0 10px; }
+    .notes figure { margin: 0; }
+    .notes figure img { width: 100%; background: #fff; border: 1px solid var(--rule); mix-blend-mode: multiply; }
+    .notes figcaption { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+    .hint { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+    .controls .tps-only { display: none; }
+    body.tps .controls .tps-only { display: flex; }
+    .scale-note { position: absolute; left: 10px; top: 6px; font-size: 0.8rem; color: var(--muted); font-style: italic; }
+    figure.panel { position: relative; }
+    footer { max-width: 1200px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 32px) 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+    <a class="back" href="./">&larr; On Growth and Form, interactive figures</a>
+    <h1>On the Theory of Transformations</h1>
+    <p class="sub">Chapter XVII of D&rsquo;Arcy Thompson&rsquo;s <span style="font-style:normal">On Growth and Form</span> (1917), as an instrument you can push on.</p>
+</header>
+
+<main>
+    <div class="stage">
+        <figure class="panel">
+            <canvas id="src" aria-label="The original figure inscribed in Cartesian co-ordinates"></canvas>
+            <figcaption id="srccap">The original, in Cartesian co-ordinates</figcaption>
+        </figure>
+        <figure class="panel">
+            <canvas id="dst" aria-label="The same figure carried into the deformed co-ordinates"></canvas>
+            <span class="scale-note" id="scalenote"></span>
+            <figcaption id="dstcap">The same figure, carried point for point into the new co-ordinates</figcaption>
+        </figure>
+    </div>
+
+    <div class="readout" id="readout">
+        <span>Area change per cell: <b id="jmin">–</b> to <b id="jmax">–</b></span>
+        <span>Folded cells: <b id="nfold">0</b></span>
+        <span>Largest change of a right angle: <b id="angdev">–</b></span>
+        <span>Most uneven stretch: <b id="aniso">–</b></span>
+        <span class="legend">shrinks <span class="swatch"></span> grows</span>
+        <span class="legend"><span class="fold"></span> folded (det J &lt; 0)</span>
+    </div>
+
+    <div class="controls">
+        <label><span class="lab">Transformation</span>
+            <select id="mode"></select>
+        </label>
+        <label><span class="lab">Figure</span>
+            <select id="shape">
+                <option value="fish">A fish</option>
+                <option value="circle">A circle</option>
+                <option value="crab">A crab&rsquo;s carapace</option>
+                <option value="drawn">Your own drawing</option>
+            </select>
+            <button id="draw" title="Draw a closed outline on the left-hand panel">Draw</button>
+        </label>
+        <div id="params"></div>
+        <label class="full"><span class="lab">From original to new, t</span>
+            <input type="range" id="t" min="0" max="1" step="0.001" value="1">
+            <output id="tout">1.00</output>
+            <button id="play" title="Run the deformation back and forth">Play</button>
+        </label>
+        <div class="row full">
+            <label><input type="checkbox" id="showJ" checked> shade area change</label>
+            <label><input type="checkbox" id="showL"> landmarks</label>
+            <label><input type="checkbox" id="showFig" checked> figure</label>
+        </div>
+        <div class="row tps-only full">
+            <span class="lab">Start landmarks from</span>
+            <select id="seed"></select>
+            <button id="reseed">Apply</button>
+        </div>
+        <div class="row tps-only hint" style="grid-column: 1 / -1">
+            Drag the numbered landmarks on the right-hand panel. Click the left-hand panel to add a landmark there, and alt-click (option-click) one to remove it.
+        </div>
+        <div class="formula" id="formula"></div>
+    </div>
+
+    <section class="notes">
+        <div id="notetext"></div>
+        <figure id="notefig">
+            <img id="figimg" alt="">
+            <figcaption id="figcap"></figcaption>
+        </figure>
+    </section>
+</main>
+
+<footer>
+    Thompson&rsquo;s figures are from the 1917 Cambridge edition, by way of Project Gutenberg eBook #55264, and are in the public domain. The fish, circle and crab drawn here are schematic outlines, not tracings of his specimens.
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+// ---------------------------------------------------------------- domain
+const XMIN = -1.2, XMAX = 1.2, YMIN = -0.6, YMAX = 0.6;
+const NX = 12, NY = 6;            // drawn grid: 0.2 apart
+const JX = 60, JY = 30;           // finer net for area and angle measures
+const DX = (XMAX - XMIN) / NX, DY = (YMAX - YMIN) / NY;
+
+// ---------------------------------------------------------------- the maps
+// Each parameter has an identity value; the morph slider t moves every
+// parameter from identity (t = 0) to its set value (t = 1).
+const MODES = {
+    strain: {
+        name: 'Simple strain (ox to sheep)',
+        formula: 'x′ = a·x,  y′ = b·y',
+        params: [
+            { id: 'a', label: 'a, across', min: 0.25, max: 1.8, step: 0.01, val: 0.67, ident: 1 },
+            { id: 'b', label: 'b, along', min: 0.25, max: 1.8, step: 0.01, val: 1.0, ident: 1 },
+        ],
+        map: (x, y, p) => [p.a * x, p.b * y],
+        fig: ['img/fig354_355_cannon_bone.png', 'Figs. 354 and 355, p. 729. Left, the cannon-bones of ox (A), sheep (B) and giraffe (C) on the same net, narrowed in the ratio 2/3 and 1/3. Right, the net under logarithmic extension.'],
+        text: `<h2>Uniform strain</h2>
+<p>The simplest case. Every small square becomes the same oblong, so straight lines stay straight, parallels stay parallel, and the whole figure is stretched or squeezed alike in every part.</p>
+<p>Thompson&rsquo;s example is the cannon-bone. Draw the ox&rsquo;s on the net, put <i>x′ = 2x/3</i>, and you have the sheep&rsquo;s; put <i>x″ = x/3</i> and you have the giraffe&rsquo;s (p. 729). The defaults here are the sheep. Try <i>a</i> = 0.33 for the giraffe.</p>
+<p>In registration terms this is the affine part of a warp with the shear left out. The area change is the same in every cell, <i>a·b</i>, which is why the shading is flat.</p>`,
+    },
+    logext: {
+        name: 'Logarithmic extension',
+        formula: 'x′ = (e^{kₓx} − 1)/kₓ,  y′ = (e^{k_y y} − 1)/k_y',
+        params: [
+            { id: 'kx', label: 'kₓ', min: -2, max: 2, step: 0.01, val: 0, ident: 0 },
+            { id: 'ky', label: 'k_y', min: -2, max: 2, step: 0.01, val: 1.2, ident: 0 },
+        ],
+        map: (x, y, p) => [expm(x, p.kx), expm(y, p.ky)],
+        fig: ['img/fig354_355_cannon_bone.png', 'Fig. 355, p. 729 (right): ordinates increasing logarithmically.'],
+        text: `<h2>Extension that grows with distance</h2>
+<p>Thompson&rsquo;s second type: the stretch is not the same everywhere but grows (or dwindles) steadily along an axis, &ldquo;as when we stretch a tapering elastic band&rdquo; (p. 729). For <i>y</i> he writes <i>ε<sup>y</sup></i>.</p>
+<p>I&rsquo;ve written it as <i>(e<sup>ky</sup> − 1)/k</i> so that the origin stays put and <i>k</i> = 0 is the identity. Lines stay straight and stay at right angles, but the spacing changes geometrically, so the cell areas now vary smoothly across the net.</p>`,
+    },
+    oblique: {
+        name: 'Oblique co-ordinates (Argyropelecus)',
+        formula: 'x′ = x + y·cos θ,  y′ = y·sin θ',
+        params: [
+            { id: 'th', label: 'θ, angle of axes', min: 30, max: 150, step: 0.5, val: 70, ident: 90, unit: '°' },
+        ],
+        map: (x, y, p) => {
+            const r = p.th * Math.PI / 180;
+            return [x + y * Math.cos(r), y * Math.sin(r)];
+        },
+        fig: ['img/fig373_374_argyropelecus.png', 'Figs. 373 and 374, p. 748. Argyropelecus olfersi, and the same outline on axes inclined at 70°, which is Sternoptyx diaphana.'],
+        text: `<h2>A simple shear</h2>
+<p>Thompson&rsquo;s cleanest fish. He drew the little hatchet-fish <i>Argyropelecus olfersi</i> on a square net, tilted the axes to 70°, and found the result to be &ldquo;a very good figure of an allied fish&rdquo;, <i>Sternoptyx diaphana</i>, placed in another genus (pp. 748&ndash;749).</p>
+<p>He compares it to the commonest deformation of fossils, squeezed obliquely in the rock, and notes that some fossil &ldquo;species&rdquo; have been founded on nothing else.</p>
+<p>Area is not quite conserved here: each cell is scaled by sin θ. A pure shear that keeps area would leave <i>y′ = y</i>.</p>`,
+    },
+    radial: {
+        name: 'Radiating ordinates (Polyprion)',
+        formula: 'x′ = s·x,  y′ = y·(1 + k·x)',
+        params: [
+            { id: 'k', label: 'k, convergence', min: -0.8, max: 0.8, step: 0.01, val: -0.45, ident: 0 },
+            { id: 's', label: 's, length', min: 0.5, max: 1.5, step: 0.01, val: 0.85, ident: 1 },
+        ],
+        map: (x, y, p) => [p.s * x, y * (1 + p.k * x)],
+        fig: ['img/fig377_378_polyprion.png', 'Figs. 377 and 378, p. 750. Polyprion, and Pseudopriacanthus altus on radiating co-ordinates.'],
+        text: `<h2>Triangular, or radiating, co-ordinates</h2>
+<p>From <i>Polyprion</i> Thompson derives <i>Pseudopriacanthus</i> and <i>Scorpaena</i> by &ldquo;substituting a system of triangular, or radial, co-ordinates for the rectangular ones&rdquo; (pp. 749&ndash;750). The horizontals converge toward a point behind the tail, so the head end swells and the tail end narrows.</p>
+<p>The verticals stay vertical, but the horizontals now meet them at changing angles, so the readout shows right angles being bent. Thompson&rsquo;s own nets here are drawn by eye; this is one simple formula that reproduces the look.</p>`,
+    },
+    coaxial: {
+        name: 'Coaxial circles (Scarus to Pomacanthus)',
+        formula: 'z′ = tanh(k·z)/k,  with z = x + iy',
+        params: [
+            { id: 'k', label: 'k', min: 0, max: 1.4, step: 0.01, val: 1.0, ident: 0 },
+        ],
+        map: (x, y, p) => tanhMap(x, y, p.k),
+        fig: ['img/fig375_376_scarus.png', 'Figs. 375 and 376, p. 749. Scarus, and Pomacanthus on a net of coaxial circles.'],
+        text: `<h2>A conformal map</h2>
+<p>Thompson takes a parrot-fish, <i>Scarus</i>, deforms the rectilinear net into &ldquo;a system of (approximately) coaxial circles&rdquo;, and finds the angel-fish <i>Pomacanthus</i> (p. 749). He adds that the angel-fish&rsquo;s colour bands run very nearly along the new curved ordinates.</p>
+<p>His net is a bipolar one: the horizontals become arcs through two poles at head and tail, the verticals become the circles that cut them at right angles. The hyperbolic tangent of a complex number does exactly this, so that is what drives this mode.</p>
+<p>Because it is an analytic function it is <i>conformal</i>: every small square stays a square, only larger or smaller. Watch both readouts stay near their ideal values while the areas change by a factor of three or more. Thompson calls such nets &ldquo;isothermal co-ordinates&rdquo; (p. 735), after the heat-flow problems where they first appeared, and treats them as the case &ldquo;within the reach of comparatively simple mathematical analysis&rdquo; (p. 736). Conformal maps turn up again today in flattening the cortex.</p>`,
+    },
+    polar: {
+        name: 'Concentric circles (Diodon to the sunfish)',
+        formula: 'r = R + s(1 + g·s/2),  φ = y(1 + f·s)/R,  s = distance from the snout',
+        params: [
+            { id: 'c', label: 'curvature, 1/R', min: 0, max: 1.6, step: 0.01, val: 0.85, ident: 0 },
+            { id: 'f', label: 'f, fanning', min: -0.5, max: 1.2, step: 0.01, val: 0.55, ident: 0 },
+            { id: 'g', label: 'g, spacing grows', min: -0.3, max: 0.6, step: 0.01, val: 0.2, ident: 0 },
+        ],
+        map: (x, y, p) => polarMap(x, y, p),
+        fig: ['img/fig381_382_diodon.png', 'Figs. 381 and 382, p. 751. Diodon, the porcupine-fish, and Orthagoriscus mola, the sunfish.'],
+        text: `<h2>Not every good transformation is a tidy one</h2>
+<p>The porcupine-fish becomes the ocean sunfish when the verticals are bent into concentric circles and the horizontals into curves fanning out behind (pp. 750&ndash;751). Thompson is candid that the net is &ldquo;no longer isogonal&rdquo;, which he also puts as &ldquo;no longer orthogonal&rdquo; (p. 736): the two families of lines stop crossing at right angles. That takes it outside the maps he could treat analytically, but he still calls it &ldquo;a particularly instructive case&rdquo;.</p>
+<p>The <i>fanning</i> term is what does it. With <i>f</i> = 0 the horizontals are rays from the centre and every crossing is a right angle; push <i>f</i> up and the right-angle readout climbs.</p>`,
+    },
+    poly: {
+        name: 'Free polynomial (find the fold)',
+        formula: 'x′ = x + a·x² + b·y²,  y′ = y + c·x·y + d·x²',
+        params: [
+            { id: 'a', label: 'a', min: -1.5, max: 1.5, step: 0.01, val: 0.3, ident: 0 },
+            { id: 'b', label: 'b', min: -1.5, max: 1.5, step: 0.01, val: 0, ident: 0 },
+            { id: 'c', label: 'c', min: -2, max: 2, step: 0.01, val: 0.7, ident: 0 },
+            { id: 'd', label: 'd', min: -1.5, max: 1.5, step: 0.01, val: 0, ident: 0 },
+        ],
+        map: (x, y, p) => [x + p.a * x * x + p.b * y * y, y + p.c * x * y + p.d * x * x],
+        fig: null,
+        text: `<h2>Where the method breaks</h2>
+<p>Thompson&rsquo;s nets are always smooth and one-to-one: neighbouring points stay neighbours and nothing passes through anything else. He never says so in modern terms, but every net he draws is a <i>diffeomorphism</i>.</p>
+<p>A quadratic map need not be. Push <i>c</i> past about 1.7, or <i>a</i> past about 0.4, and part of the net turns inside out: the Jacobian determinant goes negative and those cells are shaded red. This is exactly the failure that diffeomorphic registration (LDDMM, SyN in ANTs, DARTEL) is built to rule out, by reaching the final warp as the end of a smooth flow rather than writing it down directly.</p>
+<p>The <i>t</i> slider here interpolates the polynomial&rsquo;s coefficients. Note that a fold can appear partway through, which a flow never allows.</p>`,
+    },
+    tps: {
+        name: 'Landmarks and thin-plate spline',
+        formula: 'f(p) = a₀ + A·p + Σᵢ wᵢ·U(|p − pᵢ|),  U(r) = r² log r²',
+        params: [],
+        map: null,
+        fig: ['img/fig406_407_skulls.png', 'Figs. 406 and 407, p. 771. The human net carried onto the skulls of chimpanzee and baboon.'],
+        text: `<h2>From Thompson&rsquo;s eye to Bookstein&rsquo;s spline</h2>
+<p>Thompson drew his nets by hand, guided by corresponding points on the two forms: for the skulls he marks points in the chimpanzee&rsquo;s skull &ldquo;corresponding with those which our co-ordinate network intersected in the human skull&rdquo; and joins them with smooth curves (p. 771).</p>
+<p>Seventy years later Fred Bookstein made this computable. Place homologous landmarks on two forms, and the thin-plate spline gives the smoothest interpolating map, the one that minimises bending energy, the energy of a thin metal plate pinned at the landmarks. It is the basis of geometric morphometrics, and the same kernel turns up in landmark-based image registration.</p>
+<p>Try seeding the landmarks from one of Thompson&rsquo;s analytic maps. The spline agrees with it exactly at the landmarks and only approximately between them; with few landmarks the two grids part company away from the figure.</p>`,
+    },
+};
+
+function expm(v, k) { return Math.abs(k) < 1e-6 ? v : (Math.exp(k * v) - 1) / k; }
+
+function tanhMap(x, y, k) {
+    if (k < 1e-4) return [x, y];
+    // tanh(a + ib) = (sinh 2a + i sin 2b) / (cosh 2a + cos 2b)
+    const a = k * x, b = k * y;
+    const den = Math.cosh(2 * a) + Math.cos(2 * b);
+    return [Math.sinh(2 * a) / den / k, Math.sin(2 * b) / den / k];
+}
+
+function polarMap(x, y, p) {
+    const x0 = -1.05;                      // the snout
+    const s = x - x0;
+    const rs = s * (1 + p.g * s / 2);
+    const ys = y * (1 + p.f * s);
+    if (p.c < 1e-4) return [x0 + rs, ys];
+    const R = 1 / p.c;
+    const rho = R + rs, phi = ys / R;
+    return [x0 - R + rho * Math.cos(phi), rho * Math.sin(phi)];
+}
+
+// ---------------------------------------------------------------- thin-plate spline
+function tpsFit(src, dst) {
+    const n = src.length;
+    if (n < 3) return null;
+    const m = n + 3;
+    const L = [];
+    for (let i = 0; i < m; i++) L.push(new Float64Array(m + 2));
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+            const dx = src[i][0] - src[j][0], dy = src[i][1] - src[j][1];
+            L[i][j] = U(dx * dx + dy * dy);
+        }
+        L[i][i] += 1e-7;
+        L[i][n] = L[n][i] = 1;
+        L[i][n + 1] = L[n + 1][i] = src[i][0];
+        L[i][n + 2] = L[n + 2][i] = src[i][1];
+        L[i][m] = dst[i][0];
+        L[i][m + 1] = dst[i][1];
+    }
+    // Gaussian elimination with partial pivoting, two right-hand sides
+    for (let c = 0; c < m; c++) {
+        let piv = c;
+        for (let r = c + 1; r < m; r++) if (Math.abs(L[r][c]) > Math.abs(L[piv][c])) piv = r;
+        if (Math.abs(L[piv][c]) < 1e-12) return null;
+        [L[c], L[piv]] = [L[piv], L[c]];
+        for (let r = 0; r < m; r++) {
+            if (r === c) continue;
+            const f = L[r][c] / L[c][c];
+            if (f === 0) continue;
+            for (let k = c; k < m + 2; k++) L[r][k] -= f * L[c][k];
+        }
+    }
+    const wx = new Float64Array(m), wy = new Float64Array(m);
+    for (let i = 0; i < m; i++) { wx[i] = L[i][m] / L[i][i]; wy[i] = L[i][m + 1] / L[i][i]; }
+    return { src: src.map(p => p.slice()), wx, wy, n };
+}
+function U(r2) { return r2 > 1e-14 ? r2 * Math.log(r2) : 0; }
+function tpsEval(T, x, y) {
+    const { src, wx, wy, n } = T;
+    let fx = wx[n] + wx[n + 1] * x + wx[n + 2] * y;
+    let fy = wy[n] + wy[n + 1] * x + wy[n + 2] * y;
+    for (let i = 0; i < n; i++) {
+        const dx = x - src[i][0], dy = y - src[i][1];
+        const u = U(dx * dx + dy * dy);
+        fx += wx[i] * u; fy += wy[i] * u;
+    }
+    return [fx, fy];
+}
+
+// ---------------------------------------------------------------- figures
+function densify(pts, closed, step = 0.012) {
+    const out = [];
+    const n = pts.length, last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++) {
+        const a = pts[i], b = pts[(i + 1) % n];
+        const k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+        for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+    }
+    if (!closed) out.push(pts[n - 1].slice());
+    return out;
+}
+function catmull(pts, closed, per = 8) {
+    const n = pts.length, out = [];
+    const get = i => closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+    const segs = closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) {
+        const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+        for (let j = 0; j < per; j++) {
+            const t = j / per, t2 = t * t, t3 = t2 * t;
+            out.push([0, 1].map(d => 0.5 * ((2 * p1[d]) + (-p0[d] + p2[d]) * t +
+                (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3)));
+        }
+    }
+    if (!closed) out.push(pts[n - 1].slice());
+    return out;
+}
+function arc(cx, cy, r, a0 = 0, a1 = 2 * Math.PI, k = 48) {
+    const out = [];
+    for (let i = 0; i <= k; i++) { const a = a0 + (a1 - a0) * i / k; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+    return out;
+}
+
+function fishFigure() {
+    const X0 = -1.0, X1 = 0.6;
+    const up = s => 0.012 + 0.075 * s + 0.80 * Math.pow(s, 0.55) * Math.pow(1 - s, 0.95);
+    const lo = s => -(0.012 + 0.065 * s + 0.70 * Math.pow(s, 0.6) * (1 - s));
+    const X = s => X0 + (X1 - X0) * s;
+    const body = [];
+    for (let i = 0; i <= 60; i++) { const s = i / 60; body.push([X(s), up(s)]); }
+    body.push([0.72, 0.14], [0.97, 0.36], [0.88, 0.14], [0.83, 0.0], [0.88, -0.14], [0.97, -0.34], [0.72, -0.13]);
+    for (let i = 60; i >= 0; i--) { const s = i / 60; body.push([X(s), lo(s)]); }
+
+    const lines = [{ pts: body, closed: true, w: 1.7 }];
+    // dorsal fin, spiny, with rays
+    const fin = (s0, s1, prof, h, sign, rays) => {
+        const outline = [];
+        for (let i = 0; i <= 20; i++) {
+            const s = s0 + (s1 - s0) * i / 20;
+            outline.push([X(s), prof(s) + sign * h(i / 20)]);
+        }
+        lines.push({ pts: [[X(s0), prof(s0)], ...outline, [X(s1), prof(s1)]], closed: false, w: 1.2 });
+        for (let r = 1; r < rays; r++) {
+            const u = r / rays, s = s0 + (s1 - s0) * u;
+            lines.push({ pts: [[X(s), prof(s)], [X(s + 0.012), prof(s) + sign * h(u) * 0.97]], closed: false, w: 0.6 });
+        }
+    };
+    fin(0.30, 0.64, up, u => 0.04 + 0.13 * Math.pow(1 - u, 0.7) * (0.6 + 0.4 * Math.abs(Math.sin(u * 22))), 1, 12);
+    fin(0.62, 0.86, lo, u => 0.03 + 0.10 * Math.sin(Math.PI * Math.min(1, u * 1.3)), -1, 8);
+    // pelvic fin
+    lines.push({ pts: [[X(0.30), lo(0.30)], [X(0.30) + 0.05, lo(0.30) - 0.12], [X(0.30) + 0.11, lo(0.30) - 0.10], [X(0.36), lo(0.36)]], closed: false, w: 1.1 });
+    // pectoral fin
+    lines.push({ pts: catmull([[-0.50, 0.0], [-0.34, 0.06], [-0.27, 0.0], [-0.31, -0.08], [-0.49, -0.05]], true, 6), closed: true, w: 1.1 });
+    for (let r = 0; r < 4; r++) lines.push({ pts: [[-0.49, -0.025], [-0.32, 0.04 - r * 0.035]], closed: false, w: 0.5 });
+    // eye, pupil, gill cover, mouth, lateral line
+    lines.push({ pts: arc(-0.80, 0.09, 0.048), closed: true, w: 1.2 });
+    lines.push({ pts: arc(-0.80, 0.09, 0.02), closed: true, w: 1, fill: true });
+    lines.push({ pts: catmull([[-0.60, 0.22], [-0.555, 0.08], [-0.57, -0.08], [-0.63, -0.19]], false, 8), closed: false, w: 1.1 });
+    lines.push({ pts: [[-1.0, 0.0], [-0.93, -0.025]], closed: false, w: 1.1 });
+    const lat = [];
+    for (let i = 0; i <= 30; i++) { const s = 0.27 + 0.73 * i / 30; lat.push([X(s), 0.35 * up(s) + 0.03]); }
+    lines.push({ pts: lat, closed: false, w: 0.6, dash: true });
+
+    const L = [[-1.0, 0.0], [-0.80, 0.09], [X(0.30), up(0.30)], [X(0.64), up(0.64)], [0.97, 0.36],
+        [0.83, 0.0], [0.97, -0.34], [X(0.62), lo(0.62)], [X(0.30), lo(0.30)], [-0.49, -0.025]];
+    return { lines, landmarks: L };
+}
+
+function circleFigure() {
+    const lines = [
+        { pts: arc(0, 0, 0.45, 0, 2 * Math.PI, 96), closed: true, w: 1.7 },
+        { pts: [[-0.45, 0], [0.45, 0]], closed: false, w: 0.7, dash: true },
+        { pts: [[0, -0.45], [0, 0.45]], closed: false, w: 0.7, dash: true },
+    ];
+    const L = [[0, 0]];
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; L.push([0.45 * Math.cos(a), 0.45 * Math.sin(a)]); }
+    return { lines, landmarks: L };
+}
+
+function crabFigure() {
+    const V = [[-0.16, 0.47], [-0.06, 0.42], [0.06, 0.42], [0.16, 0.47], [0.52, 0.36], [0.78, 0.06], [0.56, -0.28],
+        [0.24, -0.46], [-0.24, -0.46], [-0.56, -0.28], [-0.78, 0.06], [-0.52, 0.36]];
+    const lines = [{ pts: catmull(V, true, 10), closed: true, w: 1.7 }];
+    // orbits
+    lines.push({ pts: arc(-0.30, 0.40, 0.045), closed: true, w: 1 });
+    lines.push({ pts: arc(0.30, 0.40, 0.045), closed: true, w: 1 });
+    // grooves marking the gastric and cardiac regions
+    lines.push({ pts: catmull([[-0.38, 0.22], [-0.18, 0.06], [-0.14, -0.14], [-0.24, -0.30]], false, 10), closed: false, w: 0.8 });
+    lines.push({ pts: catmull([[0.38, 0.22], [0.18, 0.06], [0.14, -0.14], [0.24, -0.30]], false, 10), closed: false, w: 0.8 });
+    lines.push({ pts: catmull([[-0.18, 0.06], [0, 0.0], [0.18, 0.06]], false, 10), closed: false, w: 0.8 });
+    const L = [V[0], V[3], V[4], V[5], V[6], V[7], V[8], V[9], V[10], V[11], [0, 0]];
+    return { lines, landmarks: L };
+}
+
+let drawnPts = null;
+function drawnFigure() {
+    if (!drawnPts || drawnPts.length < 6) return fishFigure();
+    const lines = [{ pts: drawnPts, closed: true, w: 1.7 }];
+    const n = drawnPts.length, L = [];
+    for (let i = 0; i < 8; i++) L.push(drawnPts[Math.floor(i * n / 8)].slice());
+    let cx = 0, cy = 0;
+    drawnPts.forEach(p => { cx += p[0]; cy += p[1]; });
+    L.push([cx / n, cy / n]);
+    return { lines, landmarks: L };
+}
+
+const FIGURES = { fish: fishFigure, circle: circleFigure, crab: crabFigure, drawn: drawnFigure };
+
+// ---------------------------------------------------------------- state
+const state = {
+    mode: 'oblique',
+    shape: 'fish',
+    t: 1,
+    vals: {},
+    showJ: true,
+    showL: false,
+    showFig: true,
+    figure: null,          // { lines (densified), landmarks }
+    srcL: [],              // landmark sources for the spline
+    dstL: [],              // landmark targets
+    seedMode: 'identity',
+    playing: false,
+    drawing: false,
+};
+for (const [k, m] of Object.entries(MODES)) {
+    state.vals[k] = {};
+    m.params.forEach(p => state.vals[k][p.id] = p.val);
+}
+
+function loadFigure() {
+    const f = FIGURES[state.shape]();
+    state.figure = {
+        lines: f.lines.map(l => ({ ...l, pts: densify(l.pts, l.closed) })),
+        landmarks: f.landmarks,
+    };
+    state.srcL = f.landmarks.map(p => p.slice());
+    seedTargets();
+}
+
+function seedTargets() {
+    if (state.seedMode !== 'identity' && MODES[state.seedMode]) {
+        const m = MODES[state.seedMode];
+        state.dstL = state.srcL.map(([x, y]) => m.map(x, y, state.vals[state.seedMode]));
+    } else {
+        state.dstL = state.srcL.map(p => p.slice());
+    }
+}
+
+// The map actually in force, at the current t
+function currentMap() {
+    const m = MODES[state.mode], t = state.t;
+    if (state.mode === 'tps') {
+        const tgt = state.srcL.map((s, i) => [s[0] + t * (state.dstL[i][0] - s[0]), s[1] + t * (state.dstL[i][1] - s[1])]);
+        const T = tpsFit(state.srcL, tgt);
+        return T ? (x, y) => tpsEval(T, x, y) : (x, y) => [x, y];
+    }
+    const p = {};
+    m.params.forEach(q => p[q.id] = q.ident + t * (state.vals[state.mode][q.id] - q.ident));
+    return (x, y) => m.map(x, y, p);
+}
+
+function ghostMap() {
+    if (state.mode !== 'tps' || state.seedMode === 'identity') return null;
+    const m = MODES[state.seedMode], t = state.t, p = {};
+    m.params.forEach(q => p[q.id] = q.ident + t * (state.vals[state.seedMode][q.id] - q.ident));
+    return (x, y) => m.map(x, y, p);
+}
+
+// ---------------------------------------------------------------- drawing
+const cSrc = document.getElementById('src'), cDst = document.getElementById('dst');
+const gSrc = cSrc.getContext('2d'), gDst = cDst.getContext('2d');
+let W = 0, H = 0;
+const views = { src: null, dst: null };
+
+function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = cSrc.parentElement.clientWidth;
+    H = Math.round(W * 0.62);
+    for (const [c, g] of [[cSrc, gSrc], [cDst, gDst]]) {
+        c.style.height = H + 'px';
+        c.width = Math.round(W * dpr);
+        c.height = Math.round(H * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    render();
+}
+
+function gridLines(f) {
+    const v = [], h = [];
+    for (let i = 0; i <= NX; i++) {
+        const x = XMIN + i * DX, l = [];
+        for (let j = 0; j <= 60; j++) l.push(f(x, YMIN + (YMAX - YMIN) * j / 60));
+        v.push(l);
+    }
+    for (let j = 0; j <= NY; j++) {
+        const y = YMIN + j * DY, l = [];
+        for (let i = 0; i <= 120; i++) l.push(f(XMIN + (XMAX - XMIN) * i / 120, y));
+        h.push(l);
+    }
+    return { v, h };
+}
+
+function bbox(sets) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const s of sets) for (const l of s) for (const [x, y] of l) {
+        if (!isFinite(x) || !isFinite(y)) continue;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    return { x0, x1, y0, y1 };
+}
+
+function fitScale(b, pad) {
+    return Math.min((W - 2 * pad) / Math.max(1e-6, b.x1 - b.x0), (H - 2 * pad) / Math.max(1e-6, b.y1 - b.y0));
+}
+function makeView(b, s) {
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    return { s, ox: W / 2 - s * cx, oy: H / 2 + s * cy };
+}
+const toScreen = (v, [x, y]) => [v.ox + v.s * x, v.oy - v.s * y];
+const toWorld = (v, px, py) => [(px - v.ox) / v.s, (v.oy - py) / v.s];
+
+function strokePath(g, v, pts, closed) {
+    g.beginPath();
+    pts.forEach((p, i) => { const [sx, sy] = toScreen(v, p); i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); });
+    if (closed) g.closePath();
+}
+
+function drawNet(g, v, grid, style) {
+    g.strokeStyle = style.color;
+    g.lineWidth = style.width;
+    g.setLineDash(style.dash || []);
+    [...grid.v, ...grid.h].forEach(l => { strokePath(g, v, l, false); g.stroke(); });
+    g.setLineDash([]);
+    if (style.labels) {
+        g.fillStyle = '#6d5f4b';
+        g.font = `${Math.max(10, Math.round(W / 55))}px ${getComputedStyle(document.body).fontFamily}`;
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        for (let i = 0; i <= NX; i += 2) {
+            const p = toScreen(v, grid.v[i][0]);
+            g.fillText(String(i / 2), p[0], p[1] + 4);
+        }
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        for (let j = 0; j <= NY; j++) {
+            const l = grid.h[j], p = toScreen(v, l[l.length - 1]);
+            g.fillText(String.fromCharCode(97 + j), p[0] + 5, p[1]);
+        }
+    }
+}
+
+function drawFigure(g, v, f) {
+    g.strokeStyle = '#2a241c';
+    g.fillStyle = '#2a241c';
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    for (const l of state.figure.lines) {
+        const pts = f ? l.pts.map(p => f(p[0], p[1])) : l.pts;
+        g.lineWidth = l.w;
+        g.setLineDash(l.dash ? [4, 4] : []);
+        strokePath(g, v, pts, l.closed);
+        if (l.fill) g.fill(); else g.stroke();
+    }
+    g.setLineDash([]);
+}
+
+function drawLandmarks(g, v, pts, active) {
+    g.font = `${Math.max(10, Math.round(W / 60))}px ${getComputedStyle(document.body).fontFamily}`;
+    g.textAlign = 'left';
+    g.textBaseline = 'bottom';
+    pts.forEach((p, i) => {
+        const [x, y] = toScreen(v, p);
+        g.beginPath();
+        g.arc(x, y, active ? 6 : 4, 0, 2 * Math.PI);
+        g.fillStyle = active ? 'rgba(163,58,42,0.85)' : 'rgba(163,58,42,0.6)';
+        g.fill();
+        g.strokeStyle = '#f3ecdc';
+        g.lineWidth = 1;
+        g.stroke();
+        g.fillStyle = '#a33a2a';
+        g.fillText(String(i + 1), x + 6, y - 3);
+    });
+}
+
+// Area ratio and angle change on the fine net
+function measure(f) {
+    const P = [];
+    for (let j = 0; j <= JY; j++) {
+        const row = [];
+        for (let i = 0; i <= JX; i++) row.push(f(XMIN + (XMAX - XMIN) * i / JX, YMIN + (YMAX - YMIN) * j / JY));
+        P.push(row);
+    }
+    const a0 = ((XMAX - XMIN) / JX) * ((YMAX - YMIN) / JY);
+    const cells = [];
+    let jmin = Infinity, jmax = -Infinity, nfold = 0, angmax = 0, anmax = 1;
+    for (let j = 0; j < JY; j++) for (let i = 0; i < JX; i++) {
+        const p00 = P[j][i], p10 = P[j][i + 1], p11 = P[j + 1][i + 1], p01 = P[j + 1][i];
+        const area = 0.5 * ((p00[0] * p10[1] - p10[0] * p00[1]) + (p10[0] * p11[1] - p11[0] * p10[1]) +
+            (p11[0] * p01[1] - p01[0] * p11[1]) + (p01[0] * p00[1] - p00[0] * p01[1]));
+        const J = area / a0;
+        if (!isFinite(J)) continue;
+        if (J < jmin) jmin = J;
+        if (J > jmax) jmax = J;
+        if (J <= 0) nfold++;
+        // angle and shape measures from the local derivative at the cell centre, not the cell's
+        // corners, so a coarse net doesn't add its own error where the map bends hard
+        const hx0 = (XMAX - XMIN) / JX, hy0 = (YMAX - YMIN) / JY, eps = 1e-4;
+        const cx = XMIN + (i + 0.5) * hx0, cy = YMIN + (j + 0.5) * hy0;
+        const fxp = f(cx + eps, cy), fxm = f(cx - eps, cy), fyp = f(cx, cy + eps), fym = f(cx, cy - eps);
+        const e1 = [(fxp[0] - fxm[0]) / (2 * eps) * hx0, (fxp[1] - fxm[1]) / (2 * eps) * hx0];
+        const e2 = [(fyp[0] - fym[0]) / (2 * eps) * hy0, (fyp[1] - fym[1]) / (2 * eps) * hy0];
+        const c = (e1[0] * e2[0] + e1[1] * e2[1]) / (Math.hypot(...e1) * Math.hypot(...e2) || 1);
+        const dev = Math.abs(90 - Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI);
+        if (J > 0 && dev > angmax) angmax = dev;
+        if (J > 0) {
+            // singular values of the cell's Jacobian: equal means conformal (no change of shape, only size)
+            const hx = (XMAX - XMIN) / JX, hy = (YMAX - YMIN) / JY;
+            const ax = e1[0] / hx, ay = e1[1] / hx, bx = e2[0] / hy, by = e2[1] / hy;
+            const E = ax * ax + ay * ay, G = bx * bx + by * by, F = ax * bx + ay * by;
+            const tr = E + G, det = E * G - F * F;
+            const disc = Math.sqrt(Math.max(0, tr * tr - 4 * det));
+            const an = Math.sqrt((tr + disc) / Math.max(1e-12, tr - disc));
+            if (an > anmax) anmax = an;
+        }
+        cells.push({ q: [p00, p10, p11, p01], J });
+    }
+    return { cells, jmin, jmax, nfold, angmax, anmax };
+}
+
+function shade(g, v, cells) {
+    for (const { q, J } of cells) {
+        let col;
+        if (J <= 0) col = 'rgba(163,58,42,0.55)';
+        else {
+            const l = Math.max(-2, Math.min(2, Math.log2(J))) / 2;
+            if (Math.abs(l) < 0.02) continue;
+            col = l > 0 ? `rgba(200,120,40,${(0.55 * l).toFixed(3)})` : `rgba(47,93,138,${(-0.55 * l).toFixed(3)})`;
+        }
+        g.fillStyle = col;
+        strokePath(g, v, q, true);
+        g.fill();
+    }
+}
+
+function render() {
+    if (!W || !state.figure) return;
+    const f = currentMap();
+    const id = (x, y) => [x, y];
+    const g0 = gridLines(id), g1 = gridLines(f);
+    const figT = state.figure.lines.map(l => l.pts.map(p => f(p[0], p[1])));
+
+    const pad = Math.max(24, W * 0.05);
+    const b0 = bbox([g0.v]);
+    const b1 = bbox([g1.v, g1.h, figT]);
+    // Both panels share a scale unless that would shrink the original below 60 % of its own
+    // fit; then each is fitted alone and the right-hand panel says how much it was reduced.
+    const s0 = fitScale(b0, pad), s1 = fitScale(b1, pad);
+    const shared = Math.min(s0, s1);
+    const sL = shared >= 0.6 * s0 ? shared : s0;
+    const sR = shared >= 0.6 * s0 ? shared : s1;
+    views.src = makeView(b0, sL);
+    views.dst = makeView(b1, sR);
+    const ratio = sR / sL;
+    document.getElementById('scalenote').textContent =
+        Math.abs(ratio - 1) > 0.02 ? `drawn at ${ratio.toFixed(2)}× the scale of the original` : '';
+
+    // left
+    gSrc.clearRect(0, 0, W, H);
+    drawNet(gSrc, views.src, g0, { color: 'rgba(138,111,78,0.75)', width: 0.8, labels: true });
+    if (state.showFig) drawFigure(gSrc, views.src, null);
+    if (state.showL || state.mode === 'tps') drawLandmarks(gSrc, views.src, state.srcL, false);
+    if (state.drawing && liveStroke.length > 1) {
+        gSrc.strokeStyle = '#a33a2a'; gSrc.lineWidth = 1.6;
+        strokePath(gSrc, views.src, liveStroke, false); gSrc.stroke();
+    }
+
+    // right
+    gDst.clearRect(0, 0, W, H);
+    const meas = measure(f);
+    if (state.showJ) shade(gDst, views.dst, meas.cells);
+    const gm = ghostMap();
+    if (gm) drawNet(gDst, views.dst, gridLines(gm), { color: 'rgba(47,93,138,0.6)', width: 0.8, dash: [3, 4] });
+    drawNet(gDst, views.dst, g1, { color: 'rgba(138,111,78,0.9)', width: 0.9, labels: true });
+    if (state.showFig) drawFigure(gDst, views.dst, f);
+    if (state.mode === 'tps') {
+        const tgt = state.srcL.map((p, i) => [p[0] + state.t * (state.dstL[i][0] - p[0]), p[1] + state.t * (state.dstL[i][1] - p[1])]);
+        drawLandmarks(gDst, views.dst, tgt, true);
+    } else if (state.showL) {
+        drawLandmarks(gDst, views.dst, state.srcL.map(p => f(p[0], p[1])), false);
+    }
+
+    // readout
+    const fmt = x => isFinite(x) ? x.toFixed(2) + '×' : '–';
+    document.getElementById('jmin').textContent = fmt(meas.jmin);
+    document.getElementById('jmax').textContent = fmt(meas.jmax);
+    document.getElementById('nfold').textContent = meas.nfold;
+    document.getElementById('angdev').textContent = meas.angmax.toFixed(1) + '°' + (meas.angmax < 1.5 ? ' (still orthogonal)' : '');
+    document.getElementById('aniso').textContent = isFinite(meas.anmax) ? meas.anmax.toFixed(2) + ' : 1' + (meas.anmax < 1.03 ? ' (conformal)' : '') : '–';
+}
+
+// ---------------------------------------------------------------- controls
+const modeSel = document.getElementById('mode');
+const seedSel = document.getElementById('seed');
+for (const [k, m] of Object.entries(MODES)) {
+    modeSel.add(new Option(m.name, k));
+}
+seedSel.add(new Option('identity (no change)', 'identity'));
+for (const [k, m] of Object.entries(MODES)) if (k !== 'tps') seedSel.add(new Option(m.name, k));
+
+function buildParams() {
+    const box = document.getElementById('params');
+    box.innerHTML = '';
+    const m = MODES[state.mode];
+    m.params.forEach(p => {
+        const lab = document.createElement('label');
+        const span = document.createElement('span');
+        span.className = 'lab';
+        span.textContent = p.label;
+        const inp = document.createElement('input');
+        Object.assign(inp, { type: 'range', min: p.min, max: p.max, step: p.step, value: state.vals[state.mode][p.id] });
+        const out = document.createElement('output');
+        const show = () => out.textContent = (+inp.value).toFixed(p.step < 0.1 ? 2 : 1) + (p.unit || '');
+        show();
+        inp.addEventListener('input', () => {
+            state.vals[state.mode][p.id] = +inp.value;
+            show();
+            render();
+        });
+        lab.append(span, inp, out);
+        box.append(lab);
+    });
+    document.getElementById('formula').textContent = m.formula;
+    document.getElementById('notetext').innerHTML = m.text;
+    const fig = document.getElementById('notefig');
+    if (m.fig) {
+        fig.style.display = '';
+        document.getElementById('figimg').src = m.fig[0];
+        document.getElementById('figimg').alt = m.fig[1];
+        document.getElementById('figcap').textContent = 'Thompson 1917, ' + m.fig[1];
+    } else {
+        fig.style.display = 'none';
+    }
+    document.body.classList.toggle('tps', state.mode === 'tps');
+}
+
+modeSel.addEventListener('change', () => {
+    state.mode = modeSel.value;
+    buildParams();
+    render();
+});
+document.getElementById('shape').addEventListener('change', e => {
+    state.shape = e.target.value;
+    if (state.shape === 'drawn' && !drawnPts) startDrawing();
+    loadFigure();
+    render();
+});
+const tIn = document.getElementById('t'), tOut = document.getElementById('tout');
+function setT(v) { state.t = v; tIn.value = v; tOut.textContent = v.toFixed(2); }
+tIn.addEventListener('input', () => { stopPlay(); setT(+tIn.value); render(); });
+document.getElementById('showJ').addEventListener('change', e => { state.showJ = e.target.checked; render(); });
+document.getElementById('showL').addEventListener('change', e => { state.showL = e.target.checked; render(); });
+document.getElementById('showFig').addEventListener('change', e => { state.showFig = e.target.checked; render(); });
+document.getElementById('reseed').addEventListener('click', () => { state.seedMode = seedSel.value; seedTargets(); setT(1); render(); });
+
+// play
+const playBtn = document.getElementById('play');
+let playStart = 0;
+function stopPlay() { state.playing = false; playBtn.classList.remove('on'); playBtn.textContent = 'Play'; }
+playBtn.addEventListener('click', () => {
+    if (state.playing) { stopPlay(); return; }
+    state.playing = true;
+    playBtn.classList.add('on');
+    playBtn.textContent = 'Stop';
+    playStart = performance.now() - Math.acos(1 - 2 * state.t) / Math.PI * 2500;
+    requestAnimationFrame(tick);
+});
+function tick(now) {
+    if (!state.playing) return;
+    const ph = ((now - playStart) / 2500) * Math.PI;
+    setT(0.5 - 0.5 * Math.cos(ph));
+    render();
+    requestAnimationFrame(tick);
+}
+
+// drawing your own outline
+const drawBtn = document.getElementById('draw');
+let liveStroke = [];
+function startDrawing() {
+    state.drawing = true;
+    liveStroke = [];
+    drawBtn.classList.add('on');
+    drawBtn.textContent = 'Drawing…';
+    document.getElementById('srccap').textContent = 'Draw a closed outline here with the mouse or a finger';
+}
+drawBtn.addEventListener('click', () => { if (!state.drawing) startDrawing(); });
+
+function canvasPoint(c, e) {
+    const r = c.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+}
+
+cSrc.addEventListener('pointerdown', e => {
+    const [px, py] = canvasPoint(cSrc, e);
+    const w = toWorld(views.src, px, py);
+    if (state.drawing) {
+        cSrc.setPointerCapture(e.pointerId);
+        liveStroke = [w];
+        return;
+    }
+    if (state.mode !== 'tps') return;
+    if (e.altKey) {
+        let best = -1, bd = 12;
+        state.srcL.forEach((p, i) => {
+            const [sx, sy] = toScreen(views.src, p);
+            const d = Math.hypot(sx - px, sy - py);
+            if (d < bd) { bd = d; best = i; }
+        });
+        if (best >= 0 && state.srcL.length > 3) { state.srcL.splice(best, 1); state.dstL.splice(best, 1); }
+    } else {
+        const f = currentMap();
+        state.srcL.push(w);
+        // a new landmark starts where the current map already puts it, so nothing jumps
+        const tt = state.t || 1;
+        const fw = f(w[0], w[1]);
+        state.dstL.push([w[0] + (fw[0] - w[0]) / tt, w[1] + (fw[1] - w[1]) / tt]);
+    }
+    render();
+});
+cSrc.addEventListener('pointermove', e => {
+    if (!state.drawing || !liveStroke.length || !(e.buttons & 1)) return;
+    const [px, py] = canvasPoint(cSrc, e);
+    const w = toWorld(views.src, px, py);
+    const last = liveStroke[liveStroke.length - 1];
+    if (Math.hypot(w[0] - last[0], w[1] - last[1]) > 0.008) { liveStroke.push(w); render(); }
+});
+cSrc.addEventListener('pointerup', () => {
+    if (!state.drawing || liveStroke.length < 6) return;
+    drawnPts = densify(catmull(liveStroke.filter((_, i) => i % 2 === 0), true, 3), true);
+    state.drawing = false;
+    liveStroke = [];
+    drawBtn.classList.remove('on');
+    drawBtn.textContent = 'Draw';
+    document.getElementById('srccap').textContent = 'The original, in Cartesian co-ordinates';
+    state.shape = 'drawn';
+    document.getElementById('shape').value = 'drawn';
+    loadFigure();
+    render();
+});
+
+// dragging landmarks on the right
+let dragIdx = -1;
+cDst.addEventListener('pointerdown', e => {
+    if (state.mode !== 'tps') return;
+    const [px, py] = canvasPoint(cDst, e);
+    let best = -1, bd = 16;
+    state.srcL.forEach((p, i) => {
+        const q = [p[0] + state.t * (state.dstL[i][0] - p[0]), p[1] + state.t * (state.dstL[i][1] - p[1])];
+        const [sx, sy] = toScreen(views.dst, q);
+        const d = Math.hypot(sx - px, sy - py);
+        if (d < bd) { bd = d; best = i; }
+    });
+    if (best < 0) return;
+    stopPlay();
+    if (state.t !== 1) { setT(1); render(); }
+    dragIdx = best;
+    cDst.setPointerCapture(e.pointerId);
+});
+cDst.addEventListener('pointermove', e => {
+    if (dragIdx < 0) return;
+    const [px, py] = canvasPoint(cDst, e);
+    state.dstL[dragIdx] = toWorld(views.dst, px, py);
+    render();
+});
+const endDrag = () => { dragIdx = -1; };
+cDst.addEventListener('pointerup', endDrag);
+cDst.addEventListener('pointercancel', endDrag);
+
+// ---------------------------------------------------------------- go
+const hash = location.hash.slice(1);
+if (MODES[hash]) state.mode = hash;
+modeSel.value = state.mode;
+loadFigure();
+buildParams();
+new ResizeObserver(resize).observe(cSrc.parentElement);
+window.addEventListener('hashchange', () => {
+    const h = location.hash.slice(1);
+    if (MODES[h]) { state.mode = h; modeSel.value = h; buildParams(); render(); }
+});
+})();
+</script>
+</body>
+</html>
