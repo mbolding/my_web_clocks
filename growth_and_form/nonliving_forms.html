@@ -72,8 +72,8 @@
         <h2>The waves of the sea, the little ripples on the shore</h2>
         <p class="who">Kelvin, 1871; Thompson, p. 33</p>
         <p>Two different forces pull a disturbed water surface flat again. For long waves it is gravity: the crests are heavy and fall. For short ones it is surface tension: a curved surface is a stretched one, and it straightens itself. So there are really two kinds of wave, and they travel by opposite rules.</p>
-        <p>Thompson makes exactly this point in his next chapter: the ripple, governed by surface tension, travels with a speed &ldquo;inversely as the square root of its length,&rdquo; the big wave, governed by gravity, &ldquo;directly proportional to the square root&rdquo; (p. 33). Slide the wavelength and watch both the picture and the curve. The two rules meet at a wavelength of 1.7 cm, where water waves are slowest, about 23 cm/s; nothing on the surface of a still pond can travel slower.</p>
-        <p>It is the same crossover as the drop on the Amoeba page, the capillary length, appearing in a different guise. The waves are drawn moving at their true speed for their size.</p>
+        <p>Thompson makes exactly this point in his next chapter: the ripple, governed by surface tension, travels with a speed &ldquo;inversely as the square root of its length,&rdquo; the big wave, governed by gravity, &ldquo;directly proportional to the square root&rdquo; (p. 33). Slide the wavelength and watch both the picture and the curve. The two dashed lines cross at a wavelength of 1.7 cm, and that is where water waves are slowest. At that wavelength each force alone would carry a wave at 16 cm/s; since both pull the surface back at once, the real wave goes &radic;2 times faster, about 23 cm/s. Nothing on the surface of a still pond travels slower.</p>
+        <p>It is the same crossover as the drop on the Amoeba page, the capillary length, appearing in a different guise. The picture shows a fixed stretch of water, a round power of ten wide, so you see more crests as the wavelength shrinks. Long waves move at their real speed; ripples, which in life cycle ten or more times a second, are slowed by the factor shown.</p>
     </div>
 </section>
 
@@ -104,7 +104,7 @@
         <canvas id="cBay" aria-label="A headland bay with a logarithmic spiral beach"></canvas>
         <div class="ctl">
             <label class="slider"><span>spiral angle</span><input type="range" id="alpha" min="40" max="82" step="0.5" value="60"><output id="oAlpha"></output></label>
-            <label class="slider"><span>sweep of the curve</span><input type="range" id="sweep" min="40" max="160" step="1" value="105"><output id="oSweep"></output></label>
+            <label class="slider"><span>sweep of the curve</span><input type="range" id="sweep" min="50" max="130" step="1" value="105"><output id="oSweep"></output></label>
         </div>
         <div class="readout" id="rBay"></div>
     </div>
@@ -155,34 +155,52 @@ const G = 9.81, GAM = 0.072, RHO = 1000;
 const speed = lam => { const k = 2 * Math.PI / lam; return Math.sqrt(G / k + GAM * k / RHO); };
 const LAM_MIN = 2 * Math.PI * Math.sqrt(GAM / (RHO * G)), C_MIN = speed(LAM_MIN);
 const wl = document.getElementById('wl'), oWl = document.getElementById('oWl');
-let lam = Math.pow(10, +wl.value), phase = 0, lastT = performance.now();
+let lam = Math.pow(10, +wl.value), lastT = performance.now();
 
+// The view is a fixed stretch of water, a round power of ten wide, chosen so the wave fits at
+// least once; within each decade you see between one and ten crests, so changing the
+// wavelength visibly changes the picture. Motion is slowed by a stated factor when the real
+// wave would be too quick to follow.
+function viewWidth(l) { return Math.pow(10, Math.ceil(Math.log10(l) - 1e-9)); }
+function slowFactor(l) {
+    const T = l / speed(l);                      // real period, seconds
+    if (T >= 1) return 1;
+    for (const f of [2, 5, 10, 20, 50, 100, 200, 500]) if (T * f >= 1) return f;
+    return 1000;
+}
+let xpos = 0;              // distance the wave has travelled, in metres of the view
 const waveP = panel('cWave', 0.34, P => {
     const { g, w, h } = P;
+    const W = viewWidth(lam), px = w / W;        // pixels per metre
     g.clearRect(0, 0, w, h);
     const sky = g.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#f3ecdc'); sky.addColorStop(1, '#e9dfc9');
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    // three wavelengths across the panel, amplitude a fixed fraction of the wavelength
-    const amp = h * 0.13, mid = h * 0.52, n = 3;
+    // amplitude a fixed fraction of the wavelength, so steepness is the same at every size
+    const amp = Math.max(1.5, Math.min(h * 0.16, 0.07 * lam * px)), mid = h * 0.55;
+    const k = 2 * Math.PI / lam;
+    const yAt = x => mid - amp * Math.cos(k * (x / px - xpos));
     g.beginPath(); g.moveTo(0, h);
-    for (let x = 0; x <= w; x += 2) g.lineTo(x, mid - amp * Math.cos(2 * Math.PI * (n * x / w) - phase));
+    for (let x = 0; x <= w; x += 1) g.lineTo(x, yAt(x));
     g.lineTo(w, h); g.closePath();
     const sea = g.createLinearGradient(0, mid - amp, 0, h);
     sea.addColorStop(0, '#6f93b3'); sea.addColorStop(1, '#2f5d8a');
     g.fillStyle = sea; g.fill();
     g.strokeStyle = '#26476a'; g.lineWidth = 1.5;
-    g.beginPath();
-    for (let x = 0; x <= w; x += 2) { const y = mid - amp * Math.cos(2 * Math.PI * (n * x / w) - phase); x ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.stroke();
-    // scale bar: one wavelength
-    g.strokeStyle = '#2a241c'; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(12, 14); g.lineTo(12 + w / n, 14); g.stroke();
-    g.beginPath(); g.moveTo(12, 10); g.lineTo(12, 18); g.moveTo(12 + w / n, 10); g.lineTo(12 + w / n, 18); g.stroke();
+    g.beginPath(); for (let x = 0; x <= w; x += 1) { const y = yAt(x); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    // ruler along the bottom: the width of the view in tenths
+    g.strokeStyle = 'rgba(243,236,220,0.9)'; g.fillStyle = 'rgba(243,236,220,0.95)'; g.lineWidth = 1;
+    g.font = `11px ${font}`; g.textAlign = 'center';
+    g.beginPath(); g.moveTo(0, h - 14); g.lineTo(w, h - 14); g.stroke();
+    for (let i = 0; i <= 10; i++) { const x = Math.min(w - 1, i * w / 10); g.beginPath(); g.moveTo(x, h - 14); g.lineTo(x, h - (i % 5 ? 19 : 23)); g.stroke(); }
+    g.textAlign = 'right'; g.fillText(fmtLen(W), w - 4, h - 26);
+    g.textAlign = 'left'; g.fillText('0', 3, h - 26);
+    // labels
     g.fillStyle = '#2a241c'; g.font = `12px ${font}`; g.textAlign = 'left';
-    g.fillText(fmtLen(lam), 18 + w / n, 18);
+    g.fillText(lam < LAM_MIN ? 'a ripple: surface tension restores it' : 'a wave: gravity restores it', 10, 18);
+    const sf = slowFactor(lam);
     g.textAlign = 'right'; g.fillStyle = '#6d5f4b';
-    g.fillText(lam < LAM_MIN ? 'a ripple: surface tension restores it' : 'a wave: gravity restores it', w - 10, 18);
+    g.fillText(sf === 1 ? 'moving at its real speed' : `slowed ${sf}× so you can follow it`, w - 10, 18);
 });
 
 const dispP = panel('cDisp', 0.42, P => {
@@ -208,10 +226,17 @@ const dispP = panel('cDisp', 0.42, P => {
     g.strokeStyle = '#2a241c'; g.lineWidth = 2.2;
     g.beginPath(); for (let i = 0; i <= 200; i++) { const l = L0 + (L1 - L0) * i / 200; const c = Math.log10(speed(Math.pow(10, l))); i ? g.lineTo(X(l), Y(c)) : g.moveTo(X(l), Y(c)); } g.stroke();
     g.restore();
-    // minimum and current point
-    g.fillStyle = '#6d5f4b'; g.beginPath(); g.arc(X(Math.log10(LAM_MIN)), Y(Math.log10(C_MIN)), 3, 0, 7); g.fill();
+    // the minimum sits straight above the crossing of the two pure laws: at that wavelength
+    // each force alone would give 16 cm/s, and the two together give √2 times that, 23 cm/s
+    const lxm = Math.log10(LAM_MIN), cx0 = Math.log10(C_MIN / Math.SQRT2);
+    g.strokeStyle = 'rgba(42,36,28,0.45)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(X(lxm), Y(C1)); g.lineTo(X(lxm), h - pb); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#6d5f4b'; g.beginPath(); g.arc(X(lxm), Y(cx0), 3, 0, 7); g.fill();
+    g.fillStyle = '#2a241c'; g.beginPath(); g.arc(X(lxm), Y(Math.log10(C_MIN)), 3.5, 0, 7); g.fill();
     g.textAlign = 'left'; g.font = `11px ${font}`;
-    g.fillText('slowest: 1.7 cm, 23 cm/s', X(Math.log10(LAM_MIN)) + 6, Y(Math.log10(C_MIN)) + 14);
+    g.fillText('slowest, 23 cm/s: both forces together', X(lxm) + 8, Y(Math.log10(C_MIN)) - 16);
+    g.fillStyle = '#6d5f4b';
+    g.fillText('lines cross, 16 cm/s: either force alone', X(lxm) + 12, Y(cx0) + 18);
     g.fillStyle = '#a33a2a'; g.beginPath(); g.arc(X(Math.log10(lam)), Y(Math.log10(speed(lam))), 5, 0, 7); g.fill();
     g.fillStyle = '#2f5d8a'; g.fillText('surface tension alone', pl + 6, pt + 12);
     g.fillStyle = '#8a5a1e'; g.textAlign = 'right'; g.fillText('gravity alone', w - pr - 6, pt + 12);
@@ -228,9 +253,9 @@ wl.addEventListener('input', updWave);
 updWave();
 function waveLoop(now) {
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-    // advance the phase at the wave's true frequency, capped so very short ripples don't strobe
-    const f = speed(lam) / lam;
-    phase += 2 * Math.PI * Math.min(f, 6) * dt;
+    // move the crests at the wave's true speed, divided by the stated slow-motion factor
+    xpos += speed(lam) / slowFactor(lam) * dt;
+    xpos %= lam;
     waveP.draw(waveP);
     if (!reduceMotion.matches) requestAnimationFrame(waveLoop);
 }
@@ -381,20 +406,11 @@ const bayP = panel('cBay', 0.72, P => {
     const rot = q => [q[0] * cr - q[1] * sr, q[0] * sr + q[1] * cr];
     const spiral = pts.map(rot);
     const end = rot([pts[N][0] + tx * straightLen, pts[N][1] + ty * straightLen]);
-    // the headland: a rocky spit running back from the tip, opposite to where the curve begins
-    // it runs from the tip back toward the land on the left, so it joins the shore
-    const back = [-1, -0.22];
-    const bl = Math.hypot(back[0], back[1]);
-    const ux = back[0] / bl, uy = back[1] / bl, px = -uy, py = ux;
-    const spitLen = rE * 3, wd = 0.07 * rE;
-    const spit = [[0.03 * rE * -ux, 0.03 * rE * -uy],
-        [ux * 0.15 * rE + px * wd, uy * 0.15 * rE + py * wd],
-        [ux * spitLen + px * wd * 1.8, uy * spitLen + py * wd * 1.8],
-        [ux * spitLen - px * wd * 1.4, uy * spitLen - py * wd * 1.4],
-        [ux * 0.15 * rE - px * wd, uy * 0.15 * rE - py * wd]];
-
+    // The headland is a rocky spit from the tip back to where the beach begins, so the curve
+    // always starts at its root and can never cross it; beyond that it runs into the land.
+    const root = spiral[0];
     // fit the panel to the bay, with some sea above and land below
-    const xs = [...spiral.map(q => q[0]), end[0], 0], ys = [...spiral.map(q => q[1]), end[1], 0];
+    const xs = [...spiral.map(q => q[0]), end[0], 0], ys = [...spiral.map(q => q[1]), end[1], 0, root[1]];
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const span = Math.max(x1 - x0, y1 - y0);
     x0 -= 0.12 * span; x1 += 0.04 * span; y1 += 0.35 * span; y0 -= 0.1 * span;
@@ -413,9 +429,11 @@ const bayP = panel('cBay', 0.72, P => {
     g.lineTo(w + 20, h + 20); g.lineTo(-20, h + 20);
     g.closePath();
     g.fillStyle = '#e6d3a3'; g.fill();
-    // headland
-    g.fillStyle = '#8f8070';
-    g.beginPath(); spit.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); g.fill();
+    // headland: a thick rock line from the left edge to the beach's root, then out to the tip
+    g.strokeStyle = '#8f8070'; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.lineWidth = Math.max(10, 0.13 * rE * s);
+    g.beginPath(); g.moveTo(-30, Y(root[1])); g.lineTo(X(root[0]), Y(root[1])); g.lineTo(X(0), Y(0)); g.stroke();
+    g.lineCap = 'butt';
     // beach line
     g.strokeStyle = '#a5844f'; g.lineWidth = 2.5;
     g.beginPath(); spiral.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.lineTo(X(end[0]), Y(end[1])); g.stroke();
