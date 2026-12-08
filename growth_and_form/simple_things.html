@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four Simple Things · On Growth and Form</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --blue: #2f5d8a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.5; }
+    a { color: var(--red); }
+    header, main, footer { max-width: 1200px; margin: 0 auto; padding-left: clamp(12px, 3vw, 32px); padding-right: clamp(12px, 3vw, 32px); }
+    header { padding-top: clamp(16px, 3vw, 32px); }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.04em; font-size: clamp(1.5rem, 3.4vw, 2.4rem); margin: 6px 0 2px; }
+    .sub { color: var(--muted); font-style: italic; margin: 0; }
+    blockquote { margin: 18px 0 6px; padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--paper-2); font-size: 1.02rem; }
+    blockquote cite { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; font-style: normal; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 22px 0 32px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    section.panel { background: var(--paper-2); border: 1px solid var(--rule); padding: 12px 14px 14px; display: flex; flex-direction: column; }
+    section.panel h2 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 2px; font-size: 1.25rem; }
+    section.panel .who { font-size: 0.85rem; color: var(--muted); font-style: italic; margin: 0 0 8px; }
+    canvas { display: block; width: 100%; border: 1px solid var(--rule); background: var(--paper); touch-action: manipulation; }
+    .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 4px; font-size: 0.9rem; }
+    .ctl label { display: flex; align-items: center; gap: 6px; }
+    .ctl label.slider { flex: 1 1 220px; }
+    .ctl label.slider span.lab { flex: 0 0 auto; }
+    .ctl input[type=range] { flex: 1; min-width: 80px; accent-color: var(--red); }
+    .ctl output { min-width: 4.2em; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (pointer: coarse) { .ctl input[type=range] { height: 32px; } }
+    button { font-family: var(--serif); font-size: 0.9rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); padding: 3px 10px; border-radius: 2px; cursor: pointer; }
+    button:hover { background: #fff8e8; }
+    .readout { font-size: 0.88rem; color: var(--muted); margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
+    .readout b { color: var(--ink); font-weight: normal; }
+    .note { font-size: 0.93rem; margin: 6px 0 0; }
+    .note p { margin: 0 0 8px; }
+    footer { padding-bottom: 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+    <a class="back" href="./">&larr; On Growth and Form, interactive figures</a>
+    <h1>Four Simple Things</h1>
+    <p class="sub">Chapter I, p. 8: the problems that took great men to solve</p>
+    <blockquote>
+        It behoves us always to remember that in physics it has taken great men to discover simple things. They are very great names indeed that we couple with the explanation of the path of a stone, the droop of a chain, the tints of a bubble, the shadows in a cup.
+        <cite>D&rsquo;Arcy Thompson, On Growth and Form (1917), p. 8</cite>
+    </blockquote>
+</header>
+
+<main>
+<div class="grid">
+
+    <!-- ===================================================== the stone -->
+    <section class="panel" id="stone">
+        <h2>The path of a stone</h2>
+        <p class="who">Galileo, Two New Sciences, 1638</p>
+        <canvas id="cStone" aria-label="Trajectory of a thrown stone"></canvas>
+        <div class="ctl">
+            <label class="slider"><span class="lab">angle</span><input type="range" id="sAng" min="5" max="85" step="1" value="45"><output id="oAng"></output></label>
+            <label class="slider"><span class="lab">speed</span><input type="range" id="sSpd" min="2" max="40" step="0.5" value="15"><output id="oSpd"></output></label>
+            <label class="slider"><span class="lab">size of stone</span><input type="range" id="sSize" min="-3" max="-0.7" step="0.01" value="-1.7"><output id="oSize"></output></label>
+            <label><input type="checkbox" id="sDrag" checked> air resistance</label>
+            <button id="sThrow">Throw</button>
+        </div>
+        <div class="readout" id="rStone"></div>
+        <div class="note">
+            <p>Without air the stone falls the same distance in each moment as it would if dropped, while it carries on sideways at an even pace, so it traces a parabola. The dots are equal intervals of time: evenly spaced across, while the drops below the highest point grow as 1, 3, 5, 7, Galileo&rsquo;s law of odd numbers.</p>
+            <p>Now make the stone small. Its weight goes as the cube of its size but the air&rsquo;s grip only as the square, so a grain of sand barely follows a parabola at all. That scaling argument is Thompson&rsquo;s next chapter, <i>On Magnitude</i>.</p>
+        </div>
+    </section>
+
+    <!-- ===================================================== the chain -->
+    <section class="panel" id="chain">
+        <h2>The droop of a chain</h2>
+        <p class="who">Leibniz, Huygens and Johann Bernoulli, 1691</p>
+        <canvas id="cChain" aria-label="A hanging chain compared with a parabola"></canvas>
+        <div class="ctl">
+            <label class="slider"><span class="lab">chain length &divide; span</span><input type="range" id="cSlack" min="1.01" max="2.2" step="0.005" value="1.5"><output id="oSlack"></output></label>
+            <label><input type="checkbox" id="cBridge"> hang a level deck from it</label>
+        </div>
+        <div class="readout" id="rChain"></div>
+        <div class="note">
+            <p>Galileo thought a hanging chain made a parabola. It doesn&rsquo;t: Jungius showed so in 1669, and in 1691 three people at once found the true curve, the <i>catenary</i>, <i>y = a</i>&thinsp;cosh(<i>x/a</i>). The dashed red line is the parabola with the same ends and the same sag. The two are close for a taut chain and part company as it slackens.</p>
+            <p>The difference is in how the load lies. A chain&rsquo;s weight is spread evenly <i>along its length</i>; hang a level deck from it, as on a suspension bridge, and the weight is spread evenly <i>across the span</i>, and then the curve really is a parabola. Same physics, different load, different form: a small diagram of forces, and the subject of the next demo.</p>
+        </div>
+    </section>
+
+    <!-- ===================================================== the bubble -->
+    <section class="panel" id="bubble">
+        <h2>The tints of a bubble</h2>
+        <p class="who">Newton, Opticks, 1704</p>
+        <canvas id="cBubble" aria-label="Interference colours in a draining soap film"></canvas>
+        <div class="ctl">
+            <label class="slider"><span class="lab">time since dipping</span><input type="range" id="bTime" min="0" max="1" step="0.001" value="0.35"><output id="oTime"></output></label>
+            <button id="bPlay">Drain</button>
+        </div>
+        <div class="readout" id="rBubble"></div>
+        <div class="note">
+            <p>A soap film stood on edge drains downward, so it is thin at the top and thick at the bottom. Light reflected from its front and back surfaces interferes, and each thickness picks out its own colour. Newton read thicknesses off these colours to a fraction of a wavelength, the first measurement of anything so small. The strip on the right is the colour for each thickness, from the film&rsquo;s actual optics.</p>
+            <p>Just before it bursts the top turns black: the film is then far thinner than a wavelength. Thompson cites the &ldquo;black spots upon a soap-bubble&rdquo; at about 6 &times; 10<sup>&minus;7</sup> cm, six nanometres (p. 43), to show how thin a film surface tension can hold together. Soap films come back in force in Chapters V and VII.</p>
+        </div>
+    </section>
+
+    <!-- ===================================================== the cup -->
+    <section class="panel" id="cup">
+        <h2>The shadows in a cup</h2>
+        <p class="who">Tschirnhaus, 1682, and the Bernoullis</p>
+        <canvas id="cCup" aria-label="The caustic curve of light reflected inside a cup"></canvas>
+        <div class="ctl">
+            <label class="slider"><span class="lab">lamp distance</span><input type="range" id="uDist" min="0" max="1" step="0.005" value="0"><output id="oDist"></output></label>
+            <label class="slider"><span class="lab">rays</span><input type="range" id="uRays" min="40" max="900" step="10" value="420"><output id="oRays"></output></label>
+        </div>
+        <div class="readout" id="rCup"></div>
+        <div class="note">
+            <p>Light falling into a cup reflects off its curved inner wall, and the reflected rays crowd together along a bright curve, the <i>caustic</i>: their envelope. Sunlight, effectively from infinitely far away, gives a <i>nephroid</i>, the kidney shape you see on milk. A lamp on the very rim gives a <i>cardioid</i>. Slide the lamp in between and the curve moves from one to the other.</p>
+            <p>Envelopes like this return in Chapter XI. Jakob Bernoulli found that the logarithmic spiral is its own caustic, evolute and pedal, and had it carved on his tombstone with <i>Eadem mutata resurgo</i>, &ldquo;changed, I rise again the same&rdquo;: the same self-similarity Thompson finds in shells.</p>
+        </div>
+    </section>
+
+</div>
+</main>
+
+<footer>
+    Part of a series of interactive figures for D&rsquo;Arcy Thompson&rsquo;s <i>On Growth and Form</i> (1917).
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const font = getComputedStyle(document.body).fontFamily;
+
+// HiDPI canvas that keeps its aspect ratio and redraws when its box changes
+function panel(id, aspect, draw) {
+    const c = document.getElementById(id), g = c.getContext('2d');
+    const P = { c, g, w: 0, h: 0, draw };
+    const fit = () => {
+        const dpr = window.devicePixelRatio || 1;
+        P.w = c.clientWidth;
+        P.h = Math.round(P.w * aspect);
+        c.style.height = P.h + 'px';
+        c.width = Math.round(P.w * dpr);
+        c.height = Math.round(P.h * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw(P);
+    };
+    new ResizeObserver(fit).observe(c);
+    return P;
+}
+function bind(id, outId, fmt, onChange) {
+    const el = document.getElementById(id), out = outId && document.getElementById(outId);
+    const show = () => { if (out) out.textContent = fmt(+el.value); };
+    el.addEventListener('input', () => { show(); onChange(); });
+    show();
+    return el;
+}
+
+// ============================================================ the stone
+const STONE_DENSITY = 2700, AIR = 1.2, CD = 0.47, G = 9.81;
+const sAng = bind('sAng', 'oAng', v => v + '°', () => stoneP.draw(stoneP));
+const sSpd = bind('sSpd', 'oSpd', v => v.toFixed(1) + ' m/s', () => stoneP.draw(stoneP));
+const sSize = bind('sSize', 'oSize', v => fmtLen(Math.pow(10, v)), () => stoneP.draw(stoneP));
+const sDrag = document.getElementById('sDrag');
+sDrag.addEventListener('change', () => stoneP.draw(stoneP));
+let throwT = null;          // animation clock for the thrown stone, or null for a still picture
+
+function fmtLen(m) {
+    if (m < 1e-3) return (m * 1e6).toFixed(0) + ' µm';
+    if (m < 1e-2) return (m * 1e3).toFixed(1) + ' mm';
+    if (m < 1) return (m * 1e2).toFixed(1) + ' cm';
+    return m.toFixed(2) + ' m';
+}
+
+function flight(v0, ang, diam, drag) {
+    // quadratic drag on a sphere: a = -k |v| v with k = 3 ρ_air C_d / (4 ρ_stone d)
+    const k = drag ? 3 * AIR * CD / (4 * STONE_DENSITY * diam) : 0;
+    let x = 0, y = 0, vx = v0 * Math.cos(ang), vy = v0 * Math.sin(ang), t = 0;
+    const dt = Math.min(0.002, v0 / G / 400), pts = [[0, 0, 0]];
+    while (t < 60) {
+        const sp = Math.hypot(vx, vy);
+        const ax = -k * sp * vx, ay = -G - k * sp * vy;
+        x += vx * dt + 0.5 * ax * dt * dt;
+        y += vy * dt + 0.5 * ay * dt * dt;
+        vx += ax * dt; vy += ay * dt; t += dt;
+        if (y < 0) {
+            const f = pts[pts.length - 1][1] / (pts[pts.length - 1][1] - y);
+            const px = pts[pts.length - 1][0];
+            pts.push([px + (x - px) * f, 0, t]);
+            break;
+        }
+        pts.push([x, y, t]);
+    }
+    return pts;
+}
+function at(pts, t) {
+    // position at time t along a sampled flight
+    let lo = 0, hi = pts.length - 1;
+    if (t >= pts[hi][2]) return pts[hi];
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m][2] <= t) lo = m; else hi = m; }
+    const a = pts[lo], b = pts[hi], f = (t - a[2]) / (b[2] - a[2] || 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, t];
+}
+
+const stoneP = panel('cStone', 0.46, P => {
+    const { g, w, h } = P;
+    const v0 = +sSpd.value, ang = +sAng.value * Math.PI / 180, diam = Math.pow(10, +sSize.value);
+    const vac = flight(v0, ang, diam, false);
+    const real = sDrag.checked ? flight(v0, ang, diam, true) : vac;
+    const range = vac[vac.length - 1][0], top = Math.max(...vac.map(p => p[1]));
+    const pad = 28, s = Math.min((w - 2 * pad) / range, (h - 2 * pad) / Math.max(top, range * 0.05));
+    const X = x => pad + x * s, Y = y => h - pad - y * s;
+
+    g.clearRect(0, 0, w, h);
+    // ground
+    g.strokeStyle = '#8a6f4e'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    for (let x = 0; x < w; x += 9) { g.beginPath(); g.moveTo(x, Y(0)); g.lineTo(x - 5, Y(0) + 5); g.stroke(); }
+
+    // the vacuum parabola, dashed, with dots at equal times
+    const T = vac[vac.length - 1][2], nDots = 12;
+    g.setLineDash([5, 4]); g.strokeStyle = 'rgba(42,36,28,0.55)'; g.lineWidth = 1.2;
+    g.beginPath(); vac.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(42,36,28,0.55)';
+    for (let i = 0; i <= nDots; i++) { const p = at(vac, T * i / nDots); g.beginPath(); g.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); g.fill(); }
+
+    // the real flight
+    if (sDrag.checked) {
+        g.strokeStyle = '#a33a2a'; g.lineWidth = 2;
+        g.beginPath(); real.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+        g.fillStyle = '#a33a2a';
+        const T2 = real[real.length - 1][2];
+        for (let i = 0; i <= nDots; i++) { const p = at(real, T * i / nDots); if (p[2] <= T2) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); g.fill(); } }
+    }
+
+    // the stone itself, in flight or at rest at the end
+    const path = sDrag.checked ? real : vac;
+    const p = throwT === null ? path[path.length - 1] : at(path, throwT);
+    g.fillStyle = '#2a241c';
+    g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5, 0, 7); g.fill();
+
+    g.fillStyle = '#6d5f4b'; g.font = `12px ${font}`; g.textAlign = 'left';
+    g.fillText('dashed: no air', 10, 16);
+    if (sDrag.checked) { g.fillStyle = '#a33a2a'; g.fillText('red: with air', 10, 32); }
+
+    const rr = real[real.length - 1][0];
+    document.getElementById('rStone').innerHTML =
+        `Range without air <b>${range.toFixed(1)} m</b>` +
+        (sDrag.checked ? `, with air <b>${rr.toFixed(1)} m</b> (${(100 * rr / range).toFixed(0)} %)` : '') +
+        ` &middot; time aloft <b>${(sDrag.checked ? real : vac)[(sDrag.checked ? real : vac).length - 1][2].toFixed(2)} s</b>`;
+});
+
+document.getElementById('sThrow').addEventListener('click', () => {
+    const v0 = +sSpd.value, ang = +sAng.value * Math.PI / 180, diam = Math.pow(10, +sSize.value);
+    const path = flight(v0, ang, diam, sDrag.checked);
+    const T = path[path.length - 1][2];
+    if (reduceMotion.matches) { throwT = null; stoneP.draw(stoneP); return; }
+    const start = performance.now();
+    // play at real speed, but never shorter than a second or longer than four
+    const speed = T < 1 ? T : (T > 4 ? T / 4 : 1);
+    const step = now => {
+        throwT = Math.min(T, (now - start) / 1000 * speed);
+        stoneP.draw(stoneP);
+        if (throwT < T) requestAnimationFrame(step); else { throwT = null; stoneP.draw(stoneP); }
+    };
+    requestAnimationFrame(step);
+});
+
+// ============================================================ the chain
+const cSlack = bind('cSlack', 'oSlack', v => v.toFixed(2), () => chainP.draw(chainP));
+const cBridge = document.getElementById('cBridge');
+cBridge.addEventListener('change', () => chainP.draw(chainP));
+
+function catenaryU(ratio) {
+    // solve sinh(u)/u = ratio for u = L / 2a
+    let u = Math.sqrt(6 * (ratio - 1));
+    for (let i = 0; i < 60; i++) {
+        const f = Math.sinh(u) / u - ratio;
+        const df = (u * Math.cosh(u) - Math.sinh(u)) / (u * u);
+        const nu = u - f / df;
+        if (!isFinite(nu) || nu <= 0) break;
+        if (Math.abs(nu - u) < 1e-12) { u = nu; break; }
+        u = nu;
+    }
+    return u;
+}
+
+const chainP = panel('cChain', 0.62, P => {
+    const { g, w, h } = P;
+    const ratio = +cSlack.value, L = 1, u = catenaryU(ratio), a = L / (2 * u);
+    const sag = a * (Math.cosh(u) - 1);
+    const bridge = cBridge.checked;
+    // with a level deck the curve is the parabola of the same sag; draw that as the "real" curve
+    const cat = x => a * (Math.cosh((x - 0.5) / a) - Math.cosh(u));          // height, ≤ 0
+    const par = x => -sag * (1 - Math.pow((x - 0.5) / 0.5, 2));
+    const real = bridge ? par : cat;
+
+    const pad = 34, s = Math.min((w - 2 * pad) / L, (h - 2 * pad - 20) / Math.max(sag, 0.05) * (bridge ? 0.82 : 1));
+    const X = x => w / 2 + (x - 0.5) * s, Y = y => pad + 6 - y * s;
+
+    g.clearRect(0, 0, w, h);
+    // supports
+    g.fillStyle = '#8a6f4e';
+    [0, 1].forEach(x0 => { g.fillRect(X(x0) - 4, Y(0) - 18, 8, 22); g.fillRect(X(x0) - 12, Y(0) - 22, 24, 5); });
+
+    // deck and hangers
+    if (bridge) {
+        const deckY = Y(-sag) + 26;
+        g.strokeStyle = '#6d5f4b'; g.lineWidth = 0.8;
+        for (let i = 1; i < 20; i++) { const x = i / 20; g.beginPath(); g.moveTo(X(x), Y(real(x))); g.lineTo(X(x), deckY); g.stroke(); }
+        g.fillStyle = '#6d5f4b'; g.fillRect(X(0) - 6, deckY, X(1) - X(0) + 12, 5);
+    }
+
+    // the comparison curve, dashed
+    g.setLineDash([6, 5]); g.lineWidth = 1.4;
+    g.strokeStyle = bridge ? 'rgba(42,36,28,0.6)' : '#a33a2a';
+    const other = bridge ? cat : par;
+    g.beginPath(); for (let i = 0; i <= 200; i++) { const x = i / 200; i ? g.lineTo(X(x), Y(other(x))) : g.moveTo(X(x), Y(other(x))); } g.stroke();
+    g.setLineDash([]);
+
+    // the chain as links along its curve
+    const pts = [];
+    for (let i = 0; i <= 400; i++) { const x = i / 400; pts.push([X(x), Y(real(x))]); }
+    g.strokeStyle = '#2a241c'; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+    g.strokeStyle = '#f3ecdc'; g.lineWidth = 1; g.setLineDash([3, 4]);
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+    g.setLineDash([]);
+
+    g.font = `12px ${font}`; g.textAlign = 'left';
+    g.fillStyle = '#2a241c'; g.fillText(bridge ? 'solid: cable carrying a level deck (a parabola)' : 'solid: chain (catenary)', 10, h - 24);
+    g.fillStyle = bridge ? '#6d5f4b' : '#a33a2a'; g.fillText(bridge ? 'dashed: bare chain (catenary)' : 'dashed: parabola, same ends and sag', 10, h - 9);
+
+    let gap = 0;
+    for (let i = 0; i <= 400; i++) { const x = i / 400; gap = Math.max(gap, Math.abs(cat(x) - par(x))); }
+    document.getElementById('rChain').innerHTML =
+        `Sag <b>${(100 * sag).toFixed(1)} %</b> of the span &middot; largest gap between catenary and parabola <b>${(100 * gap).toFixed(2)} %</b> of the span`;
+});
+
+// ============================================================ the bubble
+// Colour of white light reflected from a soap film of thickness d, at normal incidence:
+// two-beam Airy reflectance integrated against the CIE 1931 observer (Wyman, Sloan and Shirley's
+// piecewise-Gaussian fit), then XYZ to sRGB.
+const N_FILM = 1.33, R0 = Math.pow((N_FILM - 1) / (N_FILM + 1), 2);
+const gpw = (l, mu, s1, s2) => { const t = (l - mu) / (l < mu ? s1 : s2); return Math.exp(-0.5 * t * t); };
+const xbar = l => 1.056 * gpw(l, 599.8, 37.9, 31.0) + 0.362 * gpw(l, 442.0, 16.0, 26.7) - 0.065 * gpw(l, 501.1, 20.4, 26.2);
+const ybar = l => 0.821 * gpw(l, 568.8, 46.9, 40.5) + 0.286 * gpw(l, 530.9, 16.3, 31.1);
+const zbar = l => 1.217 * gpw(l, 437.0, 11.8, 36.0) + 0.681 * gpw(l, 459.0, 26.0, 13.8);
+let YW = 0;
+for (let l = 380; l <= 780; l += 5) YW += ybar(l);
+const gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+function filmColour(d) {
+    let X = 0, Y = 0, Z = 0;
+    for (let l = 380; l <= 780; l += 5) {
+        const s = Math.sin(2 * Math.PI * N_FILM * d / l);
+        const F = 4 * R0 / Math.pow(1 - R0, 2);
+        const R = F * s * s / (1 + F * s * s);       // reflectance of a free film in air
+        X += R * xbar(l); Y += R * ybar(l); Z += R * zbar(l);
+    }
+    // brighten: a film reflects only a few per cent, which the eye adapts to
+    const k = 3.2 / YW;
+    X *= k; Y *= k; Z *= k;
+    const r = 3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+    const gg = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+    const b = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+    return [r, gg, b].map(c => Math.round(255 * Math.max(0, Math.min(1, gam(Math.max(0, c))))));
+}
+const DMAX_LUT = 2000, LUT = [];
+for (let d = 0; d <= DMAX_LUT; d += 2) LUT.push(filmColour(d));
+const lut = d => LUT[Math.max(0, Math.min(LUT.length - 1, Math.round(d / 2)))];
+
+const bTime = bind('bTime', 'oTime', v => (v * 60).toFixed(0) + ' s', () => bubbleP.draw(bubbleP));
+// thickness at the bottom falls as the film drains; the profile thins toward the top
+function thickness(f, t, xw) {
+    const dBottom = 1600 * Math.exp(-2.6 * t) + 60;
+    const wob = 0.018 * Math.sin(9 * xw + 3 * f) + 0.012 * Math.sin(23 * xw - 5 * f + 1.3);
+    const ff = Math.max(0, Math.min(1, f + wob * (0.3 + f)));
+    let d = dBottom * Math.pow(ff, 0.75);
+    // the black film spreads down from the top late in the drainage
+    const blackEdge = Math.max(0, (t - 0.55) * 0.5);
+    if (ff < blackEdge) d = 8;
+    return d;
+}
+
+const bubbleP = panel('cBubble', 0.62, P => {
+    const { g, w, h } = P;
+    const t = +bTime.value;
+    const fx = 14, fy = 14, fw = w * 0.62, fh = h - 28;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#1b1712';
+    g.fillRect(0, 0, w, h);
+
+    // the film, drawn as an image at reduced resolution for speed
+    const cols = 90, rows = 120;
+    const img = g.createImageData(cols, rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const c = lut(thickness(j / (rows - 1), t, i / (cols - 1)));
+        const k = 4 * (j * cols + i);
+        img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    const off = document.createElement('canvas');
+    off.width = cols; off.height = rows;
+    off.getContext('2d').putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.save();
+    g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
+    g.drawImage(off, fx, fy, fw, fh);
+    g.restore();
+    g.strokeStyle = '#a89070'; g.lineWidth = 3; g.strokeRect(fx, fy, fw, fh);
+
+    // colour scale: thickness from 0 at the top to 1200 nm at the bottom
+    const sx = fx + fw + 26, sw = 22, D = 1200;
+    for (let y = 0; y < fh; y++) {
+        const c = lut(D * y / fh);
+        g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        g.fillRect(sx, fy + y, sw, 1.5);
+    }
+    g.strokeStyle = '#a89070'; g.lineWidth = 1; g.strokeRect(sx, fy, sw, fh);
+    g.fillStyle = '#d8c9ad'; g.font = `11px ${font}`; g.textAlign = 'left';
+    for (let d = 0; d <= D; d += 200) {
+        const y = fy + fh * d / D;
+        g.fillRect(sx + sw, y, 4, 1);
+        g.fillText(d + ' nm', sx + sw + 6, y + 4);
+    }
+    g.save(); g.translate(w - 8, fy + fh / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center';
+    g.fillText('film thickness', 0, 0); g.restore();
+
+    const top = thickness(0.02, t, 0.5), bot = thickness(1, t, 0.5);
+    document.getElementById('rBubble').innerHTML =
+        `Film thickness from <b>${top < 10 ? 'about 6 nm (black)' : top.toFixed(0) + ' nm'}</b> at the top to <b>${bot.toFixed(0)} nm</b> at the bottom`;
+});
+
+const bPlay = document.getElementById('bPlay');
+let bAnim = null;
+bPlay.addEventListener('click', () => {
+    if (bAnim) { cancelAnimationFrame(bAnim); bAnim = null; bPlay.textContent = 'Drain'; return; }
+    if (reduceMotion.matches) { bTime.value = Math.min(1, +bTime.value + 0.1); bTime.dispatchEvent(new Event('input')); return; }
+    if (+bTime.value >= 0.999) bTime.value = 0;
+    bPlay.textContent = 'Stop';
+    let last = performance.now();
+    const step = now => {
+        bTime.value = Math.min(1, +bTime.value + (now - last) / 1000 / 20);
+        last = now;
+        bTime.dispatchEvent(new Event('input'));
+        if (+bTime.value < 1) bAnim = requestAnimationFrame(step); else { bAnim = null; bPlay.textContent = 'Drain'; }
+    };
+    bAnim = requestAnimationFrame(step);
+});
+
+// ============================================================ the cup
+const uDist = bind('uDist', 'oDist', v => v < 0.005 ? 'sunlight' : v > 0.995 ? 'on the rim' : (1 / v).toFixed(2) + ' radii', () => cupP.draw(cupP));
+const uRays = bind('uRays', 'oRays', v => String(v), () => cupP.draw(cupP));
+
+const cupP = panel('cCup', 0.82, P => {
+    const { g, w, h } = P;
+    const u = +uDist.value, n = +uRays.value;
+    const R = Math.min(w, h) * 0.42, cx = w / 2, cy = h / 2;
+    g.clearRect(0, 0, w, h);
+    // saucer and coffee
+    g.fillStyle = '#e6dcc6'; g.beginPath(); g.arc(cx, cy, R * 1.16, 0, 7); g.fill();
+    g.strokeStyle = '#b8a888'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#d9cdb3'; g.beginPath(); g.arc(cx, cy, R * 1.06, 0, 7); g.fill();
+    const grd = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+    grd.addColorStop(0, '#4a2f1c'); grd.addColorStop(1, '#2a190e');
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+
+    // rays: light comes from the left; each ray crosses the cup and reflects off the far inside wall
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R - 0.5, 0, 7); g.clip();
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = `rgba(255,214,140,${Math.min(0.35, 26 / n).toFixed(3)})`;
+    g.lineWidth = 1;
+    const rays = [];
+    if (u < 0.005) {
+        for (let i = 0; i < n; i++) { const yy = -1 + 2 * (i + 0.5) / n; rays.push([[-2, yy], [1, 0]]); }
+    } else {
+        const D = 1 / u, half = D <= 1.0001 ? Math.PI / 2 - 1e-3 : Math.asin(1 / D);
+        for (let i = 0; i < n; i++) { const p = -half + 2 * half * (i + 0.5) / n; rays.push([[-D, 0], [Math.cos(p), Math.sin(p)]]); }
+    }
+    for (const [S, d] of rays) {
+        // far intersection with the unit circle
+        const b = S[0] * d[0] + S[1] * d[1], c = S[0] * S[0] + S[1] * S[1] - 1;
+        const disc = b * b - c;
+        if (disc <= 0) continue;
+        const t = -b + Math.sqrt(disc);
+        const Px = S[0] + t * d[0], Py = S[1] + t * d[1];
+        // reflect about the normal (the radius) at P
+        const dn = d[0] * Px + d[1] * Py;
+        const rx = d[0] - 2 * dn * Px, ry = d[1] - 2 * dn * Py;
+        // the reflected ray runs to the circle again
+        const t2 = -2 * (Px * rx + Py * ry);
+        g.beginPath();
+        g.moveTo(cx + R * Px, cy - R * Py);
+        g.lineTo(cx + R * (Px + t2 * rx), cy - R * (Py + t2 * ry));
+        g.stroke();
+    }
+    g.restore();
+    // rim
+    g.strokeStyle = '#f3ecdc'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+    // the lamp
+    g.fillStyle = '#a33a2a'; g.font = `12px ${font}`; g.textAlign = 'center';
+    if (u >= 0.005) {
+        const lx = cx - R / u;
+        if (lx > 6) { g.beginPath(); g.arc(lx, cy, 5, 0, 7); g.fill(); g.fillText('lamp', lx, cy - 10); }
+        else g.fillText('← lamp off to the left', 70, 16);
+    } else g.fillText('← sunlight from the left', 80, 16);
+
+    const name = u < 0.005 ? 'a nephroid (light from infinitely far away)' : u > 0.995 ? 'a cardioid (lamp on the rim)' : 'between a nephroid and a cardioid';
+    document.getElementById('rCup').innerHTML = `The bright curve is <b>${name}</b>`;
+});
+
+})();
+</script>
+</body>
+</html>
