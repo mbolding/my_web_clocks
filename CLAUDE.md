@@ -124,7 +124,8 @@ clock-file conventions to it.
 and Form* (1917 edition), built chapter by chapter during a reading of the book.
 `index.html` is a contents page that lists every chapter, links the demos that
 exist and marks the rest as planned; each demo is its own self-contained page
-beside it (so far `transformations.html`, for Chapter XVII). Thompson's own
+beside it (so far four for Chapter I, `simple_things.html`, `diagram_of_forces.html`,
+`amoeba_forces.html` and `nonliving_forms.html`, and `transformations.html` for Chapter XVII). Thompson's own
 figures, which are public domain, sit in `growth_and_form/img/` named by figure
 number, and each demo shows the relevant ones next to the working version with
 page references to the 1917 text. The pages share a look (cream paper, a serif

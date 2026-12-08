@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riddles of Form · On Growth and Form</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --blue: #2f5d8a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.5; }
+    a { color: var(--red); }
+    header, main, footer { max-width: 1200px; margin: 0 auto; padding-left: clamp(12px, 3vw, 32px); padding-right: clamp(12px, 3vw, 32px); }
+    header { padding-top: clamp(16px, 3vw, 32px); }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.04em; font-size: clamp(1.5rem, 3.4vw, 2.4rem); margin: 6px 0 2px; }
+    .sub { color: var(--muted); font-style: italic; margin: 0; }
+    blockquote { margin: 18px 0 6px; padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--paper-2); }
+    blockquote cite { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; font-style: normal; }
+    section.panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; margin: 26px 0; padding: 14px 16px; background: var(--paper-2); border: 1px solid var(--rule); align-items: start; }
+    @media (max-width: 820px) { section.panel { grid-template-columns: 1fr; } }
+    section.panel h2 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 2px; font-size: 1.3rem; }
+    .who { font-size: 0.85rem; color: var(--muted); font-style: italic; margin: 0 0 8px; }
+    canvas { display: block; width: 100%; border: 1px solid var(--rule); background: var(--paper); touch-action: manipulation; }
+    canvas + canvas { margin-top: 8px; }
+    .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 4px; font-size: 0.9rem; }
+    .ctl label { display: flex; align-items: center; gap: 6px; }
+    .ctl label.slider { flex: 1 1 240px; }
+    .ctl input[type=range] { flex: 1; min-width: 80px; accent-color: var(--red); }
+    .ctl output { min-width: 4.6em; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (pointer: coarse) { .ctl input[type=range] { height: 32px; } }
+    button { font-family: var(--serif); font-size: 0.9rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); padding: 3px 10px; border-radius: 2px; cursor: pointer; }
+    button.on { background: var(--ink); color: var(--paper); }
+    .readout { font-size: 0.88rem; color: var(--muted); margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+    .readout b { color: var(--ink); font-weight: normal; }
+    .text p { margin: 0 0 10px; }
+    footer { padding-bottom: 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+    <a class="back" href="./">&larr; On Growth and Form, interactive figures</a>
+    <h1>Riddles of Form</h1>
+    <p class="sub">Chapter I, p. 7: shapes with no designer and no genes</p>
+    <blockquote>
+        The waves of the sea, the little ripples on the shore, the sweeping curve of the sandy bay between its headlands, the outline of the hills, the shape of the clouds, all these are so many riddles of form, so many problems of morphology, and all of them the physicist can more or less easily read and adequately solve.
+        <cite>D&rsquo;Arcy Thompson, On Growth and Form (1917), p. 7</cite>
+    </blockquote>
+</header>
+
+<main>
+
+<!-- ===================================================== waves and ripples -->
+<section class="panel">
+    <div>
+        <canvas id="cWave" aria-label="A train of water waves"></canvas>
+        <canvas id="cDisp" aria-label="Wave speed against wavelength"></canvas>
+        <div class="ctl">
+            <label class="slider"><span>wavelength</span><input type="range" id="wl" min="-3" max="2" step="0.005" value="-1.77"><output id="oWl"></output></label>
+        </div>
+        <div class="readout" id="rWave"></div>
+    </div>
+    <div class="text">
+        <h2>The waves of the sea, the little ripples on the shore</h2>
+        <p class="who">Kelvin, 1871; Thompson, p. 33</p>
+        <p>Two different forces pull a disturbed water surface flat again. For long waves it is gravity: the crests are heavy and fall. For short ones it is surface tension: a curved surface is a stretched one, and it straightens itself. So there are really two kinds of wave, and they travel by opposite rules.</p>
+        <p>Thompson makes exactly this point in his next chapter: the ripple, governed by surface tension, travels with a speed &ldquo;inversely as the square root of its length,&rdquo; the big wave, governed by gravity, &ldquo;directly proportional to the square root&rdquo; (p. 33). Slide the wavelength and watch both the picture and the curve. The two rules meet at a wavelength of 1.7 cm, where water waves are slowest, about 23 cm/s; nothing on the surface of a still pond can travel slower.</p>
+        <p>It is the same crossover as the drop on the Amoeba page, the capillary length, appearing in a different guise. The waves are drawn moving at their true speed for their size.</p>
+    </div>
+</section>
+
+<!-- ===================================================== clouds and convection -->
+<section class="panel">
+    <div>
+        <canvas id="cConv" aria-label="Convection cells forming"></canvas>
+        <div class="ctl">
+            <label class="slider"><span>rolls &harr; hexagons</span><input type="range" id="g2" min="0" max="1.4" step="0.01" value="1.0"><output id="oG2"></output></label>
+            <label class="slider"><span>heating</span><input type="range" id="eps" min="0.05" max="0.5" step="0.01" value="0.25"><output id="oEps"></output></label>
+            <button id="cPlay" class="on">Pause</button>
+            <button id="cSeed">Start again</button>
+        </div>
+        <div class="readout" id="rConv"></div>
+    </div>
+    <div class="text">
+        <h2>The shape of the clouds</h2>
+        <p class="who">B&eacute;nard, 1900; Rayleigh, 1916; Swift and Hohenberg, 1977</p>
+        <p>Heat a thin layer of fluid from below and it cannot stay still: warm fluid rises, cool fluid sinks, and the motion organises itself into cells of a definite size. Henri B&eacute;nard photographed them in 1900 as a floor of near-perfect hexagons. Thompson cites his <i>tourbillons cellulaires</i> beside the cells of plant tissue (p. 319). Seen from above, the same physics paints the sky: lines of rolls become &ldquo;cloud streets,&rdquo; and hexagonal cells the honeycomb of marine stratocumulus.</p>
+        <p>The picture is the Swift&ndash;Hohenberg equation, the standard minimal model of such patterns. It contains one preferred wavelength and a nonlinearity whose symmetry decides the outcome: symmetric, and you get rolls; lopsided, as when the fluid&rsquo;s properties change with temperature, and hexagons win. White is rising, cloudy air; blue is sinking, clear air.</p>
+        <p>One honest footnote: B&eacute;nard&rsquo;s own hexagons were driven less by buoyancy than by surface tension changing with temperature at the free surface, as Pearson showed in 1958. Surface tension again.</p>
+    </div>
+</section>
+
+<!-- ===================================================== the bay -->
+<section class="panel">
+    <div>
+        <canvas id="cBay" aria-label="A headland bay with a logarithmic spiral beach"></canvas>
+        <div class="ctl">
+            <label class="slider"><span>spiral angle</span><input type="range" id="alpha" min="40" max="82" step="0.5" value="60"><output id="oAlpha"></output></label>
+            <label class="slider"><span>sweep of the curve</span><input type="range" id="sweep" min="40" max="160" step="1" value="105"><output id="oSweep"></output></label>
+        </div>
+        <div class="readout" id="rBay"></div>
+    </div>
+    <div class="text">
+        <h2>The sweeping curve of the sandy bay between its headlands</h2>
+        <p class="who">Yasso, 1965</p>
+        <p>Where waves arrive obliquely on a coast with a hard headland, the beach behind the headland is carved into a hook: tightly curved in its lee, then straightening and finally running parallel to the incoming crests. Coastal engineers call these headland-bay or zeta bays. Waves bend round the headland as they reach shallow water and as they pass its tip, and the sand is carried along the shore until every part of the beach faces the waves that reach it.</p>
+        <p>In 1965 Warren Yasso measured bays on several coasts and found the curved part fits a logarithmic spiral centred near the headland, as closely as any shell. The drawing is that fit, not a simulation: a spiral of constant angle joined smoothly to a straight beach. Why waves should produce so nearly a spiral is still argued, and later engineers prefer other curves for design.</p>
+        <p>Thompson does not develop the bay, but the spiral is his. Chapter XI is built on the curve that grows without changing its shape, and here it is again with no growth at all, only sand and waves.</p>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    Part of a series of interactive figures for D&rsquo;Arcy Thompson&rsquo;s <i>On Growth and Form</i> (1917).
+</footer>
+
+<script>
+(() => {
+'use strict';
+const font = getComputedStyle(document.body).fontFamily;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function panel(id, aspect, draw) {
+    const c = document.getElementById(id), g = c.getContext('2d');
+    const P = { c, g, w: 0, h: 0, draw };
+    const fit = () => {
+        const dpr = window.devicePixelRatio || 1;
+        P.w = c.clientWidth; P.h = Math.round(P.w * aspect);
+        c.style.height = P.h + 'px';
+        c.width = Math.round(P.w * dpr); c.height = Math.round(P.h * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw(P);
+    };
+    new ResizeObserver(fit).observe(c);
+    return P;
+}
+const sup = e => String(e).split('').map(ch => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)] || (ch === '-' ? '⁻' : ch)).join('');
+function fmtLen(m) {
+    if (m < 1e-2) return +(m * 1e3).toPrecision(2) + ' mm';
+    if (m < 1) return +(m * 1e2).toPrecision(3) + ' cm';
+    return +m.toPrecision(3) + ' m';
+}
+
+// ============================================================ waves
+const G = 9.81, GAM = 0.072, RHO = 1000;
+const speed = lam => { const k = 2 * Math.PI / lam; return Math.sqrt(G / k + GAM * k / RHO); };
+const LAM_MIN = 2 * Math.PI * Math.sqrt(GAM / (RHO * G)), C_MIN = speed(LAM_MIN);
+const wl = document.getElementById('wl'), oWl = document.getElementById('oWl');
+let lam = Math.pow(10, +wl.value), phase = 0, lastT = performance.now();
+
+const waveP = panel('cWave', 0.34, P => {
+    const { g, w, h } = P;
+    g.clearRect(0, 0, w, h);
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#f3ecdc'); sky.addColorStop(1, '#e9dfc9');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    // three wavelengths across the panel, amplitude a fixed fraction of the wavelength
+    const amp = h * 0.13, mid = h * 0.52, n = 3;
+    g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 2) g.lineTo(x, mid - amp * Math.cos(2 * Math.PI * (n * x / w) - phase));
+    g.lineTo(w, h); g.closePath();
+    const sea = g.createLinearGradient(0, mid - amp, 0, h);
+    sea.addColorStop(0, '#6f93b3'); sea.addColorStop(1, '#2f5d8a');
+    g.fillStyle = sea; g.fill();
+    g.strokeStyle = '#26476a'; g.lineWidth = 1.5;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 2) { const y = mid - amp * Math.cos(2 * Math.PI * (n * x / w) - phase); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    // scale bar: one wavelength
+    g.strokeStyle = '#2a241c'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(12, 14); g.lineTo(12 + w / n, 14); g.stroke();
+    g.beginPath(); g.moveTo(12, 10); g.lineTo(12, 18); g.moveTo(12 + w / n, 10); g.lineTo(12 + w / n, 18); g.stroke();
+    g.fillStyle = '#2a241c'; g.font = `12px ${font}`; g.textAlign = 'left';
+    g.fillText(fmtLen(lam), 18 + w / n, 18);
+    g.textAlign = 'right'; g.fillStyle = '#6d5f4b';
+    g.fillText(lam < LAM_MIN ? 'a ripple: surface tension restores it' : 'a wave: gravity restores it', w - 10, 18);
+});
+
+const dispP = panel('cDisp', 0.42, P => {
+    const { g, w, h } = P;
+    const L0 = -3, L1 = 2, C0 = -1.3, C1 = 1.3;     // log10 of metres and of m/s
+    const pl = 44, pr = 10, pt = 10, pb = 30;
+    const X = l => pl + (l - L0) / (L1 - L0) * (w - pl - pr), Y = c => pt + (C1 - c) / (C1 - C0) * (h - pt - pb);
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(138,111,78,0.25)'; g.fillStyle = '#6d5f4b'; g.font = `11px ${font}`;
+    const labs = ['1 mm', '1 cm', '10 cm', '1 m', '10 m', '100 m'];
+    for (let e = L0; e <= L1; e++) { g.beginPath(); g.moveTo(X(e), pt); g.lineTo(X(e), h - pb); g.stroke(); g.textAlign = 'center'; g.fillText(labs[e - L0], X(e), h - pb + 13); }
+    [[-1, '10 cm/s'], [0, '1 m/s'], [1, '10 m/s']].forEach(([e, t]) => { g.beginPath(); g.moveTo(pl, Y(e)); g.lineTo(w - pr, Y(e)); g.stroke(); g.textAlign = 'right'; g.fillText(t, pl - 4, Y(e) + 4); });
+    g.textAlign = 'center'; g.fillText('wavelength', (pl + w - pr) / 2, h - 3);
+    // the two pure laws, dashed
+    g.setLineDash([4, 4]); g.lineWidth = 1.2;
+    g.strokeStyle = '#2f5d8a';
+    g.beginPath(); for (let i = 0; i <= 50; i++) { const l = L0 + (L1 - L0) * i / 50, lm = Math.pow(10, l); const c = Math.log10(Math.sqrt(2 * Math.PI * GAM / (RHO * lm))); i ? g.lineTo(X(l), Y(c)) : g.moveTo(X(l), Y(c)); } g.stroke();
+    g.strokeStyle = '#8a5a1e';
+    g.beginPath(); for (let i = 0; i <= 50; i++) { const l = L0 + (L1 - L0) * i / 50, lm = Math.pow(10, l); const c = Math.log10(Math.sqrt(G * lm / (2 * Math.PI))); i ? g.lineTo(X(l), Y(c)) : g.moveTo(X(l), Y(c)); } g.stroke();
+    g.setLineDash([]);
+    // the full curve
+    g.save(); g.beginPath(); g.rect(pl, pt, w - pl - pr, h - pt - pb); g.clip();
+    g.strokeStyle = '#2a241c'; g.lineWidth = 2.2;
+    g.beginPath(); for (let i = 0; i <= 200; i++) { const l = L0 + (L1 - L0) * i / 200; const c = Math.log10(speed(Math.pow(10, l))); i ? g.lineTo(X(l), Y(c)) : g.moveTo(X(l), Y(c)); } g.stroke();
+    g.restore();
+    // minimum and current point
+    g.fillStyle = '#6d5f4b'; g.beginPath(); g.arc(X(Math.log10(LAM_MIN)), Y(Math.log10(C_MIN)), 3, 0, 7); g.fill();
+    g.textAlign = 'left'; g.font = `11px ${font}`;
+    g.fillText('slowest: 1.7 cm, 23 cm/s', X(Math.log10(LAM_MIN)) + 6, Y(Math.log10(C_MIN)) + 14);
+    g.fillStyle = '#a33a2a'; g.beginPath(); g.arc(X(Math.log10(lam)), Y(Math.log10(speed(lam))), 5, 0, 7); g.fill();
+    g.fillStyle = '#2f5d8a'; g.fillText('surface tension alone', pl + 6, pt + 12);
+    g.fillStyle = '#8a5a1e'; g.textAlign = 'right'; g.fillText('gravity alone', w - pr - 6, pt + 12);
+});
+
+function updWave() {
+    lam = Math.pow(10, +wl.value);
+    oWl.textContent = fmtLen(lam);
+    const c = speed(lam);
+    document.getElementById('rWave').innerHTML = `Speed <b>${c < 1 ? (c * 100).toFixed(1) + ' cm/s' : c.toFixed(2) + ' m/s'}</b> &middot; period <b>${(lam / c < 1 ? (lam / c * 1000).toFixed(0) + ' ms' : (lam / c).toFixed(2) + ' s')}</b>`;
+    dispP.draw(dispP); waveP.draw(waveP);
+}
+wl.addEventListener('input', updWave);
+updWave();
+function waveLoop(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    // advance the phase at the wave's true frequency, capped so very short ripples don't strobe
+    const f = speed(lam) / lam;
+    phase += 2 * Math.PI * Math.min(f, 6) * dt;
+    waveP.draw(waveP);
+    if (!reduceMotion.matches) requestAnimationFrame(waveLoop);
+}
+requestAnimationFrame(waveLoop);
+
+// ============================================================ convection (Swift-Hohenberg)
+// du/dt = eps u - (1 + lap)^2 u + g2 u^2 - u^3, pseudo-spectral, linear part implicit.
+const NG = 128, DXG = 0.85, DT = 0.2;
+const re = new Float64Array(NG * NG), im = new Float64Array(NG * NG);
+const uhRe = new Float64Array(NG * NG), uhIm = new Float64Array(NG * NG);
+const u = new Float64Array(NG * NG), Lk = new Float64Array(NG * NG);
+const kk = i => (i < NG / 2 ? i : i - NG) * 2 * Math.PI / (NG * DXG);
+
+// in-place radix-2 FFT on strided data
+const rev = new Uint16Array(NG);
+for (let i = 0, j = 0; i < NG; i++) { rev[i] = j; let bit = NG >> 1; while (j & bit) { j ^= bit; bit >>= 1; } j |= bit; }
+const cosT = new Float64Array(NG / 2), sinT = new Float64Array(NG / 2);
+for (let i = 0; i < NG / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / NG); sinT[i] = Math.sin(2 * Math.PI * i / NG); }
+const tr = new Float64Array(NG), ti = new Float64Array(NG);
+function fft1(R, I, off, stride, inv) {
+    for (let i = 0; i < NG; i++) { tr[rev[i]] = R[off + i * stride]; ti[rev[i]] = I[off + i * stride]; }
+    for (let size = 2; size <= NG; size <<= 1) {
+        const half = size >> 1, step = NG / size;
+        for (let s = 0; s < NG; s += size) for (let j = 0; j < half; j++) {
+            const c = cosT[j * step], sn = inv ? sinT[j * step] : -sinT[j * step];
+            const a = s + j, b = a + half;
+            const xr = tr[b] * c - ti[b] * sn, xi = tr[b] * sn + ti[b] * c;
+            tr[b] = tr[a] - xr; ti[b] = ti[a] - xi; tr[a] += xr; ti[a] += xi;
+        }
+    }
+    const sc = inv ? 1 / NG : 1;
+    for (let i = 0; i < NG; i++) { R[off + i * stride] = tr[i] * sc; I[off + i * stride] = ti[i] * sc; }
+}
+function fft2(R, I, inv) {
+    for (let r = 0; r < NG; r++) fft1(R, I, r * NG, 1, inv);
+    for (let c = 0; c < NG; c++) fft1(R, I, c, NG, inv);
+}
+
+const g2In = document.getElementById('g2'), epsIn = document.getElementById('eps');
+function setLin() {
+    const eps = +epsIn.value;
+    for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
+        const k2 = kk(i) * kk(i) + kk(j) * kk(j);
+        Lk[j * NG + i] = eps - (1 - k2) * (1 - k2);
+    }
+}
+function seed() {
+    for (let n = 0; n < NG * NG; n++) { u[n] = 0.1 * (Math.random() - 0.5); re[n] = u[n]; im[n] = 0; }
+    fft2(re, im, false);
+    uhRe.set(re); uhIm.set(im);
+    convT = 0;
+}
+let convT = 0;
+function stepSH() {
+    const g2v = +g2In.value;
+    // Stabilised semi-implicit step: add C u to the explicit nonlinear part and subtract it
+    // from the implicit linear part, so the stiff cubic term can't outrun the time step.
+    const C = 8;
+    for (let n = 0; n < NG * NG; n++) { const v = u[n]; re[n] = g2v * v * v - v * v * v + C * v; im[n] = 0; }
+    fft2(re, im, false);
+    for (let n = 0; n < NG * NG; n++) {
+        const d = 1 - DT * (Lk[n] - C);
+        uhRe[n] = (uhRe[n] + DT * re[n]) / d;
+        uhIm[n] = (uhIm[n] + DT * im[n]) / d;
+    }
+    re.set(uhRe); im.set(uhIm);
+    fft2(re, im, true);
+    let bad = false;
+    for (let n = 0; n < NG * NG; n++) { u[n] = re[n]; if (!(Math.abs(u[n]) < 1e3)) bad = true; }
+    convT += DT;
+    if (bad) seed();         // a run that diverges starts again rather than freezing on NaN
+}
+
+const off = document.createElement('canvas'); off.width = NG; off.height = NG;
+const offG = off.getContext('2d'), img = offG.createImageData(NG, NG);
+const convP = panel('cConv', 0.62, P => {
+    const { g, w, h } = P;
+    let mx = 1e-6;
+    for (let n = 0; n < NG * NG; n++) mx = Math.max(mx, Math.abs(u[n]));
+    for (let n = 0; n < NG * NG; n++) {
+        const t = Math.max(-1, Math.min(1, u[n] / mx));
+        // rising (positive) is cloud white, sinking is sky blue
+        const s = (t + 1) / 2;
+        img.data[4 * n] = Math.round(70 + s * 180);
+        img.data[4 * n + 1] = Math.round(120 + s * 130);
+        img.data[4 * n + 2] = Math.round(175 + s * 75);
+        img.data[4 * n + 3] = 255;
+    }
+    offG.putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = true;
+    // tile the periodic field to fill the panel without stretching it
+    const side = Math.max(w, h);
+    g.drawImage(off, (w - side) / 2, (h - side) / 2, side, side);
+    document.getElementById('rConv').innerHTML = `Model time <b>${convT.toFixed(0)}</b> &middot; ${(+g2In.value) < 0.15 ? 'rolls: cloud streets' : (+g2In.value) > 0.6 ? 'hexagons: open and closed cells' : 'rolls and hexagons compete'}`;
+});
+
+let convRun = !reduceMotion.matches;
+const cPlay = document.getElementById('cPlay');
+function setPlayBtn() { cPlay.textContent = convRun ? 'Pause' : 'Run'; cPlay.classList.toggle('on', convRun); }
+cPlay.addEventListener('click', () => { convRun = !convRun; setPlayBtn(); if (convRun) requestAnimationFrame(convLoop); });
+document.getElementById('cSeed').addEventListener('click', () => {
+    seed();
+    if (!convRun) { for (let i = 0; i < 600; i++) stepSH(); }
+    convP.draw(convP);
+});
+g2In.addEventListener('input', () => { document.getElementById('oG2').textContent = (+g2In.value).toFixed(2); });
+epsIn.addEventListener('input', () => { document.getElementById('oEps').textContent = (+epsIn.value).toFixed(2); setLin(); });
+document.getElementById('oG2').textContent = (+g2In.value).toFixed(2);
+document.getElementById('oEps').textContent = (+epsIn.value).toFixed(2);
+setLin(); seed();
+// with reduced motion, show a settled pattern rather than the growth
+if (!convRun) for (let i = 0; i < 600; i++) stepSH();
+setPlayBtn();
+function convLoop() {
+    if (!convRun) return;
+    for (let i = 0; i < 6; i++) stepSH();
+    convP.draw(convP);
+    requestAnimationFrame(convLoop);
+}
+if (convRun) requestAnimationFrame(convLoop);
+
+// ============================================================ the bay
+const alphaIn = document.getElementById('alpha'), sweepIn = document.getElementById('sweep');
+const bayP = panel('cBay', 0.72, P => {
+    const { g, w, h } = P;
+    const A = +alphaIn.value * Math.PI / 180, sweep = +sweepIn.value * Math.PI / 180;
+    document.getElementById('oAlpha').textContent = (+alphaIn.value).toFixed(1) + '°';
+    document.getElementById('oSweep').textContent = (+sweepIn.value) + '°';
+    // Spiral centred on the headland tip T: r = r0 exp(phi cot A), phi running from the
+    // headland's lee (phi = 0, pointing back along the headland) round toward the open coast.
+    const k = 1 / Math.tan(A), r0 = 1;
+    const pts = [];
+    const N = 160;
+    for (let i = 0; i <= N; i++) {
+        const ph = sweep * i / N, r = r0 * Math.exp(k * ph);
+        // phi = 0 points straight "down" (inland, behind the headland); increasing phi swings
+        // the radius round to the right, toward the open coast
+        pts.push([r * Math.sin(ph), -r * Math.cos(ph)]);
+    }
+    // tangent at the end of the spiral, then a straight beach along it
+    const phE = sweep, rE = r0 * Math.exp(k * phE);
+    const dr = k * rE;
+    let tx = dr * Math.sin(phE) + rE * Math.cos(phE), ty = -dr * Math.cos(phE) + rE * Math.sin(phE);
+    const tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
+    const straightLen = rE * 1.6;
+    // Turn the whole map so the straight beach runs left to right with the sea above it
+    const rho = -Math.atan2(ty, tx), cr = Math.cos(rho), sr = Math.sin(rho);
+    const rot = q => [q[0] * cr - q[1] * sr, q[0] * sr + q[1] * cr];
+    const spiral = pts.map(rot);
+    const end = rot([pts[N][0] + tx * straightLen, pts[N][1] + ty * straightLen]);
+    // the headland: a rocky spit running back from the tip, opposite to where the curve begins
+    // it runs from the tip back toward the land on the left, so it joins the shore
+    const back = [-1, -0.22];
+    const bl = Math.hypot(back[0], back[1]);
+    const ux = back[0] / bl, uy = back[1] / bl, px = -uy, py = ux;
+    const spitLen = rE * 3, wd = 0.07 * rE;
+    const spit = [[0.03 * rE * -ux, 0.03 * rE * -uy],
+        [ux * 0.15 * rE + px * wd, uy * 0.15 * rE + py * wd],
+        [ux * spitLen + px * wd * 1.8, uy * spitLen + py * wd * 1.8],
+        [ux * spitLen - px * wd * 1.4, uy * spitLen - py * wd * 1.4],
+        [ux * 0.15 * rE - px * wd, uy * 0.15 * rE - py * wd]];
+
+    // fit the panel to the bay, with some sea above and land below
+    const xs = [...spiral.map(q => q[0]), end[0], 0], ys = [...spiral.map(q => q[1]), end[1], 0];
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const span = Math.max(x1 - x0, y1 - y0);
+    x0 -= 0.12 * span; x1 += 0.04 * span; y1 += 0.35 * span; y0 -= 0.1 * span;
+    const pad = 8, s = Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0));
+    const ox = pad - s * x0 + ((w - 2 * pad) - s * (x1 - x0)) / 2, oy = pad + s * y1 + ((h - 2 * pad) - s * (y1 - y0)) / 2;
+    const X = x => ox + s * x, Y = y => oy - s * y;
+
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#9db8cf'; g.fillRect(0, 0, w, h);
+    // land: below the beach, from the left edge, round the curve, along the straight beach
+    g.beginPath();
+    g.moveTo(-20, Y(spiral[0][1]));
+    spiral.forEach(q => g.lineTo(X(q[0]), Y(q[1])));
+    g.lineTo(X(end[0]), Y(end[1]));
+    g.lineTo(w + 20, Y(end[1]));
+    g.lineTo(w + 20, h + 20); g.lineTo(-20, h + 20);
+    g.closePath();
+    g.fillStyle = '#e6d3a3'; g.fill();
+    // headland
+    g.fillStyle = '#8f8070';
+    g.beginPath(); spit.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); g.fill();
+    // beach line
+    g.strokeStyle = '#a5844f'; g.lineWidth = 2.5;
+    g.beginPath(); spiral.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.lineTo(X(end[0]), Y(end[1])); g.stroke();
+    // wave crests offshore, parallel to the straight beach
+    g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.2;
+    for (let j = 0; j < 6; j++) {
+        const yy = 0.08 * span + j * 0.07 * span;
+        if (Y(yy) < 26) break;
+        g.beginPath(); g.moveTo(X(-0.1 * rE + j * 0.02 * span), Y(yy)); g.lineTo(X(x1), Y(yy)); g.stroke();
+    }
+    // radii from the tip, to show the constant angle
+    g.strokeStyle = 'rgba(42,36,28,0.4)'; g.lineWidth = 1; g.setLineDash([3, 4]);
+    for (let i = 0; i <= N; i += 32) { g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(spiral[i][0]), Y(spiral[i][1])); g.stroke(); }
+    g.setLineDash([]);
+    g.fillStyle = '#2a241c'; g.beginPath(); g.arc(X(0), Y(0), 3.5, 0, 7); g.fill();
+    g.font = `12px ${font}`; g.textAlign = 'left';
+    g.fillText('headland', X(0) + 8, Y(0) + 16);
+    g.fillStyle = '#6d5f4b';
+    g.fillText('land', 12, h - 12);
+    g.textAlign = 'right';
+    g.fillText('wave crests from the open sea', w - 12, 18);
+
+    document.getElementById('rBay').innerHTML = `Every dashed radius meets the beach at the same angle, <b>${(+alphaIn.value).toFixed(1)}°</b>; the beach is ${(Math.exp(k * sweep)).toFixed(1)} times farther from the headland at the end of the curve than at its start`;
+});
+alphaIn.addEventListener('input', () => bayP.draw(bayP));
+sweepIn.addEventListener('input', () => bayP.draw(bayP));
+
+})();
+</script>
+</body>
+</html>
