@@ -22,6 +22,8 @@ window.COURSE = {
     meetingDays: [2, 4],
     meetingTime: '3:30 to 4:45 pm',
     room: 'Gorrie Hall 2215',
+    // When the IDNE 702 TAs meet to plan each week.
+    taMeeting: 'Wednesday, 2:00 to 4:30 pm',
     firstClass: '2027-01-12',
     lastClass: '2027-04-22',
 
@@ -78,14 +80,14 @@ window.COURSE = {
             number: 1,
             title: 'Biophysics of axon and synapse',
             layer: 'The parts',
-            summary: 'How a membrane, a channel and a synapse turn current into spikes, and how much of the noise in a neuron is in the parts themselves.',
+            summary: 'How a membrane and its channels turn current into spikes, how a synapse turns spikes back into current, and how much of the noise in a neuron is in the parts themselves.',
             assignments: [
                 {
                     id: 'A1', launch: '2027-01-14', due: '2027-01-21',
                     scheduleNote: 'First cycle adjusted: due Thursday, not Tuesday.',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
-                    start: 'Starter code for a leaky integrate-and-fire neuron, about thirty lines in Python or MATLAB, and the live demo on the home page of this site.',
+                    start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',
                     minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus one number for how reliable the timing is.',
                     stretch: 'Map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
                     show: 'The two rasters side by side, and your reliability number for each.',
@@ -199,7 +201,7 @@ window.COURSE = {
                 {
                     id: 'A11', launch: '2027-04-01', due: '2027-04-06',
                     title: 'A Kalman-filter reach decoder',
-                    question: 'How well can intended movement be read out of a noisy population of motor neurons?',
+                    question: 'How well can intended movement be read out of a noisy population of motor cortex neurons?',
                     start: 'Simulated motor cortex activity during reaches, or an open reaching dataset from DANDI, and starter code for a linear decoder.',
                     minimum: 'A Kalman filter that decodes hand position or velocity from population activity, compared with a simpler decoder.',
                     stretch: 'Train on one day and test on another, or test with fewer neurons.',

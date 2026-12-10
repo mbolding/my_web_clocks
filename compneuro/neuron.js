@@ -8,12 +8,15 @@
  * I(t) is in millivolts (the current times the membrane resistance). It is
  * either constant, the same fluctuating input on every trial ("frozen"), or a
  * new fluctuating input on every trial ("fresh"). The fluctuation is
- * low-pass filtered Gaussian noise (an Ornstein-Uhlenbeck process). The
- * private noise is what makes a constant input unreliable: without it, a
- * deterministic model would fire at identical times on every trial.
+ * low-pass filtered Gaussian noise (an Ornstein-Uhlenbeck process, 5 ms
+ * correlation time). The private noise is what makes a constant input
+ * unreliable: without it, a deterministic model would fire at identical
+ * times on every trial.
  *
- * Plain canvas, no libraries. One run of 20 trials of 1 s at dt = 0.1 ms takes
- * a few milliseconds, so it is recomputed whenever a slider moves.
+ * Plain canvas, no libraries. One run (20 trials of 1 s at dt = 0.1 ms) takes
+ * roughly 5 to 15 ms on a laptop and several times that on a slow phone, so
+ * the next run is computed during the pause between sweeps, and slider moves
+ * are recomputed at most once per frame.
  */
 (function () {
     'use strict';
@@ -33,7 +36,7 @@
     const ctxV = cvV.getContext('2d'), ctxR = cvR.getContext('2d');
     const sliders = { mu: $('#lif-mu'), sigma: $('#lif-sigma'), tau: $('#lif-tau') };
     const outs = { mu: $('#lif-mu-out'), sigma: $('#lif-sigma-out'), tau: $('#lif-tau-out') };
-    const readout = $('#lif-readout');
+    const readout = $('#lif-readout'), status = $('#lif-status');
     const pauseBtn = $('#lif-pause'), newBtn = $('#lif-new');
     const modeBtns = [...root.querySelectorAll('[data-mode]')];
     let mode = (modeBtns.find(b => b.getAttribute('aria-pressed') === 'true') || modeBtns[0]).dataset.mode;
@@ -51,99 +54,105 @@
         };
     }
     function gaussian(rand) {
-        let spare = null;
+        let spare = 0, has = false;
         return function () {
-            if (spare !== null) { const s = spare; spare = null; return s; }
+            if (has) { has = false; return spare; }
             let u, v, s;
             do { u = rand() * 2 - 1; v = rand() * 2 - 1; s = u * u + v * v; } while (s >= 1 || s === 0);
             const m = Math.sqrt(-2 * Math.log(s) / s);
-            spare = v * m;
+            spare = v * m; has = true;
             return u * m;
         };
     }
+    const OU_A = Math.exp(-DT / TAU_S), OU_B = Math.sqrt(1 - OU_A * OU_A);
 
-    // The fluctuating part of the input, unit variance, correlation time TAU_S.
-    function ouNoise(seed) {
-        const g = gaussian(mulberry32(seed));
+    // The frozen fluctuation: unit variance, correlation time TAU_S, made once.
+    const FROZEN = (function () {
+        const g = gaussian(mulberry32(20270114));
         const x = new Float32Array(N);
-        const a = Math.exp(-DT / TAU_S), b = Math.sqrt(1 - a * a);
         let v = g();
-        for (let i = 0; i < N; i++) { v = a * v + b * g(); x[i] = v; }
+        for (let i = 0; i < N; i++) { v = OU_A * v + OU_B * g(); x[i] = v; }
         return x;
-    }
-    const FROZEN = ouNoise(20270114);
+    })();
 
-    // ---- One run: TRIALS trials, keeping the voltage of the first two for drawing.
-    let sim = null;
-    function simulate() {
-        const mu = +sliders.mu.value, sigma = mode === 'constant' ? 0 : +sliders.sigma.value, tau = +sliders.tau.value;
-        const spikes = [], volts = [], inputs = [];
-        const kInt = SIGMA_INT * Math.sqrt(2 * DT / tau);
-        const decay = DT / tau;
+    // ---- One run of TRIALS trials. Returns spike times and the summary.
+    function simulate(p) {
+        const { mu, tau } = p, sigma = p.mode === 'constant' ? 0 : p.sigma;
+        const kInt = SIGMA_INT * Math.sqrt(2 * DT / tau), decay = DT / tau;
+        const spikes = [];
+        // Each run keeps its own two voltage traces and input, so a run being
+        // prepared never overwrites the one on screen.
+        const keepV = [new Float32Array(N), new Float32Array(N)], keepI = new Float32Array(N);
         for (let k = 0; k < TRIALS; k++) {
-            const x = mode === 'frozen' ? FROZEN : mode === 'fresh' ? ouNoise(run * 1000 + k + 7) : null;
-            const g = gaussian(mulberry32(run * 7919 + k * 104729 + 1));
-            const keep = k < 2;
-            const vArr = keep ? new Float32Array(N) : null;
-            const iArr = keep ? new Float32Array(N) : null;
+            const gInt = gaussian(mulberry32(p.run * 7919 + k * 104729 + 1));
+            const gIn = p.mode === 'fresh' ? gaussian(mulberry32(p.run * 1000 + k + 7)) : null;
+            const vArr = k < 2 ? keepV[k] : null, iArr = k === 0 ? keepI : null;
             const st = [];
-            let v = E_L, ref = 0;
+            let v = E_L, ref = 0, x = gIn ? gIn() : 0;
             for (let i = 0; i < N; i++) {
-                const I = x ? mu + sigma * x[i] : mu;
+                let I = mu;
+                if (p.mode === 'frozen') I += sigma * FROZEN[i];
+                else if (gIn) { x = OU_A * x + OU_B * gIn(); I += sigma * x; }
                 if (ref > 0) { ref -= DT; v = V_RESET; }
                 else {
-                    v += decay * (E_L - v + I) + kInt * g();
-                    if (v >= V_TH) { st.push(i * DT); v = V_RESET; ref = T_REF; if (keep) vArr[i] = 20; if (keep) iArr[i] = I; continue; }
+                    v += decay * (E_L - v + I) + kInt * gInt();
+                    if (v >= V_TH) { st.push(i * DT); v = V_RESET; ref = T_REF; if (vArr) vArr[i] = 20; if (iArr) iArr[i] = I; continue; }
                 }
-                if (keep) { vArr[i] = v; iArr[i] = I; }
+                if (vArr) vArr[i] = v;
+                if (iArr) iArr[i] = I;
             }
             spikes.push(st);
-            if (keep) { volts.push(vArr); inputs.push(iArr); }
         }
-        sim = { spikes, volts, inputs, mu, sigma, tau, reliability: reliability(spikes) };
-        columns = null;
+        return { ...p, sigma, spikes, traces: keepV, input: keepI, reliability: reliability(spikes), fired: spikes.filter(s => s.length).length };
     }
 
     // Reliability: smooth each spike train with a 2 ms Gaussian and take the
-    // average correlation (cosine similarity) between every pair of trials.
+    // average correlation (cosine similarity) over every pair of the 20
+    // trials. A pair with a silent trial counts as 0.
+    const KERN = [], R = 8, B = 1000;
+    for (let j = -R; j <= R; j++) KERN.push(Math.exp(-j * j / 8));
     function reliability(spikes) {
-        const B = 1000, w = 2, R = 8, kern = [];  // 1 ms bins, kernel width, reach
-        for (let j = -R; j <= R; j++) kern.push(Math.exp(-j * j / (2 * w * w)));
-        const vecs = [];
-        for (const st of spikes) {
-            if (!st.length) continue;
+        const vecs = spikes.map(st => {
+            if (!st.length) return null;
             const v = new Float32Array(B);
             for (const t of st) {
                 const c = Math.floor(t);
-                for (let j = -R; j <= R; j++) { const b = c + j; if (b >= 0 && b < B) v[b] += kern[j + R]; }
+                for (let j = -R; j <= R; j++) { const b = c + j; if (b >= 0 && b < B) v[b] += KERN[j + R]; }
             }
             let n = 0; for (let i = 0; i < B; i++) n += v[i] * v[i];
-            n = Math.sqrt(n); for (let i = 0; i < B; i++) v[i] /= n;
-            vecs.push(v);
-        }
-        if (vecs.length < 2) return null;
+            n = 1 / Math.sqrt(n); for (let i = 0; i < B; i++) v[i] *= n;
+            return v;
+        });
+        if (vecs.filter(Boolean).length < 2) return null;
         let sum = 0, pairs = 0;
         for (let a = 0; a < vecs.length; a++) for (let b = a + 1; b < vecs.length; b++) {
-            let d = 0; const p = vecs[a], q = vecs[b];
-            for (let i = 0; i < B; i++) d += p[i] * q[i];
-            sum += d; pairs++;
+            pairs++;
+            const p = vecs[a], q = vecs[b];
+            if (!p || !q) continue;
+            let d = 0; for (let i = 0; i < B; i++) d += p[i] * q[i];
+            sum += d;
         }
         return sum / pairs;
     }
 
+    const params = () => ({ mu: +sliders.mu.value, sigma: +sliders.sigma.value, tau: +sliders.tau.value, mode, run });
+
     // ---- Drawing
-    let W = 0, HV = 0, HR = 0, dpr = 1, colors = {}, columns = null;
+    let W = 0, HV = 0, HR = 0, colors = {}, columns = null, sim = null;
     const PAD = { l: 44, r: 10, t: 8, b: 22 };
 
     function readColors() {
         const cs = getComputedStyle(document.documentElement);
         const v = n => cs.getPropertyValue(n).trim();
-        colors = { ink: v('--ink'), muted: v('--muted'), line: v('--line'), accent: v('--accent'), soft: v('--soft'), surface: v('--surface'), font: `11px ${v('--sans') || 'system-ui, sans-serif'}` };
+        colors = { ink: v('--ink'), muted: v('--muted'), line: v('--line'), accent: v('--accent'), soft: v('--soft'), font: `11px ${v('--sans') || 'system-ui, sans-serif'}` };
     }
 
+    // Size the canvases to the figure's content box, in device pixels.
     function size() {
-        dpr = window.devicePixelRatio || 1;
-        W = Math.max(260, Math.floor(cvV.parentElement.clientWidth - 0.5));
+        const dpr = window.devicePixelRatio || 1;
+        const cs = getComputedStyle(root);
+        const w = Math.floor(root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+        W = Math.max(240, w);
         HV = Math.round(Math.min(260, Math.max(190, W * 0.38)));
         HR = Math.round(Math.min(220, Math.max(150, W * 0.28)));
         for (const [cv, ctx, h] of [[cvV, ctxV, HV], [cvR, ctxR, HR]]) {
@@ -165,11 +174,10 @@
         }
         return { lo, hi };
     }
-
     function ensureColumns() {
         if (columns) return;
         const px = Math.max(1, Math.round(W - PAD.l - PAD.r));
-        columns = { px, v: sim.volts.map(a => decimate(a, px)), i: decimate(sim.inputs[0], px) };
+        columns = { px, v: sim.traces.map(a => decimate(a, px)), i: decimate(sim.input, px) };
     }
 
     function axisTime(ctx, x0, x1, y, upto) {
@@ -200,15 +208,16 @@
 
         // Input strip, its scale fixed so constant and noisy inputs compare directly.
         const IMIN = -10, IMAX = 45;
-        const yI = I => inBot - (I - IMIN) / (IMAX - IMIN) * (inBot - inTop);
+        const clampI = I => Math.min(IMAX, Math.max(IMIN, I));
+        const yI = I => inBot - (clampI(I) - IMIN) / (IMAX - IMIN) * (inBot - inTop);
         ctx.fillStyle = colors.soft; ctx.fillRect(x0, inTop, x1 - x0, hIn);
         ctx.strokeStyle = colors.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x0, yI(GAP)); ctx.lineTo(x1, yI(GAP)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = colors.ink; ctx.lineWidth = 1;
+        ctx.strokeStyle = colors.ink;
         ctx.beginPath();
         for (let c = 0; c < cmax; c++) {
             const x = x0 + c + 0.5;
-            ctx.moveTo(x, yI(Math.min(IMAX, columns.i.hi[c])) - 0.5); ctx.lineTo(x, yI(Math.max(IMIN, columns.i.lo[c])) + 0.5);
+            ctx.moveTo(x, yI(columns.i.hi[c]) - 0.5); ctx.lineTo(x, yI(columns.i.lo[c]) + 0.5);
         }
         ctx.stroke();
         ctx.fillStyle = colors.muted; ctx.font = colors.font; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -246,10 +255,10 @@
         const rowH = (y1 - y0) / TRIALS;
         ctx.fillStyle = colors.soft;
         ctx.fillRect(x0, y0, x1 - x0, rowH);
+        ctx.lineWidth = Math.max(1, Math.min(2, W / 400));
         for (let k = 0; k < TRIALS; k++) {
             const y = y0 + k * rowH;
             ctx.strokeStyle = k === 0 ? colors.accent : colors.ink;
-            ctx.lineWidth = Math.max(1, Math.min(2, W / 400));
             ctx.beginPath();
             for (const t of sim.spikes[k]) {
                 if (t > upto) break;
@@ -265,48 +274,75 @@
         axisTime(ctx, x0, x1, y1 + 2, upto);
     }
 
-    function updateReadout() {
+    function describe() {
         const n = sim.spikes.reduce((t, s) => t + s.length, 0);
         const rate = n / TRIALS / (T / 1000);
-        const input = mode === 'constant' ? 'constant input' : mode === 'frozen' ? 'the same frozen noise on every trial' : 'fresh noise on every trial';
-        let text = `${rate.toFixed(0)} spikes/s, ${input}. `;
+        const input = sim.mode === 'constant' ? 'constant input' : sim.mode === 'frozen' ? 'the same frozen noise on every trial' : 'fresh noise on every trial';
+        let text = `${rate < 10 ? rate.toFixed(1) : rate.toFixed(0)} spikes/s, ${input}. `;
         if (n === 0) text += `No spikes: the input never carries the voltage to threshold (it needs about ${GAP} mV).`;
-        else text += sim.reliability === null ? 'Too few spiking trials to score reliability.' : `Reliability ${sim.reliability.toFixed(2)} (1 means every trial spikes at the same moments).`;
+        else if (sim.reliability === null) text += `Only ${sim.fired} of ${TRIALS} trials fired, too few to score reliability.`;
+        else text += `Reliability ${sim.reliability.toFixed(2)} (1 means every trial spikes at the same moments)${sim.fired < TRIALS ? `, with ${sim.fired} of ${TRIALS} trials firing` : ''}.`;
+        return text;
+    }
+
+    // Swap in a finished run. `announce` is true only after a visitor's own action,
+    // so a screen reader is not told about every automatic run.
+    function adopt(s, announce) {
+        sim = s;
+        columns = null;
+        const text = describe();
         readout.textContent = text;
+        if (announce && status) status.textContent = text;
     }
 
     function drawAll(upto) { drawVoltage(upto); drawRaster(upto); }
 
     // ---- Animation: sweep a run across the panels, hold, then run again.
-    let t0 = null, holdUntil = 0, upto = T, raf = 0;
+    // The next run is simulated during the hold, never inside a sweep frame.
+    let t0 = null, holdUntil = 0, upto = T, raf = 0, nextRun = null, nextTimer = 0;
     const animating = () => !paused && visible && !reduceMotion.matches;
+    function prepareNext() {
+        clearTimeout(nextTimer);
+        nextRun = null;
+        nextTimer = setTimeout(() => { run++; nextRun = simulate(params()); }, 30);
+    }
     function frame(now) {
         raf = 0;
         if (!animating()) return;
         if (t0 === null) {
-            if (now < holdUntil) { raf = requestAnimationFrame(frame); return; }
-            run++; simulate(); updateReadout(); t0 = now;
+            if (now < holdUntil || !nextRun) { raf = requestAnimationFrame(frame); return; }
+            adopt(nextRun, false); nextRun = null; t0 = now;
         }
         upto = Math.min(T, (now - t0) / SWEEP_MS * T);
         drawAll(upto);
-        if (upto >= T) { t0 = null; holdUntil = now + HOLD_MS; }
+        if (upto >= T) { t0 = null; holdUntil = now + HOLD_MS; prepareNext(); }
         raf = requestAnimationFrame(frame);
     }
     function kick() { if (!raf && animating()) raf = requestAnimationFrame(frame); }
 
-    // Show a whole run at once (after a change), then carry on animating.
+    // Show a whole run at once after a change, coalesced to one per frame.
+    let pending = 0, pendingNew = false;
     function showNow(newRun) {
-        if (newRun) run++;
-        simulate(); updateReadout();
-        t0 = null; upto = T; holdUntil = performance.now() + HOLD_MS;
-        drawAll(T);
-        kick();
+        pendingNew = pendingNew || newRun;
+        if (pending) return;
+        pending = requestAnimationFrame(() => {
+            pending = 0;
+            if (pendingNew) run++;
+            pendingNew = false;
+            adopt(simulate(params()), true);
+            t0 = null; upto = T; holdUntil = performance.now() + HOLD_MS;
+            drawAll(T);
+            prepareNext();
+            kick();
+        });
     }
 
     function syncOutputs() {
-        outs.mu.textContent = `${sliders.mu.value} mV`;
-        outs.sigma.textContent = mode === 'constant' ? 'off' : `${sliders.sigma.value} mV`;
-        outs.tau.textContent = `${sliders.tau.value} ms`;
+        const text = { mu: `${sliders.mu.value} mV`, sigma: mode === 'constant' ? 'off' : `${sliders.sigma.value} mV`, tau: `${sliders.tau.value} ms` };
+        for (const k of Object.keys(sliders)) {
+            outs[k].textContent = text[k];
+            sliders[k].setAttribute('aria-valuetext', text[k]);
+        }
         sliders.sigma.disabled = mode === 'constant';
     }
 
@@ -320,27 +356,29 @@
     pauseBtn.addEventListener('click', () => {
         paused = !paused;
         pauseBtn.textContent = paused ? 'Play' : 'Pause';
-        pauseBtn.setAttribute('aria-pressed', String(paused));
-        if (paused) { upto = T; t0 = null; drawAll(T); } else { holdUntil = 0; kick(); }
+        if (paused) { upto = T; t0 = null; drawAll(T); } else { holdUntil = 0; if (!nextRun) prepareNext(); kick(); }
     });
     function setPauseVisibility() { pauseBtn.hidden = reduceMotion.matches; }
-    reduceMotion.addEventListener('change', () => { setPauseVisibility(); drawAll(T); kick(); });
+    reduceMotion.addEventListener('change', () => { setPauseVisibility(); upto = T; t0 = null; drawAll(T); if (!nextRun) prepareNext(); kick(); });
 
+    // Re-size when the figure's width changes, by window resize or anything else.
     let resizeQueued = false;
-    window.addEventListener('resize', () => {
+    const onResize = () => {
         if (resizeQueued) return;
         resizeQueued = true;
         requestAnimationFrame(() => { resizeQueued = false; size(); drawAll(upto); });
-    });
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(root);
+    else window.addEventListener('resize', onResize);
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drawAll(upto); });
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(root);
     }
 
     readColors(); size(); syncOutputs(); setPauseVisibility();
-    simulate(); updateReadout(); drawAll(T);
-    holdUntil = performance.now() + HOLD_MS; kick();
+    adopt(simulate(params()), false); drawAll(T);
+    holdUntil = performance.now() + HOLD_MS; prepareNext(); kick();
 
     // For checking from the console or a test.
-    window.LIF = { simulate: () => { simulate(); return sim; }, get state() { return { mode, run, sim }; } };
+    window.LIF = { simulate: () => simulate(params()), get state() { return { mode, run, sim }; } };
 })();

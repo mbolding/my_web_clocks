@@ -12,7 +12,7 @@
     <div class="inner">
         <a class="home-link" href="../">&larr; Web Clocks</a>
         <a class="course-name" href="index.html">BME 450/550 Computational Neuroscience</a>
-        <span class="draft-note">Draft, Spring 2027</span>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
@@ -26,7 +26,7 @@
 </ul></nav>
 
 <main>
-    <p class="eyebrow">BME 450 and BME 550 &middot; Spring 2027</p>
+    <p class="eyebrow">BME 450 and BME 550 &middot; <span data-course="term">Spring 2027</span></p>
     <h1>Computational Neuroscience</h1>
     <p class="lede">Learn how the nervous system computes by building and simulating the models yourself. There are no lectures. Each week you build something, in code or with hardware or real data, and then show it and explain it to the class.</p>
     <noscript><p class="warning">The schedule parts of this site are built from one data file and need JavaScript.</p></noscript>
@@ -75,20 +75,21 @@
                     <button type="button" data-mode="fresh" aria-pressed="false">Fresh noise</button>
                 </div>
                 <button type="button" class="btn" id="lif-new">New trials</button>
-                <button type="button" class="btn" id="lif-pause" aria-pressed="false">Pause</button>
+                <button type="button" class="btn" id="lif-pause">Pause</button>
             </div>
             <canvas id="lif-v" role="img" aria-label="The input current and the membrane voltage of trial 1, with trial 2 faint behind it, over one second"></canvas>
             <canvas id="lif-r" role="img" aria-label="A spike raster: one row per trial, a tick for every spike, over one second"></canvas>
-            <p class="readout" id="lif-readout" aria-live="polite"></p>
+            <p class="readout" id="lif-readout"></p>
+            <p class="sr-only" id="lif-status" aria-live="polite"></p>
             <div class="controls">
-                <label><span class="row"><span>Mean input</span><output id="lif-mu-out"></output></span>
-                    <input type="range" id="lif-mu" min="5" max="35" step="0.5" value="16"></label>
-                <label><span class="row"><span>Noise amplitude</span><output id="lif-sigma-out"></output></span>
-                    <input type="range" id="lif-sigma" min="0" max="15" step="0.5" value="10"></label>
-                <label><span class="row"><span>Membrane time constant</span><output id="lif-tau-out"></output></span>
-                    <input type="range" id="lif-tau" min="5" max="50" step="1" value="20"></label>
+                <div class="ctl"><div class="row"><label for="lif-mu">Mean input</label><output id="lif-mu-out" for="lif-mu"></output></div>
+                    <input type="range" id="lif-mu" min="5" max="35" step="0.5" value="16"></div>
+                <div class="ctl"><div class="row"><label for="lif-sigma">Noise amplitude</label><output id="lif-sigma-out" for="lif-sigma"></output></div>
+                    <input type="range" id="lif-sigma" min="0" max="15" step="0.5" value="10"></div>
+                <div class="ctl"><div class="row"><label for="lif-tau">Membrane time constant</label><output id="lif-tau-out" for="lif-tau"></output></div>
+                    <input type="range" id="lif-tau" min="5" max="50" step="1" value="20"></div>
             </div>
-            <p class="caption">Switch between <b>Constant input</b> and <b>Frozen noise</b>. With a steady input the first spike lines up, but each trial&rsquo;s own small internal noise adds up and the later spikes drift apart. With the same fluctuating input on every trial, the spikes lock to its rises and line up in columns, as Mainen and Sejnowski (1995) found in real neurons. <b>Fresh noise</b> gives every trial a different input, so nothing lines up. Input is in millivolts (current times membrane resistance), and the dotted line marks the input needed to reach threshold.</p>
+            <p class="caption">Switch between <b>Constant input</b> and <b>Frozen noise</b>. With a steady input the spikes start out close together, but each trial&rsquo;s own small internal noise adds up and they drift apart. With the same fluctuating input on every trial, the spikes lock to its rises and line up in columns, as Mainen and Sejnowski (1995) found in real neurons. <b>Fresh noise</b> gives every trial a different input, so nothing lines up. Input is in millivolts (current times membrane resistance), and the dotted line marks the input needed to reach threshold.</p>
         </div>
     </section>
 
@@ -106,7 +107,7 @@
             <tr><th scope="row">Course</th><td>BME 450-2F (undergraduate) and BME 550-2F (graduate), 3 credit hours, taught together</td></tr>
             <tr><th scope="row">Meets</th><td data-course="meeting"></td></tr>
             <tr><th scope="row">Instructor</th><td>Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a></td></tr>
-            <tr><th scope="row">TAs</th><td>The IDNE 702 TAs, from Topics in Neuroengineering II, which meets Wednesday 2:00 to 4:30 pm</td></tr>
+            <tr><th scope="row">TAs</th><td>The IDNE 702 TAs, from Topics in Neuroengineering II, which meets <span data-course="ta-meeting">Wednesday, 2:00 to 4:30 pm</span></td></tr>
             <tr><th scope="row">Languages</th><td>Python or MATLAB, each student&rsquo;s choice</td></tr>
             <tr><th scope="row">Computing</th><td>UAB&rsquo;s Cheaha cluster through Open OnDemand at rc.uab.edu: Jupyter, MATLAB and RStudio in the browser</td></tr>
             <tr><th scope="row">Prerequisites</th><td>BME 450: BME 312. BME 550: none listed</td></tr>
