@@ -82,7 +82,7 @@
 
     <section class="prose">
         <h2>Shapes, not just means</h2>
-        <p>Many models can fit two means. The distribution is harder to fake: reaction times are skewed to the right, with a sharp leading edge and a long tail, and the model produces that shape unprompted. It also predicts that as a task gets harder the fastest responses hardly move while the tail stretches (Ratcliff and McKoon, 2008). Look for it in your data.</p>
+        <p>Many models can fit two means. The distribution is harder to fake: reaction times are skewed to the right, with a sharp leading edge and a long tail, and the model produces that shape unprompted. It also predicts that as a task gets harder the fastest responses hardly move while the tail stretches (Ratcliff and McKoon, 2008).</p>
         <p>One prediction often fails: with an unbiased start, errors and correct responses have the same reaction-time distribution, but people are often slower on errors when careful and faster when hurrying. The full model adds trial-to-trial variability: in the drift (Ratcliff, 1978), which produces slow errors, and in the starting point (an idea from Laming, 1968, added to the diffusion model later), which produces fast errors, plus variability in <math><msub><mi>T</mi><mtext>er</mtext></msub></math>. These variability parameters are hard to pin down with a few hundred trials, so fit the simple model first and see what it misses.</p>
     </section>
 
@@ -132,7 +132,7 @@
         <h2>What to watch for</h2>
         <ul>
             <li><b>Contaminant trials.</b> Responses faster than about 150 to 200 ms are guesses, and very slow ones are lapses. A handful distorts the variance EZ depends on. Set cutoffs before you fit, and report how many trials you dropped.</li>
-            <li><b>Perfect accuracy.</b> At 100% correct, <math><mi>L</mi></math> is infinite and EZ fails. Make the easy level harder, or replace <math><msub><mi>P</mi><mi>c</mi></msub></math> with <math><mn>1</mn><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false">)</mo></math> and say so.</li>
+            <li><b>Perfect accuracy.</b> At 100% correct, <math><mi>L</mi></math> is infinite and EZ fails. Make the easy level harder, or replace <math><msub><mi>P</mi><mi>c</mi></msub></math> with <math><mn>1</mn><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false">)</mo></math> for <math><mi>N</mi></math> trials, and say so.</li>
             <li><b>A coarse time step.</b> The bound is checked only at the end of each step, so decision times come out too long: about 7 ms with a 1 ms step at these parameters, still about 3 ms at 0.1 ms. The error shrinks only as the square root of the step. Halve it and check how much moves.</li>
             <li><b>A noisy objective.</b> A simulated score changes from run to run and stalls the search. Fix the seed for every evaluation, and start from several places, including the EZ estimate. If a model bin is empty, the score divides by zero: give empty bins a small floor.</li>
             <li><b>Parameters that trade off.</b> Bound, drift and non-decision time partly stand in for one another. Fit simulated data with known parameters and as many trials as yours: this parameter recovery tells you how big a change must be to count as real.</li>

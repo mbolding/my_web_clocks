@@ -148,7 +148,7 @@
             <li><b>The camera has already filtered the image.</b> Phones sharpen, denoise and compress. At the highest frequencies the spectrum often flattens into sensor noise and JPEG artifacts, which can look like whitening you never did. Fit the middle of the range and say which.</li>
             <li><b>Linear bins on a log plot.</b> Most points of a 2D spectrum are at high frequencies, so an unbinned fit is dominated by them. Bin in log frequency.</li>
             <li><b>Edges of the filtered image.</b> Near the border, convolution mixes in zeros or wraps around. Crop the border before you measure anything, then window again.</li>
-            <li><b>Flat is not independent.</b> A white spectrum means pixel pairs are uncorrelated. Edges and textures remain, visible in the filtered image and in the sharp peak and long tails of its histogram. Whitening removes only second-order redundancy.</li>
+            <li><b>Flat is not independent.</b> A white spectrum means pixel pairs are uncorrelated. Edges and textures remain, visible in the filtered image and in the sharp peak and long tails of its histogram. Whitening removes only pairwise redundancy.</li>
             <li><b>The linear filter may not be doing most of the work.</b> Pitkow and Meister (2012) found in salamander and macaque retina that ganglion cell spikes are less correlated than the image, but mostly because of nonlinear processing, chiefly a steep threshold, not the center-surround filter. Compare correlations after each stage. Nor is efficient coding the retina's only job: some of its dozens of ganglion cell types detect specific features such as motion (Gollisch and Meister, 2010).</li>
         </ul>
     </section>

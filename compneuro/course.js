@@ -337,7 +337,7 @@ window.COURSE = {
                         { authors: "Jones KE, Hamilton AF, Wolpert DM", year: 2002, title: "Sources of signal-dependent noise during isometric force production",
                           source: "Journal of Neurophysiology 88:1533-1544", url: "https://doi.org/10.1152/jn.2002.88.3.1533",
                           note: "In the thumb's extensor pollicis longus, force variability rose linearly with mean force in voluntary contractions but stayed constant under electrical stimulation, and a motor-unit pool model showed that orderly recruitment, not a noisy command, makes the line straight." },
-                        { authors: "Faisal AA, Selen LPJ, Wolpert DM", year: 2008, title: "Noise in the nervous system",
+                        { authors: "Faisal AA, Selen LP, Wolpert DM", year: 2008, title: "Noise in the nervous system",
                           source: "Nature Reviews Neuroscience 9:292-303", url: "https://doi.org/10.1038/nrn2258", free: true,
                           note: "A free review (PMC2631351) that traces noise from ion channels to behavior and sets motor noise among the other sources, with the principles the nervous system uses to counter it." },
                     ],

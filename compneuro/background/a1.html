@@ -80,7 +80,7 @@
 
     <section class="prose">
         <h2>Two kinds of noise</h2>
-        <p>A model neuron written exactly as above is deterministic. Give it the same input and it fires at the same moments every time, constant input or not, so the experiment would be over before it began. Real neurons have small sources of noise of their own, chiefly ion channels opening and closing at random (that is A2). So the model needs two different kinds of noise, and keeping them apart is the heart of the assignment.</p>
+        <p>A model neuron written exactly as above is deterministic. Give it the same input and it fires at the same moments every time, so the experiment would be over before it began. Real neurons have small sources of noise of their own, chiefly ion channels opening and closing at random (that is <a href="a2.html">A2</a>). So the model needs two different kinds of noise, and keeping them apart is the heart of the assignment.</p>
         <ul>
             <li><b>Input noise</b> is the fluctuating current you inject. For the <i>frozen noise</i> condition, make it once, from a fixed random seed, and play the same copy on every trial.</li>
             <li><b>Intrinsic noise</b> is the neuron's own. It must be new on every trial. A small random kick to the voltage at every time step is enough.</li>
@@ -102,7 +102,7 @@
         <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal random number at every step and <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> sets the size of the intrinsic noise (about 0.4 mV, the value the demo uses, is plenty). The square root of <math><mi>Δ</mi><mi>t</mi></math> is what keeps the noise the same size when you change the time step. After each step, check the threshold, and if it was crossed, record the time and reset.</p>
         <p>Then, for each condition, run 20 trials of one second and draw a raster: one row per trial, a tick at every spike.</p>
         <h3>One number for reliability</h3>
-        <p>A raster shows reliability at a glance, but a number lets you compare conditions and plot it against a parameter. A good one, from Schreiber and colleagues (2003), works like this. Turn each trial's spike train into a smooth curve by putting a narrow Gaussian bump (a width of about 2 ms) at every spike. Treat each curve as a long vector <math><msub><mi>s</mi><mi>i</mi></msub></math>. Two trials that spike at the same moments point in the same direction, so average the cosine of the angle between every pair of trials:</p>
+        <p>A raster shows reliability at a glance, but a number lets you compare conditions and plot it against a parameter. A good one, from Schreiber and colleagues (2003), works like this. Turn each trial's spike train into a smooth curve by putting a narrow Gaussian bump (a width of about 2 ms) at every spike. Treat each curve as a long vector <math><msub><mi>s</mi><mi>i</mi></msub></math>. Two trials that spike at the same moments point in the same direction, so average the cosine of the angle between every pair of the <math><mi>N</mi></math> trials:</p>
         <div class="eq"><math display="block">
             <msub><mi>R</mi><mtext>corr</mtext></msub><mo>=</mo>
             <mfrac><mn>2</mn><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac>

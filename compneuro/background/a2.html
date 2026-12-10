@@ -99,7 +99,7 @@
                 <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math></td><td>0.01 ms</td></tr>
             </tbody>
         </table></div>
-        <p>Neuronal Dynamics (Chapter 2) derives the same model but its Table 2.1 uses values fitted to cortical neurons. Do not mix the two sets.</p>
+        <p>Note that <math><msub><mi>E</mi><mi>L</mi></msub></math> here is only the leak&rsquo;s reversal potential. In <a href="a1.html">A1</a> it was also the resting potential; here rest, −65 mV, is where the three currents balance.</p>
     </section>
 
     <section class="prose">
@@ -134,7 +134,7 @@
 
     <section class="prose">
         <h2>Building it</h2>
-        <p>Work in a Jupyter or MATLAB session on Cheaha, opened in the browser through Open OnDemand (see <a href="../tools.html">Computing and tools</a>). Start with the deterministic model, Euler-stepped at <math><mi>Δ</mi><mi>t</mi></math> = 0.01 ms, as in <a href="a1.html">A1</a>. Check it: at rest it should sit near −65 mV, and a step of 10 µA/cm² should make it fire about 2 ms after the step and then keep firing at roughly 70 spikes per second. Detect a spike as an upward crossing of 0 mV.</p>
+        <p>Work in a Jupyter or MATLAB session on Cheaha, opened in the browser through Open OnDemand (see <a href="../tools.html">Computing and tools</a>). Start with the deterministic model, Euler-stepped as in <a href="a1.html">A1</a> but with a step ten times smaller, <math><mi>Δ</mi><mi>t</mi></math> = 0.01 ms. Check it: at rest it should sit near −65 mV, and a step of 10 µA/cm² should make it fire about 2 ms after the step and then keep firing at roughly 70 spikes per second. Detect a spike as an upward crossing of 0 mV.</p>
         <p>Then make it stochastic. Keep a count of channels in each state (5 numbers for potassium, 8 for sodium) for each trial. In every time step, each channel in state <math><mi>i</mi></math> moves to a neighboring state <math><mi>j</mi></math> with probability</p>
         <div class="eq"><math display="block">
             <msub><mi>p</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>Δ</mi><mi>t</mi>

@@ -71,7 +71,7 @@
         </math></div>
 
         <h3>The plan and the command</h3>
-        <p>Once the decision is made, plan a smooth reach of distance <math><mi>D</mi></math> (signed: positive for right, negative for left) lasting <math><mi>T</mi></math>, using the minimum-jerk path of Flash and Hogan (1985) that A10 and A11 also used. With <math><mi>φ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></math> running from 0 to 1 after the movement starts at <math><msub><mi>t</mi><mn>0</mn></msub></math>, the planned position, velocity and acceleration are</p>
+        <p>Once the decision is made, plan a smooth reach of distance <math><mi>D</mi></math> (signed: positive for right, negative for left) lasting <math><mi>T</mi></math>, using the minimum-jerk path of Flash and Hogan (1985) from A10&rsquo;s stretch goal and A11&rsquo;s simulated reaches. With <math><mi>φ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></math> running from 0 to 1 after the movement starts at <math><msub><mi>t</mi><mn>0</mn></msub></math>, the planned position, velocity and acceleration are</p>
         <div class="eq"><math display="block">
             <msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><mn>10</mn><msup><mi>φ</mi><mn>3</mn></msup><mo>−</mo><mn>15</mn><msup><mi>φ</mi><mn>4</mn></msup><mo>+</mo><mn>6</mn><msup><mi>φ</mi><mn>5</mn></msup><mo stretchy="false">)</mo>
         </math></div>
@@ -89,7 +89,7 @@
         <div class="eq"><math display="block">
             <mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><msub><mi>ξ</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
         </math></div>
-        <p>where <math><msub><mi>ξ</mi><mi>j</mi></msub></math> is a standard normal number drawn once per piece of <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms and held for that piece, not drawn fresh every time step (see below). The arm smooths over many pieces, so <math><mi>k</mi><mo>=</mo><mn>0.2</mn></math> per piece, well above A10&rsquo;s few percent for steady force, is a tuning choice that gives a spread of a few millimeters. A trial succeeds if the choice was correct and the hand ends within <math><mi>w</mi></math> of the chosen target at <math><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>T</mi></math>.</p>
+        <p>where <math><msub><mi>ξ</mi><mi>j</mi></msub></math> is a standard normal number drawn once per piece of <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms and held, not drawn fresh every time step (see below). The arm smooths over many pieces, so <math><mi>k</mi><mo>=</mo><mn>0.2</mn></math> and <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms, against A10&rsquo;s few percent for steady force and its 20 ms pieces, are tuning choices that give a spread of a few millimeters. A trial succeeds if the choice was correct and the hand ends within <math><mi>w</mi></math> of the chosen target at <math><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>T</mi></math>.</p>
 
         <div class="table-wrap"><table class="params">
             <caption>Starting values (Δt = 0.1 ms throughout)</caption>
@@ -142,7 +142,7 @@
         <div class="eq"><math display="block">
             <mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>σ</mi><mi>y</mi></msub><mi>η</mi>
         </math></div>
-        <p>with a delay <math><mi>τ</mi></math> of about 100 ms, sensory noise of size <math><msub><mi>σ</mi><mi>y</mi></msub></math> (a millimeter or two) and <math><mi>η</mi></math> standard normal; do the same for velocity. Feed the delayed values straight in and you correct where the hand was a tenth of a second ago. With the values above, even without sensory noise a 100 ms delay turns a 4.5 mm open-loop spread into a 1 cm overshoot with more spread than no feedback at all, and doubling the gains sets the hand oscillating, so it ends centimeters from the target. With no delay, the same controller lands within half a millimeter. In this model it is the delay, not the sensory noise, that limits online correction.</p>
+        <p>with a delay <math><mi>τ</mi></math> of about 100 ms, sensory noise of size <math><msub><mi>σ</mi><mi>y</mi></msub></math> (a millimeter or two) and <math><mi>η</mi></math> standard normal; do the same for velocity. Feed the delayed values straight in and you correct where the hand was a tenth of a second ago. With the values above, even without sensory noise a 100 ms delay turns a 4.5 mm open-loop spread into a 1 cm overshoot with more spread than no feedback at all. Doubling the gains sets the hand oscillating, so it ends centimeters from the target. With no delay, the same controller lands within half a millimeter. In this model it is the delay, not the sensory noise, that limits online correction.</p>
         <p>The fix is to predict. Run a copy of the body, an internal forward model, on the noise-free command, and use it to fill in what the senses have not yet reported:</p>
         <div class="eq"><math display="block">
             <mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo>
@@ -163,7 +163,7 @@
             <li>the endpoints of all reaches, colored by outcome: correct hit, correct miss, wrong choice;</li>
             <li>the quantity your outcome feedback updates (<math><msub><mi>A</mi><mi>n</mi></msub></math> or <math><msub><mi>a</mi><mi>n</mi></msub></math>) and the success rate in blocks of 20 trials, with and without the update.</li>
         </ul>
-        <p>For the live demo, redraw the figure every 10 to 20 ms of simulated time (in MATLAB, <code>drawnow</code>; in Python, <code>matplotlib.animation</code> or an interactive plot). Use your fitted drift and bound from A7 if you have them. For the failure case, pick the one that teaches most: a rushed reach that misses, a delay that sets the arm oscillating, or a credit-assignment mistake.</p>
+        <p>For the live demo, redraw the figure every 10 to 20 ms of simulated time (in MATLAB, <code>drawnow</code>; in Python, <code>matplotlib.animation</code> or an interactive plot). Use your fitted drift and bound from A7 if you have them, divided by 10 if your fitting software used <math><mi>s</mi><mo>=</mo><mn>1</mn></math>. For the failure case, pick the one that teaches most: a rushed reach that misses, a delay that sets the arm oscillating, or a miss blamed on the wrong stage.</p>
     </section>
 
     <section class="prose">
