@@ -111,6 +111,8 @@ plot_release_average(t_one, observed_nodep, expected_release(t_one, P_RELEASE, T
 % you keep which synapses released on each spike.)
 % Check (recommended, not required): do the same without depression
 % (TAU_REC_NONE) into f_none and se_none, and then with a Poisson train.
+% At 50 Hz a Poisson train needs more than N_MAX synapses, so its curve
+% will not reach EPS unless you go past N_MAX.
 f_dep = NaN(2, numel(N_LIST));     % placeholder
 se_dep = NaN(2, numel(N_LIST));    % placeholder
 f_none = NaN(2, numel(N_LIST));    % placeholder
@@ -123,7 +125,8 @@ se_none = NaN(2, numel(N_LIST));   % placeholder
 % sit above it.
 
 % TODO: the number of synapses needed: the smallest N whose failure
-% fraction with depression is at most EPS, at each rate. (Check: the
+% fraction with depression is at most EPS, at each rate. Read it from
+% every N if you have them, since N_LIST is coarse at large N. (Check: the
 % formula gives N >= ln(EPS) / ln(1 - p x*).)
 n_needed = [NaN NaN];   % placeholder: [at RATE_SLOW, at RATE_FAST]
 

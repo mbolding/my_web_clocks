@@ -323,7 +323,9 @@ band = None                     # (f_low, f_high), where the output is flat
 #   between FIT_LO and FIT_HI; its slope is -alpha.
 # TODO: find the band where the output is flat: for example, where the local
 #   slope of log S_out against log f is between -0.5 and 0.5, or where S_out
-#   stays within a factor of 2 of its mean. Report it and what sets each end.
+#   stays within a factor of 2 of its mean. Report it with the rule you used
+#   (the band depends on the rule and on the number of rings), and what sets
+#   each end.
 
 plot_spectra(F_CENTERS, S_IN.mean(axis=0), S_OUT.mean(axis=0),
              f'Mean over {n_img} image(s): {source_label}', band)

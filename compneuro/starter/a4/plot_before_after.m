@@ -5,7 +5,7 @@ b = (size(img, 1) - size(g, 1)) / 2;
 shown = img(b + 1:end - b, b + 1:end - b);
 panels = {shown, g, r_on, r_off};
 titles = {'Input contrast s', 'Drive g (filtered)', 'ON: [g - theta]+', 'OFF: [-g - theta]+'};
-figure;
+figure('Position', [100 100 1100 340]);
 for j = 1:4
     subplot(1, 4, j);
     x = panels{j};
@@ -19,6 +19,7 @@ end
 if exist('sgtitle', 'file')
     sgtitle(label, 'Interpreter', 'none');
 else
-    subplot(1, 4, 1); ylabel(label, 'Interpreter', 'none');
+    ax = axes('Position', [0 0.88 1 0.1], 'Visible', 'off');   % no sgtitle (Octave 8)
+    text(0.5, 0.5, label, 'Parent', ax, 'HorizontalAlignment', 'center', 'Interpreter', 'none');
 end
 end

@@ -11,7 +11,11 @@
 %   - The two inputs: a constant current and a frozen noisy current (an
 %     Ornstein-Uhlenbeck process with a 5 ms correlation time, made once from
 %     a fixed seed). Inputs are in millivolts: current times membrane
-%     resistance, R*I.
+%     resistance, R*I. MATLAB, GNU Octave and Python each draw different
+%     random numbers from the same seed, so each makes a different frozen
+%     input. Its sd comes out near SIGMA_IN but not exactly on it (10.37 mV
+%     in Octave, 9.27 mV in Python), and your rates and reliability numbers
+%     will differ a little from those of a classmate who uses another one.
 %   - A loop that runs 20 trials of each input through your neuron
 %     (run_trials.m).
 %   - A spike raster plot, with the two conditions side by side, and a check

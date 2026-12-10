@@ -63,7 +63,7 @@ RATE_FAST = 50.0       # Hz
 EPS = 0.01             # the course's tolerance: failures on at most 1 percent of spikes
 N_MAX = 200            # most synapses to try
 N_LIST = np.array([1, 2, 3, 4, 5, 7, 10, 14, 17, 20, 25, 30, 40, 50, 70,
-                   100, 120, 140, 170, 200])
+                   100, 110, 120, 130, 140, 170, 200])
 T_SETTLE = 5 * TAU_REC  # s: drop the spikes before this, while the pool settles
 N_COUNT = 10000        # spikes to count after T_SETTLE when measuring failures
 N_TRIALS_AVG = 300     # trials of one synapse to average for TODO 1
@@ -133,7 +133,8 @@ def synapse(spike_times, p, tau_rec, rng):
 def plot_train_response(ax, spike_times, released, full, window=None, title=''):
     """One synapse on one train, three rows: every presynaptic spike, the
     spikes that found the site full, and the spikes that released. window is
-    (t0, t1) in s; None shows everything."""
+    (t0, t1) in s; None shows everything. The axis gets a small margin, so
+    spikes at the ends of the window (such as one at t = 0) stay visible."""
     t = np.asarray(spike_times)
     released = np.asarray(released, dtype=bool)
     full = np.asarray(full, dtype=bool)
@@ -149,7 +150,8 @@ def plot_train_response(ax, spike_times, released, full, window=None, title=''):
     ax.set_yticks([0, 1, 2])
     ax.set_yticklabels(['released', 'site full', 'spike'])
     ax.set_ylim(-0.6, 2.6)
-    ax.set_xlim(window)
+    pad = 0.02 * (window[1] - window[0])
+    ax.set_xlim(window[0] - pad, window[1] + pad)
     ax.set_xlabel('time (s)')
     ax.set_title(title)
 
@@ -274,6 +276,8 @@ def failure_fraction(K, spike_times, t_settle=T_SETTLE):
 # on each spike.)
 # Check (recommended, not required): do the same without depression
 # (TAU_REC_NONE) into results[(rate, 'none')], and then with a Poisson train.
+# At 50 Hz a Poisson train needs more than N_MAX synapses, so its curve will
+# not reach EPS unless you go past N_MAX.
 results = {}
 for rate in (RATE_SLOW, RATE_FAST):
     for dep in ('depression', 'none'):
@@ -286,7 +290,8 @@ for rate in (RATE_SLOW, RATE_FAST):
 # depression. For a Poisson train the points should sit above it.
 
 # TODO: the number of synapses needed: the smallest N whose failure fraction
-# with depression is at most EPS, at each rate. (Check: the formula gives
+# with depression is at most EPS, at each rate. Read it from every N if you
+# have them, since N_LIST is coarse at large N. (Check: the formula gives
 # N >= ln(EPS) / ln(1 - p x*).)
 n_needed = {RATE_SLOW: np.nan, RATE_FAST: np.nan}   # placeholder
 

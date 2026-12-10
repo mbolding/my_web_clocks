@@ -229,7 +229,7 @@ window.COURSE = {
                     title: 'A retina-style linear-nonlinear model on natural images',
                     question: 'Why does the retina throw so much of the image away, and could that be the efficient thing to do?',
                     start: 'Olshausen and Field’s ten unwhitened natural images (IMAGES_RAW.mat, linked below) or photos from your own phone, and starter code that loads them and builds a center-surround filter followed by a nonlinearity.',
-                    minimum: 'A linear-nonlinear model applied to natural images, showing how center-surround filtering flattens the power spectrum over the frequencies it covers.',
+                    minimum: 'A linear-nonlinear model applied to natural images, showing how center-surround filtering flattens the power spectrum over the frequencies it covers, with the band where the output is flat and the rule you used to call it flat.',
                     stretch: 'Add noise and find the filter that is best for each noise level, as efficient coding predicts.',
                     show: 'An image before and after the model, and its power spectrum before and after.',
                     data: { label: 'IMAGES_RAW.mat, on the Redwood Center’s sparse coding page', href: 'https://www.rctn.org/bruno/sparsenet/', note: 'Ten 512 by 512 natural scenes before whitening: the raw versions of the images Olshausen and Field (1996) whitened and learned from. Download IMAGES_RAW.mat, not IMAGES.mat, which is already whitened.' },

@@ -1,8 +1,9 @@
 function plot_train_response(spike_times, released, full, window, ttl)
 % PLOT_TRAIN_RESPONSE  One synapse on one train, three rows: every
 %   presynaptic spike, the spikes that found the site full, and the spikes
-%   that released. window is [t0 t1] in s ([] shows everything). Draws into
-%   the current axes.
+%   that released. window is [t0 t1] in s ([] shows everything). The axis
+%   gets a small margin, so spikes at the ends of the window (such as one at
+%   t = 0) stay visible. Draws into the current axes.
 t = spike_times(:)';
 released = logical(released(:)');
 full = logical(full(:)');
@@ -28,7 +29,8 @@ end
 hold off
 set(gca, 'YTick', [0 1 2], 'YTickLabel', {'released', 'site full', 'spike'});
 ylim([-0.6 2.6]);
-xlim(window);
+pad = 0.02 * (window(2) - window(1));
+xlim([window(1) - pad, window(2) + pad]);
 xlabel('time (s)');
 title(ttl);
 end
