@@ -8,6 +8,13 @@
  * renames special classes, and `breaks` removes classes. So to move an
  * assignment, change its launch or due date here and every page follows.
  *
+ * Each assignment also has a background page, background/a1.html and so on,
+ * which explains the model. Its `readings` are listed here, so the background
+ * page and the course reading list both draw them from this file. A reading is
+ * { authors, year, title, source, url, free, note }: `source` is the journal
+ * with volume and pages, or the book and publisher; `url` is a DOI link where
+ * there is one; `free` marks one anyone can read without a subscription.
+ *
  * Dates are written 'YYYY-MM-DD'. If a date lands on a day with no class, or
  * inside a break, the site shows a yellow warning bar naming it.
  *
@@ -91,6 +98,20 @@ window.COURSE = {
                     minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus one number for how reliable the timing is.',
                     stretch: 'Map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
                     show: 'The two rasters side by side, and your reliability number for each.',
+                    readings: [
+                        { authors: 'Mainen ZF, Sejnowski TJ', year: 1995, title: 'Reliability of spike timing in neocortical neurons',
+                          source: 'Science 268:1503-1506', url: 'https://doi.org/10.1126/science.7770778',
+                          note: 'The experiment A1 repeats in a model. Four pages; read it before you build.' },
+                        { authors: 'Gerstner W, Kistler WM, Naud R, Paninski L', year: 2014, title: 'Neuronal Dynamics, section 1.3: Integrate-and-fire models',
+                          source: 'Cambridge University Press', url: 'https://neuronaldynamics.epfl.ch/online/Ch1.S3.html', free: true,
+                          note: 'The leaky integrate-and-fire model derived step by step, in a textbook that is free to read online.' },
+                        { authors: 'Schreiber S, Fellous JM, Whitmer D, Tiesinga P, Sejnowski TJ', year: 2003, title: 'A new correlation-based measure of spike timing reliability',
+                          source: 'Neurocomputing 52-54:925-931', url: 'https://doi.org/10.1016/S0925-2312(02)00838-X',
+                          note: 'Where the reliability number on this page comes from.' },
+                        { authors: 'Abbott LF', year: 1999, title: 'Lapicque\u2019s introduction of the integrate-and-fire model neuron (1907)',
+                          source: 'Brain Research Bulletin 50:303-304', url: 'https://doi.org/10.1016/S0361-9230(99)00161-6',
+                          note: 'Two pages of history: how old the model is, and what Lapicque actually proposed.' },
+                    ],
                 },
                 {
                     id: 'A2', launch: '2027-01-21', due: '2027-01-26',

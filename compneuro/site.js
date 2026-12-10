@@ -12,6 +12,8 @@
     'use strict';
     const C = window.COURSE;
     if (!C) return;
+    // The folder site.js sits in, so links work from the background/ pages too.
+    const ROOT = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^/]*$/, '') : '';
 
     const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -160,7 +162,9 @@
     }
 
     // ---- How one class is written.
-    const link = a => `<a href="modules.html#${encodeURIComponent(a.id)}">${esc(a.id)}</a>`;
+    const link = a => `<a href="${ROOT}modules.html#${encodeURIComponent(a.id)}">${esc(a.id)}</a>`;
+    // Every assignment has a background page at background/a1.html and so on.
+    const bgHref = a => `${ROOT}background/${encodeURIComponent(a.id.toLowerCase())}.html`;
     function classHTML(c, opts = {}) {
         const date = opts.date === false ? '' : `<span class="date">${fmt(c.d)}</span>`;
         if (c.brk) return `<div class="session none">${date}<span class="what">No class, ${esc(c.brk.title.toLowerCase())}</span></div>`;
@@ -268,7 +272,56 @@
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
             </dl>
+            <p class="more"><a href="${bgHref(a)}">Background, the model and readings for ${esc(a.id)}</a></p>
         </article>`;
+    }
+
+    // ---- Background pages: background/a1.html and so on. The heading, dates,
+    // brief, readings and the links to the next and previous assignments all
+    // come from course.js; only the explanation itself is written in the page.
+    function findAssignment(el, attr) {
+        const id = el.getAttribute(attr);
+        const a = assignments.find(x => x.id === id);
+        if (!a) warn(`A page asks for assignment "${id}", which is not in course.js.`);
+        return a;
+    }
+    function renderBackgroundHead(el) {
+        const a = findAssignment(el, 'data-background');
+        if (!a) return;
+        const m = a.module;
+        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Module ${esc(m.number)} &middot; ${esc(m.title)}</a></p>
+            <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
+            <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span></p>`;
+        document.title = `${a.id}: ${a.title} · BME 450/550 Computational Neuroscience (draft)`;
+    }
+    function renderBrief(el) {
+        const a = findAssignment(el, 'data-brief');
+        if (!a) return;
+        const showDay = a.D ? DAY_LONG[a.D.getDay()] : 'report day';
+        el.innerHTML = `<dl class="template">
+                <dt>The question</dt><dd>${esc(a.question || 'To be written.')}</dd>
+                <dt>Starting point</dt><dd>${esc(a.start || 'To be written.')}</dd>
+                <dt>Minimum</dt><dd>${esc(a.minimum || 'To be written.')}</dd>
+                <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
+                <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
+            </dl>`;
+    }
+    function readingHTML(r) {
+        const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
+        return `<li><span class="cite">${esc(r.authors)} (${esc(r.year)}). ${title}. <i>${esc(r.source)}</i>.</span>${r.free ? ' <span class="tag">Free to read</span>' : ''}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</li>`;
+    }
+    function renderReadings(el) {
+        const a = findAssignment(el, 'data-readings');
+        if (!a) return;
+        const rs = a.readings || [];
+        el.innerHTML = rs.length ? rs.map(readingHTML).join('') : '<li class="muted">Readings to come.</li>';
+    }
+    function renderPager(el) {
+        const a = findAssignment(el, 'data-pager');
+        if (!a) return;
+        const i = assignments.indexOf(a), prev = assignments[i - 1], next = assignments[i + 1];
+        el.innerHTML = `${prev ? `<a rel="prev" href="${bgHref(prev)}"><span>Previous</span>${esc(prev.id)}: ${esc(prev.title || "")}</a>` : '<span></span>'}
+            ${next ? `<a rel="next" href="${bgHref(next)}"><span>Next</span>${esc(next.id)}: ${esc(next.title || "")}</a>` : ''}`;
     }
 
     function renderModules(el) {
@@ -329,10 +382,13 @@
         if (!PREVIEW) return;
         for (const a of document.querySelectorAll('a[href]')) {
             const raw = a.getAttribute('href');
-            if (/^[a-z]+:/i.test(raw) || raw.startsWith('#') || raw.startsWith('../')) continue;
+            if (/^[a-z]+:/i.test(raw) && !raw.startsWith(ROOT)) continue;
+            if (raw.startsWith('#')) continue;
             const u = new URL(raw, location.href);
+            // Only the course pages carry the preview, not the way back to the gallery.
+            if (!ROOT || !u.href.startsWith(ROOT)) continue;
             u.searchParams.set('today', PREVIEW);
-            a.setAttribute('href', u.pathname.split('/').pop() + u.search + u.hash);
+            a.setAttribute('href', u.pathname + u.search + u.hash);
         }
     }
 
@@ -348,6 +404,10 @@
             if (el) safely(id.replace('-', ' '), () => f(el));
         }
         safely('example assignment', () => document.querySelectorAll('[data-assignment]').forEach(renderExample));
+        safely('assignment heading', () => document.querySelectorAll('[data-background]').forEach(renderBackgroundHead));
+        safely('assignment brief', () => document.querySelectorAll('[data-brief]').forEach(renderBrief));
+        safely('readings', () => document.querySelectorAll('[data-readings]').forEach(renderReadings));
+        safely('next and previous links', () => document.querySelectorAll('[data-pager]').forEach(renderPager));
         safely('course details', () => {
             fill('[data-course="meeting"]', `${joinAnd(meetingDays.map(d => DAY_LONG[d]))}, ${C.meetingTime}, ${C.room}`);
             fill('[data-course="thread"]', C.thread);
