@@ -103,6 +103,11 @@ TEST_AZ = 30.0       # the one source shown in the detector plot, degrees
 SEED = 20270211      # every fiber in every ear draws from this generator, never the same numbers twice
 rng = np.random.default_rng(SEED)
 
+try:
+    HERE = os.path.dirname(os.path.abspath(__file__))
+except NameError:    # run cell by cell, where __file__ is not set
+    HERE = os.getcwd()
+
 
 # %% Load the recording (given)
 def load_wav(path, fs_out):
@@ -155,11 +160,20 @@ def loudest_segment(x, fs, seg_s):
     return seg, start / fs
 
 
-path = WAV_FILE if os.path.exists(WAV_FILE) else SAMPLE_FILE
-if path == SAMPLE_FILE:
+def find_file(name):
+    """The path of `name` in this file's folder or the current folder, or None."""
+    for folder in (HERE, os.getcwd()):
+        p = os.path.join(folder, name)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+path = find_file(WAV_FILE) or find_file(SAMPLE_FILE) or SAMPLE_FILE
+if os.path.basename(path) == SAMPLE_FILE:
     print(f'{WAV_FILE} not found, so this run uses the synthetic vowel {SAMPLE_FILE}.')
 x_all, fs, info = load_wav(path, FS)
-print(f'Loaded {path}: {info["seconds"]:.2f} s at {info["fs_file"]} Hz, peak {info["peak"]:.2f} of full scale.')
+print(f'Loaded {os.path.basename(path)}: {info["seconds"]:.2f} s at {info["fs_file"]} Hz, peak {info["peak"]:.2f} of full scale.')
 if info['clipped'] > 1e-4:
     print(f'  Warning: {100 * info["clipped"]:.2f} % of samples are at full scale (clipped). '
           'Record again a little further from the microphone.')

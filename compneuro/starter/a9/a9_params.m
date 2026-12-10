@@ -17,5 +17,5 @@ P.CUE_COL = P.PRE + 1;        % the cue's column in a window (11 in MATLAB, 10 i
 P.REW_COL = P.PRE + P.D + 1;  % the reward's column in a window (26 in MATLAB, 25 in Python)
 P.N_LATE = 200;      % the last N_LATE trials count as "after learning"
 P.CLIP = 0.2;        % heat map color limit
-P.SEED = 20270311;   % seed for park_miller; trial 1 is rewarded with this one
+P.SEED = 20270311;   % seed for park_miller; with this one trial 1 is rewarded and trial 2 is not
 end

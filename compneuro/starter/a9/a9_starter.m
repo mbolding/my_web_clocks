@@ -73,36 +73,53 @@ E = trial_windows(delta, cue_steps, P);    % N_TRIALS x WIN
 cue_err = E(:, CUE_COL)';
 rew_err = E(:, REW_COL)';
 
-% Check: on trial 1 (rewarded with this seed) the error must be exactly 1
-% at the reward and 0 everywhere else.
-others = E(1, [1:REW_COL - 1, REW_COL + 1:end]);
-ok = abs(E(1, REW_COL) - R_SIZE) < 1e-12 && max(abs(others)) < 1e-12;
-if ok
-    verdict = 'right';
-else
+% Checks. On the first rewarded trial (trial 1 with this seed) every weight
+% is still 0, so the error must be exactly 1 at the reward and 0 everywhere
+% else. On the trial after it, the weight learned there gives an error of
+% gamma x alpha x r one step before the reward time, whether or not that
+% trial is rewarded.
+i1 = find(rewarded, 1);                 % the first rewarded trial
+if ~isempty(i1) && i1 < N_TRIALS
+    others = E(i1, [1:REW_COL - 1, REW_COL + 1:end]);
+    ok1 = abs(E(i1, REW_COL) - R_SIZE) < 1e-12 && max(abs(others)) < 1e-12;
     verdict = 'not yet (write run_td)';
+    if ok1
+        verdict = 'right';
+    end
+    fprintf('Check, trial %d (the first rewarded): error %.3f at the reward, largest elsewhere %.3f: %s\n', ...
+            i1, E(i1, REW_COL), max(abs(others)), verdict);
+    step_before = E(i1 + 1, REW_COL - 1);
+    ok2 = abs(step_before - GAMMA * ALPHA * R_SIZE) < 1e-12;
+    verdict = 'not yet (write run_td)';
+    if ok2
+        verdict = 'right';
+    end
+    fprintf('Check, trial %d (the next): error %.3f one step before the reward time, should be %.3f: %s\n', ...
+            i1 + 1, step_before, GAMMA * ALPHA * R_SIZE, verdict);
+else
+    fprintf('Checks skipped: they need a rewarded trial before the last one, and this session has none.\n');
 end
-fprintf('Check, trial 1: error %.3f at the reward, largest elsewhere %.3f: %s\n', ...
-        E(1, REW_COL), max(abs(others)), verdict);
 
 %% Plots of the whole session
 figure(1); clf;
 subplot(1, 2, 1);
-plot_error_heatmap(E, sprintf('TD error on every trial (P\\_REWARD = %.2f)', P_REWARD), P);
+plot_error_heatmap(E, sprintf('TD error on every trial (P_REWARD = %.2f)', P_REWARD), P);
 subplot(1, 2, 2);
 plot_cue_reward(cue_err, rew_err, rewarded);
 title('Error at the cue and at the reward time');
 
 %% TODO 2: before and after learning
-% TODO: choose the trials that show the error before learning (trial 1, and
-% the first unrewarded trial) and after it (the last N_LATE trials), and
-% plot them with plot_trial_errors: single early trials, and the late
+% TODO: choose the trials that show the error before learning (the first
+% rewarded trial, and the first unrewarded trial after it: trials 1 and 2
+% with this seed) and after it (the last N_LATE trials), and plot them with
+% plot_trial_errors: single early trials, and the late
 % average of the rewarded and of the unrewarded trials apart (each as a
 % 1 x WIN row). Then fill in the numbers below: the mean error at the cue
 % and at the reward time over the late trials, rewarded and unrewarded
 % apart, with the trial to trial standard deviation, and set the predicted
 % values from the page (gamma^D p at the cue, 1 - p and -p at the reward
-% time).
+% time). That SD is the spread from trial to trial within this one run, not
+% the spread across independent runs that the page's Going deeper works out.
 figure(2); clf;
 subplot(1, 2, 1);
 plot_trial_errors(E, 1, {'trial 1'}, P);      % placeholder: add your early trials

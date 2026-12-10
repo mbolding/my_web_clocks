@@ -49,6 +49,8 @@
 #   It needs numpy, scipy and matplotlib only. As given it runs in a few
 #   seconds; your fit decides how long it takes after (a simulated fit
 #   evaluates the model hundreds of times, so try a coarser DT_FIT first).
+#   With these settings a working fit can take a few minutes, which is
+#   normal, and parameter recovery repeats it for every simulated data set.
 #
 # Data it expects (in the same folder as this file, or the folder you run it from)
 #   - a7_rt.csv: your own trials, saved by the A7 task page (tasks/a7.html on
@@ -63,8 +65,11 @@
 #     s under both instructions; a = 0.08 and T_er = 0.30 s for speed; a =
 #     0.16 and T_er = 0.35 s for accuracy; s = 0.1. About 1.5% of trials are
 #     fast guesses (100 to 200 ms, a coin flip) and 1% are lapses (1 to 2.5 s
-#     added), as in real data, so you can check that your cutoffs and your
-#     fit recover the true values. Report results from your own data.
+#     added), as in real data, so you can test your cutoffs and your fit
+#     against known values. Expect close, not exact: the lapses that RT_MAX
+#     keeps throw the EZ estimates off, and with 100 trials per level the
+#     fitted bound is uncertain by up to about 0.01. Report results from
+#     your own data.
 #   Columns: block (0 is practice), instruction (neutral, speed or accuracy),
 #   level (percent of the dots on the correct side), stim_side and response
 #   (left or right; response is none if you did not answer in time), correct

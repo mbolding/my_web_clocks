@@ -243,9 +243,11 @@ plot_error_curve(ax, N_LIST, rms_indep, 'o-', 'independent noise')
 plot_error_curve(ax, N_LIST, rms_input, 's-', 'input noise, %.0f deg' % SIGMA_DELTA_DEG)
 # TODO: add the Cramer-Rao bound, 1 / sqrt(I_F) in degrees, for every N
 # (fisher_information), and the floor you expect with input noise,
-# sqrt(sigma_delta^2 + 1 / I_F). Then mark where the curve with input noise
-# stops getting better, and say in your report why no number of neurons
-# gets below it.
+# sqrt(sigma_delta^2 + 1 / I_F). For N of 8 or more I_F barely depends on
+# the direction; below that it does, and at 0 deg it is 0 for N = 1 and 2,
+# which makes the bound infinite. Decide what to use there. Then mark where
+# the curve with input noise stops getting better, and say in your report
+# why no number of neurons gets below it.
 ax.set_title('Decoding error against population size')
 ax.legend(fontsize=8, loc='lower left')
 fig.tight_layout()

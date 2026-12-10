@@ -71,7 +71,7 @@ CUE_COL = PRE        # the cue's column in a window (index 10)
 REW_COL = PRE + D    # the reward's column in a window (index 25)
 N_LATE = 200         # the last N_LATE trials count as "after learning"
 CLIP = 0.2           # heat map color limit
-SEED = 20270311      # seed for park_miller; trial 1 is rewarded with this one
+SEED = 20270311      # seed for park_miller; with this one trial 1 is rewarded and trial 2 is not
 
 
 # %% The task and the delay line (given)
@@ -218,12 +218,23 @@ E = trial_windows(delta, cue_steps)     # N_TRIALS x WIN
 cue_err = E[:, CUE_COL]
 rew_err = E[:, REW_COL]
 
-# Check: on trial 1 (rewarded with this seed) the error must be exactly 1 at
-# the reward and 0 everywhere else.
-others = np.delete(E[0], REW_COL)
-ok = abs(E[0, REW_COL] - R_SIZE) < 1e-12 and np.max(np.abs(others)) < 1e-12
-print('Check, trial 1: error %.3f at the reward, largest elsewhere %.3f: %s'
-      % (E[0, REW_COL], np.max(np.abs(others)), 'right' if ok else 'not yet (write run_td)'))
+# Checks. On the first rewarded trial (trial 1 with this seed) every weight
+# is still 0, so the error must be exactly 1 at the reward and 0 everywhere
+# else. On the trial after it, the weight learned there gives an error of
+# gamma x alpha x r one step before the reward time, whether or not that
+# trial is rewarded.
+i1 = int(np.argmax(rewarded))           # the first rewarded trial (0-based)
+if rewarded[i1] and i1 + 1 < N_TRIALS:
+    others = np.delete(E[i1], REW_COL)
+    ok1 = abs(E[i1, REW_COL] - R_SIZE) < 1e-12 and np.max(np.abs(others)) < 1e-12
+    print('Check, trial %d (the first rewarded): error %.3f at the reward, largest elsewhere %.3f: %s'
+          % (i1 + 1, E[i1, REW_COL], np.max(np.abs(others)), 'right' if ok1 else 'not yet (write run_td)'))
+    step_before = E[i1 + 1, REW_COL - 1]
+    ok2 = abs(step_before - GAMMA * ALPHA * R_SIZE) < 1e-12
+    print('Check, trial %d (the next): error %.3f one step before the reward time, should be %.3f: %s'
+          % (i1 + 2, step_before, GAMMA * ALPHA * R_SIZE, 'right' if ok2 else 'not yet (write run_td)'))
+else:
+    print('Checks skipped: they need a rewarded trial before the last one, and this session has none.')
 
 # %% Plots of the whole session
 fig1, ax1 = plt.subplots(1, 2, figsize=(11, 4.5))
@@ -233,14 +244,17 @@ ax1[1].set_title('Error at the cue and at the reward time')
 fig1.tight_layout()
 
 # %% TODO 2: before and after learning
-# TODO: choose the trials that show the error before learning (trial 1, and
-# the first unrewarded trial) and after it (the last N_LATE trials), and plot
-# them with plot_trial_errors: single early trials, and the late average of
+# TODO: choose the trials that show the error before learning (the first
+# rewarded trial, and the first unrewarded trial after it: trials 1 and 2
+# with this seed) and after it (the last N_LATE trials), and plot them with
+# plot_trial_errors: single early trials, and the late average of
 # the rewarded and of the unrewarded trials apart (each as a 1 x WIN array).
 # Then fill in the numbers below: the mean error at the cue and at the reward
 # time over the late trials, rewarded and unrewarded apart, with the trial to
 # trial standard deviation, and set the predicted values from the page
-# (gamma^D p at the cue, 1 - p and -p at the reward time).
+# (gamma^D p at the cue, 1 - p and -p at the reward time). That SD is the
+# spread from trial to trial within this one run, not the spread across
+# independent runs that the page's Going deeper works out.
 fig2, ax2 = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
 plot_trial_errors(ax2[0], E, [0], ['trial 1'])        # placeholder: add your early trials
 ax2[0].set_title('Before learning')

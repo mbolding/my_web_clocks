@@ -261,7 +261,9 @@ def measure_combined(conflict, from_sound):
     visual weight. If your clicks compress space (a slope g below 1 for
     response against position on the no-conflict trials), this slope is
     g w_V + (1 - g) / 2, so correct it before comparing (see "What to watch
-    for" on the background page).
+    for" on the background page). This function sees only the conflict and
+    the response from the sound, so it cannot find g: return the slope as
+    measured and make the correction outside it.
     """
     levels = np.unique(np.round(conflict, 1))
     return levels, np.full(len(levels), np.nan), np.nan, np.nan

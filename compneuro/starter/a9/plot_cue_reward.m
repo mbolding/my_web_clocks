@@ -10,5 +10,9 @@ plot(trial, cue_err, '-', 'Color', [0.1 0.6 0.2], 'LineWidth', 1.5);
 plot(trial([1 end]), [0 0], '-', 'Color', [0.6 0.6 0.6]);
 hold off;
 xlabel('Trial'); ylabel('TD error');
-legend({'reward time, rewarded', 'reward time, no reward', 'cue'}, 'Location', 'best');
+loc = 'best';
+if exist('OCTAVE_VERSION', 'builtin')
+    loc = 'northeast';   % Octave has no 'best' and would warn, then use this
+end
+legend({'reward time, rewarded', 'reward time, no reward', 'cue'}, 'Location', loc);
 end

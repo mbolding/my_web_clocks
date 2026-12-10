@@ -24,5 +24,5 @@ plot([0 0], [0.5 n + 0.5], 'k:');
 plot([P.D P.D] * P.DT, [0.5 n + 0.5], 'k:');
 hold off;
 xlabel('Time from the cue (s)'); ylabel('Trial');
-title(title_text);
+title(title_text, 'Interpreter', 'none');   % so P_REWARD shows as written
 end

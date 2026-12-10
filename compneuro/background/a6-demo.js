@@ -22,7 +22,8 @@
  * a window around the population vector (N = 64, 128), or starting at the
  * population vector (N >= 256), then Newton steps with the analytic
  * derivatives to the lattice point at the peak, so there is no grid floor.
- * A trial with no spikes at all gets a random guess from both decoders.
+ * A trial with no spikes at all gets a random guess from both decoders, and
+ * the population vector also guesses when its arrows cancel exactly.
  *
  * The error curve uses 500 trials per population size, each with a fresh
  * true direction, and is computed over several animation frames.
