@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A11: A Kalman-filter reach decoder · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A11: how motor cortex neurons are tuned to reaching, the Kalman filter as a decoder of hand movement from population activity, how to fit and test it against a linear decoder, and open reaching data on DANDI.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A11"><h1>A11: A Kalman-filter reach decoder</h1></div>
+    <p class="lede">A monkey reaches for a target while a hundred neurons in its motor cortex fire, each one noisy and only loosely related to the movement. Can you tell where the hand is going from the spikes alone? This page covers how motor cortex relates to reaching, the Kalman filter that turns spikes into a hand path, how to fit and test it, and where to get real recordings.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A11"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>Georgopoulos and colleagues (1982) recorded single neurons in the arm area of monkey motor cortex during reaches in eight directions. Most cells that changed their firing with direction followed a cosine: they fired most for one <i>preferred direction</i> and less for directions farther from it. The tuning was broad and the counts varied from one repeat to the next, so one cell tells you little about the movement.</p>
+        <p>Many cells together can. Georgopoulos, Schwartz and Kettner (1986), recording during reaches in three dimensions, added up each cell's preferred direction, weighted by how much its firing changed, and the sum, the <i>population vector</i>, pointed close to the actual reach direction. You met this decoder in <a href="a6.html">A6</a>. That is the course question in its plainest form: a population of noisy, broadly tuned neurons gives a reliable readout that no single one of them could.</p>
+        <p>Reading movement out of motor cortex became the basis of brain-computer interfaces. Serruya and colleagues (2002) had monkeys move a cursor with a linear decoder of 7 to 30 neurons, and Hochberg and colleagues (2006) did the same with a person with tetraplegia using an implanted array. Wu, Black and colleagues brought in the Kalman filter (first in a 2002 conference paper, then in full in 2006), an algorithm from engineering (Kalman, 1960) that tracks a moving object from noisy measurements. It uses a model of how hands move, and weighs each new bin of spikes against its own uncertainty. A refined version of it gave monkeys fast, accurate cursor control (Gilja and colleagues, 2012).</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Cut time into bins of width <math><mi>Δ</mi><mi>t</mi></math>, often 50 ms. In bin <math><mi>k</mi></math>, the hand has a state, a short column vector of its position and velocity:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mi>k</mi></msub><mo>=</mo>
+            <msup><mrow><mo>[</mo><msub><mi>p</mi><mi>x</mi></msub><mo>,</mo><msub><mi>p</mi><mi>y</mi></msub><mo>,</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo>]</mo></mrow><mi>T</mi></msup>
+        </math></div>
+        <p>and the <math><mi>N</mi></math> recorded neurons give a vector <math><msub><mi>y</mi><mi>k</mi></msub></math> of spike counts. The Kalman filter rests on two linear equations with Gaussian noise: how the hand moves from one bin to the next, and how the neurons fire given the hand's state:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><mi>A</mi><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo>,</mo>
+            <mspace width="1em"/>
+            <msub><mi>w</mi><mi>k</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mi>H</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>q</mi><mi>k</mi></msub><mo>,</mo>
+            <mspace width="1em"/>
+            <msub><mi>q</mi><mi>k</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>Q</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>A</mi></math>, a 4 by 4 matrix: the movement model, for example that position changes by velocity times <math><mi>Δ</mi><mi>t</mi></math> and velocity changes smoothly.</li>
+            <li><math><mi>W</mi></math>, the covariance of <math><msub><mi>w</mi><mi>k</mi></msub></math>: how far real movement departs from that model in one bin. (<math><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo></math> means Gaussian noise with mean zero and covariance <math><mi>W</mi></math>.)</li>
+            <li><math><mi>H</mi></math>, an <math><mi>N</mi></math> by 4 matrix: the encoding model. Row <math><mi>i</mi></math> says how neuron <math><mi>i</mi></math>'s count depends on the hand. A row that weights <math><msub><mi>v</mi><mi>x</mi></msub></math> and <math><msub><mi>v</mi><mi>y</mi></msub></math> is cosine tuning to velocity, with the preferred direction set by the ratio of the two weights.</li>
+            <li><math><mi>Q</mi></math>, the <math><mi>N</mi></math> by <math><mi>N</mi></math> covariance of <math><msub><mi>q</mi><mi>k</mi></msub></math>: the spiking noise, and how it is shared between neurons.</li>
+        </ul>
+        <p>Neither equation is exactly true: counts are Poisson-like, not Gaussian, and tuning is not perfectly linear. Wu and colleagues (2006) found the approximation good enough to decode well.</p>
+        <h3>Fitting it</h3>
+        <p>All four matrices are fit by least squares from training data in which you know both the hand and the spikes. Put the training states side by side as the columns of a matrix <math><mi>X</mi></math> (4 by <math><mi>M</mi></math> bins) and the counts as the columns of <math><mi>Y</mi></math> (<math><mi>N</mi></math> by <math><mi>M</mi></math>). Let <math><msub><mi>X</mi><mn>0</mn></msub></math> be <math><mi>X</mi></math> without its last column and <math><msub><mi>X</mi><mn>1</mn></msub></math> be <math><mi>X</mi></math> without its first. Then</p>
+        <div class="eq"><math display="block">
+            <mi>A</mi><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><msubsup><mi>X</mi><mn>0</mn><mi>T</mi></msubsup><msup><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>0</mn></msub><msubsup><mi>X</mi><mn>0</mn><mi>T</mi></msubsup><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></div>
+        <div class="eq"><math display="block">
+            <mi>W</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>−</mo><mi>A</mi><msub><mi>X</mi><mn>0</mn></msub><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>−</mo><mi>A</mi><msub><mi>X</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mi>T</mi></msup></mrow><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></mfrac>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mi>H</mi><mo>=</mo><mi>Y</mi><msup><mi>X</mi><mi>T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mi>X</mi><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></div>
+        <div class="eq"><math display="block">
+            <mi>Q</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>H</mi><mi>X</mi><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>H</mi><mi>X</mi><mo stretchy="false">)</mo></mrow><mi>T</mi></msup></mrow><mi>M</mi></mfrac>
+        </math></div>
+        <p>Subtract each neuron's mean count and each kinematic variable's mean, taken over the training set, before fitting, and add the kinematic means back after decoding. Otherwise <math><mi>H</mi></math> has no way to represent a neuron's baseline rate. Build <math><msub><mi>X</mi><mn>0</mn></msub></math> and <math><msub><mi>X</mi><mn>1</mn></msub></math> trial by trial, so that no column pair joins the last bin of one trial to the first bin of the next.</p>
+        <h3>Running it</h3>
+        <p>The filter keeps an estimate <math><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub></math> and its uncertainty, a 4 by 4 covariance <math><msub><mi>P</mi><mi>k</mi></msub></math>. Each bin it predicts from the movement model, then corrects with the new counts:</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mi>P</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msup><mi>A</mi><mi>T</mi></msup><mo>+</mo><mi>W</mi>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mi>P</mi><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msup><mi>H</mi><mi>T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mi>H</mi><msub><mi>P</mi><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msup><mi>H</mi><mi>T</mi></msup><mo>+</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><mi>H</mi><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mi>I</mi><mo>−</mo><msub><mi>K</mi><mi>k</mi></msub><mi>H</mi><mo stretchy="false">)</mo><msub><mi>P</mi><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub>
+        </math></div>
+        <p>The term in parentheses is the surprise: the counts you got minus the counts the prediction expected. The Kalman gain <math><msub><mi>K</mi><mi>k</mi></msub></math> decides how much to trust it: when the prediction is uncertain (large <math><mi>P</mi></math>) and the neurons are reliable (small <math><mi>Q</mi></math>), the estimate follows the spikes; otherwise it follows the prediction. This is the same precision-weighted averaging of a prior and a noisy measurement as in <a href="a8.html">A8</a>, done again in every bin.</p>
+        <p>With <math><mi>A</mi></math>, <math><mi>H</mi></math>, <math><mi>W</mi></math> and <math><mi>Q</mi></math> fixed, <math><msub><mi>P</mi><mi>k</mi></msub></math> and <math><msub><mi>K</mi><mi>k</mi></msub></math> settle to nearly constant values within about ten bins. From then on it is a fixed linear filter of past counts. It differs from a linear decoder less in form than in how its weights are chosen.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The simpler decoder</h2>
+        <p>Compare the Kalman filter with linear regression straight from counts to velocity, the kind of linear filter Serruya and colleagues (2002) used, often called a Wiener filter. Stack the counts of the current bin and the <math><mi>L</mi><mo>−</mo><mn>1</mn></math> bins before it, plus a 1 for the offset, into one long vector <math><msub><mover accent="true"><mi>y</mi><mo>~</mo></mover><mi>k</mi></msub></math>, and fit</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>v</mi><mo>^</mo></mover><mi>k</mi></msub><mo>=</mo><mi>B</mi><msub><mover accent="true"><mi>y</mi><mo>~</mo></mover><mi>k</mi></msub></math></div>
+        <div class="eq"><math display="block">
+            <mi>B</mi><mo>=</mo><mi>V</mi><msup><mover accent="true"><mi>Y</mi><mo>~</mo></mover><mi>T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mover accent="true"><mi>Y</mi><mo>~</mo></mover><msup><mover accent="true"><mi>Y</mi><mo>~</mo></mover><mi>T</mi></msup><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        </math></div>
+        <p>where <math><mi>V</mi></math> holds the training velocities as columns, <math><mover accent="true"><mi>Y</mi><mo>~</mo></mover></math> the stacked count vectors, and <math><mi>α</mi></math> is a ridge penalty that keeps the fit stable when there are many neurons and lags (0 gives plain least squares; choose it on validation trials). Ten to twenty lags of 50 ms, 0.5 to 1 s of history, are common. Note the direction: regression maps neurons to the hand, while the Kalman filter's <math><mi>H</mi></math> maps the hand to the neurons and inverts that with Bayes' rule.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <h3>Simulated reaches</h3>
+        <p>Make center-out reaches of 10 cm to 8 targets, each lasting about 0.5 s, with the smooth bell-shaped speed profile of real reaches. The minimum-jerk path of Flash and Hogan (1985), which you used in <a href="a10.html">A10</a>, gives it: with <math><mi>s</mi><mo>=</mo><mi>t</mi><mo>/</mo><msub><mi>T</mi><mtext>reach</mtext></msub></math> running from 0 to 1 over a reach of duration <math><msub><mi>T</mi><mtext>reach</mtext></msub></math>, position is <math><msub><mi>p</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>p</mi><mtext>end</mtext></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>10</mn><msup><mi>s</mi><mn>3</mn></msup><mo>−</mo><mn>15</mn><msup><mi>s</mi><mn>4</mn></msup><mo>+</mo><mn>6</mn><msup><mi>s</mi><mn>5</mn></msup><mo stretchy="false">)</mo></math>. Give each of 50 to 100 neurons a random preferred direction <math><msub><mi>θ</mi><mi>i</mi></msub></math> and a rate that follows hand velocity:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>v</mi><mi>x</mi></msub><mi>cos</mi><mo>⁡</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><msub><mi>v</mi><mi>y</mi></msub><mi>sin</mi><mo>⁡</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>]</mo></mrow>
+        </math></div>
+        <p>Then draw each bin's count from a Poisson distribution with mean <math><msub><mi>λ</mi><mi>i</mi></msub><mi>Δ</mi><mi>t</mi></math>, using the velocity averaged over the bin. That is cosine tuning that grows with speed, close to what Moran and Schwartz (1999) found. For realism, let the rate lead the hand by about 100 ms, as motor cortex fires before the movement, and add a few hundred milliseconds of stillness before and after each reach.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values for simulated data</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Bin width <math><mi>Δ</mi><mi>t</mi></math></td><td>50 ms</td></tr>
+                <tr><td>Neurons <math><mi>N</mi></math></td><td>50 to 100</td></tr>
+                <tr><td>Baseline rate <math><msub><mi>b</mi><mi>i</mi></msub></math></td><td>5 to 20 spikes/s</td></tr>
+                <tr><td>Velocity gain <math><msub><mi>m</mi><mi>i</mi></msub></math></td><td>0.2 to 0.6 (spikes/s) per (cm/s)</td></tr>
+                <tr><td>Reach length and duration</td><td>10 cm in 0.5 s (peak speed 37.5 cm/s)</td></tr>
+                <tr><td>Neural lead</td><td>0 to 100 ms</td></tr>
+                <tr><td>Trials</td><td>200 or more, half for training</td></tr>
+            </tbody>
+        </table></div>
+        <h3>Real recordings</h3>
+        <p>The Neural Latents Benchmark (Pei and colleagues, 2021) put monkey reaching datasets on <a href="https://dandiarchive.org">DANDI</a> as NWB files. <b>MC_Maze</b> (DANDI:000128, from Churchland and Kaufman) has about 2,300 delayed reaches with hand data, many curving around barriers, with sorted units from primary motor and dorsal premotor cortex. <b>MC_RTT</b> (DANDI:000129, from O'Doherty, Makin, Cardoso and Sabes) is one session of self-paced reaches between random targets on an 8 by 8 grid, recorded in primary motor cortex. It has no trials in the usual sense, so split it into blocks of time. MC_Maze_Small (DANDI:000140, under 30 MB) is quick to load while you debug. Each of these has two files: use the one named <code>desc-train_behavior+ecephys</code>, since the test file's hand data is held back for the benchmark. Read them with <code>pynwb</code> or <code>matnwb</code>, bin the spike times yourself, and difference position to get velocity.</p>
+        <p>For training on one day and testing on another you need several sessions from one animal. The full O'Doherty, Cardoso, Makin and Sabes dataset, &ldquo;Nonhuman Primate Reaching with Multichannel Sensorimotor Cortex Electrophysiology&rdquo; on Zenodo (record 583331), has 47 sessions, 37 from one monkey over about 10 months and 10 from a second over about a month. They are MATLAB <code>.mat</code> files with each electrode's spike times split into sorted units.</p>
+        <h3>What to compute</h3>
+        <ul>
+            <li>Split by trial, never by bin: fit on training trials, decode test trials.</li>
+            <li>Decode velocity with both decoders. For position, use the Kalman filter's position estimate, and integrate the regression's velocity (or regress position directly).</li>
+            <li>Score each with <math><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mo>∑</mo><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mover accent="true"><mi>v</mi><mo>^</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>/</mo><mo>∑</mo><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mo fence="true">⟨</mo><mi>v</mi><mo fence="true">⟩</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup></math> for each dimension, on test trials only. The sums run over test bins and <math><mo fence="true">⟨</mo><mi>v</mi><mo fence="true">⟩</mo></math> is the mean. It is 1 for a perfect decoder, 0 for one that always guesses the mean, and can go negative.</li>
+            <li>For the show: overlay decoded and true paths for 8 or more test reaches, for each decoder.</li>
+            <li>For the fewer-neurons stretch: refit with random subsets of <math><mi>N</mi></math> neurons, several subsets per size, and plot test <math><msup><mi>R</mi><mn>2</mn></msup></math> against <math><mi>N</mi></math>.</li>
+        </ul>
+        <p>Compute the gain with a linear solve, not an explicit inverse (<code>numpy.linalg.solve</code> in Python, the <code>/</code> operator in MATLAB). The filter itself is a loop over bins of the five lines above, and starts from the training mean state with a small <math><msub><mi>P</mi><mn>0</mn></msub></math>.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Scoring on training data.</b> With 100 neurons and 10 lags, regression has 1,000 weights per output and will fit noise. Adjacent bins are correlated, so splitting by bin leaks the answer.</li>
+            <li><b>The lag.</b> Neurons lead the hand. Pair the hand's state in each bin with the counts from 0 to 200 ms earlier, and keep the lag that decodes best on validation trials split off from the training set.</li>
+            <li><b>An unfair simulation.</b> Simulate with the Kalman filter's own linear Gaussian model and it is bound to win. Poisson counts, rectified rates and a lead give it something real to cope with.</li>
+            <li><b>A poorly fit <math><mi>Q</mi></math>.</b> A full <math><mi>N</mi></math> by <math><mi>N</mi></math> covariance has thousands of entries and, with little data, is noisy or singular; a diagonal <math><mi>Q</mi></math> is safer. Drop neurons that barely fire.</li>
+            <li><b>Position drift.</b> Integrating decoded velocity accumulates error, so paths wander off even when velocity <math><msup><mi>R</mi><mn>2</mn></msup></math> looks good. If the neurons carry no position signal, as in the simulation, the Kalman filter's position drifts the same way.</li>
+            <li><b>Units across days.</b> A sorted unit one day may not be the same cell the next. Add up all units on each electrode and expect tuning to drift. Gilja and colleagues (2012) used threshold crossings per electrode for this reason, and refit their decoder daily.</li>
+            <li><b>Offline is not online.</b> Reconstructing recorded reaches well is not the same as steering a cursor well. Under neural control the brain sees the errors and corrects them; Gilja and colleagues (2012) got their gains by refitting the filter to the monkey's intended velocity in that closed loop.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>How many neurons does it take to decode a usable reach? Each neuron is noisy and broadly tuned, so where does the reliability of the decoded path come from?</li>
+            <li>Where does the Kalman filter's advantage come from: its model of the neurons, its model of movement, or just smoothing over time? Weaken <math><mi>A</mi></math> (set it to the identity with a large <math><mi>W</mi></math>) and see.</li>
+            <li>What fails when you test on another day, or with fewer neurons, and could a brain reading its own motor cortex face the same problem?</li>
+            <li>The decoder predicts the hand well. Does that show motor cortex encodes hand velocity, or only that velocity can be read out of it? Churchland and colleagues (2012) argued that its activity is better described as a dynamical system that generates movement than as a code for movement parameters, a view that is still debated.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A11"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A11"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

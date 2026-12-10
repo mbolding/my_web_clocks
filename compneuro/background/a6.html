@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A6: Decoding a stimulus from a noisy population · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A6: tuning curves and Poisson spike counts, the population vector and maximum likelihood decoders, Fisher information and the Cramér-Rao bound, and how shared noise limits what a population can tell you.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A6"><h1>A6: Decoding a stimulus from a noisy population</h1></div>
+    <p class="lede">One neuron&rsquo;s spike count says only roughly which way something is moving. In the model you will build, a thousand neurons read together say it to within about a degree. This page covers the population you will build, two ways to read the stimulus out of it, the best any reader could do, and why shared noise can put a floor under the error.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A6"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>Many neurons are <i>tuned</i>: each fires most for one value of a stimulus and less for values further away. Neurons in monkey area MT are tuned to the direction of visual motion, and neurons in motor cortex to the direction of an arm movement. The tuning is broad, often 90° or more wide, and the count on one trial is noisy, so one neuron is a poor guide to the stimulus.</p>
+        <p>Georgopoulos, Schwartz and Kettner (1986) showed that the population is a much better guide. Recording in motor cortex while monkeys moved an arm in three dimensions, they gave each cell an arrow along its preferred direction, scaled by how much its firing changed, and added the arrows. The sum, the <i>population vector</i>, pointed close to the direction the arm moved.</p>
+        <p>Pooling works for the reason you met for synapses in <a href="a3.html">A3</a>: if the noise is independent, averaging <math><mi>N</mi></math> neurons shrinks the error as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>. That is one answer to the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i> But there is a puzzle. Britten and colleagues (1992) found that single MT neurons, on average, discriminated motion about as well as the monkey did. Pooling thousands should have done far better. Zohary, Shadlen and Newsome (1994) proposed that the noise is not independent: pairs of MT neurons recorded together had weakly correlated spike counts (0.12 on average), and that, they calculated, stops a pooled average from improving much beyond a hundred or so neurons. You will find that curve and where it flattens.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Take the stimulus to be a direction of motion, <math><mi>θ</mi></math>, from 0° to 360°. Give neuron <math><mi>i</mi></math> a preferred direction <math><msub><mi>θ</mi><mi>i</mi></msub></math>, spread evenly around the circle, and the same bell-shaped tuning curve, a von Mises function:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msub><mi>r</mi><mn>0</mn></msub><mo>+</mo><msub><mi>r</mi><mtext>max</mtext></msub>
+            <mi>exp</mi><mo>⁡</mo><mspace width="0.17em"/><mrow><mo>[</mo><mi>κ</mi><mrow><mo>(</mo><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>]</mo></mrow>
+        </math></div>
+        <ul class="where">
+            <li><math><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></math>, the mean firing rate of neuron <math><mi>i</mi></math> for direction <math><mi>θ</mi></math>, in spikes per second.</li>
+            <li><math><msub><mi>r</mi><mn>0</mn></msub></math>, the baseline rate, and <math><msub><mi>r</mi><mtext>max</mtext></msub></math>, the extra rate at the preferred direction.</li>
+            <li><math><mi>κ</mi></math>, the concentration, which sets the width. The curve falls to half height at <math><mo>±</mo><mi>arccos</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ln</mi><mo>⁡</mo><mspace width="0.17em"/><mn>2</mn><mo>/</mo><mi>κ</mi><mo stretchy="false">)</mo></math> from the peak (ignoring the baseline), so <math><mi>κ</mi><mo>=</mo><mn>2</mn></math> gives a full width at half height of about 98°.</li>
+        </ul>
+        <p>The von Mises wraps around the circle by itself, which a Gaussian does not. On each trial, neuron <math><mi>i</mi></math> fires <math><msub><mi>n</mi><mi>i</mi></msub></math> spikes in a counting window of length <math><mi>T</mi></math>, drawn independently from a Poisson distribution:</p>
+        <div class="eq"><math display="block">
+            <mi>P</mi><mo stretchy="false">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>T</mi><mo stretchy="false">)</mo></mrow><msub><mi>n</mi><mi>i</mi></msub></msup><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>T</mi></mrow></msup></mrow><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>!</mo></mrow></mfrac>
+        </math></div>
+        <p>Its variance equals its mean, roughly what cortical neurons show (theirs is usually a little larger). One trial is a vector of <math><mi>N</mi></math> counts, and a decoder turns it back into an estimate <math><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover></math>.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values, loosely like direction-tuned neurons in MT</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Number of neurons <math><mi>N</mi></math></td><td>1, 2, 4, 8, &hellip; up to 1,024</td></tr>
+                <tr><td>Preferred directions <math><msub><mi>θ</mi><mi>i</mi></msub></math></td><td>evenly spaced, 360°/<math><mi>N</mi></math> apart</td></tr>
+                <tr><td>Baseline rate <math><msub><mi>r</mi><mn>0</mn></msub></math></td><td>2 spikes/s</td></tr>
+                <tr><td>Peak rate above baseline <math><msub><mi>r</mi><mtext>max</mtext></msub></math></td><td>30 spikes/s</td></tr>
+                <tr><td>Concentration <math><mi>κ</mi></math></td><td>2 (about 98° wide at half height)</td></tr>
+                <tr><td>Counting window <math><mi>T</mi></math></td><td>0.2 s</td></tr>
+                <tr><td>Trials per population size</td><td>500 or more</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="prose">
+        <h2>Two decoders</h2>
+        <h3>The population vector</h3>
+        <p>Give each neuron a unit arrow at its preferred direction, weight it by the count, and add. The estimate is the direction of the sum:</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover><mtext>PV</mtext></msub><mo>=</mo>
+            <mi>atan2</mi><mo>⁡</mo><mspace width="0.17em"/><mrow><mo>(</mo>
+            <munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><mi>sin</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>θ</mi><mi>i</mi></msub>
+            <mo>,</mo><mspace width="0.3em"/>
+            <munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>θ</mi><mi>i</mi></msub>
+            <mo>)</mo></mrow>
+        </math></div>
+        <p>It needs only the preferred directions, and it is a weighted sum, so one layer of downstream neurons could compute it. Georgopoulos subtracted each cell&rsquo;s baseline first; with evenly spaced preferred directions the baseline adds noise but no bias.</p>
+        <h3>Maximum likelihood</h3>
+        <p>This asks which direction would have made the observed counts most probable. The neurons are independent, so the probability of the whole response is the product of the Poisson terms. Take its logarithm and drop what does not depend on <math><mi>θ</mi></math>:</p>
+        <div class="eq"><math display="block">
+            <mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><mi>L</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo>
+            <mo>−</mo><mi>T</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <p>The estimate <math><msub><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover><mtext>ML</mtext></msub></math> is the <math><mi>θ</mi></math> that makes this largest; evaluate it on a grid of candidate directions and take the best. This decoder needs the full tuning curves and the noise model. With a flat prior over directions it is also the peak of the Bayesian posterior.</p>
+        <p>Seung and Sompolinsky (1993) compared the two: for narrow tuning the population vector does clearly worse, for broad tuning the gap is small. In one special case they are the same: with von Mises tuning, no baseline and evenly spaced preferred directions, <math><mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>f</mi><mi>i</mi></msub></math> is just <math><mi>κ</mi><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math> plus a constant, and the summed rate <math><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></math> is very nearly flat in <math><mi>θ</mi></math> once <math><mi>N</mi></math> is more than a few times <math><mi>κ</mi></math>. Then the log likelihood peaks exactly where the population vector points. (With only 4 neurons the summed rate still ripples, and the two differ a little.)</p>
+    </section>
+
+    <section class="prose">
+        <h2>The best any decoder can do</h2>
+        <p>How good could any decoder be? The <i>Fisher information</i> measures how much the expected response changes with the stimulus, relative to the noise. For independent Poisson neurons it is</p>
+        <div class="eq"><math display="block">
+            <msub><mi>I</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mi>T</mi><munder><mo>∑</mo><mi>i</mi></munder>
+            <mfrac><msup><mrow><mo stretchy="false">(</mo><mi>d</mi><msub><mi>f</mi><mi>i</mi></msub><mo>/</mo><mi>d</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        </math></div>
+        <p>where <math><mi>d</mi><msub><mi>f</mi><mi>i</mi></msub><mo>/</mo><mi>d</mi><mi>θ</mi></math> is the slope of the tuning curve. For the von Mises curve, <math><mi>d</mi><msub><mi>f</mi><mi>i</mi></msub><mo>/</mo><mi>d</mi><mi>θ</mi><mo>=</mo><mo>−</mo><msub><mi>r</mi><mtext>max</mtext></msub><mi>κ</mi><mi>sin</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>exp</mi><mo>⁡</mo><mspace width="0.17em"/><mrow><mo>[</mo><mi>κ</mi><mo stretchy="false">(</mo><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>]</mo></mrow></math>, with <math><mi>θ</mi></math> in radians. The neurons that contribute most sit on the flanks of their tuning curves, not at the peak. The Cramér-Rao bound says any unbiased decoder has an error no smaller than</p>
+        <div class="eq"><math display="block">
+            <msub><mi>σ</mi><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover></msub><mo>≥</mo>
+            <mfrac><mn>1</mn><msqrt><mrow><msub><mi>I</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></msqrt></mfrac>
+        </math></div>
+        <p>in radians. Each independent neuron adds a term, so <math><msub><mi>I</mi><mi>F</mi></msub></math> grows in proportion to <math><mi>N</mi></math> (and <math><mi>T</mi></math>), and the bound falls as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>. Maximum likelihood reaches it once errors are small. Plot the bound with your decoders: it tells you whether a decoder is losing information or the information is not there.</p>
+    </section>
+
+    <section class="prose">
+        <h2>When neurons share their noise</h2>
+        <p>Zohary&rsquo;s argument is clearest for a plain average. If each of <math><mi>N</mi></math> neurons has variance <math><msup><mi>σ</mi><mn>2</mn></msup></math> and every pair has correlation <math><mi>c</mi></math>, the variance of their mean is</p>
+        <div class="eq"><math display="block">
+            <mtext>Var</mtext><mo stretchy="false">(</mo><mover><mi>n</mi><mo>‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>N</mi></mfrac>
+            <mrow><mo>[</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>c</mi><mo>]</mo></mrow>
+            <mspace width="0.6em"/><mo>→</mo><mspace width="0.6em"/><mi>c</mi><msup><mi>σ</mi><mn>2</mn></msup>
+        </math></div>
+        <p>as <math><mi>N</mi></math> grows. With <math><mi>c</mi><mo>=</mo><mn>0.12</mn></math> the standard deviation of the average never falls below <math><msqrt><mn>0.12</mn></msqrt><mo>≈</mo><mn>0.35</mn></math> of one neuron&rsquo;s, and most of that gain is reached by about 100 neurons.</p>
+        <p>That is not the whole story. Abbott and Dayan (1999) showed that correlations do not in general stop accuracy from growing with <math><mi>N</mi></math>, and can even help, since a good decoder can discount a fluctuation that every neuron shares. Moreno-Bote and colleagues (2014) identified the kind that does cap the information: <i>differential correlations</i>, noise that moves the population response exactly as a change of stimulus would, so no decoder can tell the two apart. Rumyantsev and colleagues (2020), imaging about a thousand neurons at once in mouse primary visual cortex, found signs of such a limit (and found that the largest shared fluctuations did not limit the code), but how much it matters across the brain is still debated (Kohn and colleagues, 2016, review it).</p>
+        <p>For the stretch, you can build both kinds with a line each:</p>
+        <ul>
+            <li><b>Shared gain.</b> On each trial, multiply every neuron&rsquo;s rate by the same random gain <math><mi>g</mi></math> (for example from a gamma distribution with mean 1 and standard deviation 0.2) before drawing the counts. All pairs become correlated, but scaling the hill of activity does not move its peak, so the estimate should suffer little.</li>
+            <li><b>Shared input noise.</b> On each trial, encode <math><mi>θ</mi><mo>+</mo><mi>δ</mi></math> instead of <math><mi>θ</mi></math>, with one <math><mi>δ</mi></math> drawn from a normal distribution with standard deviation <math><msub><mi>σ</mi><mi>δ</mi></msub></math> (try 2°) and used by every neuron. This is a differential correlation. Expect the mean squared error to approach <math><msubsup><mi>σ</mi><mi>δ</mi><mn>2</mn></msubsup><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>I</mi><mi>F</mi></msub></math> (both in radians squared), so the curve flattens at <math><msub><mi>σ</mi><mi>δ</mi></msub></math> however many neurons you add.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>There is no differential equation this week, so no time step: a trial is one draw of <math><mi>N</mi></math> Poisson counts. For each population size:</p>
+        <ol>
+            <li>Draw a fresh true direction <math><mi>θ</mi></math> uniformly from 0° to 360° each trial.</li>
+            <li>Compute the <math><mi>N</mi></math> rates <math><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></math> and draw the counts with mean <math><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>T</mi></math> (<code>numpy.random.default_rng().poisson</code> in Python, <code>poissrnd</code> in MATLAB, from the Statistics and Machine Learning Toolbox).</li>
+            <li>Decode. For maximum likelihood, precompute <math><mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><msub><mi>f</mi><mi>i</mi></msub></math> on a grid of candidates (0.1° steps, 3,600 rows), so every candidate&rsquo;s log likelihood is one matrix-vector product.</li>
+            <li>Record the error wrapped onto the circle, <math><mi>e</mi><mo>=</mo><mi>atan2</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mi>sin</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>,</mo><mi>cos</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mover accent="true"><mi>θ</mi><mo>ˆ</mo></mover><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>, which lies between −180° and 180°.</li>
+        </ol>
+        <p>Summarize 500 or more trials with the root-mean-square error, for <math><mi>N</mi></math> = 1, 2, 4, &hellip;, 1,024, and plot it against <math><mi>N</mi></math> on log-log axes with the Cramér-Rao bound. Independent noise gives a line of slope −1/2 once <math><mi>N</mi></math> is past a handful. With the table&rsquo;s values, expect roughly 7° at 32 neurons and a little over 1° at 1,024, the two decoders within a few percent. For the show, mark where the curve stops getting better and say what stops it. With independent noise in this model it never stops, which is itself an answer; with shared input noise it flattens near <math><msub><mi>σ</mi><mi>δ</mi></msub></math>.</p>
+        <p>For the stretch, add the second decoder (narrow the tuning to <math><mi>κ</mi><mo>=</mo><mn>8</mn></math> to see them separate), or add shared noise and plot its curves over the independent one.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Forgetting the circle.</b> An estimate of 359° for a true 1° is an error of 2°, not 358°, and one unwrapped error dominates an RMS.</li>
+            <li><b>A floor that is really your grid.</b> A grid of spacing <math><mi>Δ</mi></math> adds an RMS error of about <math><mi>Δ</mi><mo>/</mo><msqrt><mn>12</mn></msqrt></math>. Rule this out before calling a floor biology.</li>
+            <li><b>Silent trials.</b> With few neurons, every count can be zero. With one neuron, about 3 trials in 10 are silent. Then <math><mi>atan2</mi><mo>⁡</mo><mspace width="0.17em"/><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></math> quietly returns 0, so the population vector says 0° every time. Maximum likelihood instead picks the direction where the population fires least, which is a fair answer but not the same one. Count these trials and decide what to do (a random guess is honest).</li>
+            <li><b>Decoders that agree exactly.</b> With no baseline, von Mises tuning and even spacing, the population vector and maximum likelihood are in effect the same decoder. Identical curves are then not a bug, and not a finding either.</li>
+            <li><b>Reading the bound too literally.</b> Cramér-Rao applies to unbiased decoders and is reached only when errors are small. With few, narrowly tuned neurons there are gaps between preferred directions where it means little. Compare only where the curves have settled into their slope.</li>
+            <li><b>A decoder that knows too much.</b> Yours uses the true tuning curves and noise model, which no brain or real analysis has. It must not see <math><mi>δ</mi></math> or <math><mi>g</mi></math>.</li>
+            <li><b>Too few trials.</b> The RMS error from <math><mi>M</mi></math> trials has a relative standard error of about <math><mn>1</mn><mo>/</mo><msqrt><mrow><mn>2</mn><mi>M</mi></mrow></msqrt></math>, so 500 trials gives about 3 percent: enough for a slope, not for a 2 percent difference between decoders. To compare decoders, run both on the same trials and look at the difference trial by trial, which is far more precise.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>Where does your error curve stop improving, and what in your model sets that floor? With independent noise, is there a floor at all?</li>
+            <li>If a thousand independent model neurons get within about a degree, how does a noisy brain ever fall short of reliable behavior, and why might a monkey do no better than one MT neuron?</li>
+            <li>When did your two decoders disagree, and which of them could a layer of real neurons compute?</li>
+            <li>Your decoder recovers the stimulus from the population. Does that explain how the brain reads out MT, or only predict how well some reader could do? What experiment would tell the two apart?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A6"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A6"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

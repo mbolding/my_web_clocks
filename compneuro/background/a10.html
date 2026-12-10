@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A10: Your own movement noise with a phone accelerometer · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A10: signal-dependent motor noise, where it comes from, how to measure it on yourself with a phone accelerometer, and what Harris and Wolpert said it means for planning a movement.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A10"><h1>A10: Your own movement noise with a phone accelerometer</h1></div>
+    <p class="lede">Push gently and your hand is steady. Push hard and it shakes. This page covers the idea that motor noise grows in proportion to force, where that noise comes from, how to measure it on yourself with your phone, and why it might shape every movement you make.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A10"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>In <a href="a8.html">A8</a> the noise was in sensing. Module 4 turns to the output: muscles do not produce exactly the force they are asked for.</p>
+        <p>The simplest guess is that the error is a fixed amount. The guess that fits the data better is that it scales with the command: twice the force, twice the standard deviation. This is <i>signal-dependent noise</i>. Schmidt and colleagues (1979) built a theory of fast movements on the observation that force variability grows with force. Harris and Wolpert (1998) assumed only that motor commands carry noise with a standard deviation proportional to their size, and showed that planning each movement to minimize the spread of where it ends up gives the smooth, bell-shaped speed profiles people actually make, and a speed-accuracy trade-off like the one Paul Fitts (1954) measured.</p>
+        <p>Your job is to test that premise on yourself. It bears on the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i> If the noise is unavoidable and grows with effort, reliability has to come from how the movement is planned.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Write the force a muscle produces as the commanded force times a noisy factor:</p>
+        <div class="eq"><math display="block">
+            <mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mi>ξ</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>u</mi></math>, the commanded force (in newtons, taken as positive), which is also the mean of <math><mi>F</mi></math>.</li>
+            <li><math><mi>ξ</mi></math>, a fresh standard normal random number.</li>
+            <li><math><mi>k</mi></math>, the coefficient of variation: the standard deviation of <math><mi>F</mi></math> divided by its mean. It has no units. Values of a few percent are typical for steady force.</li>
+        </ul>
+        <p>So <math><msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><mi>k</mi><mi>u</mi></math>, a straight line through the origin against the mean. That is the hypothesis. To test it, also fit a line with an intercept and a power law:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><msub><mi>μ</mi><mi>F</mi></msub>
+            <mspace width="2em"/>
+            <msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><mi>c</mi><msubsup><mi>μ</mi><mi>F</mi><mi>p</mi></msubsup>
+        </math></div>
+        <p>Here <math><msub><mi>μ</mi><mi>F</mi></msub></math> is the mean force at one level of effort and <math><msub><mi>σ</mi><mi>F</mi></msub></math> its standard deviation. The intercept <math><msub><mi>σ</mi><mn>0</mn></msub></math> is noise independent of force. In the power law, <math><mi>p</mi><mo>=</mo><mn>1</mn></math> is pure signal-dependent noise, <math><mi>p</mi><mo>=</mo><mn>0</mn></math> is constant noise, and <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math> is counting noise (below). The slope of a log-log plot gives <math><mi>p</mi></math>.</p>
+        <h3>Where the noise comes from</h3>
+        <p>A muscle's force is the sum of many twitches from many motor units. Suppose force in some window comes from a random, Poisson-like number of twitches with mean <math><mi>λ</mi></math>, each of size <math><mi>q</mi></math> (in newtons). Then</p>
+        <div class="eq"><math display="block">
+            <msub><mi>μ</mi><mi>F</mi></msub><mo>=</mo><mi>q</mi><mi>λ</mi><mo>,</mo>
+            <mspace width="1.5em"/>
+            <msubsup><mi>σ</mi><mi>F</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>q</mi><mn>2</mn></msup><mi>λ</mi><mo>=</mo><mi>q</mi><msub><mi>μ</mi><mi>F</mi></msub>
+        </math></div>
+        <p>so with twitches of a fixed size the standard deviation grows only as the square root of the mean. A straight line needs twitches that get bigger as force rises, and they do: motor units are recruited small ones first (Henneman's size principle, 1957), so a strong contraction adds force in large, noisy lumps. Jones, Hamilton and Wolpert (2002) tested this in a thumb muscle (extensor pollicis longus). In voluntary contractions the standard deviation of force rose linearly with mean force. With electrical stimulation of the muscle, which bypasses orderly recruitment, it stayed flat over the same range of forces. In their model of the motor-unit pool, orderly recruitment by twitch size was needed for a straight line, and the line's slope did not depend on how variable the motor neurons fired. So the straight line may come from how the motor-unit pool is organized, not from noise in the brain's command.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What a phone measures</h2>
+        <p>A phone's accelerometer measures acceleration plus gravity on three axes: lying flat and still, it reads about 9.8 m/s² through the screen. The "without g" versions are estimated by the operating system from several sensors, so prefer the raw one.</p>
+        <p>Newton's second law turns acceleration into force. If hand, phone and load move together with an effective mass <math><msub><mi>m</mi><mtext>eff</mtext></msub></math>, the force fluctuations that shake them are</p>
+        <div class="eq"><math display="block">
+            <msub><mi>σ</mi><mi>F</mi></msub><mo>≈</mo><msub><mi>m</mi><mtext>eff</mtext></msub><msub><mi>σ</mi><mi>a</mi></msub>
+        </math></div>
+        <p>where <math><msub><mi>σ</mi><mi>a</mi></msub></math> is the standard deviation of the acceleration with gravity and slow drift filtered out. There are two ways to set effort.</p>
+        <ul>
+            <li><b>Holding still with loads.</b> Rest your forearm on a table, hand past the edge, palm down, holding a water bottle level, phone strapped to the back of the hand. Vary the water (empty to 1.5 kg). The mean force is roughly <math><msub><mi>m</mi><mtext>eff</mtext></msub><mi>g</mi></math>, so pure signal-dependent noise predicts <math><msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><mi>k</mi><msub><mi>m</mi><mtext>eff</mtext></msub><mi>g</mi></math> and therefore <math><msub><mi>σ</mi><mi>a</mi></msub><mo>=</mo><mi>k</mi><mi>g</mi></math>, the same at every load. So a flat plot of acceleration against load supports the hypothesis; convert to force before you test it.</li>
+            <li><b>Moving in rhythm.</b> Move the phone back and forth a fixed distance in time with a metronome. The mass is fixed, so force is proportional to acceleration and the coefficient of variation is the same for both. You never need the mass.</li>
+        </ul>
+        <p>For a movement <math><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="false">)</mo></math> the peak acceleration is</p>
+        <div class="eq"><math display="block">
+            <msub><mi>a</mi><mtext>peak</mtext></msub><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>A</mi>
+        </math></div>
+        <p>so the metronome sets the effort, and it rises with the square of the frequency.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Peak acceleration for a sweep of half-width <math><mi>A</mi></math> = 5 cm (10 cm end to end)</caption>
+            <thead><tr><th>Cycles per second <math><mi>f</mi></math></th><th>Metronome, one beat per cycle</th><th>Peak acceleration</th></tr></thead>
+            <tbody>
+                <tr><td>1 Hz</td><td>60 per minute</td><td>2.0 m/s²</td></tr>
+                <tr><td>1.5 Hz</td><td>90 per minute</td><td>4.4 m/s²</td></tr>
+                <tr><td>2 Hz</td><td>120 per minute</td><td>7.9 m/s²</td></tr>
+                <tr><td>2.5 Hz</td><td>150 per minute</td><td>12.3 m/s²</td></tr>
+                <tr><td>3 Hz</td><td>180 per minute</td><td>17.8 m/s²</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="prose">
+        <h2>Noise and the shape of a movement</h2>
+        <p>The stretch goal is Harris and Wolpert's argument. Take the simplest arm, a mass <math><mi>m</mi></math> pushed by a force held constant over short pieces of duration <math><mi>δ</mi></math> (say 20 ms), with fresh noise from the first equation on each piece (a braking force has negative <math><mi>u</mi></math>, and its spread is <math><mi>k</mi><mrow><mo stretchy="false" form="prefix">|</mo><mi>u</mi><mo stretchy="false" form="postfix">|</mo></mrow></math>). A force <math><msub><mi>u</mi><mi>j</mi></msub></math> applied over piece <math><mi>j</mi></math>, centered at time <math><msub><mi>t</mi><mi>j</mi></msub></math>, moves the final position by <math><msub><mi>u</mi><mi>j</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mi>m</mi></math>, so the noise piles up as</p>
+        <div class="eq"><math display="block">
+            <mi mathvariant="normal">Var</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>=</mo>
+            <msup><mi>k</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><mfrac><mi>δ</mi><mi>m</mi></mfrac><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>
+            <munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>u</mi><mi>j</mi><mn>2</mn></msubsup><msup><mrow><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>
+        </math></div>
+        <p>where <math><mi>T</mi></math> is the movement's duration. Large forces cost variance as their square, and early forces cost more because their errors have longer to grow.</p>
+        <ul>
+            <li><b>Shape.</b> Profiles that carry the mass a distance <math><mi>D</mi></math> from rest and stop it at <math><mi>T</mi></math> differ in spread. Compare a bang-bang profile (full push for the first half, full brake for the second, acceleration <math><mo>±</mo><mn>4</mn><mi>D</mi><mo>/</mo><msup><mi>T</mi><mn>2</mn></msup></math>) with the smooth minimum-jerk profile of Flash and Hogan (1985), whose acceleration is <math><mo stretchy="false">(</mo><mi>D</mi><mo>/</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>60</mn><mi>s</mi><mo>−</mo><mn>180</mn><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>120</mn><msup><mi>s</mi><mn>3</mn></msup><mo stretchy="false">)</mo></math> with <math><mi>s</mi><mo>=</mo><mi>t</mi><mo>/</mo><mi>T</mi></math>. Work the sum out for both before you simulate.</li>
+            <li><b>Speed against accuracy.</b> For a fixed shape the forces scale as <math><mi>m</mi><mi>D</mi><mo>/</mo><msup><mi>T</mi><mn>2</mn></msup></math>, so the endpoint standard deviation grows as <math><mi>k</mi><mi>D</mi><msqrt><mi>δ</mi><mo>/</mo><mi>T</mi></msqrt></math>. Faster or longer movements are less accurate.</li>
+        </ul>
+        <p>Expect a surprise: in this toy, scoring only the final position, bang-bang comes out slightly ahead of minimum jerk. In Harris and Wolpert's models the noisy command passes through the sluggish dynamics of the eye, or of muscles acting as low-pass filters, before it moves anything, and the spread is scored over a hold period after the movement. Those are what favor smooth profiles, so add them if you want smoothness to win.</p>
+        <p>The toy gives a power-law trade-off; Fitts found a logarithmic one, <math><mi>T</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>D</mi><mo>/</mo><mi>W</mi><mo stretchy="false">)</mo></math>, with movement time <math><mi>T</mi></math> and distance <math><mi>D</mi></math> as above, target width <math><mi>W</mi></math> and fitted constants <math><mi>a</mi></math> and <math><mi>b</mi></math>. Harris and Wolpert reported that their fuller model reproduced Fitts's law. Minimum-variance planning is not the only account of movement shape. Harris and Wolpert planned the whole movement in advance; in the optimal feedback control of Todorov and Jordan (2002), the same kind of noise is corrected by feedback as the movement unfolds. How much of a movement's shape comes from the plan and how much from correction is still argued.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p><b>Recording.</b> phyphox, a free app from RWTH Aachen University for Android and iOS, records "Acceleration with g" and exports CSV. Or write a small page that saves <code>accelerationIncludingGravity</code> from the browser's <code>devicemotion</code> event with time stamps; it needs HTTPS, and on iPhones a call to <code>DeviceMotionEvent.requestPermission()</code> from a button press. Apps usually record at 100 Hz or more, browsers often at about 60 Hz (the event's <code>interval</code> says). Either is enough: physiological tremor sits around 8 to 12 Hz.</p>
+        <p><b>Controls first.</b> Record the phone lying still on a table for 30 s: that is the noise floor, <math><msub><mi>σ</mi><mtext>floor</mtext></msub></math>. Subtract it in quadrature, <math><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>σ</mi><mtext>meas</mtext><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>σ</mi><mtext>floor</mtext><mn>2</mn></msubsup></math>, and say how close to it your lightest condition comes.</p>
+        <p><b>Holding still.</b> At each load, record five holds of 15 s, in shuffled order, with rest between. Drop the first and last 2 s. Remove gravity and slow tilt by high-pass filtering each axis (about 2 Hz, a zero-phase filter), then take <math><msub><mi>σ</mi><mi>a</mi></msub></math> from the three axes together, <math><msqrt><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>y</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>z</mi><mn>2</mn></msubsup></msqrt></math>. Convert to force with <math><msub><mi>m</mi><mtext>eff</mtext></msub></math> = load + phone + hand; the hand's share (a few hundred grams) is a guess, so try a low and a high one. Plot a power spectrum (Welch's method, 2 to 4 s windows) at each load too.</p>
+        <p><b>Moving.</b> Sweep between two marks 10 cm apart for 40 s at each frequency in the table, in shuffled order. Low-pass the axis of motion lightly (about 15 Hz), drop the first few cycles, and find the absolute peak acceleration in each half-cycle. Their mean and standard deviation at each frequency are one point on your plot.</p>
+        <p><b>The plot the brief asks for.</b> Standard deviation against mean, one point per level, with error bars. For the holds, take <math><msub><mi>σ</mi><mi>F</mi></msub></math> from each hold and use the spread across the five. For the sweeps, the standard error of a standard deviation from <math><mi>n</mi></math> independent peaks is about <math><mi>σ</mi><mo>/</mo><msqrt><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></msqrt></math>. Or bootstrap over holds or cycles. Fit the line through the origin, the line with an intercept and the power law. Report <math><mi>k</mi></math>, <math><msub><mi>σ</mi><mn>0</mn></msub></math> and <math><mi>p</mi></math> with confidence intervals.</p>
+        <p><b>Stretch.</b> Simulate the point mass a few thousand times per profile, drawing <math><mi>ξ</mi></math> for each piece. Check the spread against the formula, then vary <math><mi>T</mi></math> and <math><mi>D</mi></math>.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+                        <li><b>Gravity leaking in.</b> A tilt of a few degrees changes the gravity reading by more than the tremor. If <math><msub><mi>σ</mi><mi>a</mi></msub></math> depends on how long you hold, your filter is not removing drift.</li>
+            <li><b>Mechanics, not muscle.</b> Part of hand tremor is the hand ringing like a mass on a spring; adding load lowers that resonance, and the spectrum shows it. That is mechanics, not noise in force.</li>
+            <li><b>Fatigue.</b> A tired muscle shakes more, and heavy loads tire it. Shuffle the order and rest, or your line will slope for the wrong reason.</li>
+            <li><b>Saturation and sampling.</b> Check that fast sweeps do not flatten at the sensor's limit, and that time stamps are evenly spaced; browsers drop events when the screen locks. A peak caught between samples reads low: at 3 Hz and 60 samples a second the error is up to about 1 percent, as big as the noise you want. Fit a parabola through the three samples around each peak.</li>
+            <li><b>Samples are not independent.</b> Thousands of samples from one hold are one measurement. Error bars built from the sample count are far too small.</li>
+            <li><b>Intended variation.</b> In the rhythmic task some of the spread is in how far or how fast you meant to move, not in the muscle. Say how you would tell the two apart.</li>
+            <li><b>A degenerate optimum.</b> In the stretch, an optimizer that minimizes only final position variance piles force into the last moments, where its noise cannot move the position but leaves the final velocity wildly uncertain. Score final velocity, or a hold period, too.</li>
+            <li><b>The noise piece is physics, not a time step.</b> The endpoint spread grows with <math><msqrt><mi>δ</mi></msqrt></math>, so redrawing the noise on ever shorter pieces shrinks it toward zero. Treat <math><mi>δ</mi></math> as how long force noise stays correlated (tens of milliseconds, roughly a twitch). With a smaller Euler step <math><mi>Δ</mi><mi>t</mi></math>, hold each noise draw for a whole piece.</li>
+            <li><b>Three or four points do not test a shape.</b> A line and a power law fit few points equally well. Use five or more levels, spread widely.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>Is your noise against force plot a straight line through the origin? What are <math><mi>k</mi></math> and the intercept, and how sure are you of each?</li>
+            <li>Did your two ways of setting effort, holding and moving, give the same coefficient of variation? If not, why not?</li>
+            <li>If noise grows with force and cannot be removed, how can your movements still be reliable? What could a brain do about it before and during a movement?</li>
+            <li>Jones and colleagues argued that linear scaling comes from how motor units are recruited. Does that make signal-dependent noise an explanation of movement shape, or only a good assumption for predicting it?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A10"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A10"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

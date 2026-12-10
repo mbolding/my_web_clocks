@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A5: A cochlear filter bank, phase locking and a Jeffress circuit · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A5: a gammatone filter bank, auditory nerve spikes that phase lock to sound, vector strength, and a Jeffress delay-line circuit that turns interaural time differences into a direction.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A5"><h1>A5: A cochlear filter bank, phase locking and a Jeffress circuit</h1></div>
+    <p class="lede">A sound on your left reaches your left ear a fraction of a millisecond before your right, and you can hear differences of about ten microseconds. This page covers the three stages you will build: a filter bank that splits your voice into bands, nerve fibers whose spikes lock to the sound wave, and a circuit of delay lines and coincidence detectors that turns the timing difference into a direction.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A5"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>The cochlea maps frequency, not space, so the direction of a sound has to be computed by comparing the two ears. Lord Rayleigh's duplex theory (1907) named the two cues. The head casts a sound shadow that makes the near ear louder, but the shadow is large only above about 1.5 kHz, where wavelengths become comparable to or shorter than the head. And the sound reaches the near ear first. This interaural time difference (ITD), at most about 0.65 ms for a human head, is the main cue at low frequencies, where most of a voice's energy lies.</p>
+        <p>The puzzle is precision. Klumpp and Eady (1956) found that trained listeners detect ITDs as small as about 10 µs, for noise and for tones near 1 kHz. For pure tones the sensitivity is lost above about 1.3 to 1.5 kHz, which is why the time cue belongs to low frequencies. A spike lasts about a millisecond, and any one auditory nerve fiber skips cycles and fires at random. How do noisy spikes measure time to within ten microseconds? That is the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, in its sharpest form.</p>
+        <p>Part of the answer is phase locking: auditory nerve fibers fire at one phase of the sound wave, though not on every cycle. In the cat the locking is strong up to about 1 kHz and fades out by 4 to 5 kHz (Johnson, 1980). The rest is what the brain does with the locked spikes.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <h3>Stage 1: the cochlear filter bank</h3>
+        <p>Each place along the basilar membrane responds best to one center frequency. A standard model of one place is the gammatone filter, which Roy Patterson and colleagues made the usual model of human auditory filters in the late 1980s. Its impulse response is a tone inside a rising and falling envelope:</p>
+        <div class="eq"><math display="block">
+            <mi>g</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msup><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup>
+            <msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>b</mi><mi>t</mi></mrow></msup>
+            <mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>c</mi></msub><mi>t</mi><mo stretchy="false">)</mo>
+            <mo>,</mo><mspace width="1em"/><mi>t</mi><mo>≥</mo><mn>0</mn>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mi>b</mi><mo>=</mo><mn>1.019</mn><mspace width="0.2em"/><mtext>ERB</mtext><mo stretchy="false">(</mo><msub><mi>f</mi><mi>c</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mtext>ERB</mtext><mo stretchy="false">(</mo><msub><mi>f</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo>
+            <mn>24.7</mn><mo stretchy="false">(</mo><mn>4.37</mn><msub><mi>f</mi><mi>c</mi></msub><mo>/</mo><mn>1000</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><msub><mi>f</mi><mi>c</mi></msub></math>, the center frequency in Hz.</li>
+            <li><math><mi>n</mi><mo>=</mo><mn>4</mn></math>, the filter order, which sets the shape of the envelope.</li>
+            <li><math><mi>b</mi></math>, a bandwidth parameter in Hz that sets how fast the envelope decays. The factor 1.019 makes a fourth-order filter's equivalent rectangular bandwidth (ERB) equal the ERB that Glasberg and Moore (1990) measured for human listeners. At 1 kHz the ERB is about 133 Hz; filters get wider as the center frequency rises.</li>
+        </ul>
+        <p>Space the center frequencies evenly on the ERB-number scale, <math><mn>21.4</mn><msub><mi>log</mi><mn>10</mn></msub><mo>⁡</mo><mo stretchy="false">(</mo><mn>4.37</mn><mi>f</mi><mo>/</mo><mn>1000</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math>, which puts more filters at low frequencies, as the cochlea does. Convolving the sound with each <math><mi>g</mi></math> gives one output <math><msub><mi>y</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> per channel <math><mi>k</mi></math>. Plotted as channel against time, they are a cochleagram: your voice as the ear sees it.</p>
+
+        <h3>Stage 2: phase-locked spikes</h3>
+        <p>Inner hair cells release transmitter mainly when the basilar membrane moves one way, so the simplest transduction is a half-wave rectifier. Turn each channel's output into a firing rate</p>
+        <div class="eq"><math display="block">
+            <msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msub><mi>r</mi><mtext>sp</mtext></msub><mo>+</mo><mi>G</mi>
+            <msub><mrow><mo>[</mo><msub><mi>y</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>]</mo></mrow><mo>+</mo></msub>
+        </math></div>
+        <p>where <math><msub><mrow><mo>[</mo><mi>x</mi><mo>]</mo></mrow><mo>+</mo></msub></math> is <math><mi>x</mi></math> when positive and 0 otherwise, <math><msub><mi>r</mi><mtext>sp</mtext></msub></math> is the spontaneous rate, and <math><mi>G</mi></math> is a gain (clip the rate at a ceiling of a few hundred spikes per second). At each time step, fire with probability <math><msub><mi>r</mi><mi>k</mi></msub><mi>Δ</mi><mi>t</mi></math>, and allow no spike for 1 ms after the last one. Each fiber fires on only some cycles, but 10 to 20 independent fibers pooled per channel mark the phase of the wave.</p>
+        <p>Measure phase locking with the vector strength (Goldberg and Brown, 1969). Play a pure tone of frequency <math><mi>f</mi></math>, collect the <math><mi>N</mi></math> spike times <math><msub><mi>t</mi><mi>j</mi></msub></math>, and treat each spike as a unit arrow at its phase in the cycle:</p>
+        <div class="eq"><math display="block">
+            <mtext>VS</mtext><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac>
+            <msqrt>
+                <msup><mrow><mo>(</mo><munder><mo>∑</mo><mi>j</mi></munder><mi>cos</mi><mo>⁡</mo><mn>2</mn><mi>π</mi><mi>f</mi><msub><mi>t</mi><mi>j</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
+                <mo>+</mo>
+                <msup><mrow><mo>(</mo><munder><mo>∑</mo><mi>j</mi></munder><mi>sin</mi><mo>⁡</mo><mn>2</mn><mi>π</mi><mi>f</mi><msub><mi>t</mi><mi>j</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
+            </msqrt>
+        </math></div>
+        <p>It is 1 if every spike falls at the same phase and near 0 if spikes ignore the phase; cat fibers reach about 0.8 to 0.9 at low frequencies. A bare rectifier phase locks at every frequency, which real fibers do not. To make locking fade at high frequencies, follow it with a low-pass filter for the hair cell membrane: several first-order stages in series (one rolls off too gently), cutoff around 1 to 3 kHz.</p>
+
+        <h3>Stage 3: the Jeffress circuit</h3>
+        <p>Lloyd Jeffress (1948) proposed a circuit on paper. Axons from the two ears run in opposite directions past a row of neurons, each of which fires only when spikes from both sides arrive together: a coincidence detector. Because the path lengths differ, each neuron compensates a different ITD, and the one that fires most marks the direction: a place code for time.</p>
+        <p>In the model, give detector <math><mi>k</mi></math> an internal delay <math><msub><mi>δ</mi><mi>k</mi></msub></math> on its left input. Define the ITD as the right ear's arrival time minus the left's, so a positive ITD means the sound is on the left. It counts pairs of left and right spikes, from the same channel, that line up after the delay:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>C</mi><mi>k</mi></msub><mo>=</mo>
+            <munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder>
+            <mi>H</mi><mrow><mo>(</mo><mi>w</mi><mo>−</mo><mrow><mo>|</mo><msubsup><mi>t</mi><mi>i</mi><mi>L</mi></msubsup><mo>+</mo><msub><mi>δ</mi><mi>k</mi></msub><mo>−</mo><msubsup><mi>t</mi><mi>j</mi><mi>R</mi></msubsup><mo>|</mo></mrow><mo>)</mo></mrow>
+        </math></div>
+        <ul class="where">
+            <li><math><msubsup><mi>t</mi><mi>i</mi><mi>L</mi></msubsup></math>, <math><msubsup><mi>t</mi><mi>j</mi><mi>R</mi></msubsup></math>, spike times from the left and right fibers.</li>
+            <li><math><mi>w</mi></math>, the half-width of the coincidence window: two spikes count as together when they are less than <math><mi>w</mi></math> apart, so the full window is <math><mn>2</mn><mi>w</mi></math> wide.</li>
+            <li><math><mi>H</mi></math>, the step function: 1 when its argument is positive, 0 otherwise.</li>
+        </ul>
+        <p>Detector <math><mi>k</mi></math> responds best when <math><msub><mi>δ</mi><mi>k</mi></msub></math> equals the ITD. Sum the counts over channels; the delay of the detector with the largest total is your estimate of the ITD. Averaged over many spikes, <math><msub><mi>C</mi><mi>k</mi></msub></math> traces the cross-correlation of the two ears' firing rates: the Jeffress circuit is a cross-correlator built from neurons.</p>
+        <p>To turn an ITD into a direction, use Woodworth's approximation for a spherical head, with azimuth <math><mi>θ</mi></math> in radians, measured from straight ahead and positive to the left, so that it shares its sign with the ITD:</p>
+        <div class="eq"><math display="block">
+            <mtext>ITD</mtext><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mi>a</mi><mi>c</mi></mfrac><mo stretchy="false">(</mo><mi>θ</mi><mo>+</mo><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <p>with head radius <math><mi>a</mi></math> and speed of sound <math><mi>c</mi></math>. At <math><mi>θ</mi><mo>=</mo><mn>90</mn><mo>°</mo></math> (<math><mi>π</mi><mo>/</mo><mn>2</mn></math>) this gives about 0.66 ms. It holds for <math><mrow><mo>|</mo><mi>θ</mi><mo>|</mo></mrow><mo>≤</mo><mn>90</mn><mo>°</mo></math> and has no closed-form inverse, so tabulate it and look up the angle. (Real low-frequency ITDs run somewhat larger.)</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Sampling rate (and <math><mi>Δ</mi><mi>t</mi></math>)</td><td>44.1 or 48 kHz (about 21 to 23 µs)</td></tr>
+                <tr><td>Channels, center frequencies <math><msub><mi>f</mi><mi>c</mi></msub></math></td><td>30 to 40, from 100 Hz to 4 kHz, ERB spaced</td></tr>
+                <tr><td>Gammatone order <math><mi>n</mi></math></td><td>4</td></tr>
+                <tr><td>Fibers per channel per ear</td><td>10 to 20</td></tr>
+                <tr><td>Spontaneous rate <math><msub><mi>r</mi><mtext>sp</mtext></msub></math></td><td>0 to 50 spikes/s</td></tr>
+                <tr><td>Rate ceiling</td><td>about 250 spikes/s</td></tr>
+                <tr><td>Refractory period</td><td>1 ms</td></tr>
+                <tr><td>Coincidence half-width <math><mi>w</mi></math></td><td>50 to 100 µs</td></tr>
+                <tr><td>Detector delays <math><msub><mi>δ</mi><mi>k</mi></msub></math></td><td>−0.7 to +0.7 ms, one per sample</td></tr>
+                <tr><td>Head radius <math><mi>a</mi></math></td><td>8.75 cm</td></tr>
+                <tr><td>Speed of sound <math><mi>c</mi></math></td><td>343 m/s</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="prose">
+        <h2>Owls and mammals</h2>
+        <p>Carr and Konishi (1990) found Jeffress's circuit, close to the letter, in the barn owl's nucleus laminaris: axons from the two sides enter from opposite faces, the arrival time of their phase-locked spikes changes steadily with depth (about 160 µs across it, the owl's range of ITDs), and the neurons fire most when an imposed ITD cancels the difference in arrival time. The owl does this at 4 to 7.5 kHz, far above where a cat's fibers lock well.</p>
+        <p>Mammals are less tidy. Their coincidence detectors sit in the medial superior olive (MSO), as Goldberg and Brown (1969) found in the dog, but evidence for a systematic map of delay lines is weak. McAlpine, Jiang and Palmer (2001), recording in the guinea pig midbrain, found best delays that often lay outside the range a head can produce, with the steepest part of each tuning curve near straight ahead. They proposed that ITD is read from the balance of two broad channels, one per side of the brain, not from which neuron fires most. Brand and colleagues (2002) then reported that blocking precisely timed glycinergic inhibition shifts ITD tuning in the gerbil MSO, though that role of inhibition is itself debated. Which picture fits humans is still argued; Grothe and Pecka (2014) argue that birds and mammals evolved their circuits separately.</p>
+        <p>Every version still detects coincidences between phase-locked spikes, so it still computes something like a cross-correlation; the argument is about how the result is laid out and read. Your circuit can predict where a listener points without settling which brain it describes.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>Record a few seconds of your voice on a phone or laptop, as WAV if you can (Python's <code>scipy.io.wavfile.read</code> and MATLAB's <code>audioread</code> both read it). Keep one channel, scale it to a peak of 1, and check that it is not clipped.</p>
+        <p>Make the two ears yourself: choose an azimuth, compute its ITD from Woodworth's formula, and delay one copy by that amount. At 44.1 kHz one sample is 22.7 µs, so whole-sample delays are a fine start. For finer steps, multiply the signal's Fourier transform by <math><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>f</mi><mi>τ</mi></mrow></msup></math>, where <math><mi>τ</mi></math> is the delay, and transform back. Pad the signal with zeros first, because an FFT delay wraps the end of the signal around to its start.</p>
+        <ul>
+            <li><b>Filter bank.</b> Build each gammatone long enough for its envelope to die away: at 100 Hz the envelope peaks near 13 ms and needs about 75 ms, so 100 ms is safe for every channel. Scale it to a gain of 1 at <math><msub><mi>f</mi><mi>c</mi></msub></math>, and convolve (FFT-based convolution is much faster). Plot the cochleagram.</li>
+            <li><b>Spikes.</b> Use the sampling interval as <math><mi>Δ</mi><mi>t</mi></math>, with fresh random numbers for every fiber in every ear. Plot a raster of one channel over a few cycles of its filtered wave for your voice, and vector strength against frequency for pure tones at each <math><msub><mi>f</mi><mi>c</mi></msub></math>.</li>
+            <li><b>Coincidence.</b> Comparing every pair of spikes is slow. Instead, bin each channel's pooled spikes per ear, shift the left counts by <math><msub><mi>δ</mi><mi>k</mi></msub></math>, spread them over the window <math><mi>w</mi></math>, and take the dot product with the right counts: one dot product per detector.</li>
+        </ul>
+        <p>For the minimum, plot the detector counts against <math><msub><mi>δ</mi><mi>k</mi></msub></math> for one source (summed over channels, and as an image of channel against delay), then estimated against true direction for azimuths from −90° to +90°. For spiking detectors, use the integrate-and-fire neuron from <a href="a1.html">A1</a> with a time constant well under a millisecond, as in the MSO, and a threshold one input alone cannot reach.</p>
+        <p>For the stretch goal, add independent noise to each ear at a set signal-to-noise ratio, or mix two recordings with different ITDs and look for two peaks.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Shared randomness between ears.</b> If both ears' fibers share random numbers, every spike has a perfect partner and the circuit looks far too good. As in <a href="a1.html">A1</a>, decide which noise is frozen and which is fresh.</li>
+            <li><b>Phase ambiguity.</b> In one channel the coincidence counts repeat every <math><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>c</mi></msub></math>. Above about 750 Hz that is shorter than the range of ITDs, so one channel has several peaks. Summing over channels picks the true one, the only one that lines up across frequencies.</li>
+            <li><b>Spike times on a grid.</b> Spikes fall on multiples of <math><mi>Δ</mi><mi>t</mi></math> (about 23 µs), so keep <math><mi>w</mi></math> several samples wide or upsample. The peak's position is quantized the same way, coarser than the 10 µs listeners hear; fit a parabola through the peak and its two neighbors.</li>
+            <li><b>Filter gain and delay.</b> Unnormalized gammatones differ in gain by orders of magnitude, so a few channels dominate the sum. Low-frequency filters also delay their output by several milliseconds; ITD survives, since both ears share the delay, but the cochleagram's channels are not aligned in time.</li>
+            <li><b>Sign conventions and front-back confusion.</b> Fix which ear leads for a positive ITD and test with a source you know. A source behind you at the mirror angle gives the same ITD, so the circuit reports only how far to the side the source is, not whether it is in front or behind.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>How does your direction error change with the number of fibers per channel? How many noisy fibers does it take to resolve 10 µs, and what does that say about how a noisy brain gets reliable timing?</li>
+            <li>Which channels carry the direction of your voice, and what happens to the estimate if you keep only channels above 1.5 kHz?</li>
+            <li>What breaks first in noise, or with two talkers: the phase locking, or the peak in the detector counts?</li>
+            <li>The owl seems to use this design and mammals may not. Is your model an explanation of how you localize sound, or only a prediction of where you will point?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A5"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A5"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

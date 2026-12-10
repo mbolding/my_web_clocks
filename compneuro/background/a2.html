@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2: Hodgkin-Huxley with stochastic channels on Cheaha · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A2: the Hodgkin-Huxley model, how to replace its smooth gates with a finite number of random ion channels, how to simulate them, and how to measure spike-time jitter in small and large membrane patches.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A2"><h1>A2: Hodgkin-Huxley with stochastic channels on Cheaha</h1></div>
+    <p class="lede">A spike is made by thousands of ion channels, and every one of them opens and closes at random. This page covers the Hodgkin-Huxley model, how to replace its smooth gates with random channels, and how to measure how much that randomness moves the spikes in a small patch and a large one.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A2"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>In <a href="a1.html">A1</a> the neuron's own noise was a random kick added by hand. That kick stands in for ion channels, single proteins that are either open or shut. When Neher and Sakmann (1976) recorded the current through one channel (an acetylcholine receptor in frog muscle), it switched on and off as a square pulse, at moments no one could predict. The voltage-gated sodium and potassium channels that make spikes behave the same way: the voltage sets each channel's chance of being open, but when it flips is thermal chance.</p>
+        <p>In a big membrane the randomness averages out; in a small one it does not. So how large must a patch be before its spikes come at dependable times?</p>
+        <p>The answer matters for the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i> A1 found that spike generation can be precise; A2 asks whether that survives noisy parts. It matters for anatomy too: Faisal, White and Laughlin (2005) argued that axons thinner than about 0.1 µm would fire spontaneously from channel noise alone, which sets a lower limit on how thin the brain's wiring can be.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Hodgkin and Huxley (1952) measured the currents in the squid giant axon with a voltage clamp and wrote the equations that still underlie most neuron models, work that shared the 1963 Nobel Prize. A patch of membrane is a capacitor in parallel with three conductances, sodium, potassium and a leak, each pulling the voltage toward its own reversal potential. Per unit area,</p>
+        <div class="eq"><math display="block">
+            <msub><mi>c</mi><mi>m</mi></msub>
+            <mfrac><mrow><mi>d</mi><mi>V</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+            <mo>=</mo><mo>−</mo><msub><mi>I</mi><mtext>Na</mtext></msub><mo>−</mo><msub><mi>I</mi><mtext>K</mtext></msub><mo>−</mo><msub><mi>I</mi><mi>L</mi></msub><mo>+</mo><mi>I</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>I</mi><mtext>Na</mtext></msub><mo>=</mo><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>Na</mtext></msub><msup><mi>m</mi><mn>3</mn></msup><mi>h</mi><mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><msub><mi>E</mi><mtext>Na</mtext></msub><mo stretchy="false">)</mo>
+            <mspace width="1em"/>
+            <msub><mi>I</mi><mtext>K</mtext></msub><mo>=</mo><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>K</mtext></msub><msup><mi>n</mi><mn>4</mn></msup><mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><msub><mi>E</mi><mtext>K</mtext></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>I</mi><mi>L</mi></msub><mo>=</mo><msub><mi>g</mi><mi>L</mi></msub><mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><msub><mi>E</mi><mi>L</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><msub><mi>c</mi><mi>m</mi></msub></math>, the membrane capacitance per unit area, and <math><mi>I</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>, the injected current per unit area (µA/cm²). <math><msub><mi>I</mi><mtext>Na</mtext></msub></math>, <math><msub><mi>I</mi><mtext>K</mtext></msub></math> and <math><msub><mi>I</mi><mi>L</mi></msub></math> are the sodium, potassium and leak currents, counted positive when they flow out of the cell.</li>
+            <li><math><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>Na</mtext></msub></math> and <math><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>K</mtext></msub></math>, the maximal conductances, reached only if every channel is open; <math><msub><mi>g</mi><mi>L</mi></msub></math>, the leak conductance, which is constant.</li>
+            <li><math><msub><mi>E</mi><mtext>Na</mtext></msub></math>, <math><msub><mi>E</mi><mtext>K</mtext></msub></math>, <math><msub><mi>E</mi><mi>L</mi></msub></math>, the reversal potentials.</li>
+            <li><math><mi>m</mi></math>, <math><mi>h</mi></math>, <math><mi>n</mi></math>, gating variables between 0 and 1. Sodium opens when <math><mi>m</mi></math> (activation) is high and <math><mi>h</mi></math> (inactivation) has not yet closed it; potassium opens when <math><mi>n</mi></math> is high.</li>
+        </ul>
+        <p>Each gating variable <math><mi>x</mi></math> (standing for <math><mi>m</mi></math>, <math><mi>h</mi></math> or <math><mi>n</mi></math>) relaxes toward a voltage-dependent value:</p>
+        <div class="eq"><math display="block">
+            <mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+            <mo>=</mo><msub><mi>α</mi><mi>x</mi></msub><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo>
+            <mo>−</mo><msub><mi>β</mi><mi>x</mi></msub><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>x</mi>
+        </math></div>
+        <p>where <math><msub><mi>α</mi><mi>x</mi></msub></math> is the rate at which a closed gate opens and <math><msub><mi>β</mi><mi>x</mi></msub></math> the rate at which an open one closes, both in ms<sup>−1</sup>. With <math><mi>V</mi></math> in millivolts and the resting potential at −65 mV, the standard rate functions (as in Dayan and Abbott's textbook) are</p>
+        <div class="eq"><math display="block">
+            <msub><mi>α</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><mn>0.01</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>55</mn><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>0.1</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>55</mn><mo stretchy="false">)</mo></mrow></msup></mrow></mfrac>
+            <mspace width="1em"/>
+            <msub><mi>β</mi><mi>n</mi></msub><mo>=</mo><mn>0.125</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mn>0.0125</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>65</mn><mo stretchy="false">)</mo></mrow></msup>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>α</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mn>0.1</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>40</mn><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>0.1</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>40</mn><mo stretchy="false">)</mo></mrow></msup></mrow></mfrac>
+            <mspace width="1em"/>
+            <msub><mi>β</mi><mi>m</mi></msub><mo>=</mo><mn>4</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mn>0.0556</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>65</mn><mo stretchy="false">)</mo></mrow></msup>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>α</mi><mi>h</mi></msub><mo>=</mo><mn>0.07</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mn>0.05</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>65</mn><mo stretchy="false">)</mo></mrow></msup>
+            <mspace width="1em"/>
+            <msub><mi>β</mi><mi>h</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>0.1</mn><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mn>35</mn><mo stretchy="false">)</mo></mrow></msup></mrow></mfrac>
+        </math></div>
+        <p>These describe the squid axon at 6.3 °C, so the spikes are slower than in a warm mammalian neuron, which does not matter here. Units work out if you keep time in ms, voltage in mV, conductance in mS/cm², capacitance in µF/cm² and current in µA/cm².</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values: the squid axon with rest shifted to −65 mV, and the channel densities used by Goldwyn and Shea-Brown (2011)</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Capacitance <math><msub><mi>c</mi><mi>m</mi></msub></math></td><td>1 µF/cm²</td></tr>
+                <tr><td>Sodium <math><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>Na</mtext></msub></math>, <math><msub><mi>E</mi><mtext>Na</mtext></msub></math></td><td>120 mS/cm², 50 mV</td></tr>
+                <tr><td>Potassium <math><msub><mover><mi>g</mi><mo>¯</mo></mover><mtext>K</mtext></msub></math>, <math><msub><mi>E</mi><mtext>K</mtext></msub></math></td><td>36 mS/cm², −77 mV</td></tr>
+                <tr><td>Leak <math><msub><mi>g</mi><mi>L</mi></msub></math>, <math><msub><mi>E</mi><mi>L</mi></msub></math></td><td>0.3 mS/cm², −54.4 mV</td></tr>
+                <tr><td>Sodium channel density <math><msub><mi>ρ</mi><mtext>Na</mtext></msub></math></td><td>60 per µm²</td></tr>
+                <tr><td>Potassium channel density <math><msub><mi>ρ</mi><mtext>K</mtext></msub></math></td><td>18 per µm²</td></tr>
+                <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math></td><td>0.01 ms</td></tr>
+            </tbody>
+        </table></div>
+        <p>Neuronal Dynamics (Chapter 2) derives the same model but its Table 2.1 uses values fitted to cortical neurons. Do not mix the two sets.</p>
+    </section>
+
+    <section class="prose">
+        <h2>From gates to channels</h2>
+        <p>Hodgkin and Huxley never saw a single channel. They chose <math><msup><mi>n</mi><mn>4</mn></msup></math> because it fit the delayed, S-shaped rise of the potassium conductance, and they offered a physical reading themselves: potassium crosses only where four similar particles have all moved into place. Potassium channels later turned out to have four subunits, though they do not move fully independently, and sodium's <math><msup><mi>m</mi><mn>3</mn></msup><mi>h</mi></math> is a good fit rather than a picture of the protein. Still, the gate reading gives a recipe for a stochastic model.</p>
+        <p>A potassium channel is in one of five states, <math><msub><mi>n</mi><mn>0</mn></msub></math> to <math><msub><mi>n</mi><mn>4</mn></msub></math>, counting its open gates. It conducts only in <math><msub><mi>n</mi><mn>4</mn></msub></math>:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>n</mi><mn>0</mn></msub>
+            <munderover><mo>⇄</mo><msub><mi>β</mi><mi>n</mi></msub><mrow><mn>4</mn><msub><mi>α</mi><mi>n</mi></msub></mrow></munderover>
+            <msub><mi>n</mi><mn>1</mn></msub>
+            <munderover><mo>⇄</mo><mrow><mn>2</mn><msub><mi>β</mi><mi>n</mi></msub></mrow><mrow><mn>3</mn><msub><mi>α</mi><mi>n</mi></msub></mrow></munderover>
+            <msub><mi>n</mi><mn>2</mn></msub>
+            <munderover><mo>⇄</mo><mrow><mn>3</mn><msub><mi>β</mi><mi>n</mi></msub></mrow><mrow><mn>2</mn><msub><mi>α</mi><mi>n</mi></msub></mrow></munderover>
+            <msub><mi>n</mi><mn>3</mn></msub>
+            <munderover><mo>⇄</mo><mrow><mn>4</mn><msub><mi>β</mi><mi>n</mi></msub></mrow><msub><mi>α</mi><mi>n</mi></msub></munderover>
+            <msub><mi>n</mi><mn>4</mn></msub>
+        </math></div>
+        <p>Top rates step right, bottom rates step left. A channel with <math><mi>i</mi></math> open gates has <math><mn>4</mn><mo>−</mo><mi>i</mi></math> closed ones that could open, hence <math><mo stretchy="false">(</mo><mn>4</mn><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo><msub><mi>α</mi><mi>n</mi></msub></math>, and <math><mi>i</mi></math> open ones that could close, hence <math><mi>i</mi><msub><mi>β</mi><mi>n</mi></msub></math>. A sodium channel works the same way with two counters: zero to three open <math><mi>m</mi></math> gates and an <math><mi>h</mi></math> gate open or shut, eight states in all. Its <math><mi>m</mi></math> count moves with rates <math><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo><msub><mi>α</mi><mi>m</mi></msub></math> and <math><mi>i</mi><msub><mi>β</mi><mi>m</mi></msub></math>, its <math><mi>h</mi></math> gate opens at <math><msub><mi>α</mi><mi>h</mi></msub></math> and closes at <math><msub><mi>β</mi><mi>h</mi></msub></math>, and it conducts only with all three <math><mi>m</mi></math> gates and the <math><mi>h</mi></math> gate open.</p>
+        <p>A patch of area <math><mi>A</mi></math> has <math><msub><mi>N</mi><mtext>Na</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>Na</mtext></msub><mi>A</mi></math> sodium and <math><msub><mi>N</mi><mtext>K</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>K</mtext></msub><mi>A</mi></math> potassium channels. In the voltage equation, replace <math><msup><mi>m</mi><mn>3</mn></msup><mi>h</mi></math> and <math><msup><mi>n</mi><mn>4</mn></msup></math> by the fraction of channels that are open right now:</p>
+        <div class="eq"><math display="block">
+            <msup><mi>m</mi><mn>3</mn></msup><mi>h</mi><mo>→</mo><mfrac><msub><mi>N</mi><mtext>Na, open</mtext></msub><msub><mi>N</mi><mtext>Na</mtext></msub></mfrac>
+            <mspace width="2em"/>
+            <msup><mi>n</mi><mn>4</mn></msup><mo>→</mo><mfrac><msub><mi>N</mi><mtext>K, open</mtext></msub><msub><mi>N</mi><mtext>K</mtext></msub></mfrac>
+        </math></div>
+        <p>Nothing else changes: patches of different size differ only in how many channels share the work. If each of <math><mi>N</mi></math> channels is open independently with probability <math><mi>p</mi></math>, the number open has a binomial distribution, and its relative fluctuation is</p>
+        <div class="eq"><math display="block">
+            <mfrac><msub><mi>σ</mi><mtext>open</mtext></msub><mrow><mi>N</mi><mi>p</mi></mrow></mfrac><mo>=</mo>
+            <mfrac><msqrt><mn>1</mn><mo>−</mo><mi>p</mi></msqrt><msqrt><mi>N</mi><mi>p</mi></msqrt></mfrac>
+        </math></div>
+        <p>So the noise in the conductance shrinks as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>, and it is largest when <math><mi>p</mi></math> is small. At rest only about one sodium channel in 11,000 is open (<math><msup><mi>m</mi><mn>3</mn></msup><mi>h</mi><mo>≈</mo><mn>9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math>), so a 100 µm² patch, with 6,000 sodium channels, usually has none or one open. Near threshold only a few sodium channels are open, which is why Schneidman, Freedman and Segev (1998) found that the number of channels open near threshold, not the total, sets the reliability. For scale, a cell body 18 µm across has about 1,000 µm² of membrane; 1 µm² is about 3 µm of an axon 0.1 µm thick.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>Work in a Jupyter or MATLAB session on Cheaha, opened in the browser through Open OnDemand (see <a href="../tools.html">Computing and tools</a>). Start with the deterministic model, Euler-stepped at <math><mi>Δ</mi><mi>t</mi></math> = 0.01 ms, as in <a href="a1.html">A1</a>. Check it: at rest it should sit near −65 mV, and a step of 10 µA/cm² should make it fire about 2 ms after the step and then keep firing at roughly 70 spikes per second. Detect a spike as an upward crossing of 0 mV.</p>
+        <p>Then make it stochastic. Keep a count of channels in each state (5 numbers for potassium, 8 for sodium) for each trial. In every time step, each channel in state <math><mi>i</mi></math> moves to a neighboring state <math><mi>j</mi></math> with probability</p>
+        <div class="eq"><math display="block">
+            <msub><mi>p</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>Δ</mi><mi>t</mi>
+        </math></div>
+        <p>where <math><msub><mi>r</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub></math> is the rate from the scheme above, evaluated at the voltage at the start of the step. A channel that makes none of its possible moves stays put. So the numbers leaving each state are one multinomial draw from its count: <code>rng.multinomial</code> in NumPy, or a chain of binomial draws (<code>binornd</code> in MATLAB's Statistics and Machine Learning Toolbox). Compute all the moves from the counts at the start of the step, then apply them together, so no count goes negative. Then update the voltage with the new open fractions. This needs every <math><msub><mi>p</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub></math> to be small; at 0.01 ms the largest reach a few tenths during a spike, so check by halving <math><mi>Δ</mi><mi>t</mi></math>. Another test: at 100,000 µm² the stochastic traces should lie almost on top of the deterministic one. The exact alternative is the Gillespie algorithm, which draws the waiting time to the next transition. Goldwyn and Shea-Brown (2011) compare these with faster shortcuts that add noise terms to the ordinary equations, some of which give the wrong amount of noise. Their MATLAB code for all of these is on ModelDB (accession 138950), useful for checking your numbers.</p>
+        <h3>Measuring jitter</h3>
+        <p>For the minimum, pick a small patch and a large one, say 100 µm² (6,000 sodium and 1,800 potassium channels) and 1,000 µm². Give both the same input: hold at zero current for 50 ms to let the channels settle, then step to 10 µA/cm² for 100 ms. Run 20 trials of each with fresh random numbers, and plot a few voltage traces of each. The jitter of the first spike after the step is the standard deviation <math><msub><mi>σ</mi><mi>t</mi></msub></math> of its time across trials, the square root of</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo>=</mo>
+            <mfrac><mn>1</mn><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac>
+            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover>
+            <msup><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>−</mo><mover><mi>t</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>
+        </math></div>
+        <p>where <math><msub><mi>t</mi><mi>k</mi></msub></math> is the first spike time on trial <math><mi>k</mi></math>, <math><mover><mi>t</mi><mo>¯</mo></mover></math> their mean and <math><mi>K</mi></math> the number of trials. For later spikes, match each to the nearest deterministic spike within a window (2 ms, say), and report missing and extra spikes as well as the jitter. In a test run, the first-spike jitter was under 0.1 ms at 1,000 µm² and about 0.4 ms at 100 µm², where about one trial in four also fired on its own during the hold. At 10 µm² the patch fired on its own about twice per trial before the step, so &ldquo;the first spike after the step&rdquo; means little there.</p>
+        <p>For the stretch, sweep the area on a log scale (1 to 10,000 µm²) and plot jitter against the number of channels on log axes. Look at whether the slope is near −1/2, and where the jitter falls below a scale that matters, such as a millisecond. For spontaneous spikes, hold the small patch at zero input and count spikes per second (Chow and White, 1996, derived an approximate formula for this rate and checked it against simulations).</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Dividing zero by zero.</b> <math><msub><mi>α</mi><mi>n</mi></msub></math> is 0/0 at exactly −55 mV and <math><msub><mi>α</mi><mi>m</mi></msub></math> at −40 mV. The limits are 0.1 and 1 ms<sup>−1</sup>. Catch them, or your voltage will one day become NaN.</li>
+            <li><b>Starting with every channel shut.</b> That is far from rest. Settle the patch first, or draw the starting counts from the resting probabilities.</li>
+            <li><b>Scaling the input with the area.</b> Inject current per unit area; a fixed total current would drive the small patch far harder.</li>
+            <li><b>Spontaneous spikes counted as responses.</b> A small patch can fire before or between driven spikes. A trial that fired just before the step is refractory, so its first driven spike can come 10 ms late, and one such trial can inflate the standard deviation several times. Decide how to treat these trials, say so, and also report a robust spread (the interquartile range divided by 1.35).</li>
+            <li><b>Too few trials.</b> A standard deviation from 20 trials is itself uncertain by about 16 percent. Bootstrap a confidence interval before claiming two jitters differ.</li>
+            <li><b>Run time.</b> 150 ms at 0.01 ms is 15,000 steps per trial, each with 13 multinomial draws. Run the trials together as arrays, or patch sizes as parallel jobs on Cheaha.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>At what patch size does the jitter stop mattering, and what did you compare it with to decide what &ldquo;mattering&rdquo; means?</li>
+            <li>Does your jitter fall as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>? If not, which channels near threshold are setting it?</li>
+            <li>A cell body has thousands of square micrometers of membrane, but thin axons and dendritic spines are tiny. Where in a real neuron would you expect channel noise to make behavior less reliable, and what would the brain have to do about it?</li>
+            <li>Hodgkin and Huxley fit <math><msup><mi>n</mi><mn>4</mn></msup></math> before anyone had seen a channel. Was their model an explanation of the spike, or a prediction that later turned out to have an explanation inside it?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A2"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A2"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

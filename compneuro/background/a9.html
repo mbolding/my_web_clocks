@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A9: A temporal-difference learning agent and the dopamine prediction error · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A9: temporal-difference learning of reward predictions, how to simulate it in a cue and delayed reward task, and how its prediction error compares with what dopamine neurons do.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A9"><h1>A9: A temporal-difference learning agent and the dopamine prediction error</h1></div>
+    <p class="lede">A tone sounds, and a second and a half later a drop of juice arrives. After enough pairings the tone alone tells you the juice is coming. This page covers a learning rule that builds that prediction one trial at a time from an error signal, how to simulate it in a few dozen lines, and how closely its error matches the firing of dopamine neurons.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A9"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>In <a href="a7.html">A7</a> a decision came from evidence summed within one trial. Here the learning happens across trials: how does a learner, given outcomes that arrive late and are sometimes missing, come to expect the right reward at the right moment?</p>
+        <p>The oldest good answer is to learn from surprise. Rescorla and Wagner (1972) proposed that an animal changes its expectation in proportion to the difference between what happened and what it expected: <math><mi>Δ</mi><mi>V</mi><mo>=</mo><mi>α</mi><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>V</mi><mo stretchy="false">)</mo></math>. But that rule says nothing about time within a trial. Richard Sutton and Andrew Barto gave the temporal-difference (TD) answer in the 1980s, first as a model of conditioning and then, in Sutton (1988), as a general learning method: at every moment, predict the reward still to come, and treat any change in that prediction from one moment to the next as an error that corrects the earlier prediction.</p>
+        <p>Through the 1990s, Wolfram Schultz and colleagues recorded midbrain dopamine neurons in monkeys learning this kind of task. Before learning, the neurons fired a short burst when the juice arrived. After learning, they burst at the cue instead and stayed quiet at the juice. If the juice was then left out, their firing dipped below baseline at the moment it should have come. Montague, Dayan and Sejnowski (1996) and Schultz, Dayan and Montague (1997) pointed out that this is exactly what the TD error does, and that is what you will reproduce.</p>
+        <p>The link to the course question: single rewards are noisy, and the learner never sees the average it is trying to estimate. A small error-driven step on every trial is an exponentially weighted running average that turns a noisy stream of outcomes into a steady prediction.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Divide each trial into time steps of length <math><mi>Δ</mi><mi>t</mi></math>, numbered <math><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo></math>. Let <math><msub><mi>r</mi><mi>t</mi></msub></math> be the reward delivered at step <math><mi>t</mi></math> (1 at the reward step, 0 everywhere else). The value <math><msub><mi>V</mi><mi>t</mi></msub></math> is the agent's prediction, made at step <math><mi>t</mi></math>, of the reward still to come:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>V</mi><mi>t</mi></msub><mo>≈</mo>
+            <msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo>
+            <mi>γ</mi><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>+</mo>
+            <msup><mi>γ</mi><mn>2</mn></msup><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>3</mn></mrow></msub><mo>+</mo><mo>…</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>γ</mi></math>, the discount factor per step, between 0 and 1: a reward one step further away counts a little less.</li>
+        </ul>
+        <p>So the prediction at one step should equal the next reward plus the discounted next prediction. The amount by which it fails is the TD error:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>V</mi><mi>t</mi></msub><mo>−</mo><msub><mi>V</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+        </math></div>
+        <p>It is positive when things turn out better than predicted a step ago and negative when they turn out worse. Plot it at step <math><mi>t</mi></math>, when the new information arrives.</p>
+        <p>The agent also needs a way to tell the moments of a trial apart. The simplest, used by Schultz, Dayan and Montague (1997), is a <i>tapped delay line</i> (Sutton and Barto call it the complete serial compound). The cue starts a chain of features, one per step since cue onset: feature <math><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> is 1 when exactly <math><mi>k</mi></math> steps have passed since the cue and 0 otherwise. Before the cue, all features are 0. The value is a weighted sum,</p>
+        <div class="eq"><math display="block">
+            <msub><mi>V</mi><mi>t</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>w</mi><mi>k</mi></msub><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <p>so <math><msub><mi>w</mi><mi>k</mi></msub></math> is simply the value of the moment <math><mi>k</mi></math> steps after the cue, and the value before the cue is always 0. After computing the error, nudge the weights of the features that were on at the previous step, whose prediction the error judges:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>w</mi><mi>k</mi></msub><mo>←</mo><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><msub><mi>δ</mi><mi>t</mi></msub><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>α</mi></math>, the learning rate: the fraction of each error that is corrected.</li>
+        </ul>
+        <p>On the first trial every weight is 0, so the error is 0 everywhere except at the reward, where it is <math><mi>r</mi><mo>=</mo><mn>1</mn></math>. That raises the weight of the step just before the reward. On the next trial the transition into that step gives a positive error one step earlier, and so on: trial by trial, value spreads back toward the cue. Once learned, the prediction just before the reward equals the reward, the error there is 0, and the only surprise left is the cue. The step before the cue had value 0, and the cue has value <math><msup><mi>γ</mi><mrow><mi>D</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>r</mi></math>, where <math><mi>D</mi></math> is the number of steps from cue to reward, so the error at the cue settles at <math><msup><mi>γ</mi><mi>D</mi></msup><mi>r</mi></math> (exactly <math><mi>r</mi></math> if <math><mi>γ</mi><mo>=</mo><mn>1</mn></math>). It stays at the cue only because nothing earlier in the trial predicts the cue.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math></td><td>0.1 s</td></tr>
+                <tr><td>Trial length</td><td>4 s (40 steps)</td></tr>
+                <tr><td>Cue onset</td><td>1.0 s (step 10)</td></tr>
+                <tr><td>Reward</td><td>2.5 s (step 25), so <math><mi>D</mi><mo>=</mo><mn>15</mn></math></td></tr>
+                <tr><td>Reward size <math><mi>r</mi></math></td><td>1 (arbitrary units)</td></tr>
+                <tr><td>Discount per step <math><mi>γ</mi></math></td><td>0.98</td></tr>
+                <tr><td>Learning rate <math><mi>α</mi></math></td><td>0.1 to 0.3</td></tr>
+                <tr><td>Number of trials</td><td>300 to 1,000</td></tr>
+            </tbody>
+        </table></div>
+        <p>With these values the error at the cue settles near <math><msup><mn>0.98</mn><mn>15</mn></msup><mo>≈</mo><mn>0.74</mn></math>.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Unreliable rewards, and what dopamine neurons do</h2>
+        <p>Now give the reward on only a fraction <math><mi>p</mi></math> of trials. The value hovers around the average, so the cue error settles near <math><msup><mi>γ</mi><mi>D</mi></msup><mi>p</mi></math> (near <math><mi>p</mi></math> if <math><mi>γ</mi><mo>=</mo><mn>1</mn></math>; about 0.37 at <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math> with the table's values). At the reward time, a rewarded trial gives an error of about <math><mn>1</mn><mo>−</mo><mi>p</mi></math> and an unrewarded one about <math><mo>−</mo><mi>p</mi></math>. The weights never stop moving, so the prediction jitters around <math><mi>p</mi></math>, more so the larger <math><mi>α</mi></math> is.</p>
+        <p>Fiorillo, Tobler and Schultz (2003) tested this in monkeys with five visual cues, each predicting juice with a probability of 0, 0.25, 0.5, 0.75 or 1. The burst at the cue grew with <math><mi>p</mi></math>, the burst at a delivered reward shrank as <math><mi>p</mi></math> grew, and a withheld reward produced a dip. All three fit the TD error. They also saw something the basic model does not produce: a slow ramp of firing between cue and reward, largest at <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math>, where the outcome is most uncertain. They read it as a separate signal of uncertainty.</p>
+        <p>Niv, Duff and Dayan (2005) offered another reading. Dopamine neurons fire only a few spikes per second at rest, so they have much more room to signal positive errors than negative ones. Squash the negative errors, average over trials the leftover errors that ripple back through the delay line, and a ramp appears. Fiorillo, Tobler and Schultz (2005) replied that their data did not fit that account, and the question is still open.</p>
+        <p>Pan and colleagues (2005) found in rats that the cue response appeared while the reward response was still present, with no gradual backward walk, which fits TD with eligibility traces better. Amo and colleagues (2022) did see the gradual walk, in mice. Jeong and colleagues (2022) argued that dopamine release in mice tracks a retrospective causal association, not a prediction error. Steinberg and colleagues (2013) drove dopamine neurons in rats with light when a reward was already fully predicted, which normally teaches nothing, and the rats learned about a cue they would otherwise have ignored: the signal at least acts as a teaching signal. The TD account is the leading one, not a settled one.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>The model is already in discrete time, so there are no Euler steps. Keep a weight vector <math><mi>w</mi></math> with one entry per step from cue onset to the end of the trial, all starting at 0. For each trial, set the previous value to 0 (and, for TD(<math><mi>λ</mi></math>), every trace to 0), then loop over the steps: build the feature vector (all zeros before the cue, a single 1 after it), compute <math><msub><mi>V</mi><mi>t</mi></msub></math>, <math><msub><mi>V</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></math> and <math><msub><mi>δ</mi><mi>t</mi></msub></math>, and update the one weight for the previous step. Store the errors in a trials by steps array; that is all you need to plot.</p>
+        <p>For the minimum, plot the error against time for the first trial, a few middle trials and a late one, and the error at the cue and at the reward against trial number. A heat map of the whole array (trial down, time across) shows the error walking back from reward to cue, the figure the brief asks you to show.</p>
+        <p>For the stretch, set <math><mi>p</mi><mo>&lt;</mo><mn>1</mn></math> and run several hundred trials past convergence. Average the late errors for rewarded and unrewarded trials separately and compare them with Figure 1 of Schultz, Dayan and Montague (1997) and with Fiorillo and colleagues (2003). To test the ramp idea, scale the negative errors down (by 1/6, as Niv and colleagues did) in the signal you average and plot, not in the learning rule, and look for a ramp. You can also add eligibility traces, TD(<math><mi>λ</mi></math>), by keeping a decaying trace of recent features, <math><msub><mi>e</mi><mi>k</mi></msub><mo>←</mo><mi>γ</mi><mi>λ</mi><msub><mi>e</mi><mi>k</mi></msub><mo>+</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></math>, and updating with <math><mi>α</mi><msub><mi>δ</mi><mi>t</mi></msub><msub><mi>e</mi><mi>k</mi></msub></math> in place of <math><mi>α</mi><msub><mi>δ</mi><mi>t</mi></msub><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></math>. With <math><mi>λ</mi></math> near 1 an error appears at the cue within a few trials while the reward error is still large, as Pan and colleagues saw.</p>
+        <p>It runs in under a second in Python or MATLAB on a laptop; Cheaha is fine but not needed.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>An off-by-one in time.</b> The error at step <math><mi>t</mi></math> judges the prediction made at step <math><mi>t</mi><mo>−</mo><mn>1</mn></math>, so that is the weight to update. On the first trial the error must be exactly 1 at the reward step and 0 everywhere else.</li>
+            <li><b>A cue that is predictable.</b> If the steps before the cue have their own features and the cue always comes at the same time, the agent learns to expect it and the cue error fades. That is correct TD behavior, but not the minimum. Keep the pre-cue value at 0, as if the time between trials were random.</li>
+            <li><b>Not enough trials.</b> With 15 steps and <math><mi>α</mi><mo>=</mo><mn>0.2</mn></math> the peak of the error moves back about one step every five trials, and the cue error takes about 100 trials to reach its final size. Plot against trial number before you decide it has converged.</li>
+            <li><b>A faint middle.</b> The error that walks back is small: by the time it is halfway to the cue it is about a tenth of the first reward error. On a heat map scaled to the largest value it vanishes, so clip the color scale or plot single trials as well.</li>
+            <li><b>The time step is part of the model.</b> Halving <math><mi>Δ</mi><mi>t</mi></math> doubles <math><mi>D</mi></math> and slows the backward walk. If you change <math><mi>Δ</mi><mi>t</mi></math>, change <math><mi>γ</mi></math> so the discount per second stays the same.</li>
+            <li><b>Perfect timing.</b> The delay line assumes the agent knows the time since the cue exactly. Animals do not; their timing error grows with the interval. Expect real dopamine responses to be broader than your single-step errors.</li>
+            <li><b>Averages hide trials.</b> With unreliable rewards the average error at reward time is near 0, though no single trial's is. Show rewarded and unrewarded trials apart.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>How many trials does it take for the error to move from the reward to the cue, and how does that depend on <math><mi>α</mi></math> and on the delay?</li>
+            <li>With a reward that comes on only half the trials, how steady is the learned prediction? What does the learning rate trade off, and how might a brain choose it?</li>
+            <li>Which features of the real dopamine recordings does your model get right, and which does it miss?</li>
+            <li>The TD error matches dopamine firing closely. Does that make TD an explanation of what dopamine is for, or only a good prediction of when it fires? What experiment would tell the two apart?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A9"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A9"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

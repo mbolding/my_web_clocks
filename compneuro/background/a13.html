@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A13: Connect the class system and prepare for demo day · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A13: connecting the four layers into one class system, how noise adds up, averages out or is corrected along a chain of stages, how to measure a noise budget, and what experiments say about where movement variability comes from.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A13"><h1>A13: Connect the class system and prepare for demo day</h1></div>
+    <p class="lede">Twelve weeks of models become one system: a stimulus goes in, a movement comes out, and noise is added at every stage between. This page covers how noise passes along a chain, how to join the layers, how to measure where the output's variability comes from, and what experiments say about the same question.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A13"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>Every layer of the course found noise. Spikes jitter when channels are few (<a href="a2.html">A2</a>), synapses fail (<a href="a3.html">A3</a>), single sensory neurons are unreliable (<a href="a6.html">A6</a>), decisions vary from trial to trial (<a href="a7.html">A7</a>), and movements get noisier with force (<a href="a10.html">A10</a>). The course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, is about the whole chain, and a chain can do things no single stage does. Noise added early can be amplified by every stage after it. Noise can also be averaged away by a population, ignored by a threshold, or corrected by feedback.</p>
+        <p>So the question this week is what the parts do to each other's noise. To answer it you need a system that runs end to end, a definition of "reliable" at the output, and a way to switch each stage's noise on and off.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Start with the simplest case, which you can work out on paper. Treat the system as a chain of <math><mi>K</mi></math> stages. Stage <math><mi>k</mi></math> multiplies what it receives by a gain and adds its own independent noise:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>η</mi><mi>k</mi></msub>
+        </math></div>
+        <ul class="where">
+            <li><math><msub><mi>x</mi><mn>0</mn></msub></math>, the stimulus, held the same on every run; <math><msub><mi>x</mi><mi>K</mi></msub></math>, the output (a reach endpoint, say).</li>
+            <li><math><msub><mi>g</mi><mi>k</mi></msub></math>, the gain of stage <math><mi>k</mi></math>: how much its output changes per unit change in its input. It carries units, for example spikes per second per degree.</li>
+            <li><math><msub><mi>η</mi><mi>k</mi></msub></math>, the noise stage <math><mi>k</mi></math> adds, with mean zero and variance <math><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></math>, independent of every other stage.</li>
+        </ul>
+        <p>Each stage's noise is multiplied by every gain after it, so the variance of the output is</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mtext>out</mtext><mn>2</mn></msubsup><mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover>
+            <msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup>
+            <munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>K</mi></munderover>
+            <msubsup><mi>g</mi><mi>j</mi><mn>2</mn></msubsup>
+        </math></div>
+        <p>(the product is 1 for the last stage). To compare stages whose noise is in different units, divide by the total gain squared. That refers all the noise back to the input, in the units of the stimulus:</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mtext>in</mtext><mn>2</mn></msubsup><mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover>
+            <mfrac><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mrow><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msubsup><mi>g</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac>
+        </math></div>
+        <p>Harald Friis used this reasoning in 1944 for chains of radio amplifiers at Bell Labs: noise added after a high-gain stage is divided by that gain, so a strong first stage sets the noise floor. Whether that holds in your system depends on its gains. The square root of <math><msubsup><mi>σ</mi><mtext>in</mtext><mn>2</mn></msubsup></math> is how far, in degrees or centimeters, the system acts as if it had misjudged the stimulus. A linear chain can never raise the signal-to-noise ratio; every stage that adds noise lowers it.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Where noise shrinks, and where it grows</h2>
+        <p>Real stages are not linear, and three things in the class system can beat the simple sum.</p>
+        <h3>Averaging over a population</h3>
+        <p>A readout that averages <math><mi>N</mi></math> neurons, each with variance <math><msup><mi>σ</mi><mn>2</mn></msup></math> and pairwise noise correlation <math><mi>ρ</mi></math>, has variance</p>
+        <div class="eq"><math display="block">
+            <mi>Var</mi><mo stretchy="false">(</mo><mover><mi>x</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>N</mi></mfrac>
+            <mrow><mo>[</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>ρ</mi><mo>]</mo></mrow>
+        </math></div>
+        <p>With <math><mi>ρ</mi><mo>=</mo><mn>0</mn></math> the variance falls as <math><mn>1</mn><mo>/</mo><mi>N</mi></math> without limit. With any positive <math><mi>ρ</mi></math> it levels off at <math><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup></math>. Zohary, Shadlen and Newsome (1994) measured an average correlation of 0.12 between pairs of neurons in monkey area MT and showed that weak correlations like this limit pooling: at <math><mi>ρ</mi><mo>=</mo><mn>0.12</mn></math>, 100 neurons are already within 8% of the floor. A weighted readout changes the picture. For a large population read out well, only correlations that mimic a change in the stimulus cap the information (Moreno-Bote and colleagues, 2014); others can lower or even raise it. So take the formula as a rough guide for your <a href="a6.html">A6</a> decoder, not a law.</p>
+        <h3>Thresholds and decisions</h3>
+        <p>A decision bound is a stage whose gain depends on where you are. Far from the bound, small noise changes nothing. Near it, the same noise flips the choice and sends the arm to the other target. So a threshold cancels noise on easy trials and amplifies it enormously on hard ones. Accumulating evidence over time, as the drift-diffusion model does, works against noise: the signal grows in proportion to time and the noise as its square root.</p>
+        <h3>Feedback</h3>
+        <p>Feedback during a movement (<a href="a12.html">A12</a>) corrects noise after it happens, but adds the noise of its own sensors. Take an error <math><msub><mi>e</mi><mi>n</mi></msub></math> (hand minus target) that picks up motor noise <math><msub><mi>η</mi><mi>n</mi></msub></math> every step, and a controller that removes a fraction <math><mi>L</mi></math> of the error it senses through sensory noise <math><msub><mi>s</mi><mi>n</mi></msub></math>:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>e</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>e</mi><mi>n</mi></msub><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>n</mi></msub><mo>+</mo><msub><mi>s</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>η</mi><mi>n</mi></msub>
+        </math></div>
+        <p>with <math><msub><mi>η</mi><mi>n</mi></msub></math> and <math><msub><mi>s</mi><mi>n</mi></msub></math> independent, of variances <math><msubsup><mi>σ</mi><mi>η</mi><mn>2</mn></msubsup></math> and <math><msubsup><mi>σ</mi><mi>s</mi><mn>2</mn></msubsup></math>. The error is multiplied by <math><mn>1</mn><mo>−</mo><mi>L</mi></math> each step, so the loop is stable for <math><mn>0</mn><mo>&lt;</mo><mi>L</mi><mo>&lt;</mo><mn>2</mn></math>, and settles to a variance of</p>
+        <div class="eq"><math display="block">
+            <mi>Var</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mrow><msubsup><mi>σ</mi><mi>η</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>L</mi><mn>2</mn></msup><msubsup><mi>σ</mi><mi>s</mi><mn>2</mn></msubsup></mrow><mrow><mi>L</mi><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mi>L</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        </math></div>
+        <p>A small <math><mi>L</mi></math> lets motor noise pile up; a large one passes sensory noise straight into the movement. The best <math><mi>L</mi></math> lies between: with equal noise variances it is <math><mo stretchy="false">(</mo><msqrt><mn>5</mn></msqrt><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>≈</mo><mn>0.62</mn></math>, the steady-state Kalman gain (<a href="a11.html">A11</a>) for the same noises. This loop has no delay; with the sensory delay of <a href="a12.html">A12</a>, a large gain also sets it oscillating. Check your loop against this formula with the delay set to zero.</p>
+        <p>Signal-dependent noise (<a href="a10.html">A10</a>) breaks the additive model: a stage's noise grows with its own output, so a high-gain stage adds more noise of its own as well as passing earlier noise on.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Where the noise comes from in real brains</h2>
+        <p>Experiments disagree. Osborne, Lisberger and Bialek (2005) found that nearly 92% of the variance in monkeys' smooth-pursuit eye movements to repeated target motions could be accounted for by errors in sensing the target's speed, direction and timing, plus a small background noise, leaving little for the motor stages. Churchland, Afshar and Shenoy (2006) found that small variations in cortical activity while monkeys prepared a reach predicted variations in the reach, enough that at least half of the movement variability likely arose during preparation. Van Beers, Haggard and Wolpert (2004), with a human reaching task designed to minimize localization and planning errors, found the variability well explained by noise in execution. The tasks differ, so the results need not conflict, but which stage dominates is not settled in general. Faisal, Selen and Wolpert (2008) review the sources from molecules to behavior.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>Start from the system diagram agreed in class and everyone's code in the class repository. The table shows one way the layers could join.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>One possible set of interfaces</caption>
+            <thead><tr><th>Boundary</th><th>What crosses it</th></tr></thead>
+            <tbody>
+                <tr><td>Parts to inputs</td><td>Spike jitter, release failure rate and reliability from A1 to A3, as parameters of the sensory neurons</td></tr>
+                <tr><td>Inputs to core</td><td>An estimate of the stimulus and its variance, from a population decoder (A6, A8), or spike counts per bin</td></tr>
+                <tr><td>Core to output</td><td>A choice, a decision time and a target, in cm</td></tr>
+                <tr><td>Output back to core</td><td>The outcome (hit or miss), for a reward prediction error (A9)</td></tr>
+            </tbody>
+        </table></div>
+        <p><b>Write the contract first.</b> For each boundary you share, agree with your neighbors on the quantity, its units, its time base (A1, the A7 decision model and the A12 loop step at 0.1 ms; the A11 decoder works in 50 ms bins), the array shape, and what happens at the edges (a trial with no spikes, a decision that never reaches a bound). Put it in your README, with a test that feeds your layer a saved output of its real neighbor and checks what comes back. Convert time bases at the boundary: count spikes into bins going to a coarser step, hold values going to a finer one.</p>
+        <p><b>Run a skeleton end to end before anything is real.</b> Replace each layer with a stand-in that returns the right kind of output (a fixed estimate, a fixed choice), then swap in the real layers one at a time.</p>
+        <p><b>Give every stage its own random generator.</b> Write each layer as a function of its input, its parameters and a generator, never a global random state. In Python, <code>numpy.random.SeedSequence(seed).spawn(K)</code> gives <math><mi>K</mi></math> independent seeds for <code>numpy.random.default_rng</code>; in MATLAB, <code>RandStream.create</code> with the <code>'mrg32k3a'</code> generator and the options <code>'NumStreams',K</code> and <code>'StreamIndices',k</code> gives stage <math><mi>k</mi></math> its own stream. This is the frozen noise of <a href="a1.html">A1</a>, stage by stage. Across languages, pass data through files (<code>.mat</code> files saved with <code>-v7</code>, which <code>scipy.io.loadmat</code> reads, or HDF5).</p>
+        <p><b>Simplify the lowest layer.</b> Summarize the parts by what they do to the next layer (jitter, failure rate) rather than running stochastic channels in every neuron, and check the summary once against a small population built from the full parts.</p>
+        <h3>A noise budget</h3>
+        <p>For the minimum, run one trial end to end and plot the signal at each stage on a shared time axis. For the stretch, pick a continuous output, such as the endpoint error in cm on correct-choice trials (a wrong choice lands 20 cm away and swamps the variance, so budget the error rate separately, the same way), and measure</p>
+        <div class="eq"><math display="block">
+            <msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><mi>Var</mi><mo stretchy="false">(</mo><mtext>output</mtext><mo>∣</mo><mtext>only stage</mtext><mspace width="0.25em"/><mi>k</mi><mspace width="0.25em"/><mtext>fresh</mtext><mo stretchy="false">)</mo>
+        </math></div>
+        <p>over <math><mi>M</mi></math> runs with the same stimulus, where every other stage plays a frozen copy of its noise. Also measure <math><msub><mi>V</mi><mtext>all</mtext></msub></math> with everything fresh, and <math><msub><mi>V</mi><mrow><mo>−</mo><mi>k</mi></mrow></msub></math> with everything fresh except stage <math><mi>k</mi></math>, which is frozen. In a linear chain <math><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>V</mi><mtext>all</mtext></msub><mo>−</mo><msub><mi>V</mi><mrow><mo>−</mo><mi>k</mi></mrow></msub></math> and <math><mo>∑</mo><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>V</mi><mtext>all</mtext></msub></math>. When stages interact (a threshold, signal-dependent noise), both fail and each result depends on the frozen noise, so average over several frozen seeds. Then <math><msub><mi>V</mi><mi>k</mi></msub></math> is stage <math><mi>k</mi></math>&rsquo;s share including its interactions, <math><msub><mi>V</mi><mtext>all</mtext></msub><mo>−</mo><msub><mi>V</mi><mrow><mo>−</mo><mi>k</mi></mrow></msub></math> its share on its own, and the gap measures interaction (the total and first-order effects of Sobol sensitivity analysis). To find each stage's gain, switch all noise off and nudge its input: <math><msub><mi>g</mi><mi>k</mi></msub><mo>≈</mo><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>δ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>δ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>δ</mi><mo stretchy="false">)</mo></math>. Repeat at an easy and a hard stimulus: a threshold's gain differs between them.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Units and signs.</b> Degrees against radians, left as positive in one layer and negative in the next, rates against counts. Run the system with all noise off: it should give the right answer every time.</li>
+            <li><b>A shared random state.</b> If two stages share one generator, freezing one shifts the other's noise and the budget is meaningless. Check that freezing every stage gives identical runs.</li>
+            <li><b>Too few runs.</b> A variance from <math><mi>M</mi></math> runs has a relative standard error of about <math><msqrt><mn>2</mn><mo>/</mo><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></msqrt></math> for Gaussian outputs: 14% at 100 runs. Use 200 runs or more, and do not rank two stages whose variances differ by less than about a third.</li>
+            <li><b>Noise that depends on the step.</b> Noise drawn fresh every step needs the <math><msqrt><mrow><mi>Δ</mi><mi>t</mi></mrow></msqrt></math> scaling of A1, or holding for a fixed time as in A12; otherwise changing a time base at a boundary changes the noise. Halve <math><mi>Δ</mi><mi>t</mi></math> in the joined system and check the output spread does not move.</li>
+            <li><b>Borrowed noise levels.</b> A layer tuned to look good alone may have its noise turned down. State where each noise level came from: a measurement, a paper, or a guess.</li>
+            <li><b>A chimera.</b> The system joins models of rat cortex, monkey motor cortex and your own reaction times. It is a hypothesis about how stages could fit, not a model of any one brain.</li>
+            <li><b>A demo that fails live.</b> Fix the seed so the run you show is reproducible, and keep a saved run and its figure in case Cheaha is slow.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>Which stage contributes most of the output variance in your system, referred to the input, and is that what Osborne and colleagues or Churchland and colleagues would predict?</li>
+            <li>Where in your system is noise averaged away, where is it corrected by feedback, and where does a threshold amplify it?</li>
+            <li>Is the whole system more or less reliable than its least reliable part? What does that say about how a noisy brain produces reliable behavior?</li>
+            <li>Your system was assembled from models fit to different animals and tasks. If its output matched real behavior, would it explain that behavior, or only predict it?</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A13"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A13"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>
