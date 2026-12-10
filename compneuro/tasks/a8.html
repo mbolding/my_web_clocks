@@ -85,7 +85,7 @@
                     <legend>Sound</legend>
                     <div class="f"><label for="volume">Volume</label><input type="range" id="volume" min="0.02" max="1" step="0.01" value="0.35" style="width: 9rem"></div>
                     <div class="task-actions" style="margin-top: 0.3rem"><button type="button" class="btn" id="test-sound">Test the sound</button></div>
-                    <p class="hint" id="sound-text">Plays three clicks: far left, middle, far right. If they go right to left, turn your headphones round.</p>
+                    <p class="hint" id="sound-text">Plays three clicks: far left, middle, far right. If they go right to left, turn your headphones round. If you hear nothing on an iPhone or iPad, turn the silent switch off; some versions of Safari mute a page&rsquo;s sound in silent mode.</p>
                 </fieldset>
                 <fieldset>
                     <legend>The light</legend>
@@ -121,7 +121,7 @@
                 <div class="msg" id="msg"></div>
             </div>
             <div class="run-bar">
-                <span id="keys-help">Start each trial by clicking or tapping the cross, or pressing Space. Then click where the event was. Keys: Left and Right move the marker (Shift for bigger steps), Enter answers, Escape pauses.</span>
+                <span id="keys-help">Start each trial by clicking or tapping the cross, or pressing Space. Then click where the event was. Keys: Left and Right move the marker (Shift for bigger steps), Enter answers (the first Enter shows the marker at the center if you have not moved it), Escape pauses.</span>
                 <span><button type="button" class="btn" id="pause">Pause</button></span>
             </div>
             <p class="sr-only" id="status" aria-live="polite"></p>
@@ -154,7 +154,7 @@
             <li><b>Degrees.</b> A position <math><mi>x</mi></math> centimeters from the center of the field is <math><mi>θ</mi><mo>=</mo><mo>arctan</mo><mo stretchy="false">(</mo><mi>x</mi><mo>/</mo><mi>D</mi><mo stretchy="false">)</mo></math> at viewing distance <math><mi>D</mi></math>, positive to the right. The centimeters come from the screen width you enter. The degrees are approximate: they assume your eyes are level with the center of the field and as far away as you say, and they are only as good as the two numbers you enter. An error of 10% in either scales the light&rsquo;s positions, your clicks and your <math><msub><mi>σ</mi><mi>V</mi></msub></math> by about 10%. The sound&rsquo;s angle is set by its time and level differences, not by your screen, so the light and the sound line up on the screen only as well as your measurements do.</li>
             <li><b>The light</b> is a Gaussian blob, brightest in the middle, with the blur you choose as its standard deviation, shown for 50 ms (three frames at 60 Hz). Its brightness at the center is the same at every blur.</li>
             <li><b>The sound</b> is a 40 ms burst of fresh white noise with 2 ms ramps, sent to the two ears through a delay and a gain each (a Web Audio <code>ChannelMerger</code> with a <code>DelayNode</code> per ear). For a source at angle <math><mi>θ</mi></math> the far ear hears it later by Woodworth&rsquo;s interaural time difference, <math><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>θ</mi><mo>+</mo><mo>sin</mo><mi>θ</mi><mo stretchy="false">)</mo></math> with head radius <math><mi>a</mi></math> = 8.75 cm and <math><mi>c</mi></math> = 343 m/s (as in <a href="../background/a5.html">A5</a>), and quieter by a level difference of <math><mn>10</mn><mo>sin</mo><mi>θ</mi></math> dB, a rough broadband value. At 10° that is 89 µs and 1.7 dB. A sound made this way is heard inside your head, not out on the screen, so expect your clicks to be biased and compressed for sound; the starter&rsquo;s regression absorbs that, and the background page says how to allow for it in the conflict.</li>
-            <li><b>Timing.</b> The sound is scheduled on the audio clock and the flash is drawn in the screen frame nearest the moment the browser says the sound will reach your headphones. Browsers report Bluetooth delays poorly, so use wired headphones; the setup line after <b>Test the sound</b> shows the output delay your browser reports.</li>
+            <li><b>Timing.</b> The sound is scheduled on the audio clock, and the browser says when it will reach your headphones. A frame the page draws reaches the screen about one frame after the browser starts it, so the flash goes into the frame expected on screen nearest that moment. The screen adds a delay of its own, which the page cannot see: a few milliseconds on most laptops, more on some monitors and televisions. So the light can trail the sound by up to a few tens of milliseconds, well inside the window in which a flash and a click are taken as one event. Browsers report Bluetooth delays poorly, so use wired headphones; the setup line after <b>Test the sound</b> shows the output delay your browser reports.</li>
             <li><b>Positions.</b> Each event&rsquo;s center is drawn at random from a range that fits your field, and with both, the light and the sound sit half the conflict either side of it. All trials are shuffled together, so you cannot predict which condition, blur or conflict comes next.</li>
         </ul>
         <h2>The file</h2>
@@ -165,7 +165,7 @@
             <li><code>blur</code>: the light&rsquo;s blur in degrees (<code>NaN</code> with no light).</li>
             <li><code>visual_deg</code>, <code>audio_deg</code>: where the light and the sound were, in degrees from the center, positive to the right (<code>NaN</code> when absent). The conflict is <code>visual_deg</code> minus <code>audio_deg</code>.</li>
             <li><code>response_deg</code>: where you clicked, in degrees.</li>
-            <li><code>rt_ms</code>: time from the event to your click, in milliseconds.</li>
+            <li><code>rt_ms</code>: time from the event to your click, in milliseconds. If you answer with the keys, it includes the time spent moving the marker, so it is not a reaction time; the file does not say which you used, so keep to the mouse or touch if you want to look at it.</li>
         </ul>
         <p>Save it as <code>a8_localization.csv</code> beside the starter code (<code>a8_starter.py</code> or <code>a8_starter.m</code>), which reads it as it is. Write down your screen width and distance too; the page shows them when you finish.</p>
     </section>

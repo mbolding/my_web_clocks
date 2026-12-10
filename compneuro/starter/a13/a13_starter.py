@@ -13,13 +13,14 @@
 # The layers and the functions that stand in for them:
 #   parts   (Module 1, A1 to A3)  parts_layer
 #   inputs  (Module 2, A4 to A6)  sensory_input
-#   core    (Module 3, A7 to A9)  decide, and learn for the outcome
+#   core    (Module 3, A7 to A9)  decide_standin, and learn for the outcome
 #   output  (Module 4, A10 to A12) plan_movement and move_arm
 #
 # The interfaces (one possible set, the table on the A13 page). Times are in
 # seconds from stimulus onset unless a field says otherwise; positions in cm.
 #   parts -> inputs:  parts = parts_layer(P, seed), a dict with
-#       p_fail    release failure probability of each sensory synapse, 0 to 1
+#       p_fail    release failure probability of the sensory synapses, one
+#                 number from 0 to 1
 #       jitter_s  standard deviation of spike timing jitter, s
 #   inputs -> core:   sens = sensory_input(stim_deg, parts, P, seed), a dict with
 #       t         start of each bin, s, shape (n_bins,), bins of P['BIN'] = 50 ms
@@ -28,7 +29,7 @@
 #       var       the variance of that estimate, deg^2, shape (n_bins,)
 #       counts    spike counts, shape (n_neurons, n_bins)
 #       pool      each neuron's preferred side, +1 or -1, shape (n_neurons,)
-#   core -> output:   dec = decide(sens, core, P, seed), a dict with
+#   core -> output:   dec = decide_standin(sens, core, P, seed), a dict with
 #       choice    +1 (right target) or -1 (left)
 #       t_dec     decision time, s
 #       target_cm the chosen target, +10 or -10 cm
@@ -51,8 +52,8 @@
 #     expected reward V and reward prediction error rpe (A9).
 #   Time bases: the spikes are made on a 1 ms grid and counted into 50 ms
 #   bins; the decision and the arm step every 0.1 ms. Converting at a
-#   boundary uses bin_counts (to a coarser step) and hold_values (to a
-#   finer one).
+#   boundary uses spike_bin_counts (to a coarser step) and hold_values (to
+#   a finer one).
 #
 # What it gives you:
 #   - the parameters, in the dict P (seed, stimuli, every stage's numbers,
@@ -64,8 +65,8 @@
 #         the stimulus (20 spikes/s at 0, 0.5 spikes/s per degree), spikes
 #         on a 1 ms grid, jittered, thinned by release failures, counted in
 #         50 ms bins and read by a plain difference of pool averages (A6);
-#       decide: a drift-diffusion decision (A7), x from a/2 to 0 or a, with
-#         the drift KAPPA x est held through each 50 ms bin;
+#       decide_standin: a drift-diffusion decision (A7), x from a/2 to
+#         0 or a, with the drift KAPPA x est held through each 50 ms bin;
 #       learn: a Rescorla-Wagner update of the expected reward (A9);
 #       plan_movement: a minimum-jerk reach (A10 to A12) aimed with a
 #         planning error of 0.5 cm;
@@ -79,7 +80,9 @@
 #     interfaces above;
 #   - save_boundaries, load_boundaries and boundary_from_file, to pass a
 #     run's values to your neighbors as a .mat file (saved with -v7 in
-#     MATLAB, so either language reads either file);
+#     MATLAB, so either language reads either file): yours is saved as
+#     a13_my_run.mat, and your neighbor's goes beside it as
+#     a13_neighbor_run.mat;
 #   - plot_timeline, one trial with every stage on a shared time axis;
 #   - three checks: every boundary of a run, the system with all noise off
 #     (right choice and on target every time), and a run repeated with the
@@ -89,8 +92,8 @@
 # neighbors. TODO 1: set MY_LAYER. TODO 2: write your layer from your own
 # Module work as functions with the same inputs and outputs as the
 # stand-ins, and put them in LAYERS. TODO 3: test_my_layer, which feeds
-# your layer a saved output of its real neighbor and checks what comes
-# back. Then run the whole file again: the one run end to end, the checks
+# your layer a saved output of its real neighbor (their a13_my_run.mat,
+# saved here as a13_neighbor_run.mat) and checks what comes back. Then run the whole file again: the one run end to end, the checks
 # and the timeline now go through your layer. Write the contract for your
 # boundaries in your README. The noise budget (the stretch) is yours too;
 # the seeds and switches make it possible, but nothing here does it.
@@ -98,14 +101,16 @@
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
 # and run  %run a13_starter.py , or open it and run it cell by cell (each
 # cell begins "# %%"). From a terminal: python3 a13_starter.py
-# It takes a few seconds. It writes one file, a13_run.mat, in the folder
-# you run it from (set SAVE_RUN = False to stop that).
+# It takes a few seconds. It writes one file, a13_my_run.mat, in the
+# folder you run it from (set SAVE_RUN = False to stop that), and reads
+# a13_neighbor_run.mat if it is there.
 #
 # Data: none. Everything is simulated. Needs numpy, scipy and matplotlib.
 # A MATLAB version, a13_starter.m, does the same thing with the same names
 # (each function in its own .m file); its random numbers differ.
 
 # %% Setup
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.io import savemat, loadmat
@@ -154,6 +159,8 @@ P = {
 }
 STAGES = ['parts', 'sensors', 'decision', 'plan', 'muscles', 'feedback']
 SAVE_RUN = True
+MY_RUN_FILE = 'a13_my_run.mat'              # this run, for your neighbors
+NEIGHBOR_FILE = 'a13_neighbor_run.mat'      # your neighbor's run, for TODO 3
 
 
 # %% Seeds: one generator per noise source
@@ -167,10 +174,11 @@ def stage_seeds(run, P):
 
 
 # %% Time-base helpers
-def bin_counts(neuron, times, n_neurons, bin_w, n_bins):
+def spike_bin_counts(neuron, times, n_neurons, bin_w, n_bins):
     """Count events into bins: neuron[i] fired at times[i] (s). Returns an
     array (n_neurons, n_bins) of counts in bins [k bin_w, (k+1) bin_w).
-    Events outside 0 to n_bins bin_w are dropped."""
+    Events outside 0 to n_bins bin_w are dropped. (Not the bin_counts of
+    A7, which takes values and edges.)"""
     k = np.floor(np.asarray(times) / bin_w).astype(int)
     ok = (k >= 0) & (k < n_bins)
     flat = np.asarray(neuron)[ok] * n_bins + k[ok]
@@ -222,7 +230,7 @@ def sensory_input(stim_deg, parts, P, seed):
         neuron, step = np.nonzero(fired)
         times = (step + 0.5) * P['DT_SPIKE'] + parts['jitter_s'] * rng.standard_normal(len(step))
         arrived = rng.random(len(step)) >= parts['p_fail']
-        counts = bin_counts(neuron[arrived], times[arrived], 2 * n_pool, bw, n_bins)
+        counts = spike_bin_counts(neuron[arrived], times[arrived], 2 * n_pool, bw, n_bins)
     else:
         counts = np.repeat((rate * keep * bw)[:, None], n_bins, axis=1)   # the expected counts
     m_r = counts[pool > 0].mean(axis=0)
@@ -234,7 +242,7 @@ def sensory_input(stim_deg, parts, P, seed):
             'counts': counts, 'pool': pool}
 
 
-def decide(sens, core, P, seed):
+def decide_standin(sens, core, P, seed):
     """STAND-IN for the core layer's decision (A7). x starts at a/2 and steps
     x += KAPPA est dt + S sqrt(dt) xi until it reaches a (right) or 0 (left),
     with est held through each bin. If no bound is reached by the end of the
@@ -309,7 +317,7 @@ def move_arm(plan, P, seed_muscles, seed_feedback):
 
 
 # Which function plays each part. Replace the ones for your layer (TODO 2).
-LAYERS = {'parts': parts_layer, 'inputs': sensory_input, 'decide': decide,
+LAYERS = {'parts': parts_layer, 'inputs': sensory_input, 'decide': decide_standin,
           'learn': learn, 'plan': plan_movement, 'move': move_arm}
 
 
@@ -338,7 +346,11 @@ def check_boundary(name, S, P):
     """Check S against the interface for boundary `name`: 'parts->inputs',
     'inputs->core', 'core->output' or 'output->core'. Prints each problem
     and returns True if there are none. Add your own checks for the contract
-    you agree with your neighbors."""
+    you agree with your neighbors. Each field that should be one number is
+    checked for that first, since comparing an array gives an array and
+    `if` stops with an error on that."""
+    def one(v):
+        return np.ndim(v) == 0 and np.asarray(v).dtype.kind in 'biuf'   # one bool, int or float
     bad = []
     need = {'parts->inputs': ['p_fail', 'jitter_s'],
             'inputs->core': ['t', 'bin', 'est', 'var', 'counts', 'pool'],
@@ -348,32 +360,35 @@ def check_boundary(name, S, P):
     if missing:
         bad.append('missing ' + ', '.join(missing))
     elif name == 'parts->inputs':
-        if not 0 <= S['p_fail'] < 1:
-            bad.append('p_fail should be from 0 up to (not including) 1')
-        if not 0 <= S['jitter_s'] < 0.05:
-            bad.append('jitter_s should be in s, 0 to 0.05')
+        if not (one(S['p_fail']) and 0 <= S['p_fail'] < 1):
+            bad.append('p_fail should be one number, from 0 up to (not including) 1')
+        if not (one(S['jitter_s']) and 0 <= S['jitter_s'] < 0.05):
+            bad.append('jitter_s should be one number, in s, 0 to 0.05')
     elif name == 'inputs->core':
         nb = len(S['t'])
+        if not (one(S['bin']) and S['bin'] > 0):
+            bad.append('bin should be one number, the bin width in s')
         if np.shape(S['est']) != (nb,) or np.shape(S['var']) != (nb,):
             bad.append('est and var need one value per bin')
         if np.ndim(S['counts']) != 2 or np.shape(S['counts'])[1] != nb:
             bad.append('counts should be (neurons, bins)')
         if not np.all(np.isfinite(S['est'])) or np.any(np.asarray(S['var']) < 0):
             bad.append('est must be finite and var not negative (a bin with no spikes needs an answer)')
-        if nb > 1 and not np.allclose(np.diff(S['t']), S['bin']):
+        if nb > 1 and one(S['bin']) and not np.allclose(np.diff(S['t']), S['bin']):
             bad.append('t should step by bin (s)')
     elif name == 'core->output':
-        if S['choice'] not in (1, -1):
-            bad.append('choice should be +1 or -1')
-        if not 0 <= S['t_dec'] <= 10:
-            bad.append('t_dec should be in s from stimulus onset')
-        if abs(abs(S['target_cm']) - P['TARGET']) > 1e-9 or np.sign(S['target_cm']) != S['choice']:
-            bad.append('target_cm should be choice x %g cm' % P['TARGET'])
+        if not (one(S['choice']) and S['choice'] in (1, -1)):
+            bad.append('choice should be one number, +1 or -1')
+        if not (one(S['t_dec']) and 0 <= S['t_dec'] <= 10):
+            bad.append('t_dec should be one number, in s from stimulus onset')
+        if (not (one(S['target_cm']) and one(S['choice'])) or abs(abs(S['target_cm']) - P['TARGET']) > 1e-9
+                or np.sign(S['target_cm']) != S['choice']):
+            bad.append('target_cm should be one number, choice x %g cm' % P['TARGET'])
     elif name == 'output->core':
-        if S['hit'] not in (0, 1) or S['correct'] not in (0, 1):
-            bad.append('hit and correct should be 0 or 1')
-        if not np.isfinite(S['error_cm']) or abs(S['error_cm']) > 50:
-            bad.append('error_cm should be in cm')
+        if not (one(S['hit']) and one(S['correct'])) or S['hit'] not in (0, 1) or S['correct'] not in (0, 1):
+            bad.append('hit and correct should each be one number, 0 or 1')
+        if not (one(S['error_cm']) and np.isfinite(S['error_cm'])) or abs(S['error_cm']) > 50:
+            bad.append('error_cm should be one number, in cm')
     for b in bad:
         print('  %s: %s' % (name, b))
     return not bad
@@ -476,20 +491,25 @@ MY_LAYER = None   # TODO 1: 'parts', 'inputs', 'core' or 'output', as the IDNE 7
 # and LAYERS['learn']; output: LAYERS['plan'] and LAYERS['move']. Make every
 # random number in your layer come from the generator its seed makes, keep
 # its noise behind its switch in P['NOISE'], and convert time bases at your
-# boundaries with bin_counts and hold_values. Add any parameters to P.
-# Leave the other stand-ins in place until your neighbors' code replaces them.
+# boundaries with spike_bin_counts and hold_values. Add any parameters to
+# P. Leave the other stand-ins in place until your neighbors' code replaces
+# them. Copy only the functions your layer needs from your earlier work,
+# and give each a new name (my_...), so nothing you bring in replaces a
+# helper here: other starters have functions with the same names as these
+# but different inputs (bin_counts in A7, decide in A12).
 
 
 # %% TODO 3: test your layer against its real neighbor
 def test_my_layer(filename, P, LAYERS):
     """TODO 3: feed your layer a saved output of its real neighbor and check
-    what comes back. Ask your neighbor for the a13_run.mat their own run
-    saved (save_boundaries), then:
+    what comes back. filename is the run your neighbor's starter saved as
+    a13_my_run.mat, which you put in this folder as a13_neighbor_run.mat (so
+    your own runs never overwrite it). Then:
       flat = load_boundaries(filename)
       take the stage that feeds your layer with boundary_from_file (inputs:
-        'parts'; core: 'sens' for decide, 'outcome' for learn; output: 'dec';
-        parts: nothing feeds it, so test it against what the inputs layer
-        needs instead),
+        'parts'; core: 'sens' for LAYERS['decide'], 'outcome' for
+        LAYERS['learn']; output: 'dec'; parts: nothing feeds it, so test it
+        against what the inputs layer needs instead, with no file),
       run your layer on it with fresh seeds from stage_seeds,
       and check its output with check_boundary for the boundary it feeds.
     Return True if it passes, False if not. Returns None until written."""
@@ -528,8 +548,8 @@ same = (again['dec']['t_dec'] == trial['dec']['t_dec']
 print('Same seeds, same run: %s' % ('yes' if same else 'NO: a stage is using a random state it was not given'))
 
 if SAVE_RUN:
-    save_boundaries(trial, 'a13_run.mat')
-    print('Saved this run for your neighbors: a13_run.mat')
+    save_boundaries(trial, MY_RUN_FILE)
+    print('Saved this run for your neighbors: %s (they save it as %s)' % (MY_RUN_FILE, NEIGHBOR_FILE))
 
 # %% The timeline of the run
 fig1 = plot_timeline(trial, P)
@@ -538,10 +558,16 @@ fig1.suptitle('One trial through the class system (stand-ins: %s)'
 fig1.tight_layout()
 
 # %% What is left
-passed = test_my_layer('a13_run.mat', P, LAYERS)
 todo = []
 if MY_LAYER is None:
     todo.append('set MY_LAYER and put your layer in LAYERS (TODO 1 and 2)')
+# The parts layer has no neighbor feeding it, so its test needs no file.
+if os.path.exists(NEIGHBOR_FILE) or MY_LAYER == 'parts':
+    passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS)
+else:
+    passed = None
+    todo.append('ask your neighbor for the %s their run saved and put it here as %s'
+                % (MY_RUN_FILE, NEIGHBOR_FILE))
 if passed is None:
     todo.append("write test_my_layer and run it on your neighbor's saved run (TODO 3)")
 elif not passed:

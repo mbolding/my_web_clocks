@@ -14,8 +14,12 @@
  * Positive is to the right.
  *
  * Timing: the sound is scheduled on the audio clock, and the flash is drawn
- * in the frames nearest the moment getOutputTimestamp says the sound leaves
- * the device. Reaction time runs from that moment to the click's timeStamp.
+ * in the frames expected on screen nearest the moment getOutputTimestamp says
+ * the sound leaves the device. A frame drawn in the requestAnimationFrame
+ * callback stamped t reaches the screen at about t + one frame, so that is the
+ * time compared with the sound. The display's own lag is not seen, so the
+ * light may still trail the sound by a few to a few tens of ms. Reaction time
+ * runs from the sound's moment to the click's timeStamp.
  *
  * Output: one CSV row per trial, practice as block 0, with the columns the
  * A8 starter code reads: block, condition, blur, visual_deg, audio_deg,
@@ -104,6 +108,8 @@
     let actx = null, master = null, latencyMs = null;
     async function ensureAudio() {
         if (!actx) {
+            // In Safari 16.4+ this lets the clicks play with the silent switch on.
+            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
             const AC = window.AudioContext || window.webkitAudioContext;
             actx = new AC({ latencyHint: 'interactive' });
             master = actx.createGain();
@@ -154,7 +160,7 @@
         await ensureAudio();
         const t0 = actx.currentTime + 0.15;
         [-60, 0, 60].forEach((d, i) => soundAt(d, t0 + 0.6 * i));
-        $('sound-text').textContent = `Three clicks: far left, middle, far right. If they go right to left, turn your headphones round. Your browser reports an audio output delay of ${latencyMs.toFixed(0)} ms${latencyMs > 60 ? ', which is long: Bluetooth headphones may put the click well after the flash' : ''}.`;
+        $('sound-text').textContent = `Three clicks: far left, middle, far right. If they go right to left, turn your headphones round. If you hear nothing on an iPhone or iPad, turn the silent switch off. Your browser reports an audio output delay of ${latencyMs.toFixed(0)} ms${latencyMs > 60 ? ', which is long: Bluetooth headphones may put the click well after the flash' : ''}.`;
     });
 
     // ---- Trials
@@ -313,13 +319,16 @@
     function pause() {
         if (!isRunning()) return;
         if (cur && cur.src) { try { cur.src.stop(); } catch (e) { /* already stopped */ } }
+        // A trial under way (fix or respond) is run again; in feedback the answer is already saved.
+        const note = state === 'fix' || state === 'respond' ? ' The trial that was under way will be run again.'
+            : state === 'feedback' ? ' Your last answer was saved.' : '';
         cur = null; feedback = null; marker = null;
         state = 'paused';
         field.classList.remove('hide-cursor', 'respond');
-        setMsg(`<p>Paused. The trial that was under way will be run again.</p>
+        setMsg(`<p>Paused.${note}</p>
             <button type="button" class="btn primary" data-act="continue">Continue</button>
             <button type="button" class="btn" data-act="stop">Stop and save what you have</button>`, true);
-        say('Paused.');
+        say('Paused.' + note);
         const b = msg.querySelector('[data-act="continue"]');
         if (b) b.focus();
         loop();
@@ -395,13 +404,16 @@
         }
         return lines.join('\n') + '\n';
     }
+    // The blob URL is kept until the next download, not revoked after a short
+    // delay: iOS Safari asks "Download?" first and reads the blob only after
+    // the tap, so revoking it early loses the file. The page frees it on unload.
+    let blobUrl = '';
     function download() {
-        const blob = new Blob([csv()], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        const url = blobUrl = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' }));
         const a = document.createElement('a');
         a.href = url; a.download = 'a8_localization.csv';
         document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
         downloaded = true;
     }
     $('download').addEventListener('click', download);
@@ -441,9 +453,13 @@
             respond(xToDeg(e.offsetX), e.timeStamp);
         }
     });
-    field.addEventListener('keydown', e => {
-        if (e.target !== field) return;
+    // On the document, so the keys still work after a click outside the field
+    // moves the focus off it; a focused button or form control keeps its own keys.
+    document.addEventListener('keydown', e => {
+        if (state === 'setup' || state === 'done') return;
         if (e.key === 'Escape') { pause(); return; }
+        const t = e.target;
+        if (t !== field && t !== document.body && t !== document.documentElement) return;
         if (state === 'ready' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); startTrial(); }
         else if (state === 'respond') {
             const lim = halfDeg(fieldW());
@@ -455,7 +471,10 @@
                 say(`${marker.toFixed(1)} degrees`);
             } else if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                respond(marker == null ? 0 : marker, e.timeStamp);
+                // With no marker on the line yet, show it at the center first, so an
+                // answer is never recorded at a place the student did not see.
+                if (marker == null) { marker = kbMarker; say(`Marker at ${marker.toFixed(1)} degrees. Move it with Left and Right, then press Enter.`); return; }
+                respond(marker, e.timeStamp);
             }
         } else if ((state === 'break' || state === 'paused') && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
@@ -487,11 +506,12 @@
             ctx2.beginPath(); ctx2.moveTo(cx - 9, cy); ctx2.lineTo(cx + 9, cy); ctx2.moveTo(cx, cy - 9); ctx2.lineTo(cx, cy + 9); ctx2.stroke();
         }
         if (state === 'fix' && cur) {
-            const tr = cur.tr, half = frameMs / 2;
-            if (tr.cond !== 'A' && t >= cur.onset - half && t < cur.onset + FLASH_MS - half) {
-                if (cur.flashOn == null) cur.flashOn = t;
+            // This frame reaches the screen about one frame after its time stamp t.
+            const tr = cur.tr, half = frameMs / 2, shown = t + frameMs;
+            if (tr.cond !== 'A' && shown >= cur.onset - half && shown < cur.onset + FLASH_MS - half) {
+                if (cur.flashOn == null) cur.flashOn = shown;
                 blob(degToX(tr.sv), y, tr.blur * pxPerDegAt(tr.sv));
-            } else if (cur.flashOn != null && cur.flashOff == null) cur.flashOff = t;
+            } else if (cur.flashOn != null && cur.flashOff == null) cur.flashOff = shown;
             if (t >= cur.onset + Math.max(FLASH_MS, SOUND_MS) + RESPOND_AFTER) {
                 state = 'respond';
                 field.classList.remove('hide-cursor');

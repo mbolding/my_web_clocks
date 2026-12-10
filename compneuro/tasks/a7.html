@@ -143,11 +143,11 @@
         <h2>What happens on each trial</h2>
         <ol>
             <li>A short line appears in the middle of the screen for 0.4 to 0.8 s, a random wait so you cannot time your answer.</li>
-            <li>Dots appear on both sides of a vertical line and are redrawn at new places every 60 ms. Each time, every one of the 24 dots lands on the correct side with the level&rsquo;s probability (for example 54%), so any single glimpse can point the wrong way. The longer you watch, the clearer the answer gets: the evidence arrives as a noisy stream, as in the model.</li>
+            <li>Dots appear on both sides of a vertical line and are redrawn at new places about every 60 ms (every 3 or 4 frames on a 60 Hz screen). Each time, every one of the 24 dots lands on the correct side with the level&rsquo;s probability (for example 54%), so any single glimpse can point the wrong way. The longer you watch, the clearer the answer gets: the evidence arrives as a noisy stream, as in the model.</li>
             <li>Answer as soon as you have decided: <kbd>F</kbd> or the left button if more dots fall on the left, <kbd>J</kbd> or the right button if more fall on the right. The dots stay until you answer, up to 4 s.</li>
-            <li>A word tells you whether you were right. In speed blocks, an answer slower than 0.65 s also gets &ldquo;Faster!&rdquo;, and an answer faster than 0.15 s gets &ldquo;Too fast&rdquo; in every block, since it cannot have used the dots.</li>
+            <li>A word tells you whether you were right. In speed blocks, an answer slower than 0.65 s also gets &ldquo;Faster!&rdquo;, and an answer faster than 0.15 s gets &ldquo;Too fast&rdquo; in every block, since it cannot have used the dots. The table at the end counts only answers between 0.2 and 3 s, the cutoffs the starter code uses unless you change its <code>RT_MIN</code> and <code>RT_MAX</code>, so its trial counts match what the starter keeps.</li>
         </ol>
-        <p>Practice is 12 trials (16 with speed and accuracy blocks, 8 under each instruction) and is saved as block 0, which the starter code drops. After every block the page rests and shows how you did in it. Escape or Pause stops at any time; the trial in progress is thrown away and repeated when you carry on, and you can also stop and save what you have. If you switch to another tab or window, the page pauses itself.</p>
+        <p>Practice is 12 trials (16 with speed and accuracy blocks, 8 under each instruction) and is saved as block 0, which the starter code drops. After every block the page rests and shows how you did in it. Escape or Pause stops at any time; a trial still on screen is thrown away and repeated when you carry on, an answer already given is kept, and you can also stop and save what you have. If you switch to another tab or window, the page pauses itself.</p>
     </section>
 
     <section class="prose">

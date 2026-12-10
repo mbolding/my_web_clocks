@@ -29,8 +29,8 @@ for r = 1:nr
         n_ok = sum(~isnan(rt));
         h = plot(centers, hist_props(rt(ok), edges, n_ok), '-', 'Color', col, 'LineWidth', 1.8);
         plot(centers, -hist_props(rt(~ok & ~isnan(rt)), edges, n_ok), '-', 'Color', col, 'LineWidth', 1.8);
+        plot(edges([1 end]), [0 0], 'k-', 'HandleVisibility', 'off');
         legend(h, labels{r}, 'Location', 'northeast');
-        plot(edges([1 end]), [0 0], 'k-');
         xlim(edges([1 end]));
         title(sprintf('%s, level %g: %.0f%% correct, n = %d', g.ins, g.level, 100 * g.pc, g.n));
         xlabel('Reaction time (s)');

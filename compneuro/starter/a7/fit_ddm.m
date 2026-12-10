@@ -11,23 +11,16 @@ function fit = fit_ddm(conds, start, seed, s, dt)
 %   fit: struct with v (one per level), a, ter and chi2.
 %
 %   TODO, following "Fit it: the whole distribution" on the background page:
-%     1. For each level, bin edges at the 10th, 30th, 50th, 70th and 90th
-%        percentiles of the correct RTs (rt_quantiles), giving six bins with
-%        -Inf and Inf at the ends, and the same for the errors if there are
-%        at least a dozen; otherwise one bin for all errors. Observed
-%        proportions are bin_counts(...) / n, so the correct bins sum to pc.
-%     2. A score chi2(theta): rng(seed), then simulate about 10,000 trials
-%        per level with simulate_ddm(v_k, a, ter, 10000, s, dt), the same
-%        seed on every call so the score is not noisy; the model's
-%        proportion in each bin is its count / number simulated; add
-%        n * sum((p_obs - p_model).^2 ./ p_model) over bins and levels, with
-%        a small floor (say 1e-4) under p_model. An anonymous function or a
-%        function file of your own can hold it.
-%     3. Minimize with fminsearch (Nelder-Mead). Search over log v_k, log a
-%        and ter, or return a large score when a parameter leaves a
-%        sensible range (a > 0, 0 < ter below the 10th percentile of the
-%        correct RTs). Start from several places, including start, and keep
-%        the best.
+%     1. For each level, the observed proportions in the page's quantile
+%        bins, for the correct trials and for the errors (rt_quantiles and
+%        bin_counts help).
+%     2. A score for one set of parameters: simulate every level with
+%        simulate_ddm and compare its bin proportions with yours by the
+%        chi-square score on the page. Decide how to keep the score from
+%        jumping between calls with the same parameters, and what to do
+%        when the model puts nothing in a bin.
+%     3. Minimize it with a simplex search, keeping every parameter in a
+%        sensible range, and do not trust a single starting point.
 %   Until you write it, it returns NaN and the plots show the starting
 %   values instead.
 if nargin < 3 || isempty(seed), seed = 1; end

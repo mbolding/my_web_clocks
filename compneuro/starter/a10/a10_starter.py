@@ -303,10 +303,10 @@ def cycle_peaks(t, a, starts, ends):
 def summarize(peaks):
     """mean, sd, se_sd, n for the peaks of one size of movement.
 
-    TODO: the mean and the standard deviation (ddof=1) of the peaks, and the
-    standard error of that standard deviation, about sd / sqrt(2 (n - 1)) for
-    n independent peaks (or bootstrap it). Return NaNs when there are fewer
-    than three peaks.
+    TODO: the mean and the sample standard deviation of the peaks, and the
+    standard error of that standard deviation: "Your part" under "Building
+    it" on the A10 page gives an approximation for n independent peaks, or
+    bootstrap it. Return NaNs when there are fewer than three peaks.
     """
     n = len(peaks)
     return np.nan, np.nan, np.nan, n
@@ -316,11 +316,13 @@ def fit_lines(means, sds, peaks_by_size, n_boot, rng):
     """A dict with k (the slope of the line through zero), intercept and slope
     (the line with an intercept), and a 95% interval for each.
 
-    TODO: least squares for sd = k * mean (k = sum(mean * sd) / sum(mean^2))
-    and for sd = intercept + slope * mean (np.polyfit with degree 1). For the
-    intervals, resample the peaks within each size with replacement (rng.integers),
-    recompute each size's mean and SD, refit, and take the 2.5th and 97.5th
-    percentiles. Is zero inside the intercept's interval?
+    TODO: fit SD against mean by least squares, once as a line through the
+    origin (one parameter, k: minimize the squared error to find it) and once
+    as a line with an intercept; "The model" on the A10 page sets out both.
+    For the intervals, bootstrap: resample the peaks within each size with
+    replacement (with rng), recompute each size's mean and SD, refit, and
+    take the 2.5th and 97.5th percentiles. Is zero inside the intercept's
+    interval?
     """
     nan2 = np.array([np.nan, np.nan])
     return {'k': np.nan, 'intercept': np.nan, 'slope': np.nan,

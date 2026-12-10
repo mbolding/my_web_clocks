@@ -61,7 +61,6 @@ F_EDGES = P.F_EDGES;
 F_CENTERS = P.F_CENTERS;
 FIT_LO = P.FIT_LO;
 FIT_HI = P.FIT_HI;
-BAND_GUESS = P.BAND_GUESS;
 
 %% Loading the images (given)
 [images, source_label] = load_images(P);
@@ -85,10 +84,11 @@ n_out = N - 2 * BORDER;
 G = zeros(n_out, n_out, n_img);       % the drive g for each image
 R_ON = zeros(n_out, n_out, n_img);    % ON responses
 R_OFF = zeros(n_out, n_out, n_img);   % OFF responses
-% TODO: for each image, compute the drive with
-%   filter_image(images(:, :, i), kernel, BORDER) and the ON and OFF
-%   responses with rectify(g, P.THETA). (rank_transform is there too, if
-%   you want Laughlin's nonlinearity instead.)
+% TODO: for each image, filter it to get the drive g, then pass g through
+%   the nonlinearity to get the ON and OFF responses, using the helpers
+%   (filter_image.m and rectify.m, or rank_transform.m for Laughlin's
+%   nonlinearity; each file's comment gives its arguments). Fill G, R_ON and
+%   R_OFF.
 
 plot_before_after(images(:, :, 1), G(:, :, 1), R_ON(:, :, 1), R_OFF(:, :, 1), ...
                   sprintf('Image 1 of %d: %s', n_img, source_label));
@@ -105,9 +105,8 @@ band = [];                   % [f_low f_high], where the output is flat
 %   between FIT_LO and FIT_HI (polyfit); its slope is -alpha.
 % TODO: find the band where the output is flat: for example, where the local
 %   slope of log S_out against log f is between -0.5 and 0.5, or where S_out
-%   stays within a factor of 2 of its mean. BAND_GUESS is the page's answer
-%   for its synthetic image; yours will differ. Report it and what sets
-%   each end.
+%   stays within a factor of 2 of its mean. Report it and what sets each
+%   end.
 
 plot_spectra(F_CENTERS, mean(S_IN, 1), mean(S_OUT, 1), ...
              sprintf('Mean over %d image(s): %s', n_img, source_label), band);

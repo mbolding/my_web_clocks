@@ -14,14 +14,15 @@
 % file in this folder):
 %   parts   (Module 1, A1 to A3)   parts_layer
 %   inputs  (Module 2, A4 to A6)   sensory_input
-%   core    (Module 3, A7 to A9)   decide, and learn for the outcome
+%   core    (Module 3, A7 to A9)   decide_standin, and learn for the outcome
 %   output  (Module 4, A10 to A12) plan_movement and move_arm
 %
 % The interfaces (one possible set, the table on the A13 page). Times are
 % in seconds from stimulus onset unless a field says otherwise; positions
 % in cm. Vectors are rows.
 %   parts -> inputs:  parts = parts_layer(P, seed), a struct with
-%       p_fail    release failure probability of each sensory synapse, 0 to 1
+%       p_fail    release failure probability of the sensory synapses, one
+%                 number from 0 to 1
 %       jitter_s  standard deviation of spike timing jitter, s
 %   inputs -> core:   sens = sensory_input(stim_deg, parts, P, seed), with
 %       t         start of each bin, s, 1 x n_bins, bins of P.BIN = 50 ms
@@ -30,7 +31,7 @@
 %       var       the variance of that estimate, deg^2, 1 x n_bins
 %       counts    spike counts, n_neurons x n_bins
 %       pool      each neuron's preferred side, +1 or -1, 1 x n_neurons
-%   core -> output:   dec = decide(sens, core, P, seed), with
+%   core -> output:   dec = decide_standin(sens, core, P, seed), with
 %       choice    +1 (right target) or -1 (left)
 %       t_dec     decision time, s
 %       target_cm the chosen target, +10 or -10 cm
@@ -53,8 +54,8 @@
 %     expected reward V and reward prediction error rpe (A9).
 %   Time bases: the spikes are made on a 1 ms grid and counted into 50 ms
 %   bins; the decision and the arm step every 0.1 ms. Converting at a
-%   boundary uses bin_counts (to a coarser step) and hold_values (to a
-%   finer one).
+%   boundary uses spike_bin_counts (to a coarser step) and hold_values (to
+%   a finer one).
 %
 % What it gives you:
 %   - a13_params: the parameters, in the struct P (seed, stimuli, every
@@ -67,8 +68,8 @@
 %         spikes on a 1 ms grid, jittered, thinned by release failures,
 %         counted in 50 ms bins and read by a plain difference of pool
 %         averages (A6);
-%       decide: a drift-diffusion decision (A7), x from a/2 to 0 or a, with
-%         the drift KAPPA x est held through each 50 ms bin;
+%       decide_standin: a drift-diffusion decision (A7), x from a/2 to
+%         0 or a, with the drift KAPPA x est held through each 50 ms bin;
 %       learn: a Rescorla-Wagner update of the expected reward (A9);
 %       plan_movement: a minimum-jerk reach (A10 to A12) aimed with a
 %         planning error of 0.5 cm;
@@ -82,9 +83,10 @@
 %     interfaces above;
 %   - save_boundaries, load_boundaries and boundary_from_file, to pass a
 %     run's values to your neighbors as a .mat file (saved with -v7, so
-%     either language reads either file);
+%     either language reads either file): yours is saved as a13_my_run.mat,
+%     and your neighbor's goes beside it as a13_neighbor_run.mat;
 %   - plot_timeline, one trial with every stage on a shared time axis;
-%   - bin_counts, hold_values and min_jerk;
+%   - spike_bin_counts, hold_values and min_jerk;
 %   - three checks: every boundary of a run, the system with all noise off
 %     (right choice and on target every time), and a run repeated with the
 %     same seeds (identical).
@@ -93,8 +95,9 @@
 % neighbors. TODO 1: set MY_LAYER. TODO 2: write your layer from your own
 % Module work as functions (their own .m files) with the same inputs and
 % outputs as the stand-ins, and put them in LAYERS. TODO 3: test_my_layer.m,
-% which feeds your layer a saved output of its real neighbor and checks
-% what comes back. Then run the whole file again: the one run end to end,
+% which feeds your layer a saved output of its real neighbor (their
+% a13_my_run.mat, saved here as a13_neighbor_run.mat) and checks what
+% comes back. Then run the whole file again: the one run end to end,
 % the checks and the timeline now go through your layer. Write the
 % contract for your boundaries in your README. The noise budget (the
 % stretch) is yours too; the seeds and switches make it possible, but
@@ -103,8 +106,9 @@
 % How to run it: in MATLAB on Cheaha (or in GNU Octave), open this file
 % with the folder that holds it as the current folder, and run it section
 % by section (each section begins with %%), or all at once. It takes a
-% few seconds. It writes one file, a13_run.mat, in the current folder (set
-% SAVE_RUN = false to stop that).
+% few seconds. It writes one file, a13_my_run.mat, in the current folder
+% (set SAVE_RUN = false to stop that), and reads a13_neighbor_run.mat if it
+% is there.
 %
 % Data: none. Everything is simulated. No toolboxes needed.
 % A Python version, a13_starter.py, does the same thing with the same
@@ -115,11 +119,13 @@
 P = a13_params();
 STAGES = {'parts', 'sensors', 'decision', 'plan', 'muscles', 'feedback'};
 SAVE_RUN = true;
+MY_RUN_FILE = 'a13_my_run.mat';              % this run, for your neighbors
+NEIGHBOR_FILE = 'a13_neighbor_run.mat';      % your neighbor's run, for TODO 3
 
 % Which function plays each part. Replace the ones for your layer (TODO 2).
 LAYERS.parts = @parts_layer;
 LAYERS.inputs = @sensory_input;
-LAYERS.decide = @decide;
+LAYERS.decide = @decide_standin;
 LAYERS.learn = @learn;
 LAYERS.plan = @plan_movement;
 LAYERS.move = @move_arm;
@@ -137,9 +143,14 @@ MY_LAYER = '';   % TODO 1: 'parts', 'inputs', 'core' or 'output', as the IDNE 70
 % LAYERS.learn; output: LAYERS.plan and LAYERS.move. Start every random
 % draw in your layer from rng(seed) with the seed it is given, keep its
 % noise behind its switch in P.NOISE, and convert time bases at your
-% boundaries with bin_counts and hold_values. Add any parameters to
+% boundaries with spike_bin_counts and hold_values. Add any parameters to
 % a13_params.m. Leave the other stand-ins in place until your neighbors'
 % code replaces them.
+% Copy only the functions your layer needs from your earlier folders, and
+% give each a new name (my_...): other starters have files with the same
+% names as each other but different inputs (bin_counts.m in A7, decide.m in
+% A12, plot_raster.m, plot_trial.m), and a copy can replace a helper here.
+% For the same reason, do not add the other starter folders to the path.
 
 %% Check the harness
 core.V = P.V0;
@@ -196,8 +207,8 @@ else
 end
 
 if SAVE_RUN
-    save_boundaries(trial, 'a13_run.mat');
-    fprintf('Saved this run for your neighbors: a13_run.mat\n');
+    save_boundaries(trial, MY_RUN_FILE);
+    fprintf('Saved this run for your neighbors: %s (they save it as %s)\n', MY_RUN_FILE, NEIGHBOR_FILE);
 end
 
 %% The timeline of the run
@@ -214,10 +225,17 @@ title(sprintf('One trial through the class system (stand-ins: %s); sensor counts
               who_, round(1000 * P.BIN)));
 
 %% What is left
-passed = test_my_layer('a13_run.mat', P, LAYERS);
 todo = {};
 if isempty(MY_LAYER)
     todo{end + 1} = 'set MY_LAYER and put your layer in LAYERS (TODO 1 and 2)';
+end
+% The parts layer has no neighbor feeding it, so its test needs no file.
+if exist(NEIGHBOR_FILE, 'file') || strcmp(MY_LAYER, 'parts')
+    passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS);
+else
+    passed = [];
+    todo{end + 1} = sprintf('ask your neighbor for the %s their run saved and put it here as %s', ...
+                            MY_RUN_FILE, NEIGHBOR_FILE);
 end
 if isempty(passed)
     todo{end + 1} = 'write test_my_layer.m and run it on your neighbor''s saved run (TODO 3)';

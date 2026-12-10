@@ -1,7 +1,7 @@
 function k = poisson_draw(lam)
 % POISSON_DRAW  Poisson random counts with means lam (any shape), by
 %   inverting the cumulative distribution with one uniform per count.
-%   Uses rand, so seed it with rand('seed', ...) or rng first. Written out
+%   Uses rand, so seed it with rng first. Written out
 %   so that no toolbox is needed (poissrnd is in the Statistics Toolbox).
 %   Fine for the small means here (a few spikes); slow for means in the
 %   hundreds.

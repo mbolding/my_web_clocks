@@ -280,8 +280,10 @@
     }
     // Optional challenges: harder, open-ended extensions for anyone who wants
     // more. They are not part of the minimum or the stretch goal, and not graded.
+    // A title that already ends in . ? or ! gets no extra period.
+    const stop = t => /[.?!]$/.test(String(t).trim()) ? '' : '.';
     function challengeItems(a) {
-        return (a.challenges || []).map(c => `<li><b>${esc(c.title)}.</b> ${esc(c.text)}</li>`).join('');
+        return (a.challenges || []).map(c => `<li><b>${esc(c.title)}${stop(c.title)}</b> ${esc(c.text)}</li>`).join('');
     }
     function challengesHTML(a) {
         const n = (a.challenges || []).length;
@@ -352,7 +354,7 @@
     }
     function readingHTML(r) {
         const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
-        return `<li><span class="cite">${esc(r.authors)} (${esc(r.year)}). ${title}. <i>${esc(r.source)}</i>.</span>${r.free ? ' <span class="tag">Free to read</span>' : ''}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</li>`;
+        return `<li><span class="cite">${esc(r.authors)} (${esc(r.year)}). ${title}${stop(r.title)} <i>${esc(r.source)}</i>.</span>${r.free ? ' <span class="tag">Free to read</span>' : ''}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</li>`;
     }
     function renderReadings(el) {
         const a = findAssignment(el, 'data-readings');

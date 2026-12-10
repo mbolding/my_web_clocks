@@ -83,7 +83,7 @@
         <p class="readout" id="a5-readout">Nothing recorded yet.</p>
         <p class="msg" id="a5-msg" role="status" aria-live="polite"></p>
         <p class="caption">Top: the whole recording, scaled to fill the height, with the loudest half second shaded (the part the starter code uses). Bottom: the loudest 30 ms. A voiced &ldquo;ah&rdquo; repeats once per glottal pulse, about every 4 to 10 ms; the pitch in the readout is estimated from that repeat by autocorrelation and is only a guide.</p>
-        <p class="caption">The file holds the samples at the rate your device records, usually 48 or 44.1 kHz, as 16-bit integers, one channel. The starter code reads any rate and resamples to 48 kHz. The browser&rsquo;s echo cancellation, noise suppression and automatic gain are turned off where it allows, since they change the sound in ways the model of the ear does not expect.</p>
+        <p class="caption">The file holds the samples at the browser&rsquo;s audio rate, usually 48 or 44.1 kHz (a slower microphone, such as a Bluetooth headset&rsquo;s, is resampled up to it), as 16-bit integers, one channel. The starter code reads any rate and resamples to 48 kHz. The browser&rsquo;s echo cancellation, noise suppression and automatic gain are turned off where it allows, since they change the sound in ways the model of the ear does not expect.</p>
     </div>
 
     <div class="prose">

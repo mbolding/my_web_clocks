@@ -36,6 +36,7 @@
 %   None. Both inputs are made here.
 
 %% Parameters
+P = struct();       % start empty, so nothing left over from another script carries in
 P.E_L = -65;        % resting (leak reversal) potential, mV
 P.V_TH = -50;       % threshold, mV
 P.V_RESET = -65;    % reset, mV

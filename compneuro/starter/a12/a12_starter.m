@@ -37,15 +37,16 @@
 %     of 20 trials, with and without the update), block_rate and
 %     shade_band.
 %
-% What is left for you (the minimum): the loop. On each of N_TRIALS
-% trials, pick the correct target at random, let the decision choose,
-% launch a reach of D = choice x A toward the chosen target, score the
-% trial (wrong choice, correct but missed, or hit) and feed the outcome
-% back: learn the amplitude A, or raise the bound after a wrong choice, or
-% both. Run it once with the update and once without, on the same noise,
-% and fill the arrays the plots read. The places to write code are marked
-% TODO. (The stretch, feedback during the reach, goes inside
-% simulate_arm.m; KP, KD, TAU, SIG_Y and SIG_Q are there for it.)
+% What is left for you (the minimum): the body of the loop. The file runs
+% N_TRIALS trials twice, once with your between-trial update and once
+% without it, and leaves each trial empty. On each trial, pick the correct
+% target, let the decision choose, reach toward the chosen target, score
+% the trial (wrong choice, correct but missed, or hit) and feed the
+% outcome back with one or both of the update rules on the background
+% page ("Closing the loop between trials"), filling the arrays the plots
+% read. The places to write code are marked TODO. (The stretch, feedback
+% during the reach, goes inside simulate_arm.m; KP, KD, TAU, SIG_Y and
+% SIG_Q are there for it.)
 %
 % Run time: the checks take a few seconds. A loop of 200 trials, twice,
 % takes about a second in MATLAB and about 20 s in Octave (the arm's 5000
@@ -114,13 +115,8 @@ plot(t_m, 100 * p_star, 'k--');
 hold off;
 
 %% TODO: the loop
-% Arrays the plots read, one entry per trial. Fill them in the loop.
-% Run the loop twice on the same noise: once with your between-trial
-% update (the *_with arrays) and once without it (*_without). To give both
-% runs the same noise, reseed before each trial's random numbers with the
-% trial number, for example rng(SEED + 10 * n + 1) before picking the
-% target, rng(SEED + 10 * n + 2) before decide and rng(SEED + 10 * n + 3)
-% before simulate_arm.
+% Arrays the plots read, one entry per trial. The run with the update fills
+% the *_with arrays and the histories; the run without it fills ok_without.
 amp_hist = NaN(1, N_TRIALS);     % A before each trial (m), if you learn the amplitude
 bound_hist = NaN(1, N_TRIALS);   % a before each trial, if you move the bound
 err_with = NaN(1, N_TRIALS);     % endpoint error along the reach, m (+ overshoot)
@@ -130,26 +126,28 @@ ok_without = NaN(1, N_TRIALS);   % the same, from the run without the update
 t_dec_with = NaN(1, N_TRIALS);   % decision times, s
 trial_rec = [];                  % one trial for plot_trial (see plot_trial.m)
 
-A = A_START;         % the amplitude the brain plans
-a = A_BOUND;         % the bound the decision uses
-for n = 1:N_TRIALS
-    % TODO 1: pick the correct target at random (+1 right, -1 left) and
-    %   give the drift its sign: v = +V or -V.
-    % TODO 2: decide with the bound a. (Remember: decide is a placeholder
-    %   until you put your A7 model in.)
-    % TODO 3: launch the reach: plan D = choice * A over T_MOVE, make the
-    %   command with feedforward_command, run simulate_arm on the real arm.
-    % TODO 4: score it. The error e = choice * p(end) - TARGET is measured
-    %   from the target the hand went to; correct = (choice == correct
-    %   side); hit = abs(e) <= WIN; success = correct and hit. Store them.
-    % TODO 5: feed the outcome back: A = A - BETA * e, and/or
-    %   a = a + RHO * (A_BOUND - a) + DELTA_A * (wrong choice). Send each
-    %   kind of failure to the part it should fix.
-    % TODO 6: keep one trial in trial_rec for the figure (and, for the
-    %   live demo, call replay_trial on it, or on every trial).
+for update = [true false]        % the run with your update, then the same trials without it
+    A = A_START;                 % the amplitude the brain plans
+    a = A_BOUND;                 % the bound the decision uses
+    for n = 1:N_TRIALS
+        % Seeds for this trial's three random steps (target, decision,
+        % arm), made from SEED and n alone: call rng(seeds(k)) before step
+        % k, so both runs see the same targets and the same noise, and a
+        % change in one stage does not shift the noise of another.
+        seeds = SEED + 10 * n + (1:3);
+        % TODO 1, target: pick the correct side at random.
+        % TODO 2, decide: run decide (your A7 model, once it replaces the
+        %   placeholder).
+        % TODO 3, reach: plan, command and arm, toward the chosen target.
+        % TODO 4, score: the endpoint error and the outcome code, then fill
+        %   this trial's entries in the arrays above.
+        % TODO 5, feed back, only when update is true: one or both of the
+        %   page's rules, with each kind of failure sent to the part it
+        %   should fix.
+        % TODO 6, keep a trial in trial_rec for the figure (and replay it
+        %   with replay_trial for the live demo).
+    end
 end
-
-% TODO 7: run the same loop without the update into ok_without (same noise).
 
 %% Figures for the run
 figure;
@@ -168,6 +166,6 @@ plot_run(ax_u, ax_r, 100 * amp_hist, 'amplitude A (cm)', ok_with, ok_without, BL
 n_run = sum(isfinite(ok_with));
 fprintf('Trials run in the loop: %d of %d.\n', n_run, N_TRIALS);
 if n_run == 0
-    fprintf(['Still to do: the loop (TODO 1 to 7): pick the target, decide, reach, score, feed the ' ...
-             'outcome back, and run it with and without the update; then replace decide with your A7 model.\n']);
+    fprintf(['Still to do: the body of the loop (TODO 1 to 6): pick the target, decide, reach, score and ' ...
+             'feed the outcome back; then replace decide with your A7 model.\n']);
 end

@@ -1,5 +1,7 @@
 /* BME 450/550 Computational Neuroscience: shared styles for every page.
-   A neutral palette with one accent, system fonts, a reading column, light and dark, and print styles. */
+   A reading column, light and dark, and print styles. The last section, "Textbook", sets the
+   pages like a book (serif on warm paper, small caps, rules, numbered figures and equations) and
+   overrides the neutral palette above; delete it to go back to the plain look. */
 :root {
     --bg: #f6f6f4; --surface: #ffffff; --ink: #1d2226; --muted: #5b646b; --line: #d9dcdd; --soft: #eceeed;
     --accent: #17715f; --accent-soft: #dff0eb; --on-accent: #ffffff;
@@ -310,3 +312,254 @@ ol.starter-list .note .mat { display: block; }
 .task-stage { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: clamp(0.8rem, 3vw, 1.4rem); margin: 1.2rem 0; }
 .task-privacy { font-size: 0.92rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 0.8rem; }
 @media print { details.deeper { border-left-width: 1px; } }
+
+/* Notes that are still being checked ("To be confirmed"), and code blocks, as on the Cheaha page. */
+.tbc { display: inline-block; font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 999px; padding: 0 0.45rem; margin-left: 0.3rem; vertical-align: 0.1em; white-space: nowrap; }
+pre { background: var(--soft); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0 0 1rem; overflow-x: auto; max-width: 42rem; line-height: 1.45; }
+
+/* ======================================================================
+   Textbook: a modest book look, layered over everything above. System fonts only, nothing fetched.
+
+   Reading text, headings, captions and equations are set like a book: a serif
+   on warm paper, small-caps labels, double rules under the running head and
+   between chapters, booktabs tables, numbered figures and equations, a tinted
+   aside for "Going deeper". Everything you
+   operate or scan stays in the system sans: the navigation, tables, controls,
+   readouts and the task pages.
+
+   Every variable the canvas demos read (--ink, --muted, --line, --soft,
+   --surface, --accent, --accent-soft, --warn, --sans) keeps its name and stays a
+   plain hex colour, since demo.js and neuron.js hand them straight to canvas. */
+
+/* ---------- Paper and ink ---------- */
+:root {
+    --bg: #f8f4ec; --surface: #fffdf8; --ink: #26221c; --muted: #5d5548; --line: #ddd3c1; --soft: #f0e9dc;
+    --accent: #1d6350; --accent-soft: #e3eee6; --on-accent: #ffffff;
+    --warn: #865400; --warn-soft: #fbefd2;
+    --rule: #b3a184;            /* sepia: double rules and hairlines */
+    --aside: #f2ecdf;           /* the tint of a textbook aside */
+    --serif: "Iowan Old Style", Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Book Antiqua",
+             "Sitka Text", Cambria, Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+    /* Night reading: the same page by lamplight, warm and dark. */
+    :root {
+        --bg: #1a1814; --surface: #221f1a; --ink: #e9e2d4; --muted: #aba191; --line: #39332a; --soft: #2a261f;
+        --accent: #6fc6aa; --accent-soft: #1d362e; --on-accent: #0f1e19;
+        --warn: #e9bd62; --warn-soft: #362b13;
+        --rule: #5a5040;
+        --aside: #24211b;
+    }
+}
+
+body {
+    font-family: var(--serif);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+    line-height: 1.6;
+    font-kerning: normal;
+}
+
+a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Everything that is chrome, a control or data stays in the sans, so it reads as such */
+nav.site-nav, .home-link, table, .figure .controls, .figure .toolbar, .readout, .seg button, .btn,
+input, select, textarea, button, label.free-only, .module-nav, nav.pager, .timeline, .layers li b,
+.task-stage, .warning, footer.site-footer .small {
+    font-family: var(--sans);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+code, .mono, .readout, .figure .ctl output { font-family: var(--mono); }
+
+/* ---------- Running head: the course name in small caps over a double rule ---------- */
+.site-header { background: var(--bg); border-bottom: 0; }
+.site-header .inner { padding-bottom: 0.5rem; }
+.course-name {
+    font-family: var(--serif); font-weight: 600; letter-spacing: 0.05em;
+    font-variant-caps: small-caps; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+}
+.draft-note {
+    font-family: var(--serif); text-transform: none; font-variant-caps: all-small-caps;
+    font-size: 0.98rem; letter-spacing: 0.08em; border-radius: 3px; padding: 0 0.45rem;
+}
+nav.site-nav {
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    border-bottom: 3px double var(--rule);
+}
+nav.site-nav a { font-size: 0.92rem; }
+/* The bar scrolls sideways, which clips an outline drawn outside a link, so draw it inside */
+nav.site-nav a:focus-visible { outline-offset: -3px; }
+
+/* ---------- Headings ---------- */
+h1, h2, h3 { letter-spacing: 0; }
+h1 { font-weight: 500; font-size: clamp(1.85rem, 1.4rem + 2.1vw, 2.75rem); line-height: 1.15; margin-bottom: 0.7rem; }
+h2 { font-weight: 600; font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.7rem); margin-top: 2.8rem; }
+h3 { font-weight: 500; font-style: italic; font-size: 1.18rem; }
+.card h3, .assignment h3 { font-style: normal; font-weight: 600; }
+
+/* Section labels and the chapter line above a title: small caps, letter-spaced */
+.eyebrow {
+    font-size: 1.1rem; font-weight: 500; text-transform: none; letter-spacing: 0.09em;
+    font-variant-caps: all-small-caps; color: var(--accent); margin-bottom: 0.15rem;
+}
+.eyebrow a { text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; }
+
+/* A background page opens like a chapter: "Module 2" over the title, the dates, then a double rule */
+main.background > [data-background] {
+    border-bottom: 3px double var(--rule); padding-bottom: 0.9rem; margin-bottom: 1.4rem; max-width: 46rem;
+}
+main.background > [data-background] .eyebrow { font-size: 1.15rem; }
+main.background > [data-background] .when { margin-bottom: 0; }
+main.background .when { font-style: italic; margin-top: 0; }
+main.background .when .tag { font-style: normal; }
+main.background > h1:first-child { border-bottom: 3px double var(--rule); padding-bottom: 0.7rem; max-width: 46rem; }
+
+.lede { font-size: clamp(1.12rem, 1.04rem + 0.4vw, 1.3rem); line-height: 1.55; color: var(--muted); }
+
+/* ---------- Text ---------- */
+@media (max-width: 600px) { .prose p, .prose li { hyphens: auto; -webkit-hyphens: auto; } }
+code, .mono { font-size: 0.86em; }
+.small { font-size: 0.9rem; }
+.quote { border-left: 0; margin-left: 0; padding: 0.1rem 1.75rem; color: var(--ink); }
+
+/* ---------- Hanging numbers for numbered lists ---------- */
+ol.readings, ol.challenges, details.challenges ol, ol.questions, ol.starter-list, .prose ol:not([class]) {
+    list-style: none; counter-reset: hang; padding-left: 2.1rem;
+}
+ol.readings > li, ol.challenges > li, details.challenges ol > li, ol.questions > li, ol.starter-list > li, .prose ol:not([class]) > li {
+    counter-increment: hang; position: relative;
+}
+ol.readings > li::before, ol.challenges > li::before, details.challenges ol > li::before, ol.questions > li::before,
+ol.starter-list > li::before, .prose ol:not([class]) > li::before {
+    content: counter(hang) "."; position: absolute; left: -2.1rem; width: 1.6rem; text-align: right;
+    color: var(--accent); font-weight: 600; font-variant-numeric: lining-nums tabular-nums;
+}
+/* With room to spare, the numbers hang in the margin and the text lines up with the paragraphs */
+@media (min-width: 52rem) {
+    ol.readings, ol.challenges, ol.questions, ol.starter-list, .prose ol:not([class]) { padding-left: 0; }
+}
+ol.challenges > li.muted::before, ol.readings > li.muted::before { content: none; }
+ul.where li::marker, .prose ul li::marker { color: var(--rule); }
+
+/* ---------- Boxes: nearly square corners, hairlines ---------- */
+.card, .figure, nav.pager a, main.background .brief .template, .task-stage, .warning, .layers li { border-radius: 3px; }
+.card { border-color: var(--line); box-shadow: 0 1px 0 color-mix(in srgb, var(--rule) 30%, transparent); }
+.callout { border-left: 2px solid var(--accent); border-radius: 0; background: var(--accent-soft); }
+.next-up { border-radius: 3px; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.tag {
+    text-transform: none; font-variant-caps: all-small-caps;
+    font-size: 0.95rem; letter-spacing: 0.07em; border-radius: 3px; padding: 0 0.35rem; line-height: 1.3;
+}
+
+/* ---------- Tables: booktabs rules, set in the sans ---------- */
+table { border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.table-wrap { margin-bottom: 1.4rem; }
+thead th { border-bottom: 1px solid var(--ink); }
+th, td { border-bottom-color: var(--line); }
+tbody tr:last-child > * { border-bottom: 0; }
+table.params caption { font-family: var(--serif); font-size: 0.92rem; padding-bottom: 0.45rem; }
+.schedule tr.module-start td { border-top: 1px solid var(--rule); }
+@media (max-width: 640px) {
+    .schedule tr.module-start { border-top: 1px solid var(--rule); }
+    .schedule tr.module-start td { border-top: 0; }
+    .schedule tbody tr:first-child { border-top: 0; }
+}
+
+/* ---------- Figures: the demos, with a numbered caption under a rule ---------- */
+main { counter-reset: figure eq; }
+.figure { counter-increment: figure; background: var(--surface); border-color: var(--line); }
+.figure .caption {
+    margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px solid var(--line);
+    font-size: 0.94rem; line-height: 1.5; color: var(--muted);
+}
+.figure .caption::before {
+    content: "Figure " counter(figure) ".\2002"; font-variant-caps: all-small-caps; letter-spacing: 0.07em;
+    font-size: 1.1em; font-weight: 700; color: var(--ink);
+}
+.seg, .btn { border-radius: 4px; }
+.readout { border-radius: 2px; border-left: 2px solid var(--rule); }
+
+/* ---------- Display equations: set off, centred, numbered at the right ---------- */
+.eq {
+    counter-increment: eq; display: flex; align-items: center; gap: 0.75rem;
+    margin: 1.35rem 0 1.45rem; padding: 0.15rem 0;
+}
+.eq::before { content: ""; flex: 0 0 2.6em; }
+.eq > math { flex: 1 0 auto; text-align: center; }
+.eq::after {
+    content: "(" counter(eq) ")"; flex: 0 0 2.6em; text-align: right;
+    font-size: 0.95rem; color: var(--muted); font-variant-numeric: lining-nums tabular-nums;
+}
+/* On a phone the number drops under a wide equation rather than push it off the screen */
+@media (max-width: 560px) {
+    .eq { flex-wrap: wrap; gap: 0 0.5rem; }
+    .eq::before { content: none; }
+    .eq::after { flex: none; margin-left: auto; font-size: 0.85rem; }
+    .eq math { font-size: 1.05em; }   /* the body is a size up on the serif, so keep equations at their old size */
+}
+
+/* ---------- The brief, on the modules and background pages ---------- */
+dl.template dt {
+    font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: 0.07em; font-size: 1.08rem; color: var(--muted);
+}
+.module { padding-top: 0.4rem; }
+.module + .module { border-top: 3px double var(--rule); padding-top: 1.6rem; }
+.module .eyebrow { font-size: 1.15rem; }
+.module h2 { margin-top: 0.1rem; font-size: clamp(1.5rem, 1.25rem + 1vw, 1.95rem); font-weight: 500; }
+.module-head .dates, .assignment .when { font-style: italic; }
+.module-nav a { border-radius: 3px; background: transparent; }
+
+/* ---------- "Going deeper": a boxed aside on a tinted panel ---------- */
+details.deeper {
+    background: var(--aside); border: 1px solid var(--rule); border-left: 1px solid var(--rule);
+    border-radius: 2px; box-shadow: inset 0 0 0 3px var(--aside), inset 0 0 0 4px color-mix(in srgb, var(--rule) 45%, transparent);
+    padding: 0 clamp(1rem, 3.5vw, 1.8rem);
+}
+details.deeper > summary { padding: 1rem 0 0.95rem; }
+details.deeper > summary h2 {
+    font-variant-caps: small-caps; letter-spacing: 0.05em; font-weight: 600;
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+}
+details.deeper[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 0.4rem; }
+details.deeper > summary .lead { font-style: italic; font-size: 0.97rem; }
+details.deeper .prose { max-width: 44rem; }
+details.deeper[open] { padding-bottom: 1.3rem; }
+
+/* Optional challenges on the modules page */
+details.challenges { border-top-color: var(--rule); }
+details.challenges > summary { font-variant-caps: small-caps; letter-spacing: 0.04em; }
+
+/* ---------- Pager, reading list, footer ---------- */
+nav.pager a { background: transparent; border-color: var(--rule); }
+ol.readings .note, ol.starter-list .note { font-size: 0.94rem; }
+footer.site-footer { border-top: 3px double var(--rule); font-style: italic; font-size: 0.92rem; }
+
+/* Grading and rhythm */
+.weight .bar { border-radius: 0; height: 0.4rem; }
+.weight .bar i { border-radius: 0; }
+ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter-spacing: 0.09em; font-size: 1.08rem; }
+.timeline { border-radius: 2px; }
+.layers li { background: var(--surface); }
+
+/* ---------- Task pages: the instrument stays plain sans, the page around it reads like the rest ---------- */
+.task-privacy { border-left: 2px solid var(--rule); font-style: italic; }
+.task-stage { background: var(--surface); }
+.task-stage h2, .task-stage h3 { font-family: var(--serif); }
+.task-stage h2:first-child, .task-stage > :first-child > h2:first-child { margin-top: 0.1rem; }
+
+/* ---------- Print: plain black on white, still serif ---------- */
+@media print {
+    :root {
+        --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --soft: #f2f2f2;
+        --accent: #000; --accent-soft: #f2f2f2; --warn: #000; --warn-soft: #fff; --rule: #888; --aside: #fff;
+        color-scheme: light;
+    }
+    body { font-size: 10.5pt; line-height: 1.45; }
+    nav.site-nav { border: 0; }
+    table { font-size: 9.5pt; }
+    details.deeper { box-shadow: none; background: none; }
+    a { text-decoration: none; }
+}

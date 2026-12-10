@@ -11,11 +11,14 @@ hold on
 for k = 1:min(n_show, size(V, 1))
     plot(t(sel), V(k, sel), 'Color', [0.6 0.6 0.6], 'LineWidth', 0.8);
 end
+% The step onset, kept out of the legend.
+plot([P.T_HOLD P.T_HOLD], [-80 50], ':', 'Color', [0.8 0.8 0.8], ...
+    'HandleVisibility', 'off');
 if ~isempty(V_det)
     hd = plot(t(sel), V_det(sel), 'Color', [0.12 0.47 0.71], 'LineWidth', 1.5);
+    % Made last, so MATLAB's legend does not add the lines drawn after it.
     legend(hd, 'deterministic', 'Location', 'northeast');
 end
-plot([P.T_HOLD P.T_HOLD], [-80 50], ':', 'Color', [0.8 0.8 0.8]);
 hold off
 xlim(window);
 xlabel('time (ms)');

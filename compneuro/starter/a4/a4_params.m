@@ -17,7 +17,6 @@ P.F_EDGES = logspace(log10(0.004), log10(0.5), 25);     % ring edges, cycles per
 P.F_CENTERS = sqrt(P.F_EDGES(1:end-1) .* P.F_EDGES(2:end));   % ring centers (geometric mean)
 P.FIT_LO = 0.01;        % range for fitting the input's slope, cycles per pixel
 P.FIT_HI = 0.2;
-P.BAND_GUESS = [0.016 0.063];   % the page's flat band for the table's values; find your own
 
 P.SEED = 450;           % for the synthetic image
 end

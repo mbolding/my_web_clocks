@@ -5,12 +5,12 @@ function [f, S] = power_spectrum(img, edges)
 % Returns f, the ring centers, and S, the mean power in each ring (NaN for a
 % ring with no FFT points in it).
 f = sqrt(edges(1:end-1) .* edges(2:end));
-% TODO: write the spectrum here (steps on the background page, "Building it", 2).
-%   Subtract the mean, multiply by a 2D Hann window h (the outer product of
-%   two 1-D windows, 0.5 - 0.5*cos(2*pi*(0:n-1)'/(n-1)); hann itself needs a
-%   toolbox), take fft2, and form P = abs(fft2(h .* s)).^2 / sum(h(:).^2).
-%   The frequency of every FFT point is sqrt(fx^2 + fy^2), with
-%   fx = [0:n/2-1, -n/2:-1]/n for an even n (use meshgrid for the 2-D grid).
-%   Average P over the points in each ring edges(i) <= f < edges(i+1).
+% TODO: write the spectrum here. The steps, with the window's formula and the
+%   order of the FFT's frequencies, are on the background page, "Building
+%   it", step 2: take away the mean, apply a 2-D Hann window, take the 2-D
+%   FFT, turn it into power normalized by the window, find the frequency of
+%   every FFT point, and average the power over the points in each ring
+%   edges(i) <= f < edges(i+1). (hann needs a toolbox; build the window from
+%   the page's formula.)
 S = nan(size(f));   % placeholder: not computed yet
 end

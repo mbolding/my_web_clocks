@@ -325,11 +325,11 @@ def ez_diffusion(pc, vrt, mrt, n, s=S):
 
     pc: proportion correct; vrt and mrt: variance and mean of the correct
     reaction times in seconds; n: the number of trials behind pc.
-    TODO: with L = ln(pc / (1 - pc)), v = (s^4 L (pc^2 L - pc L + pc - 0.5) / vrt)^(1/4),
-    a = s^2 L / v and ter = mrt - ddm_tdec(v, a), the formulas under "Fit it: a
-    quick estimate" on the background page. At pc = 1, L is infinite: replace
-    pc with 1 - 1 / (2n) and say so. The formula assumes pc > 0.5.
-    Return (v, a, ter).
+    TODO: write the three EZ formulas under "Fit it: a quick estimate" on
+    the background page (ddm_tdec gives the mean decision time they need).
+    Watch the edges: at pc = 1 the log odds are infinite, so nudge pc just
+    below 1 by an amount that depends on n and say in your report that you
+    did; and the formulas assume pc > 0.5. Return (v, a, ter).
     """
     return np.nan, np.nan, np.nan
 
@@ -350,22 +350,15 @@ def fit_ddm(conds, start, seed=SEED, s=S, dt=DT_FIT):
     start: dict with v (array, one per level), a and ter, the place to start
       the search (your EZ estimates, or the page's starting values).
     TODO, following "Fit it: the whole distribution" on the background page:
-      1. For each level, bin edges at the 10th, 30th, 50th, 70th and 90th
-         percentiles of the correct RTs (np.quantile), giving six bins, and
-         the same for the errors if there are at least a dozen; otherwise one
-         bin for all errors. Observed proportions are counts / n, so the
-         correct bins sum to pc.
-      2. chi2(params): simulate about 10,000 trials per level with
-         simulate_ddm(v_k, a, ter, ..., rng=np.random.default_rng(seed),
-         dt=dt), the same seed on every call so the score is not noisy; the
-         model's proportion in each bin is its count / number simulated; add
-         N sum (p_obs - p_model)^2 / p_model over bins and levels, with a
-         small floor (say 1e-4) under p_model.
-      3. Minimize with scipy.optimize.minimize(..., method='Nelder-Mead').
-         Search over log v_k, log a and ter, or return a large score when a
-         parameter leaves a sensible range (a > 0, 0 < ter below the
-         10th percentile of the correct RTs).
-         Start from several places, including start, and keep the best.
+      1. For each level, the observed proportions in the page's quantile
+         bins, for the correct trials and for the errors.
+      2. A score for one set of parameters: simulate every level with
+         simulate_ddm and compare its bin proportions with yours by the
+         chi-square score on the page. Decide how to keep the score from
+         jumping between calls with the same parameters, and what to do
+         when the model puts nothing in a bin.
+      3. Minimize it with a simplex search, keeping every parameter in a
+         sensible range, and do not trust a single starting point.
     Return dict(v=array per level, a=..., ter=..., chi2=...). Until you write
     it, it returns NaN and the plots show the starting values.
     """

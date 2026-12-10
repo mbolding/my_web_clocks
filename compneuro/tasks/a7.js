@@ -2,7 +2,7 @@
  * A7 task: a two-choice reaction-time task to run on yourself.
  *
  * The stimulus is the one in the background page's demo: 24 dots redrawn
- * every 60 ms on both sides of a vertical line, each landing on the correct
+ * about every 60 ms (every 3 or 4 frames at 60 Hz) on both sides of a vertical line, each landing on the correct
  * side with the level's probability (54% and 60% by default, with an optional
  * middle level). Levels are mixed at random within every block. The design is
  * either one "neutral" instruction (the minimum) or alternating speed and
@@ -29,6 +29,7 @@
     const MAX_RT = 4000;                     // response window, ms
     const FB_MS = 450;                       // feedback, ms
     const TOO_FAST = 150, SPEED_SLOW = 650;  // feedback thresholds, ms
+    const RT_MIN = 200, RT_MAX = 3000;       // the starter's default cutoffs (its RT_MIN and RT_MAX), for the done table
     const PRACTICE = { min: 12, sat: 8 };    // practice trials (per instruction with the stretch)
     const MS_PER_TRIAL = 2000;               // for the time estimate
     const COLUMNS = 'block,instruction,level,stim_side,response,correct,rt_ms';
@@ -114,7 +115,7 @@
 
     // ---- State
     const S = {
-        cfg: null, rand: null, blocks: [], bi: 0, ti: 0, rows: [],
+        cfg: null, rand: null, blocks: [], bi: 0, ti: 0, rows: [], downloaded: true,
         phase: 'idle',      // idle, msg, fix, stim, fb, paused, done
         until: 0, onset: 0, nextDots: 0, dots: null, fb: '', fbKind: '', raf: 0,
         dotRand: null, blockStats: null, afterMsg: null
@@ -134,11 +135,12 @@
         const per = instr.map(ins => makeBlocks(ins, cfg.levels, cfg.perLevel, cfg.blockSize, rand));
         let n = 1;
         for (let b = 0; b < per[0].length; b++) for (const list of per) blocks.push({ n: n++, practice: false, trials: list[b] });
-        Object.assign(S, { cfg, rand, dotRand: rng(seed ^ 0x9e3779b9), blocks, bi: 0, ti: 0, rows: [], phase: 'idle' });
+        Object.assign(S, { cfg, rand, dotRand: rng(seed ^ 0x9e3779b9), blocks, bi: 0, ti: 0, rows: [], downloaded: true, phase: 'idle' });
         S.totalMain = blocks.filter(b => !b.practice).reduce((s, b) => s + b.trials.length, 0);
         setupSec.hidden = true; doneSec.hidden = true; runSec.hidden = false;
         document.addEventListener('keydown', onKey, true);
         document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('blur', pause);
         field.focus({ preventScroll: true });
         runSec.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
         resize();
@@ -234,6 +236,7 @@
         const b = S.blocks[S.bi], tr = b.trials[S.ti];
         const correct = response === tr.side ? 1 : 0;
         S.rows.push({ block: b.n, instruction: tr.instruction, level: tr.level, stim_side: tr.side, response, correct, rt_ms: rt });
+        S.downloaded = false;
         S.blockStats.n++;
         S.blockStats.correct += correct;
         if (Number.isFinite(rt)) S.blockStats.rt.push(rt);
@@ -284,12 +287,15 @@
     // ---- Pause, resume, visibility
     function pause() {
         if (S.phase === 'idle' || S.phase === 'done' || S.phase === 'paused' || S.phase === 'msg') return;
-        // The trial in progress is thrown away and repeated.
+        // A trial in fixation or on screen is thrown away and repeated; in
+        // feedback the answer is already saved and the run goes on to the next.
+        const saved = S.phase === 'fb';
         S.phase = 'paused';
         S.dots = null;
         S.fb = '';
         draw();
-        msg.innerHTML = '<p class="big">Paused</p><p>The trial in progress was not saved and will be repeated.</p>';
+        const note = saved ? 'Your last answer was saved. The next trial starts when you carry on.' : 'The trial in progress was not saved and will be repeated.';
+        msg.innerHTML = `<p class="big">Paused</p><p>${note}</p>`;
         const row = document.createElement('div');
         row.className = 'task-actions';
         const go = document.createElement('button');
@@ -302,7 +308,7 @@
         msg.appendChild(row);
         msg.hidden = false;
         go.focus({ preventScroll: true });
-        say('Paused. The trial in progress will be repeated.');
+        say('Paused. ' + note);
     }
     function resume() {
         if (S.phase !== 'paused') return;
@@ -394,6 +400,7 @@
         if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
         document.removeEventListener('keydown', onKey, true);
         document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('blur', pause);
         hideMsg();
         runSec.hidden = true;
         doneSec.hidden = false;
@@ -403,9 +410,9 @@
             'Download the file now: it is not kept anywhere, and reloading or leaving the page loses it.';
         const tbl = $('#done-table');
         const ins = Array.from(new Set(main.map(r => r.instruction)));
-        let html = '<caption>Your main trials (answers between 0.15 and 4 s)</caption><thead><tr><th>Instruction</th><th class="num">Level</th><th class="num">Trials</th><th class="num">Correct</th><th class="num">Median RT</th></tr></thead><tbody>';
+        let html = '<caption>Your main trials with answers between 0.2 and 3 s, the starter&rsquo;s default cutoffs</caption><thead><tr><th>Instruction</th><th class="num">Level</th><th class="num">Trials</th><th class="num">Correct</th><th class="num">Median RT</th></tr></thead><tbody>';
         for (const i of ins) for (const lv of S.cfg.levels) {
-            const rs = main.filter(r => r.instruction === i && r.level === lv && r.response !== 'none' && r.rt_ms >= TOO_FAST);
+            const rs = main.filter(r => r.instruction === i && r.level === lv && r.response !== 'none' && r.rt_ms >= RT_MIN && r.rt_ms <= RT_MAX);
             if (!rs.length) continue;
             const rts = rs.map(r => r.rt_ms).sort((a, b) => a - b);
             const pc = Math.round(100 * rs.filter(r => r.correct).length / rs.length);
@@ -425,22 +432,33 @@
         }
         return lines.join('\n') + '\n';
     }
+    // The blob URL is kept until the next download, not revoked after a short
+    // delay: iOS Safari asks "Download?" first and reads the blob only after
+    // the tap, so revoking it early loses the file. The page frees it on unload.
+    let blobUrl = '';
     $('#download').addEventListener('click', () => {
-        const url = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' }));
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        const url = blobUrl = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' }));
         const a = document.createElement('a');
         a.href = url;
         a.download = 'a7_rt.csv';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        S.downloaded = true;
     });
     $('#again').addEventListener('click', () => {
-        if (S.rows.length && !window.confirm('Set up a new run? The trials you have not downloaded will be lost.')) return;
-        Object.assign(S, { phase: 'idle', rows: [], blocks: [] });
+        if (S.rows.length && !S.downloaded && !window.confirm('Set up a new run? The trials you have not downloaded will be lost.')) return;
+        Object.assign(S, { phase: 'idle', rows: [], blocks: [], downloaded: true });
         doneSec.hidden = true;
         setupSec.hidden = false;
         $('#start-practice').focus();
+    });
+
+    // A back swipe, pull to refresh or a link would lose every trial: ask first
+    // while there are trials that have not been downloaded.
+    window.addEventListener('beforeunload', e => {
+        if (S.rows.length && !S.downloaded) { e.preventDefault(); e.returnValue = ''; }
     });
 
     // For checking from the console or a test.

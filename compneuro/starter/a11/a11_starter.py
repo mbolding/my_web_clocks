@@ -35,7 +35,8 @@
 #      returns NaN, so nothing is drawn.
 #   3. Compare it with the regression decoder on the test reaches (R^2 of
 #      velocity, how close the paths come to the targets), and choose the
-#      Kalman filter's lag on validation reaches held out from training.
+#      Kalman filter's lag on validation reaches you hold out from the
+#      training reaches (the starter makes no validation set).
 #   Every place you need to write code is marked TODO.
 #
 # How to run it
@@ -78,7 +79,8 @@ NOISE = 'poisson'    # 'poisson' or 'gaussian'
 N_USE = 100          # neurons the decoders see (the first N_USE); fewer for the stretch goal
 N_LAGS = 5           # regression: counts from the current bin and the 4 before (0 to 200 ms)
 ALPHA = 100.0        # regression: ridge penalty
-KF_LAG_BINS = 1      # Kalman filter: pair the state in bin k with the counts KF_LAG_BINS bins earlier
+KF_LAG_BINS = 0      # Kalman filter: pair the state in bin k with the counts KF_LAG_BINS bins earlier
+                     #   (0 is only a starting value: choosing it is part of your task)
 
 rng = np.random.default_rng(SEED)
 
@@ -274,8 +276,11 @@ print(f'Kalman filter (lag {KF_LAG_BINS * DT * 1000:.0f} ms): velocity R^2 test 
 
 # TODO: compare the two decoders on the test reaches: velocity R^2, the mean
 #   distance between decoded and true hand, and how far from the target each
-#   decoded reach ends. Choose KF_LAG_BINS (0 to 4) on validation reaches held
-#   out from the training set, not on the test reaches.
+#   decoded reach ends. Choose KF_LAG_BINS (0 to 4) on validation reaches, not
+#   on the test reaches: the starter has no validation set, so hold some of
+#   the training reaches out as one (the last 20, say), fit on the rest for
+#   each lag, keep the lag that scores best there, then refit on all the
+#   training reaches with it.
 
 
 # %% Plots: decoded against true

@@ -120,7 +120,7 @@
 
     <section class="prose">
         <h2>Building it</h2>
-        <p>Your neuron goes in the function <code>simulate_lif</code> in the starter code, which takes the input, the time step, the membrane time constant and the size of the intrinsic noise, and returns the spike times. Until you write it, it returns no spikes, so the script still runs and draws empty rasters. Step the equation forward in time with the Euler method. With intrinsic noise added, one step is</p>
+        <p>Your neuron goes in the function <code>simulate_lif</code> in the starter code, which takes the input, the time step, the membrane time constant and the size of the intrinsic noise, and returns the spike times. Its last argument differs between the two versions: in Python it is the random number generator for the noise, and the resting potential, threshold, reset and refractory period are read from the parameters at the top of the file; in MATLAB it is the struct <code>P</code>, which holds those four, and the noise comes from <code>randn</code>. Until you write it, it returns no spikes, so the script still runs and draws empty rasters. Step the equation forward in time with the Euler method. With intrinsic noise added, one step is</p>
         <div class="eq"><math display="block">
             <msub><mi>V</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>n</mi></msub><mo>+</mo>
             <mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><msub><mi>τ</mi><mi>m</mi></msub></mfrac>

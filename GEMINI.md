@@ -140,10 +140,12 @@ conventions to it.
 `compneuro/` is the course site for BME 450/550 Computational Neuroscience at
 UAB, Spring 2027, a first draft. It has eight top-level pages (`index.html`,
 `schedule.html`, `rhythm.html`, `modules.html`, `readings.html`, `grading.html`,
-`tools.html`, `tas.html`) and a background page for each assignment in
-`background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts,
-one accent colour, light and dark, print styles) and the same header and top
-navigation. Every date, module, assignment, grading weight and reading lives in
+`tools.html`, `tas.html`), a Cheaha setup guide (`cheaha.html`, linked from
+the tools page rather than the nav) and a background page for each assignment in
+`background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts
+set as a modest textbook, serif text on warm paper with small-caps labels and
+numbered equations, while the nav, tables and controls stay sans; one accent
+colour, light and dark, print styles) and the same header and top navigation. Every date, module, assignment, grading weight and reading lives in
 `compneuro/course.js`, a plain object on `window.COURSE`, and `site.js` renders
 the schedule, modules, TA rotation, weights and reading list from it: the
 schedule is derived by walking the class days from `firstClass` to `lastClass`,

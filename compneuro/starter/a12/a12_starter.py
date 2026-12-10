@@ -26,6 +26,9 @@
 #   - simulate_arm: the point-mass hand, m d2p/dt2 = F - b dp/dt, stepped
 #     with semi-implicit Euler, with the muscle delivering F = u (1 + k xi),
 #     xi drawn once per 10 ms piece and held (signal-dependent noise);
+#   - trial_rngs: three random generators for one trial (target, decision,
+#     arm), seeded by the trial number, so a run with the update and a run
+#     without it see the same targets and the same noise;
 #   - checks of those pieces: the decision against the A7 formulas, and the
 #     hand landing on target with no noise and a correct model of itself,
 #     short with the heavier hand, and spread out with the noise;
@@ -36,15 +39,16 @@
 #     (the quantity your feedback updates, and the success rate in blocks
 #     of 20 trials, with and without the update) and block_rate.
 #
-# What is left for you (the minimum): the loop. On each of N_TRIALS
-# trials, pick the correct target at random, let the decision choose,
-# launch a reach of D = choice x A toward the chosen target, score the
-# trial (wrong choice, correct but missed, or hit) and feed the outcome
-# back: learn the amplitude A, or raise the bound after a wrong choice, or
-# both. Run it once with the update and once without, on the same noise,
-# and fill the arrays the plots read. The places to write code are marked
-# TODO. (The stretch, feedback during the reach, goes inside
-# simulate_arm; KP, KD, TAU, SIG_Y and SIG_Q are there for it.)
+# What is left for you (the minimum): the body of the loop. The file runs
+# N_TRIALS trials twice, once with your between-trial update and once
+# without it, and leaves each trial empty. On each trial, pick the correct
+# target, let the decision choose, reach toward the chosen target, score
+# the trial (wrong choice, correct but missed, or hit) and feed the
+# outcome back with one or both of the update rules on the background
+# page ("Closing the loop between trials"), filling the arrays the plots
+# read. The places to write code are marked TODO. (The stretch, feedback
+# during the reach, goes inside simulate_arm; KP, KD, TAU, SIG_Y and SIG_Q
+# are there for it.)
 #
 # Run time: the checks take a few seconds. A loop of 200 trials, twice,
 # takes about 5 s in Python (the arm's 5000 steps per reach are the slow
@@ -164,6 +168,16 @@ def simulate_arm(u, rng, m=M_REAL, b=B_REAL, k=K_NOISE, dt=DT, piece=PIECE):
         q[i + 1] = q[i] + c * (F[i] - b * q[i])
         p[i + 1] = p[i] + dt * q[i + 1]
     return p, q
+
+
+# %% Random numbers for one trial
+def trial_rngs(n, seed=SEED):
+    """Three numpy random Generators for trial n: one for picking the
+    target, one for decide and one for simulate_arm. Each is seeded from
+    seed and n alone, so trial n gets the same numbers in every run, and a
+    change in one stage (a slower decision, say) does not shift the noise
+    of another."""
+    return tuple(np.random.default_rng([seed, n, k]) for k in (1, 2, 3))
 
 
 # %% Plotting helpers
@@ -337,14 +351,8 @@ fig1.tight_layout()
 
 
 # %% TODO: the loop
-# Arrays the plots read, one entry per trial. Fill them in the loop.
-# Run the loop twice on the same noise: once with your between-trial
-# update (the *_with arrays) and once without it (*_without). To give both
-# runs the same noise, draw each trial's random numbers from generators
-# seeded by the trial number, for example
-#   rng_target = np.random.default_rng([SEED, n, 1])
-#   rng_decide = np.random.default_rng([SEED, n, 2])
-#   rng_arm    = np.random.default_rng([SEED, n, 3])
+# Arrays the plots read, one entry per trial. The run with the update fills
+# the *_with arrays and the histories; the run without it fills ok_without.
 amp_hist = np.full(N_TRIALS, np.nan)     # A before each trial (m), if you learn the amplitude
 bound_hist = np.full(N_TRIALS, np.nan)   # a before each trial, if you move the bound
 err_with = np.full(N_TRIALS, np.nan)     # endpoint error along the reach, m (+ overshoot)
@@ -354,26 +362,24 @@ ok_without = np.full(N_TRIALS, np.nan)   # the same, from the run without the up
 t_dec_with = np.full(N_TRIALS, np.nan)   # decision times, s
 trial_rec = {}                           # one trial for plot_trial (see its docstring)
 
-A = A_START          # the amplitude the brain plans
-a = A_BOUND          # the bound the decision uses
-for n in range(N_TRIALS):
-    # TODO 1: pick the correct target at random (+1 right, -1 left) and
-    #   give the drift its sign: v = +V or -V.
-    # TODO 2: decide with the bound a. (Remember: decide is a placeholder
-    #   until you put your A7 model in.)
-    # TODO 3: launch the reach: plan D = choice * A over T_MOVE, make the
-    #   command with feedforward_command, run simulate_arm on the real arm.
-    # TODO 4: score it. The error e = choice * p_end - TARGET is measured
-    #   from the target the hand went to; correct = (choice == correct
-    #   side); hit = |e| <= WIN; success = correct and hit. Store them.
-    # TODO 5: feed the outcome back: A = A - BETA * e, and/or
-    #   a = a + RHO * (A_BOUND - a) + DELTA_A * (wrong choice). Send each
-    #   kind of failure to the part it should fix.
-    # TODO 6: keep one trial in trial_rec for the figure (and, for the live
-    #   demo, call replay_trial on it, or on every trial).
-    pass
-
-# TODO 7: run the same loop without the update into ok_without (same noise).
+for update in (True, False):     # the run with your update, then the same trials without it
+    A = A_START                  # the amplitude the brain plans
+    a = A_BOUND                  # the bound the decision uses
+    for n in range(N_TRIALS):
+        rng_target, rng_decide, rng_arm = trial_rngs(n)
+        # TODO 1, target: pick the correct side at random with rng_target.
+        # TODO 2, decide: run decide (your A7 model, once it replaces the
+        #   placeholder) with rng_decide.
+        # TODO 3, reach: plan, command and arm, toward the chosen target,
+        #   with rng_arm.
+        # TODO 4, score: the endpoint error and the outcome code, then fill
+        #   this trial's entries in the arrays above.
+        # TODO 5, feed back, only when update is True: one or both of the
+        #   page's rules, with each kind of failure sent to the part it
+        #   should fix.
+        # TODO 6, keep a trial in trial_rec for the figure (and replay it
+        #   with replay_trial for the live demo).
+        pass
 
 # %% Figures for the run
 fig2, ax2 = plt.subplots(2, 1, figsize=(8, 5), sharex=True)
@@ -389,6 +395,6 @@ fig3.tight_layout()
 n_run = int(np.sum(np.isfinite(ok_with)))
 print('Trials run in the loop: %d of %d.' % (n_run, N_TRIALS))
 if n_run == 0:
-    print('Still to do: the loop (TODO 1 to 7): pick the target, decide, reach, score, feed the '
-          'outcome back, and run it with and without the update; then replace decide with your A7 model.')
+    print('Still to do: the body of the loop (TODO 1 to 6): pick the target, decide, reach, score and '
+          'feed the outcome back; then replace decide with your A7 model.')
 plt.show()

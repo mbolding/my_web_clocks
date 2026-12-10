@@ -35,7 +35,8 @@
         run: null,            // while recording or checking
         ctx: null,            // one AudioContext, made on the first press
         metro: null,          // { timer, next, beat, beats: [{perf, n}] }
-        permission: null      // null (not asked), 'granted', 'denied'
+        permission: null,     // null (not asked), 'granted', 'denied'
+        unsaved: false        // a recording has been kept since the last download
     };
 
     const els = {
@@ -70,7 +71,7 @@
             els.sizesBody.appendChild(tr);
         });
         const f = S.tempo / 120;
-        els.sizesNote.textContent = `At ${S.tempo} clicks a minute each stroke takes ${fmt(60 / S.tempo, 2)} s and a full cycle, there and back, ${fmt(1 / f, 2)} s (${fmt(f, 2)} cycles a second). For a smooth movement the peak acceleration is (2πf)² times half the span, so it grows with the size and with the square of the tempo. A sensor that tops out at 2 g (about 20 m/s²) is fine for every row.`;
+        els.sizesNote.textContent = `At ${S.tempo} clicks a minute each stroke takes ${fmt(60 / S.tempo, 2)} s and a full cycle, there and back, ${fmt(1 / f, 2)} s (${fmt(f, 2)} cycles a second). For a smooth movement the peak acceleration is (2πf)² times half the span, so it grows with the size and with the square of the tempo. A real stroke peaks somewhat higher than this smooth figure. Most phones measure up to 8 g (about 78 m/s²) or more, far above every row; an old phone whose sensor stops at 2 g (about 20 m/s²) would flatten the peaks of the largest size at 180 clicks a minute.`;
     }
     function shuffled(p) {
         p = p.slice();
@@ -128,6 +129,8 @@
         if (!S.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
+            // In Safari 16.4+ this lets the clicks play with the silent switch on.
+            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
             S.ctx = new AC();
         }
         if (S.ctx.state === 'suspended') S.ctx.resume();
@@ -149,7 +152,8 @@
             const ts = ctx.getOutputTimestamp();
             if (ts && ts.performanceTime > 0) return ts.performanceTime + (t - ts.contextTime) * 1000;
         }
-        return performance.now() + (t - ctx.currentTime) * 1000;
+        // No output time stamp: add the output delay the context reports, as the click is heard that late.
+        return performance.now() + (t - ctx.currentTime + (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000;
     }
     // highBeats: beat numbers that get the high click. onBeat(n, perf) runs as each is scheduled.
     function startMetro(highBeats, onBeat) {
@@ -228,6 +232,8 @@
         const now = performance.now(), ts = e.timeStamp;
         return (Number.isFinite(ts) && ts > 0 && Math.abs(ts - now) < 5000) ? ts : now;
     }
+    // iOS browsers remember a no until the browser itself is quit, so reopening the tab is not enough.
+    const DENIED_TEXT = 'Permission for the motion sensor was not given. On an iPhone or iPad, quit the browser completely (swipe it away in the app switcher), open this page again and choose Allow.';
     const noSensorText = 'No motion readings arrived. This device seems to have no motion sensor (most laptops do not), or the browser keeps it from pages. This page needs a phone: open it in the phone’s browser.';
 
     els.check.addEventListener('click', async () => {
@@ -235,7 +241,7 @@
         audio();   // inside the tap, before any await, so iOS lets the clicks play
         const p = await askPermission();
         if (p === 'none') { say(els.checkMsg, noSensorText, true); return; }
-        if (p !== 'granted') { say(els.checkMsg, 'Permission for the motion sensor was not given. Close the tab, open the page again and allow it.', true); return; }
+        if (p !== 'granted') { say(els.checkMsg, DENIED_TEXT, true); return; }
         if (!window.isSecureContext) { say(els.checkMsg, 'The motion sensor needs a secure (https) page.', true); return; }
         const run = { kind: 'check', n: 0, nNoG: 0, first: 0, last: 0 };
         run.onMotion = e => {
@@ -271,14 +277,31 @@
         els.clear.disabled = on || !S.blocks.length;
     }
 
+    // Keep the screen on while a recording runs, where the browser offers a wake lock
+    // (Screen Wake Lock API). Resolves to the lock, or null if there is none.
+    const NO_WAKE_TEXT = 'This browser cannot keep the screen on by itself, so set the phone\u2019s auto-lock to 2 minutes or Never while you record, or the screen may lock partway through.';
+    function requestWake() {
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return Promise.resolve(null);
+        try {
+            return navigator.wakeLock.request('screen').catch(() => null);
+        } catch (e) {
+            return Promise.resolve(null);
+        }
+    }
+    function releaseWake(lock) {
+        if (lock && !lock.released) lock.release().catch(() => {});
+    }
+
     els.start.addEventListener('click', async () => {
         if (S.run && S.run.kind === 'block') { finishBlock(false, 'Recording stopped; nothing was kept from it.'); return; }
         if (S.run) return;
         audio();   // inside the tap, before any await, so iOS lets the clicks play
+        const wake = requestWake();   // likewise inside the tap
+        const fail = text => { wake.then(releaseWake); say(els.msg, text, true); };
         const p = await askPermission();
-        if (p === 'none') { say(els.msg, noSensorText, true); return; }
-        if (p !== 'granted') { say(els.msg, 'Permission for the motion sensor was not given. Close the tab, open the page again and allow it.', true); return; }
-        if (!window.isSecureContext) { say(els.msg, 'The motion sensor needs a secure (https) page.', true); return; }
+        if (p === 'none') { fail(noSensorText); return; }
+        if (p !== 'granted') { fail(DENIED_TEXT); return; }
+        if (!window.isSecureContext) { fail('The motion sensor needs a secure (https) page.'); return; }
         if (S.metro) { stopMetro(); els.preview.textContent = 'Try the metronome'; els.preview.setAttribute('aria-pressed', 'false'); }
         const sz = S.next < S.plan.length ? S.plan[S.next] : (S.blocks.length ? S.blocks[S.blocks.length - 1].sizeIdx : S.plan[0]);
         const nCount = Math.max(4, Math.round(COUNT_S * S.tempo / 60));
@@ -312,6 +335,11 @@
             if (n === nCount + nRec) run.Tend = perf;
         });
         say(els.msg, `Recording ${S.next + 1}: ${sizeWords(sz)}, at ${S.tempo} clicks a minute. Start moving with the clicks; logging begins on the high click.`);
+        wake.then(lock => {
+            if (S.run !== run) { releaseWake(lock); return; }
+            run.wake = lock;
+            if (!lock) say(els.msg, els.msg.textContent + ' ' + NO_WAKE_TEXT, true);
+        });
         run.timer = setInterval(() => statusTick(run), 100);
         statusTick(run);
         requestAnimationFrame(drawLoop);
@@ -340,6 +368,8 @@
         window.removeEventListener('devicemotion', run.onMotion);
         run.done = true;
         S.run = null;
+        releaseWake(run.wake);
+        run.wake = null;
         const m = S.metro;
         if (keep) setTimeout(() => stopMetro(m), 250); else stopMetro();
         els.big.textContent = '\u00b7';
@@ -354,6 +384,7 @@
                 const fromPlan = S.next < S.plan.length;
                 const block = { block: S.blockNo, sizeIdx: run.sizeIdx, label: run.label, tempo: run.tempo, rows, fromPlan };
                 S.blocks.push(block);
+                S.unsaved = true;
                 if (fromPlan) S.next++;
                 const n = rows.length, span = (rows[n - 1][0] - rows[0][0]) / 1000, rate = (n - 1) / span;
                 let gaps = 0;
@@ -421,20 +452,25 @@
         }
         return out.join('\n') + '\n';
     }
+    // The blob URL is kept until the next download, not revoked after a short
+    // delay: iOS Safari asks "Download?" first and reads the blob only after
+    // the tap, so revoking it early loses the file. The page frees it on unload.
+    let blobUrl = '';
     els.download.addEventListener('click', () => {
         if (!S.blocks.length) return;
         const blob = new Blob([csvText()], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        const url = blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = FILE_NAME;
         document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        S.unsaved = false;
         say(els.saveMsg, `Saved ${FILE_NAME} (${(blob.size / 1024).toFixed(0)} KB) to your device, in your browser’s downloads. Move it into the folder with the starter code.`);
     });
     els.clear.addEventListener('click', () => {
         if (S.run || !S.blocks.length) return;
         if (!window.confirm('Clear all recordings from this page? Anything not downloaded is lost.')) return;
-        S.blocks = []; S.blockNo = 0;
+        S.blocks = []; S.blockNo = 0; S.unsaved = false;
         makePlan();
         say(els.saveMsg, 'All recordings were cleared and the plan was shuffled again.');
         say(els.msg, '');
@@ -548,6 +584,12 @@
     }
     window.addEventListener('resize', () => { if (!S.run) drawTrace(); });
     darkMode.addEventListener && darkMode.addEventListener('change', () => drawTrace());
+
+    // A back swipe, pull to refresh or a link would lose every recording: ask
+    // first while there are recordings that have not been downloaded.
+    window.addEventListener('beforeunload', e => {
+        if (S.unsaved && S.blocks.length) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // Leaving the page mid-recording: stop cleanly.
     document.addEventListener('visibilitychange', () => {

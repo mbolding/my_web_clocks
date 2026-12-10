@@ -84,6 +84,7 @@ KERNEL_S = 0.100;    % length of each gammatone impulse response, s
 
 % Stage 2: hair cells and fibers (the values the background page's demo uses)
 N_FIBERS = 20;       % fibers per channel per ear
+P = struct();        % start empty, so nothing left over from another script carries in
 P.R_SP = 10;         % spontaneous rate, spikes/s
 P.GAIN = 4000;       % G, spikes/s per unit of low-passed, rectified output
 P.R_MAX = 250;       % rate ceiling, spikes/s

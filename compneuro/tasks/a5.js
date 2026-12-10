@@ -28,7 +28,8 @@
     const S = {
         dur: 4,               // chosen length, s
         x: null,              // the recording, Float32Array in -1 to 1, as saved (after 16-bit rounding)
-        fs: 0,                // its sampling rate, Hz
+        fs: 0,                // its sampling rate, Hz (the audio context's)
+        micFs: NaN,           // the microphone's own rate, where the browser reports it
         live: null,           // while recording: { buf, n, N }
         ctx: null,            // one AudioContext, made on the first press
         rec: null,            // while recording: the nodes and the stream
@@ -298,6 +299,9 @@ registerProcessor('a5-tap', A5Tap);
             });
             await resumed;
         } catch (err) {
+            // If the microphone was granted but the audio could not start,
+            // let go of it so the browser's microphone light goes off.
+            if (stream) stream.getTracks().forEach(t => t.stop());
             recBtn.disabled = false;
             busy(false);
             const name = err && err.name;
@@ -308,38 +312,59 @@ registerProcessor('a5-tap', A5Tap);
             } else if (name === 'NotReadableError' || name === 'TrackStartError') {
                 say('The microphone could not be opened; another app may be using it. Close it and press Record again.', true);
             } else {
-                say('The recording could not start in this browser' + (err && err.message ? ' (' + err.message + ')' : '') + '.', true);
+                say('The recording could not start in this browser' + (err && err.message ? ' (' + String(err.message).replace(/\.\s*$/, '') + ')' : '') + '.', true);
             }
             return;
         }
         const ctx = S.ctx;
-        S.fs = ctx.sampleRate;
-        const N = Math.round(S.dur * S.fs);
-        S.live = { buf: new Float32Array(N), n: 0, N };
-        const src = ctx.createMediaStreamSource(stream);
-        const mute = ctx.createGain();
-        mute.gain.value = 0;                       // the tap must reach the output to run; this keeps it silent
-        let tap = null, kind = 'script';
-        if (ctx.audioWorklet && window.AudioWorkletNode) {
-            try {
-                if (!S.workletReady) {
-                    const url = URL.createObjectURL(new Blob([TAP_CODE], { type: 'application/javascript' }));
-                    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
-                    S.workletReady = true;
+        let src = null, mute = null, tap = null, kind = 'script';
+        try {
+            S.fs = ctx.sampleRate;
+            // The page records at the audio context's rate; a slower microphone
+            // (a Bluetooth headset, say) is resampled up to it, so ask the track.
+            let micFs = NaN;
+            try { const st = stream.getAudioTracks()[0].getSettings(); micFs = Number(st && st.sampleRate); } catch (e) { /* not reported */ }
+            S.micFs = Number.isFinite(micFs) && micFs > 0 ? micFs : NaN;
+            const N = Math.round(S.dur * S.fs);
+            S.live = { buf: new Float32Array(N), n: 0, N };
+            src = ctx.createMediaStreamSource(stream);
+            mute = ctx.createGain();
+            mute.gain.value = 0;                       // the tap must reach the output to run; this keeps it silent
+            if (ctx.audioWorklet && window.AudioWorkletNode) {
+                try {
+                    if (!S.workletReady) {
+                        const url = URL.createObjectURL(new Blob([TAP_CODE], { type: 'application/javascript' }));
+                        try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+                        S.workletReady = true;
+                    }
+                    tap = new AudioWorkletNode(ctx, 'a5-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+                    tap.port.onmessage = ev => onChunk(ev.data);
+                    kind = 'worklet';
+                } catch (e) {
+                    tap = null;                        // fall back to the older ScriptProcessorNode
                 }
-                tap = new AudioWorkletNode(ctx, 'a5-tap', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
-                tap.port.onmessage = ev => onChunk(ev.data);
-                kind = 'worklet';
-            } catch (e) {
-                tap = null;                        // fall back to the older ScriptProcessorNode
             }
+            if (!tap) {
+                tap = ctx.createScriptProcessor(4096, 1, 1);
+                tap.onaudioprocess = ev => onChunk(ev.inputBuffer.getChannelData(0));
+            }
+            src.connect(tap); tap.connect(mute); mute.connect(ctx.destination);
+            S.rec = { stream, src, tap, mute, kind };
+        } catch (err) {
+            // Setting up the recording failed after the microphone was granted
+            // (Firefox, for one, refuses a microphone whose sample rate differs
+            // from the page's audio). Undo it all and let go of the microphone.
+            if (tap) { tap.onaudioprocess = null; if (tap.port) tap.port.onmessage = null; }
+            [src, tap, mute].forEach(nd => { if (nd) { try { nd.disconnect(); } catch (e) { /* not connected */ } } });
+            stream.getTracks().forEach(t => t.stop());
+            S.rec = null;
+            S.live = null;
+            recBtn.disabled = false;
+            busy(false);
+            say('The recording could not start in this browser' + (err && err.message ? ' (' + String(err.message).replace(/\.\s*$/, '') + ')' : '') +
+                '. The microphone has been released. Try another browser, or record with any other app that saves WAV; the starter code reads that too.', true);
+            return;
         }
-        if (!tap) {
-            tap = ctx.createScriptProcessor(4096, 1, 1);
-            tap.onaudioprocess = ev => onChunk(ev.inputBuffer.getChannelData(0));
-        }
-        src.connect(tap); tap.connect(mute); mute.connect(ctx.destination);
-        S.rec = { stream, src, tap, mute, kind };
         // If the microphone goes away mid-recording (unplugged, or taken by
         // another app), keep what arrived rather than wait forever.
         stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => {
@@ -410,7 +435,8 @@ registerProcessor('a5-tap', A5Tap);
         else {
             if (st.clipped > 1e-4) { notes.push('Some of it is clipped (flattened at full scale). Record again a little further from the microphone or a little more quietly.'); warn = true; }
             if (st.peak < 0.05) { notes.push('It is very quiet, so the microphone\'s own noise will matter. Record again a little closer.'); warn = true; }
-            if (fs < 22050) { notes.push('The microphone records at only ' + fs + ' Hz, which is common for Bluetooth headsets. The built-in microphone usually gives 44.1 or 48 kHz.'); warn = true; }
+            const mic = Number.isFinite(S.micFs) ? Math.min(S.micFs, fs) : fs;
+            if (mic < 22050) { notes.push('The microphone records at only ' + mic + ' Hz, which is common for Bluetooth headsets, so the file has nothing above ' + Math.round(mic / 2) + ' Hz even though it is saved at ' + fs + ' Hz. The built-in microphone usually gives 44.1 or 48 kHz.'); warn = true; }
         }
         if (!warn) notes.push('Recorded. Play it back, then Save WAV. Nothing has left your device.');
         say(notes.join(' '), warn);
@@ -462,17 +488,21 @@ registerProcessor('a5-tap', A5Tap);
         if (!/\.wav$/i.test(n)) n += '.wav';
         return n;
     }
+    // The blob URL is kept until the next save, not revoked after a delay:
+    // iOS Safari asks "Download?" first and reads the blob only after the tap.
+    // The page frees it on unload.
+    let blobUrl = '';
     saveBtn.addEventListener('click', () => {
         if (!S.s16) return;
         const blob = new Blob([encodeWav(S.s16, S.fs)], { type: 'audio/wav' });
-        const url = URL.createObjectURL(blob);
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        const url = blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = fileName();
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
         say('Saved ' + a.download + ' (' + (blob.size / 1024).toFixed(0) + ' KB) to your device, in your browser\'s downloads. Move it into the folder with the starter code.');
     });
 

@@ -34,9 +34,12 @@
 %      failure_fraction.m (the fraction of spikes with K = 0 after the pool
 %      settles, and its standard error). Both are stubs for now.
 %   3. Failures against the number of synapses at 5 Hz and at 50 Hz, with
-%      and without depression, with the formula (1 - p x*)^N over each, and
-%      the number of synapses needed for 1 percent failures.
+%      depression, and the number of synapses needed for 1 percent failures.
 %   The places to write code are marked TODO.
+% Recommended checks, not required (marked "Check" in TODO 3): the points
+% without depression, the formula (1 - p x*)^N over each set, and a Poisson
+% train in place of the regular one. The comparison without depression is
+% also where the stretch starts.
 %
 % How to run it: in MATLAB on Cheaha (or in GNU Octave), open this file
 % with the folder that holds it as the current folder, and run it section
@@ -102,23 +105,26 @@ plot_release_average(t_one, observed_nodep, expected_release(t_one, P_RELEASE, T
 %% TODO 3: failures against the number of synapses, at 5 Hz and at 50 Hz
 % TODO: for each rate in [RATE_SLOW RATE_FAST], make a regular train long
 % enough to count N_COUNT spikes after T_SETTLE, and for each N in N_LIST
-% measure the failure fraction with depression (TAU_REC) and without
-% (TAU_REC_NONE). Store them, with their standard errors, in the arrays
-% below: row 1 is RATE_SLOW, row 2 is RATE_FAST. (Faster: one run of N_MAX
-% synapses gives every N at once, if you keep which synapses released on
-% each spike.) Then do the same with a Poisson train.
+% measure the failure fraction with depression (TAU_REC). Store it, with its
+% standard error, in f_dep and se_dep below: row 1 is RATE_SLOW, row 2 is
+% RATE_FAST. (Faster: one run of N_MAX synapses gives every N at once, if
+% you keep which synapses released on each spike.)
+% Check (recommended, not required): do the same without depression
+% (TAU_REC_NONE) into f_none and se_none, and then with a Poisson train.
 f_dep = NaN(2, numel(N_LIST));     % placeholder
 se_dep = NaN(2, numel(N_LIST));    % placeholder
 f_none = NaN(2, numel(N_LIST));    % placeholder
 se_none = NaN(2, numel(N_LIST));   % placeholder
 
-% TODO: the formula. Compute p x* for a regular train (the equation for
-% x*_reg on the page) and draw (1 - p x*)^N over each set of points with
-% plot_failures(..., [], '-'), and (1 - p)^N for no depression.
+% Check (recommended, not required): the formula. Compute p x* for a
+% regular train (the equation for x*_reg on the page) and draw
+% (1 - p x*)^N over each set of points with plot_failures(..., [], '-'),
+% and (1 - p)^N for no depression. For a Poisson train the points should
+% sit above it.
 
 % TODO: the number of synapses needed: the smallest N whose failure
-% fraction is at most EPS, from the simulation and from the formula
-% N >= ln(EPS) / ln(1 - p x*), at each rate.
+% fraction with depression is at most EPS, at each rate. (Check: the
+% formula gives N >= ln(EPS) / ln(1 - p x*).)
 n_needed = [NaN NaN];   % placeholder: [at RATE_SLOW, at RATE_FAST]
 
 figure;
@@ -134,4 +140,4 @@ end
 
 fprintf('Synapses needed for 1 percent failures: %g at %g Hz, %g at %g Hz\n', ...
         n_needed(1), RATE_SLOW, n_needed(2), RATE_FAST);
-fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with the formula and the synapses needed at 5 and 50 Hz (TODO 3).\n');
+fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');

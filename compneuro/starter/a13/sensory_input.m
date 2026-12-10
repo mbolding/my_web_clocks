@@ -17,7 +17,7 @@ if P.NOISE.sensors
     [neuron, step] = find(fired);
     times = (step - 0.5) * P.DT_SPIKE + parts.jitter_s * randn(numel(step), 1);
     arrived = rand(numel(step), 1) >= parts.p_fail;
-    counts = bin_counts(neuron(arrived), times(arrived), 2 * n_pool, bw, n_bins);
+    counts = spike_bin_counts(neuron(arrived), times(arrived), 2 * n_pool, bw, n_bins);
 else
     counts = repmat(rate' * keep * bw, 1, n_bins);         % the expected counts
 end

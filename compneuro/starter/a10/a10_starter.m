@@ -93,6 +93,7 @@ fprintf('Loaded %d readings in %d blocks from %s.\n', numel(M.t_ms), numel(block
 R = struct('block', {}, 'label', {}, 'tempo', {}, 't', {}, 'a', {}, 'axis', {}, 'rate', {}, ...
     'starts', {}, 'ends', {}, 'peaks_t', {}, 'peaks_v', {});
 for i = 1:numel(blocks)
+    r = struct();
     b = blocks(i);
     k = find(M.block == b, 1);
     r.block = b;

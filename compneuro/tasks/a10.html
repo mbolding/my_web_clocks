@@ -70,7 +70,7 @@
             <li>Hold the phone in your fist, screen facing you, and keep that grip for every recording. Move it left and right, level, between two marks (tape on a table edge, or two objects you do not touch), arriving at one end on each click.</li>
             <li>Use the same joints at every size: the forearm and hand moving from the elbow, with the upper arm still, works from 5 to 40 cm. If the large sizes swing the whole arm and the small ones only the wrist, the moving mass changes and acceleration no longer stands for force.</li>
             <li>Rest a minute between recordings, and record the sizes in the shuffled order the page gives, so tiredness does not line up with size.</li>
-            <li>Keep the screen on and the page open while it records; a locked screen stops the readings.</li>
+            <li>Keep the screen on and the page open while it records; a locked screen stops the readings. The page asks the phone to keep the screen on during a recording, but not every browser can, so set the phone&rsquo;s auto-lock to 2 minutes or Never while you record (a recording with its countdown runs longer than 30 s, and iPhones in Low Power Mode lock after 30 s).</li>
         </ol>
     </div>
 
@@ -162,8 +162,9 @@
     <div class="prose">
         <h2>If it does not work</h2>
         <ul>
-            <li><b>No motion readings.</b> The device has no motion sensor (most laptops), or the browser blocks it. Use a phone, and open the page over https (the course site is). On an iPhone or iPad the page asks for permission when you press a button; if you said no, close the tab, open the page again and allow it.</li>
+            <li><b>No motion readings.</b> The device has no motion sensor (most laptops), or the browser blocks it. Use a phone, and open the page over https (the course site is). On an iPhone or iPad the page asks for permission when you press a button; if you said no, the browser keeps that answer until it is quit, so quit it completely (swipe it away in the app switcher), open the page again and choose Allow.</li>
             <li><b>No clicks.</b> Turn the volume up and the silent switch off; the clicks play through the browser&rsquo;s sound, which some phones mute in silent mode.</li>
+            <li><b>Clicks late or off the marks.</b> Use the phone&rsquo;s speaker or wired headphones. Bluetooth earbuds delay the sound, so you hear each click after the page marks it, and moving on what you hear looks off the beat in the live trace.</li>
             <li><b>Only acceleration with gravity.</b> Some phones give no estimate without gravity, and those columns are <code>NaN</code>. The starter then uses the columns with gravity and removes their slow part; hold the phone as level and steady in angle as you can.</li>
             <li><b>Any logger will do.</b> phyphox (a free app for Android and iOS) records acceleration and exports CSV. To use it with the starter, rename its columns to the ones above, add the <code>block</code>, <code>size_label</code> and <code>tempo_bpm</code> columns, and use a separate metronome.</li>
         </ul>

@@ -71,7 +71,6 @@ THETA = 0.0          # rectifier threshold, in the units of the drive g
 F_EDGES = np.logspace(np.log10(0.004), np.log10(0.5), 25)   # ring edges, cycles per pixel
 F_CENTERS = np.sqrt(F_EDGES[:-1] * F_EDGES[1:])             # ring centers (geometric mean)
 FIT_LO, FIT_HI = 0.01, 0.2          # range for fitting the input's slope, cycles per pixel
-BAND_GUESS = (0.016, 0.063)         # the page's flat band for the table's values; find your own
 
 SEED = 450           # for the synthetic image
 
@@ -290,12 +289,12 @@ def power_spectrum(img, edges=F_EDGES):
     (NaN for a ring with no FFT points in it).
     """
     f = np.sqrt(edges[:-1] * edges[1:])
-    # TODO: write the spectrum here (steps on the background page, "Building it", 2).
-    #   Subtract the mean, multiply by a 2D Hann window h (np.outer of two
-    #   np.hanning), take np.fft.fft2, and form P = |FFT(h s)|^2 / sum(h^2).
-    #   The frequency of every FFT point is f = sqrt(fx^2 + fy^2), with fx and
-    #   fy from np.fft.fftfreq for the number of rows and of columns.
-    #   Average P over the points in each ring edges[i] <= f < edges[i+1].
+    # TODO: write the spectrum here. The steps, with the window's formula and
+    #   the order of the FFT's frequencies, are on the background page,
+    #   "Building it", step 2: take away the mean, apply a 2-D Hann window,
+    #   take the 2-D FFT, turn it into power normalized by the window, find the
+    #   frequency of every FFT point, and average the power over the points in
+    #   each ring edges[i] <= f < edges[i+1].
     S = np.full(len(f), np.nan)   # placeholder: not computed yet
     return f, S
 
@@ -305,9 +304,10 @@ n_img, n_out = images.shape[0], N - 2 * BORDER
 G = np.zeros((n_img, n_out, n_out))       # the drive g for each image
 R_ON = np.zeros((n_img, n_out, n_out))    # ON responses
 R_OFF = np.zeros((n_img, n_out, n_out))   # OFF responses
-# TODO: for each image, compute the drive with filter_image(images[i], kernel)
-#   and the ON and OFF responses with rectify. (rank_transform is there too,
-#   if you want Laughlin's nonlinearity instead.)
+# TODO: for each image, filter it to get the drive g, then pass g through the
+#   nonlinearity to get the ON and OFF responses, using the helpers above
+#   (filter_image and rectify, or rank_transform for Laughlin's
+#   nonlinearity). Fill G, R_ON and R_OFF.
 
 plot_before_after(images[0], G[0], R_ON[0], R_OFF[0], f'Image 1 of {n_img}: {source_label}')
 
@@ -323,8 +323,7 @@ band = None                     # (f_low, f_high), where the output is flat
 #   between FIT_LO and FIT_HI; its slope is -alpha.
 # TODO: find the band where the output is flat: for example, where the local
 #   slope of log S_out against log f is between -0.5 and 0.5, or where S_out
-#   stays within a factor of 2 of its mean. BAND_GUESS is the page's answer
-#   for its synthetic image; yours will differ. Report it and what sets each end.
+#   stays within a factor of 2 of its mean. Report it and what sets each end.
 
 plot_spectra(F_CENTERS, S_IN.mean(axis=0), S_OUT.mean(axis=0),
              f'Mean over {n_img} image(s): {source_label}', band)

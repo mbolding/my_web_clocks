@@ -35,9 +35,12 @@
 #      fraction of spikes with K = 0 after the pool settles, and its
 #      standard error).
 #   3. Failures against the number of synapses at 5 Hz and at 50 Hz, with
-#      and without depression, with the formula (1 - p x*)^N over each, and
-#      the number of synapses needed for 1 percent failures.
+#      depression, and the number of synapses needed for 1 percent failures.
 #   The places to write code are marked TODO.
+# Recommended checks, not required (marked "Check" in TODO 3): the points
+# without depression, the formula (1 - p x*)^N over each set, and a Poisson
+# train in place of the regular one. The comparison without depression is
+# also where the stretch starts.
 #
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
 # and run  %run a3_starter.py , or open it and run it cell by cell (each
@@ -265,24 +268,26 @@ def failure_fraction(K, spike_times, t_settle=T_SETTLE):
 # %% TODO 3: failures against the number of synapses, at 5 Hz and at 50 Hz
 # TODO: for each rate in (RATE_SLOW, RATE_FAST), make a regular train long
 # enough to count N_COUNT spikes after T_SETTLE, and for each N in N_LIST
-# measure the failure fraction with depression (TAU_REC) and without
-# (TAU_REC_NONE). Store them, with their standard errors, in the arrays
-# below. (Faster: one run of N_MAX synapses gives every N at once, if you
-# keep which synapses released on each spike.) Then do the same with a
-# Poisson train.
+# measure the failure fraction with depression (TAU_REC). Store it, with its
+# standard error, in results[(rate, 'depression')] below. (Faster: one run of
+# N_MAX synapses gives every N at once, if you keep which synapses released
+# on each spike.)
+# Check (recommended, not required): do the same without depression
+# (TAU_REC_NONE) into results[(rate, 'none')], and then with a Poisson train.
 results = {}
 for rate in (RATE_SLOW, RATE_FAST):
     for dep in ('depression', 'none'):
         results[(rate, dep)] = {'f': np.full(len(N_LIST), np.nan),   # placeholder
                                 'se': np.full(len(N_LIST), np.nan)}  # placeholder
 
-# TODO: the formula. Compute p x* for a regular train (the equation for
-# x*_reg on the page) and draw (1 - p x*)^N over each set of points with
-# plot_failures(..., style='-'), and (1 - p)^N for no depression.
+# Check (recommended, not required): the formula. Compute p x* for a regular
+# train (the equation for x*_reg on the page) and draw (1 - p x*)^N over each
+# set of points with plot_failures(..., style='-'), and (1 - p)^N for no
+# depression. For a Poisson train the points should sit above it.
 
 # TODO: the number of synapses needed: the smallest N whose failure fraction
-# is at most EPS, from the simulation and from the formula
-# N >= ln(EPS) / ln(1 - p x*), at each rate.
+# with depression is at most EPS, at each rate. (Check: the formula gives
+# N >= ln(EPS) / ln(1 - p x*).)
 n_needed = {RATE_SLOW: np.nan, RATE_FAST: np.nan}   # placeholder
 
 fig3, ax3 = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
@@ -298,5 +303,5 @@ print('Synapses needed for 1 percent failures: %s at %g Hz, %s at %g Hz'
       % (n_needed[RATE_SLOW], RATE_SLOW, n_needed[RATE_FAST], RATE_FAST))
 print('Still to do: one synapse\'s response and expected_release (TODO 1), '
       'release_counts and failure_fraction (TODO 2), and the failures against N '
-      'with the formula and the synapses needed at 5 and 50 Hz (TODO 3).')
+      'with depression and the synapses needed at 5 and 50 Hz (TODO 3).')
 plt.show()
