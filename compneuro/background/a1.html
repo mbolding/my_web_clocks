@@ -65,7 +65,7 @@
         </math></div>
         <p>and the firing rate is <math><mn>1</mn><mo>/</mo><msub><mi>T</mi><mtext>ISI</mtext></msub></math>. This is a good first test of your code: run a constant input and check that the rate matches the formula.</p>
         <div class="table-wrap"><table class="params">
-            <caption>Starting values, the same as the demo on the home page</caption>
+            <caption>Starting values, the same as the demo below</caption>
             <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
             <tbody>
                 <tr><td>Membrane time constant <math><msub><mi>τ</mi><mi>m</mi></msub></math></td><td>20 ms</td></tr>
@@ -76,6 +76,35 @@
                 <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math></td><td>0.1 ms</td></tr>
             </tbody>
         </table></div>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The same leaky integrate-and-fire neuron, run 20 times with the parameters in the table above. Switch between the three inputs and watch the raster: this is the result your own code should reproduce. Then move the sliders to see what makes spike timing reliable.</p></div>
+        <div class="figure" id="lif">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Input to the neuron">
+                    <button type="button" data-mode="constant" aria-pressed="false">Constant input</button>
+                    <button type="button" data-mode="frozen" aria-pressed="true">Frozen noise</button>
+                    <button type="button" data-mode="fresh" aria-pressed="false">Fresh noise</button>
+                </div>
+                <button type="button" class="btn" id="lif-new">New trials</button>
+                <button type="button" class="btn" id="lif-pause">Pause</button>
+            </div>
+            <canvas id="lif-v" role="img" aria-label="The input current and the membrane voltage of trial 1, with trial 2 faint behind it, over one second"></canvas>
+            <canvas id="lif-r" role="img" aria-label="A spike raster: one row per trial, a tick for every spike, over one second"></canvas>
+            <p class="readout" id="lif-readout"></p>
+            <p class="sr-only" id="lif-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="lif-mu">Mean input</label><output id="lif-mu-out" for="lif-mu"></output></div>
+                    <input type="range" id="lif-mu" min="5" max="35" step="0.5" value="16"></div>
+                <div class="ctl"><div class="row"><label for="lif-sigma">Noise amplitude</label><output id="lif-sigma-out" for="lif-sigma"></output></div>
+                    <input type="range" id="lif-sigma" min="0" max="15" step="0.5" value="10"></div>
+                <div class="ctl"><div class="row"><label for="lif-tau">Membrane time constant</label><output id="lif-tau-out" for="lif-tau"></output></div>
+                    <input type="range" id="lif-tau" min="5" max="50" step="1" value="20"></div>
+            </div>
+            <p class="caption" id="lif-caption">Switch between <b>Constant input</b> and <b>Frozen noise</b>. With a steady input the spikes start out close together, but each trial&rsquo;s own small internal noise adds up and they drift apart. With the same fluctuating input on every trial, the spikes lock to its rises and line up in columns, as Mainen and Sejnowski (1995) found in real neurons. <b>Fresh noise</b> gives every trial a different input, so nothing lines up. Input is in millivolts (current times membrane resistance), and the dotted line marks the input needed to reach threshold.</p>
+        </div>
     </section>
 
     <section class="prose">
@@ -119,7 +148,7 @@
             <li><b>A time step that is too large.</b> Keep <math><mi>Δ</mi><mi>t</mi></math> well below <math><msub><mi>τ</mi><mi>m</mi></msub></math> and below the timescale of the input. Halve it and check that the rasters do not change.</li>
             <li><b>Spike times on a grid.</b> A spike is detected at the end of the step in which the threshold was crossed, so spike times can only be multiples of <math><mi>Δ</mi><mi>t</mi></math>. That is fine at 0.1 ms, but think about it before you claim sub-millisecond precision.</li>
             <li><b>Mismatched firing rates.</b> If one condition fires much more than the other, the comparison is unfair, since more spikes line up by chance. Adjust the mean input so the two conditions fire at similar rates.</li>
-            <li><b>Silent trials.</b> A trial with no spikes has no direction, so the cosine is undefined. Decide what to do with it and say so (the demo on the home page counts it as 0).</li>
+            <li><b>Silent trials.</b> A trial with no spikes has no direction, so the cosine is undefined. Decide what to do with it and say so (the demo above counts it as 0).</li>
         </ul>
     </section>
 
@@ -147,5 +176,6 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../neuron.js"></script>
 </body>
 </html>

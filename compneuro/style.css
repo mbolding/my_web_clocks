@@ -266,3 +266,5 @@ nav.pager a span { display: block; font-size: 0.75rem; letter-spacing: 0.05em; t
 nav.pager a[rel="next"] { text-align: right; grid-column: 2; }
 @media (max-width: 520px) { nav.pager { grid-template-columns: 1fr; } nav.pager a[rel="next"] { grid-column: 1; } }
 @media print { nav.pager, .assignment .more { display: none; } }
+section.demo { margin-top: 2.2rem; }
+section.demo > .prose p:first-child { margin-top: 0; }
