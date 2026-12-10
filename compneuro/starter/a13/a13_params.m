@@ -40,6 +40,7 @@ P.SIG_Y = 0.1;        % feedback sensor noise on position, cm
 P.SIG_Q = 1.0;        % feedback sensor noise on velocity, cm/s
 P.SENSE_PIECE = 0.005;  % feedback sensor noise held for SENSE_PIECE s
 % one switch per noise source: 1 on, 0 off
+P.NOISE.parts = 1;     % the parts stand-in draws nothing; for a parts layer that does
 P.NOISE.sensors = 1;
 P.NOISE.decision = 1;
 P.NOISE.plan = 1;

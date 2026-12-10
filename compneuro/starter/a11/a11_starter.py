@@ -54,6 +54,12 @@
 #   A MATLAB version, a11_starter.m, does the same thing with the same names.
 
 # %% Imports and parameters
+import os
+# One BLAS thread, set before numpy loads. The Kalman filter does thousands of
+# small solves, and multithreaded OpenBLAS can make each one hundreds of times
+# slower on a busy shared machine, such as a Cheaha login node.
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+os.environ.setdefault('OMP_NUM_THREADS', '1')
 import numpy as np
 import matplotlib.pyplot as plt
 

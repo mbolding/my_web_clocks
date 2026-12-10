@@ -57,8 +57,9 @@
 %     end to end, in shuffled order. Each stroke's peak acceleration has a
 %     standard deviation of 7% of its mean (k = 0.07), with an independent
 %     0.03 m/s^2 that does not grow with it, and the trace carries a little
-%     tremor and sensor noise, so your code should find a line close to zero
-%     with a slope near 0.07. Report results from your own data.
+%     tremor and sensor noise, so your code should find k (the slope of the
+%     line through zero) near 0.07 and an intercept near zero. Report results
+%     from your own data.
 %   Acceleration is in m/s^2. ax, ay, az exclude gravity (the phone's own
 %   estimate; NaN where the phone gives none), ax_g, ay_g, az_g include it.
 %   t_ms is milliseconds from the start of that block's logging, which begins

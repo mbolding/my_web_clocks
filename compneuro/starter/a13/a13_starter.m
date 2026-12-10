@@ -29,8 +29,11 @@
 %       bin       the bin width, s
 %       est       the population's estimate of the stimulus in each bin, deg
 %       var       the variance of that estimate, deg^2, 1 x n_bins
+%                 (in a bin with no spikes this stand-in gives var 0, as if
+%                 it were certain: an edge to agree on in your contract)
 %       counts    spike counts, n_neurons x n_bins
 %       pool      each neuron's preferred side, +1 or -1, 1 x n_neurons
+%                 (only plot_timeline uses it, to order the rows)
 %   core -> output:   dec = decide_standin(sens, core, P, seed), with
 %       choice    +1 (right target) or -1 (left)
 %       t_dec     decision time, s
@@ -39,6 +42,7 @@
 %       t_x, x    the decision variable and its times, one value per 0.1 ms
 %   inside output:    plan = plan_movement(dec, P, seed), with
 %       t_start   when the movement starts, s (t_dec + T0)
+%       aim_cm    where the plan aims: the target plus the planning error, cm
 %       t         time from movement start, s, one value per 0.1 ms
 %       p_aim_cm  the planned path (with the planning error), cm
 %       p_ref_cm  the path to the target itself, which feedback compares to, cm
@@ -59,8 +63,9 @@
 %
 % What it gives you:
 %   - a13_params: the parameters, in the struct P (seed, stimuli, every
-%     stage's numbers, and P.NOISE, a switch per noise source: sensors,
-%     decision, plan, muscles, feedback);
+%     stage's numbers, and P.NOISE, a switch per noise source: parts,
+%     sensors, decision, plan, muscles, feedback; the parts stand-in draws
+%     no random numbers, so its switch is for a parts layer that does);
 %   - the stand-ins, each a few lines built from the earlier starters:
 %       parts_layer: a fixed failure rate (0.3) and jitter (2 ms), guesses;
 %       sensory_input: two pools of 20 neurons whose rates rise or fall
@@ -109,6 +114,9 @@
 % few seconds. It writes one file, a13_my_run.mat, in the current folder
 % (set SAVE_RUN = false to stop that), and reads a13_neighbor_run.mat if it
 % is there.
+% One call of run_system takes a tenth of a second or more in GNU Octave,
+% nearly all of it in move_arm's 5000 steps, so when you need thousands of
+% choices and not the reach, call the parts, inputs and decide stages alone.
 %
 % Data: none. Everything is simulated. No toolboxes needed.
 % A Python version, a13_starter.py, does the same thing with the same

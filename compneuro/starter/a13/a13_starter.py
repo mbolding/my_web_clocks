@@ -27,8 +27,11 @@
 #       bin       the bin width, s
 #       est       the population's estimate of the stimulus in each bin, deg
 #       var       the variance of that estimate, deg^2, shape (n_bins,)
+#                 (in a bin with no spikes this stand-in gives var 0, as if
+#                 it were certain: an edge to agree on in your contract)
 #       counts    spike counts, shape (n_neurons, n_bins)
 #       pool      each neuron's preferred side, +1 or -1, shape (n_neurons,)
+#                 (only plot_timeline uses it, to order the rows)
 #   core -> output:   dec = decide_standin(sens, core, P, seed), a dict with
 #       choice    +1 (right target) or -1 (left)
 #       t_dec     decision time, s
@@ -37,6 +40,7 @@
 #       t_x, x    the decision variable and its times, one value per 0.1 ms
 #   inside output:    plan = plan_movement(dec, P, seed), a dict with
 #       t_start   when the movement starts, s (t_dec + T0)
+#       aim_cm    where the plan aims: the target plus the planning error, cm
 #       t         time from movement start, s, one value per 0.1 ms
 #       p_aim_cm  the planned path (with the planning error), cm
 #       p_ref_cm  the path to the target itself, which feedback compares to, cm
@@ -57,8 +61,9 @@
 #
 # What it gives you:
 #   - the parameters, in the dict P (seed, stimuli, every stage's numbers,
-#     and P['NOISE'], a switch per noise source: sensors, decision, plan,
-#     muscles, feedback);
+#     and P['NOISE'], a switch per noise source: parts, sensors, decision,
+#     plan, muscles, feedback; the parts stand-in draws no random numbers,
+#     so its switch is for a parts layer that does);
 #   - the stand-ins, each a few lines built from the earlier starters:
 #       parts_layer: a fixed failure rate (0.3) and jitter (2 ms), guesses;
 #       sensory_input: two pools of 20 neurons whose rates rise or fall with
@@ -155,7 +160,7 @@ P = {
     'SIG_Q': 1.0,         # feedback sensor noise on velocity, cm/s
     'SENSE_PIECE': 0.005, # feedback sensor noise held for SENSE_PIECE s
     # one switch per noise source: 1 on, 0 off
-    'NOISE': {'sensors': 1, 'decision': 1, 'plan': 1, 'muscles': 1, 'feedback': 1},
+    'NOISE': {'parts': 1, 'sensors': 1, 'decision': 1, 'plan': 1, 'muscles': 1, 'feedback': 1},
 }
 STAGES = ['parts', 'sensors', 'decision', 'plan', 'muscles', 'feedback']
 SAVE_RUN = True
