@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -124,6 +125,55 @@
         </table></div>
     </section>
 
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The page&rsquo;s three stages, run in your browser with the values in the table above: a synthetic vowel goes through 32 gammatone filters, 20 phase-locked fibers per channel in each ear, and a row of 67 coincidence detectors. Move the direction first and watch the peak follow it, then change the number of fibers and watch the errors in the sweep grow or shrink.</p></div>
+        <div class="figure" id="demo-a5">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Sound" id="demo-a5-sound">
+                    <button type="button" data-value="vowel" aria-pressed="true">Vowel</button>
+                    <button type="button" data-value="noise" aria-pressed="false">Noise</button>
+                    <button type="button" data-value="tone" aria-pressed="false">Tone</button>
+                    <button type="button" data-value="voice" aria-pressed="false" hidden>My voice</button>
+                </div>
+                <div class="seg" role="group" aria-label="Channels summed by the circuit" id="demo-a5-chan">
+                    <button type="button" data-value="all" aria-pressed="true">All channels</button>
+                    <button type="button" data-value="low" aria-pressed="false">Below 1.5 kHz</button>
+                    <button type="button" data-value="high" aria-pressed="false">Above 1.5 kHz</button>
+                </div>
+                <div class="seg" role="group" aria-label="Random numbers of the two ears" id="demo-a5-noise" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="indep" aria-pressed="true">Ears independent</button>
+                    <button type="button" data-value="shared" aria-pressed="false">Ears share (a bug)</button>
+                </div>
+                <button type="button" class="btn" id="demo-a5-new">New trials</button>
+            </div>
+            <canvas id="demo-a5-gram" role="img" aria-label="Twenty milliseconds of the left ear: for each of 32 channels from 100 Hz to 4 kHz, its firing rate as shading and the spikes of its fibers as dots, one row per fiber, against time in milliseconds"></canvas>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem 1.2rem; margin-top: 0.8rem;">
+                <div style="min-width: 0;"><canvas id="demo-a5-det" role="img" aria-label="Above, the coincidence counts of every channel against the detectors' internal delay, as the rise above each row's own minimum, with the true ITD marked. Below, the counts summed over the chosen channels against internal delay in milliseconds, with the true ITD and the estimated peak marked"></canvas></div>
+                <div style="min-width: 0;"><canvas id="demo-a5-sweep" role="img" aria-label="Estimated azimuth against true azimuth in degrees for 13 directions from 90 degrees right to 90 degrees left, three runs each, with the line of perfect estimates and the current source circled"></canvas></div>
+            </div>
+            <p class="readout" id="demo-a5-readout"></p>
+            <p class="sr-only" id="demo-a5-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a5-az">Direction (ITD)</label><output id="demo-a5-az-out" for="demo-a5-az"></output></div>
+                    <input type="range" id="demo-a5-az" min="-90" max="90" step="1" value="30"></div>
+                <div class="ctl"><div class="row"><label for="demo-a5-fibers">Fibers per channel, each ear</label><output id="demo-a5-fibers-out" for="demo-a5-fibers"></output></div>
+                    <input type="range" id="demo-a5-fibers" min="1" max="50" step="1" value="20"></div>
+                <div class="ctl"><div class="row"><label for="demo-a5-w">Coincidence half-width w</label><output id="demo-a5-w-out" for="demo-a5-w"></output></div>
+                    <input type="range" id="demo-a5-w" min="10" max="300" step="5" value="75"></div>
+                <div class="ctl"><div class="row"><label for="demo-a5-snr">Noise in each ear, SNR</label><output id="demo-a5-snr-out" for="demo-a5-snr"></output></div>
+                    <input type="range" id="demo-a5-snr" min="-15" max="31" step="1" value="31"></div>
+                <div class="ctl"><div class="row"><label for="demo-a5-tone">Tone frequency</label><output id="demo-a5-tone-out" for="demo-a5-tone"></output></div>
+                    <input type="range" id="demo-a5-tone" min="200" max="4000" step="50" value="1000"></div>
+            </div>
+            <div class="toolbar" style="margin: 0.6rem 0 0.2rem;">
+                <button type="button" class="btn" id="demo-a5-mic">Record my voice</button>
+                <p class="caption" id="demo-a5-mic-note" style="margin: 0; flex: 1 1 16rem;">Optional: records two seconds from your microphone, say &ldquo;ah&rdquo;, and runs the loudest 120 ms through the circuit. The sound is processed in this page and is never stored or sent.</p>
+            </div>
+            <p class="caption">Each row of the left ear&rsquo;s picture is one channel. Below about 1 kHz the shading and the spikes come in stripes, one per cycle of the filtered wave: phase locking. Higher up, the hair cell&rsquo;s low-pass filter smooths the cycles away and only the 120 Hz pitch of the vowel is left. In the detector image a channel&rsquo;s shading is strongest where its counts rise most, so the vowel&rsquo;s direction is carried by the channels near its first two formants, 0.5 to 1.2 kHz; choose <b>Noise</b> to see every channel at work. Each channel&rsquo;s counts repeat every 1/<i>f</i><sub>c</sub>, so one channel alone can have several peaks; only the true ITD lines up in all of them, and the sum picks it. Then try <b>Tone</b> above about 750 Hz, where nothing breaks the tie and lateral sources flip side; the channels above 1.5 kHz alone; noise in each ear; and 1 fiber per channel with <b>Ears share</b>, the bug that hands every spike a perfect partner. The sweep, estimated against true direction, is the plot to make in your own work, and its RMS error answers how many fibers it takes to resolve 10 µs. To keep it quick the demo uses 120 ms of sound (your recordings will be longer, which also shrinks the error) and 3 runs per direction. Values the table leaves open: the hair cell low-pass is four first-order stages at 3 kHz, the spontaneous rate is 10 spikes/s and the gain <i>G</i> is 4000 spikes/s per unit; the noise is played at the vowel&rsquo;s RMS level and the tone 10 dB below its strongest harmonic. This simple rectifier gives a vector strength of about 0.65 at low frequencies, lower than real fibers.</p>
+        </div>
+    </section>
+
     <section class="prose">
         <h2>Owls and mammals</h2>
         <p>Carr and Konishi (1990) found Jeffress's circuit, close to the letter, in the barn owl's nucleus laminaris: axons from the two sides enter from opposite faces, the arrival time of their phase-locked spikes changes steadily with depth (about 160 µs across it, the owl's range of ITDs), and the neurons fire most when an imposed ITD cancels the difference in arrival time. The owl does this at 4 to 7.5 kHz, far above where a cat's fibers lock well.</p>
@@ -179,5 +229,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a5-demo.js"></script>
 </body>
 </html>

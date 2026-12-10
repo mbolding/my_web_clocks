@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -102,6 +103,33 @@
         <p>Note that <math><msub><mi>E</mi><mi>L</mi></msub></math> here is only the leak&rsquo;s reversal potential. In <a href="a1.html">A1</a> it was also the resting potential; here rest, −65 mV, is where the three currents balance.</p>
     </section>
 
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A patch of membrane with the equations and starting values above, its gates replaced by random channels as the next section describes, run 20 times through the assignment&rsquo;s protocol: 50 ms at zero current, then a step to 10 µA/cm². Start at 100 µm², slide the patch area down to 10 µm² and then up to 100,000 µm², and watch how far the first spike after the step wanders.</p></div>
+        <div class="figure" id="demo-a2">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Which channels are random">
+                    <button type="button" data-value="both" aria-pressed="true">Both random</button>
+                    <button type="button" data-value="na" aria-pressed="false">Sodium only</button>
+                    <button type="button" data-value="k" aria-pressed="false">Potassium only</button>
+                </div>
+                <button type="button" class="btn" id="demo-a2-new">New trials</button>
+            </div>
+            <canvas id="demo-a2-v" role="img" aria-label="Membrane voltage of all 20 trials from 40 to 80 ms, around the start of the current step at 50 ms, with the deterministic model's voltage drawn on top and trials that fired during the hold in a second color"></canvas>
+            <canvas id="demo-a2-r" role="img" aria-label="Spike raster over the whole 150 ms run: one row per trial, the hold shaded, spikes during the hold, the first spike after the step and later spikes in different colors, and the deterministic model's spike times as faint vertical lines"></canvas>
+            <canvas id="demo-a2-j" role="img" aria-label="First-spike jitter in milliseconds against the number of sodium channels in the patch, both on log scales, for every patch size run so far, with a reference line of slope minus one half and a dotted line at 1 ms"></canvas>
+            <p class="readout" id="demo-a2-readout"></p>
+            <p class="sr-only" id="demo-a2-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a2-area">Patch area</label><output id="demo-a2-area-out" for="demo-a2-area"></output></div>
+                    <input type="range" id="demo-a2-area" min="0" max="20" step="1" value="8"></div>
+                <div class="ctl"><div class="row"><label for="demo-a2-amp">Step current</label><output id="demo-a2-amp-out" for="demo-a2-amp"></output></div>
+                    <input type="range" id="demo-a2-amp" min="0" max="20" step="0.5" value="10"></div>
+            </div>
+            <p class="caption">The top panel zooms in on the step: each gray line is one trial and the colored line is the deterministic model, which at 10 µA/cm² fires 1.9 ms after the step. In a small patch the trials spread out, and some fire on their own during the hold (drawn in orange); a trial that fired just before the step is still refractory and fires late, which is why the SD can be far larger than the robust spread (the interquartile range divided by 1.35). In the raster, spikes during the hold are orange, each trial&rsquo;s first spike after the step is in the deterministic model&rsquo;s color, and the faint vertical lines mark the deterministic model&rsquo;s own spikes. The bottom panel collects the jitter for every patch size run so far against the number of sodium channels: compare its fall with the dashed line, the slope a 1/√N law predicts, and find where it drops below 1 ms. Then try <b>Sodium only</b> and <b>Potassium only</b> (the other kind follows the smooth equations) to see which channels set the jitter and which make the spontaneous spikes. Each point is 20 trials, so it is itself uncertain by about 16 percent; <b>New trials</b> draws fresh random numbers. As in the assignment, Δt is 0.01 ms and a spike is an upward crossing of 0 mV (counted again only after the voltage falls back below −20 mV). To keep it fast, the rates are read from a table and large channel counts use a normal approximation to the binomial draws.</p>
+        </div>
+    </section>
+
     <section class="prose">
         <h2>From gates to channels</h2>
         <p>Hodgkin and Huxley never saw a single channel. They chose <math><msup><mi>n</mi><mn>4</mn></msup></math> because it fit the delayed, S-shaped rise of the potassium conductance, and they offered a physical reading themselves: potassium crosses only where four similar particles have all moved into place. Potassium channels later turned out to have four subunits, though they do not move fully independently, and sodium's <math><msup><mi>m</mi><mn>3</mn></msup><mi>h</mi></math> is a good fit rather than a picture of the protein. Still, the gate reading gives a recipe for a stochastic model.</p>
@@ -148,7 +176,7 @@
             <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover>
             <msup><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>−</mo><mover><mi>t</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>
         </math></div>
-        <p>where <math><msub><mi>t</mi><mi>k</mi></msub></math> is the first spike time on trial <math><mi>k</mi></math>, <math><mover><mi>t</mi><mo>¯</mo></mover></math> their mean and <math><mi>K</mi></math> the number of trials. For later spikes, match each to the nearest deterministic spike within a window (2 ms, say), and report missing and extra spikes as well as the jitter. In a test run, the first-spike jitter was under 0.1 ms at 1,000 µm² and about 0.4 ms at 100 µm², where about one trial in four also fired on its own during the hold. At 10 µm² the patch fired on its own about twice per trial before the step, so &ldquo;the first spike after the step&rdquo; means little there.</p>
+        <p>where <math><msub><mi>t</mi><mi>k</mi></msub></math> is the first spike time on trial <math><mi>k</mi></math>, <math><mover><mi>t</mi><mo>¯</mo></mover></math> their mean and <math><mi>K</mi></math> the number of trials. For later spikes, match each to the nearest deterministic spike within a window (2 ms, say), and report missing and extra spikes as well as the jitter. In a test run, the first-spike jitter was under 0.1 ms at 1,000 µm² and about 0.4 ms at 100 µm², where about two trials in five also fired on its own during the hold. At 10 µm² the patch fired on its own about twice per trial before the step, so &ldquo;the first spike after the step&rdquo; means little there.</p>
         <p>For the stretch, sweep the area on a log scale (1 to 10,000 µm²) and plot jitter against the number of channels on log axes. Look at whether the slope is near −1/2, and where the jitter falls below a scale that matters, such as a millisecond. For spontaneous spikes, hold the small patch at zero input and count spikes per second (Chow and White, 1996, derived an approximate formula for this rate and checked it against simulations).</p>
     </section>
 
@@ -188,5 +216,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a2-demo.js"></script>
 </body>
 </html>

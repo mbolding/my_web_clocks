@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -96,6 +97,34 @@
         </math></div>
         <p>In the fourth line, the bracketed term is the surprise: the counts you got minus the counts the prediction expected. The Kalman gain <math><msub><mi>K</mi><mi>k</mi></msub></math> decides how much to trust it: when the prediction is uncertain (large <math><mi>P</mi></math>) and the neurons are reliable (small <math><mi>Q</mi></math>), the estimate follows the spikes; otherwise it follows the prediction. This is the same precision-weighted averaging of a prior and a noisy measurement as in <a href="a8.html">A8</a>, done again in every bin.</p>
         <p>With <math><mi>A</mi></math>, <math><mi>H</mi></math>, <math><mi>W</mi></math> and <math><mi>Q</mi></math> fixed, <math><msub><mi>P</mi><mi>k</mi></msub></math> and <math><msub><mi>K</mi><mi>k</mi></msub></math> settle to nearly constant values within about ten bins. From then on it is a fixed linear filter of past counts. It differs from a linear decoder less in form than in how its weights are chosen.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>Two hundred simulated center-out reaches built from the starting values in &ldquo;Building it&rdquo; below, decoded from the spikes of up to 100 cosine-tuned Poisson neurons by the Kalman filter above and by the linear regression described in the next section. Drag <b>Neurons</b> down to 10 and back up, then switch the movement model to <b>A = I, large W</b>.</p></div>
+        <div class="figure" id="demo-a11">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Kalman filter movement model" id="demo-a11-model" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="fitted" aria-pressed="true">Fitted A</button>
+                    <button type="button" data-value="weak" aria-pressed="false">A = I, large W</button>
+                </div>
+                <button type="button" class="btn" id="demo-a11-new">New trials</button>
+            </div>
+            <canvas id="demo-a11-paths" role="img" aria-label="Two plots of hand position in centimeters, one for the Kalman filter and one for linear regression: the true paths of 8 test reaches from the center to targets 10 cm out, with each decoder's paths drawn over them"></canvas>
+            <canvas id="demo-a11-vel" role="img" aria-label="The x and y hand velocity in centimeters per second against time for the same 8 test reaches one after another: the true velocity and the estimates of the two decoders"></canvas>
+            <canvas id="demo-a11-curve" role="img" aria-label="Test velocity R squared against the number of neurons, from 5 to 100, for the Kalman filter, the Kalman filter with A equal to the identity and a large W, and regression, with the current number of neurons marked"></canvas>
+            <p class="readout" id="demo-a11-readout"></p>
+            <p class="sr-only" id="demo-a11-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a11-n">Neurons <i>N</i></label><output id="demo-a11-n-out" for="demo-a11-n"></output></div>
+                    <input type="range" id="demo-a11-n" min="5" max="100" step="5" value="50"></div>
+                <div class="ctl"><div class="row"><label for="demo-a11-train">Training reaches</label><output id="demo-a11-train-out" for="demo-a11-train"></output></div>
+                    <input type="range" id="demo-a11-train" min="10" max="100" step="10" value="100"></div>
+                <div class="ctl"><div class="row"><label for="demo-a11-lag">Kalman filter lag</label><output id="demo-a11-lag-out" for="demo-a11-lag"></output></div>
+                    <input type="range" id="demo-a11-lag" min="0" max="200" step="50" value="50"></div>
+            </div>
+            <p class="caption" id="demo-a11-caption">At a baseline of 5 to 20 spikes/s each neuron fires less than one spike per 50 ms bin on average, and about two at most at the peak of a reach, so no single one says much, yet with 50 of them both decoders bring the eight test reaches close to their targets. Drag <b>Neurons</b> down and the paths fray: on the curve, R&sup2; falls slowly from 100 neurons to about 30 and steeply below 20, because the reliability comes from pooling many noisy, broadly tuned cells. Switch to <b>A = I, large W</b> and the Kalman filter&rsquo;s velocity gets noisier while its position stays near the center: the neurons carry no position signal, and it was the fitted A that summed velocity into position. Cut <b>Training reaches</b> to 10 and regression, with 251 weights per velocity component at 50 neurons, scores far better on its own training reaches than on the test reaches, while the Kalman filter, with 4 weights and a variance per neuron and a 4 by 4 movement model, holds up better. The neurons lead the hand by 100 ms, yet validation picks a 50 ms lag (0 ms with few neurons): the filter&rsquo;s smoothing makes its estimate trail the hand, and later spikes make up for it. At 100 ms its velocity R&sup2; drops but its position error is the smallest. Both decoders stop short of or overshoot the targets because their position is summed velocity, and the filter&rsquo;s own covariance roughly predicts how far (in the readout). Simplifications: Q is diagonal, as the page advises; regression uses 5 lags (0 to 200 ms) and a fixed ridge penalty &alpha; = 100 instead of 10 to 20 lags with &alpha; chosen on validation reaches; the curve takes the first N of 5 random orders of the 100 neurons. Reach durations vary from 0.45 to 0.55 s, and R&sup2; is the average of the x and y velocity R&sup2; on the 100 test reaches.</p>
+        </div>
     </section>
 
     <section class="prose">
@@ -181,5 +210,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a11-demo.js"></script>
 </body>
 </html>

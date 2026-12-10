@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -73,6 +74,40 @@
                 <tr><td>Trials per population size</td><td>500 or more</td></tr>
             </tbody>
         </table></div>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A population of up to 1,024 direction-tuned Poisson neurons built from the model above, with its starting values, read out by the two decoders described next: the population vector and maximum likelihood. Start by stepping the number of neurons from 1 to 1,024 to see one trial at each size, while the error curve below follows the bound down with slope &minus;1/2; then switch to <b>Shared input</b> and see where the curve flattens.</p></div>
+        <div class="figure" id="demo-a6">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Noise shared by the neurons" id="demo-a6-mode">
+                    <button type="button" data-value="independent" aria-pressed="true">Independent</button>
+                    <button type="button" data-value="gain" aria-pressed="false">Shared gain</button>
+                    <button type="button" data-value="input" aria-pressed="false">Shared input</button>
+                </div>
+                <button type="button" class="btn" id="demo-a6-new">New trials</button>
+            </div>
+            <canvas id="demo-a6-trial" role="img" aria-label="One trial: a bar for each neuron's spike count at its preferred direction, the mean count the tuning curves predict for the true direction, a line at the true direction, and markers at the population vector and maximum likelihood estimates"></canvas>
+            <canvas id="demo-a6-curve" role="img" aria-label="Root-mean-square decoding error in degrees against the number of neurons from 1 to 1,024, both on logarithmic axes: the population vector and maximum likelihood decoders, the Cramér-Rao bound, the error of guessing at random, and with shared noise the curves for independent noise for comparison"></canvas>
+            <p class="readout" id="demo-a6-readout"></p>
+            <p class="sr-only" id="demo-a6-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a6-n">Neurons in the trial shown, N</label><output id="demo-a6-n-out" for="demo-a6-n"></output></div>
+                    <input type="range" id="demo-a6-n" min="0" max="10" step="1" value="6"></div>
+                <div class="ctl"><div class="row"><label for="demo-a6-theta">True direction in the trial shown</label><output id="demo-a6-theta-out" for="demo-a6-theta"></output></div>
+                    <input type="range" id="demo-a6-theta" min="0" max="359" step="1" value="90"></div>
+                <div class="ctl"><div class="row"><label for="demo-a6-kappa">Tuning concentration, &kappa;</label><output id="demo-a6-kappa-out" for="demo-a6-kappa"></output></div>
+                    <input type="range" id="demo-a6-kappa" min="0.5" max="16" step="0.5" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a6-r0">Baseline rate, r<sub>0</sub></label><output id="demo-a6-r0-out" for="demo-a6-r0"></output></div>
+                    <input type="range" id="demo-a6-r0" min="0" max="10" step="0.5" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a6-delta">Shared input noise, &sigma;<sub>&delta;</sub></label><output id="demo-a6-delta-out" for="demo-a6-delta"></output></div>
+                    <input type="range" id="demo-a6-delta" min="0" max="10" step="0.5" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a6-gain">Shared gain, standard deviation</label><output id="demo-a6-gain-out" for="demo-a6-gain"></output></div>
+                    <input type="range" id="demo-a6-gain" min="0" max="0.5" step="0.05" value="0.2"></div>
+            </div>
+            <p class="caption" id="demo-a6-caption">The lower panel is the plot you will make: RMS error over 500 trials for each population size, every trial with a fresh random direction. With independent noise both decoders run along the Cram&eacute;r-Rao bound, about 7&deg; at 32 neurons and a little over 1&deg; at 1,024, and never stop improving. <b>Shared input</b> moves the direction every neuron encodes by the same random amount, which no decoder can undo, so the curve flattens near &sigma;<sub>&delta;</sub>; <b>Shared gain</b> also correlates every pair of neurons but barely hurts, because scaling the hill of activity does not move its peak (the faint lines are independent noise, for comparison). Moving the &sigma;<sub>&delta;</sub> or gain slider switches to its kind of noise. Raise &kappa; to 8 to pull the two decoders apart, or set the baseline to 0 to make them agree, apart from the smallest populations. With 1 or 2 neurons many trials have no spikes at all; both decoders then guess at random, and the dotted line marks the error of pure guessing.</p>
+        </div>
     </section>
 
     <section class="prose">
@@ -183,5 +218,6 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script><script src="a6-demo.js"></script>
 </body>
 </html>

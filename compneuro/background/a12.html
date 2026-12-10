@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -105,6 +106,60 @@
             </tbody>
         </table></div>
         <p>With these values and no feedback, the endpoint has a standard deviation of about 4.5 mm at <math><mi>T</mi><mo>=</mo><mn>0.5</mn></math> s and about 9 mm at 0.2 s. Faster reaches need bigger forces, so they are noisier: a speed-accuracy trade-off produced by the noise alone, which is Harris and Wolpert&rsquo;s (1998) argument from <a href="a10.html">A10</a>.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The loop on this page, run for 200 trials with the starting values above: a drift-diffusion decision picks a target, a point-mass hand with noisy muscles reaches for it, and each outcome sets up the next trial. The real hand is 20% heavier than the brain assumes, as if it held a tool, so first switch the reach between <b>Fixed</b> and <b>Learned</b> and watch the errors and the success rate.</p></div>
+        <div class="figure" id="demo-a12">
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">Between trials, the amplitude</span>
+                <div class="seg" role="group" aria-label="Between trials, the reach amplitude" id="demo-a12-amp" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="fixed" aria-pressed="false">Fixed</button>
+                    <button type="button" data-value="learn" aria-pressed="true">Learned</button>
+                </div>
+            </div>
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">Between trials, the bound</span>
+                <div class="seg" role="group" aria-label="Between trials, the decision bound" id="demo-a12-bound">
+                    <button type="button" data-value="fixed" aria-pressed="true">Fixed</button>
+                    <button type="button" data-value="choice" aria-pressed="false">Up after wrong choice</button>
+                    <button type="button" data-value="any" aria-pressed="false">Up after any miss</button>
+                </div>
+            </div>
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">During the reach</span>
+                <div class="seg" role="group" aria-label="During the reach, online feedback" id="demo-a12-online">
+                    <button type="button" data-value="none" aria-pressed="true">No feedback</button>
+                    <button type="button" data-value="delay" aria-pressed="false">Delayed</button>
+                    <button type="button" data-value="smith" aria-pressed="false">With prediction</button>
+                </div>
+                <button type="button" class="btn" id="demo-a12-new">New trials</button>
+                <button type="button" class="btn" id="demo-a12-pause">Pause</button>
+            </div>
+            <canvas id="demo-a12-trial" role="img" aria-label="One trial replayed at its real speed, in seconds from the stimulus: the evidence x rising from a/2 to a bound, the latency before the movement, then the hand's position in centimeters moving along its planned path toward the chosen target, with the previous trials' endpoints faintly"></canvas>
+            <canvas id="demo-a12-runs" role="img" aria-label="The 200 trials of the run: each reach's endpoint error in millimeters colored by outcome (hit, correct choice that missed, wrong choice), the learned amplitude A in centimeters, the decision bound a, and the success rate in blocks of 20 trials with the between-trial updates and without them on the same noise"></canvas>
+            <canvas id="demo-a12-budget" role="img" aria-label="Reward rate in successes per second against the resting bound and against the movement duration, the exact curves for reaches without online feedback with the best value marked, the current setting as a dot, and this run's measured reward rate with a 95 percent interval"></canvas>
+            <p class="readout" id="demo-a12-readout"></p>
+            <p class="sr-only" id="demo-a12-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a12-v">Drift rate, <i>v</i></label><output id="demo-a12-v-out" for="demo-a12-v"></output></div>
+                    <input type="range" id="demo-a12-v" min="0" max="0.4" step="0.01" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-a">Resting bound, <i>a</i><sub>0</sub></label><output id="demo-a12-a-out" for="demo-a12-a"></output></div>
+                    <input type="range" id="demo-a12-a" min="0.04" max="0.24" step="0.01" value="0.12"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-T">Movement duration, <i>T</i></label><output id="demo-a12-T-out" for="demo-a12-T"></output></div>
+                    <input type="range" id="demo-a12-T" min="0.2" max="0.8" step="0.05" value="0.5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-m">Real mass of hand and tool, <i>m</i></label><output id="demo-a12-m-out" for="demo-a12-m"></output></div>
+                    <input type="range" id="demo-a12-m" min="0.8" max="1.6" step="0.05" value="1.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-k">Motor noise, <i>k</i></label><output id="demo-a12-k-out" for="demo-a12-k"></output></div>
+                    <input type="range" id="demo-a12-k" min="0" max="0.4" step="0.02" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-beta">Learning rate, <i>β</i></label><output id="demo-a12-beta-out" for="demo-a12-beta"></output></div>
+                    <input type="range" id="demo-a12-beta" min="0.05" max="0.8" step="0.05" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-tau">Sensory delay, <i>τ</i></label><output id="demo-a12-tau-out" for="demo-a12-tau"></output></div>
+                    <input type="range" id="demo-a12-tau" min="0" max="200" step="10" value="100"></div>
+            </div>
+            <p class="caption" id="demo-a12-caption">Start with <b>Learned</b> against <b>Fixed</b>. With the 1.2 kg hand a fixed 10 cm plan lands about 6 mm short, so roughly one correct choice in five misses; learning the amplitude (the <i>A</i> strip) removes the bias within about ten trials and lifts the success rate (bottom strip, blocks of 20) above the dashed run, which has the same noise and no updates. Then fix the amplitude and choose <b>Up after any miss</b>: the bound climbs after motor misses, decisions get slower and a little more accurate, and the hand still falls short. That is the wrong-credit trap; <b>Up after wrong choice</b> sends only decision errors to the bound. The bottom panel asks where the time should go: shorter reaches spread more (about 4.5 mm at 0.5 s, 9 mm at 0.2 s), so the reward rate has a peak in the movement duration as well as in the bound. <b>Delayed</b> adds online feedback from senses 100 ms late: with the mass set to 1 kg the hand overshoots by about 1 cm, with the 1.2 kg hand by about 3 cm (the dashed run; with <b>Learned</b> on, the amplitude shrinks to about 7.6 cm to cancel it), and longer delays set it oscillating. <b>With prediction</b> adds the Smith predictor and the spread drops below 2 mm. Simplified: one run of 200 trials; online feedback uses <i>K</i><sub>p</sub> = 100 N/m and <i>K</i><sub>d</sub> = 10 N&middot;s/m with sensory noise of 1 mm and 1 cm/s, each held for 5 ms; after a failure the bound jumps by 0.01 and relaxes at <i>&rho;</i> = 0.2. The reward-rate curves are exact for reaches without online feedback (from the A7 formulas and the endpoint&rsquo;s normal spread), with the amplitude at its steady state (a learned amplitude keeps chasing the noise, which widens the spread, more so at a large <i>&beta;</i>) and the bound at rest; the open circle is this run&rsquo;s last 100 trials with a 95% interval. The top panel replays the run one trial at a time at its real speed, or shows the last trial if your device asks for reduced motion.</p>
+        </div>
     </section>
 
     <section class="prose">
@@ -202,5 +257,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a12-demo.js"></script>
 </body>
 </html>

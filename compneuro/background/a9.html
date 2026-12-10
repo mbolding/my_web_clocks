@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -88,6 +89,46 @@
         <p>With these values the error at the cue settles near <math><msup><mn>0.98</mn><mn>15</mn></msup><mo>≈</mo><mn>0.74</mn></math>.</p>
     </section>
 
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The TD(0) learner above, run on the table&rsquo;s timeline for 300 trials with the reward on every trial, &gamma; = 0.98 and &alpha; = 0.2. Press <b>Play</b> (or drag <b>Trial shown</b>) to watch the error walk back from the reward to the cue, then lower the reward probability to 0.5 and see what stays at the reward time.</p></div>
+        <div class="figure" id="demo-a9">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Color scale of the heat map" id="demo-a9-scale" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="clip" aria-pressed="true">Clipped scale</button>
+                    <button type="button" data-value="full" aria-pressed="false">Full scale</button>
+                </div>
+                <div class="seg" role="group" aria-label="Error plotted" id="demo-a9-signal" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="td" aria-pressed="true">TD error</button>
+                    <button type="button" data-value="scaled" aria-pressed="false">Negatives &times; 1/6</button>
+                </div>
+                <button type="button" class="btn" id="demo-a9-new">New trials</button>
+                <button type="button" class="btn" id="demo-a9-play">Play</button>
+            </div>
+            <canvas id="demo-a9-heat" role="img" aria-label="A heat map of the TD error on every trial: trial number down the side, time in the trial across, positive errors in green and negative errors in orange, with the cue and reward times marked and a line at the trial shown"></canvas>
+            <canvas id="demo-a9-plots" role="img" aria-label="Two plots. Left: the TD error against time in the trial for trial 1, the trial shown, and the average of the late trials with and without the reward. Right: the error at the cue and at the reward time against trial number, with a dashed line at the predicted final cue error"></canvas>
+            <p class="readout" id="demo-a9-readout"></p>
+            <p class="sr-only" id="demo-a9-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a9-alpha">Learning rate &alpha;</label><output id="demo-a9-alpha-out" for="demo-a9-alpha"></output></div>
+                    <input type="range" id="demo-a9-alpha" min="0.02" max="0.5" step="0.01" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-gamma">Discount per step &gamma;</label><output id="demo-a9-gamma-out" for="demo-a9-gamma"></output></div>
+                    <input type="range" id="demo-a9-gamma" min="0.8" max="1" step="0.01" value="0.98"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-p">Reward probability <i>p</i></label><output id="demo-a9-p-out" for="demo-a9-p"></output></div>
+                    <input type="range" id="demo-a9-p" min="0" max="1" step="0.05" value="1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-delay">Cue to reward delay</label><output id="demo-a9-delay-out" for="demo-a9-delay"></output></div>
+                    <input type="range" id="demo-a9-delay" min="0.3" max="2.9" step="0.1" value="1.5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-lambda">Eligibility trace &lambda;</label><output id="demo-a9-lambda-out" for="demo-a9-lambda"></output></div>
+                    <input type="range" id="demo-a9-lambda" min="0" max="1" step="0.05" value="0"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-n">Trials</label><output id="demo-a9-n-out" for="demo-a9-n"></output></div>
+                    <input type="range" id="demo-a9-n" min="50" max="1000" step="50" value="300"></div>
+                <div class="ctl"><div class="row"><label for="demo-a9-shown">Trial shown</label><output id="demo-a9-shown-out" for="demo-a9-shown"></output></div>
+                    <input type="range" id="demo-a9-shown" min="1" max="300" step="1" value="25"></div>
+            </div>
+            <p class="caption" id="demo-a9-caption">On trial 1 the only error is a 1 at the reward. Each later trial moves the bump one step earlier every five trials or so, shrinking as it goes, until about trial 100 the cue carries it all, at &gamma;<sup>D</sup> = 0.98<sup>15</sup> = 0.74, and the reward brings no surprise. Leaving the reward out after training (the dashed line) gives a dip of &minus;1 at the moment it was due, as in the dopamine recordings. Raise &alpha; or shorten the delay and the walk is faster; with &lambda; near 1 the cue error appears within a few trials while the reward error is still large. At <i>p</i> = 0.5 the cue error hovers near 0.37, the reward time gives about +0.5 or &minus;0.5 depending on the trial, and a larger &alpha; makes the cue error jitter more from trial to trial (its standard deviation is in the readout): the price of learning fast. <b>Negatives &times; 1/6</b> changes only the plotted error, not the learning; with <i>p</i> between 0 and 1 the left plot then shows the average over all the late trials, to test whether squashed dips average into the ramp Fiorillo and colleagues saw. The ramp it finds is small, a few hundredths just before the reward, and grows with &alpha;. <b>Full scale</b> is what a default plot gives, a linear color scale set by the first reward error, and shows why the heat map is clipped: the faint middle of the walk nearly disappears. The heat map is clipped at &plusmn;0.2 with the color growing as the square root of the error, each row is one trial (with more trials than pixel rows, some rows are skipped), the late averages are over the last quarter of the run, and when every trial is rewarded the &ldquo;left out&rdquo; line is one extra probe trial run on the final weights without learning.</p>
+        </div>
+    </section>
+
     <section class="prose">
         <h2>Unreliable rewards, and what dopamine neurons do</h2>
         <p>Now give the reward on only a fraction <math><mi>p</mi></math> of trials. The value hovers around the average, so the cue error settles near <math><msup><mi>γ</mi><mi>D</mi></msup><mi>p</mi></math> (near <math><mi>p</mi></math> if <math><mi>γ</mi><mo>=</mo><mn>1</mn></math>; about 0.37 at <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math> with the table's values). At the reward time, a rewarded trial gives an error of about <math><mn>1</mn><mo>−</mo><mi>p</mi></math> and an unrewarded one about <math><mo>−</mo><mi>p</mi></math>. The weights never stop moving, so the prediction jitters around <math><mi>p</mi></math>, more so the larger <math><mi>α</mi></math> is.</p>
@@ -141,5 +182,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a9-demo.js"></script>
 </body>
 </html>

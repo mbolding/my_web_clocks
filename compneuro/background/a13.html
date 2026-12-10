@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -66,6 +67,44 @@
             <mfrac><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mrow><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msubsup><mi>g</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac>
         </math></div>
         <p>Harald Friis used this reasoning in 1944 for chains of radio amplifiers at Bell Labs: noise added after a high-gain stage is divided by that gain, so a strong first stage sets the noise floor. Whether that holds in your system depends on its gains. The square root of <math><msubsup><mi>σ</mi><mtext>in</mtext><mn>2</mn></msubsup></math> is how far, in degrees or centimeters, the system acts as if it had misjudged the stimulus. A linear chain can never raise the signal-to-noise ratio; every stage that adds noise lowers it.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A miniature class system, run 400 times with the same stimulus: a population of noisy sensory neurons read by a plain average, a noisy decision between two targets 20 cm apart, a reach that starts with a planning error, and the feedback loop described below, with each stage&rsquo;s noise on its own slider. Start on the hard stimulus and read the noise budget, then switch to the easy one, and move the feedback gain.</p></div>
+        <div class="figure" id="demo-a13">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="How hard the stimulus is" id="demo-a13-stim" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="hard" aria-pressed="true">Hard, 2&deg;</button>
+                    <button type="button" data-value="easy" aria-pressed="false">Easy, 10&deg;</button>
+                </div>
+                <button type="button" class="btn" id="demo-a13-new">New trials</button>
+                <button type="button" class="btn" id="demo-a13-reset">Default noise</button>
+            </div>
+            <canvas id="demo-a13-runs" role="img" aria-label="Two plots. Left: one dot per run, the endpoint in centimeters against the sensory population's average in degrees, with the decision bound at 0 degrees, the two targets at plus and minus 10 cm, and the decision's average transfer as a curve; runs that chose the wrong target are in a second color. Right: the standard deviation of the endpoint error in centimeters against the feedback gain L, the formula as a curve and the 400 simulated runs at the current gain as a dot with error bars"></canvas>
+            <canvas id="demo-a13-budget" role="img" aria-label="The noise budget as horizontal bars, one row per stage (sensors, decision, plan, muscles, feedback), for two outputs: the variance of a wrong choice and the variance of the endpoint error. Each row shows the variance with only that stage fresh and the share it has on its own, as percentages of the variance with every stage fresh, with formula values as ticks"></canvas>
+            <p class="readout" id="demo-a13-readout"></p>
+            <p class="sr-only" id="demo-a13-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a13-sigma">Sensors: noise per neuron</label><output id="demo-a13-sigma-out" for="demo-a13-sigma"></output></div>
+                    <input type="range" id="demo-a13-sigma" min="0" max="30" step="1" value="10"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-n">Sensors: neurons averaged</label><output id="demo-a13-n-out" for="demo-a13-n"></output></div>
+                    <input type="range" id="demo-a13-n" min="0" max="9" step="1" value="6"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-c">Sensors: noise correlation <i>c</i></label><output id="demo-a13-c-out" for="demo-a13-c"></output></div>
+                    <input type="range" id="demo-a13-c" min="0" max="0.5" step="0.01" value="0.12"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-dec">Decision noise</label><output id="demo-a13-dec-out" for="demo-a13-dec"></output></div>
+                    <input type="range" id="demo-a13-dec" min="0" max="10" step="0.5" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-plan">Plan noise</label><output id="demo-a13-plan-out" for="demo-a13-plan"></output></div>
+                    <input type="range" id="demo-a13-plan" min="0" max="3" step="0.1" value="1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-mot">Muscle noise per 10 ms step</label><output id="demo-a13-mot-out" for="demo-a13-mot"></output></div>
+                    <input type="range" id="demo-a13-mot" min="0" max="1" step="0.05" value="0.3"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-fb">Feedback sensor noise</label><output id="demo-a13-fb-out" for="demo-a13-fb"></output></div>
+                    <input type="range" id="demo-a13-fb" min="0" max="1" step="0.05" value="0.3"></div>
+                <div class="ctl"><div class="row"><label for="demo-a13-gain">Feedback gain <i>L</i></label><output id="demo-a13-gain-out" for="demo-a13-gain"></output></div>
+                    <input type="range" id="demo-a13-gain" min="0" max="1.9" step="0.01" value="0.3"></div>
+            </div>
+            <p class="caption" id="demo-a13-caption">On <b>Hard</b> the decision bound splits the runs and about a third land on the wrong target, 20 cm away: near the bound the decision turns a degree of sensory error into centimeters. The budget puts most of that choice variance in the sensors, and its shares no longer add up to 100%, the sign of a threshold. Switch to <b>Easy</b> and the same sensory noise almost never reaches the output: far from the bound the decision ignores it. Move <b>neurons averaged</b>: the sensory spread falls as <i>N</i> grows until the correlation sets a floor, already nearly reached at 100 neurons; set <i>c</i> to 0 and it keeps falling as one over the square root of <i>N</i>. The endpoint is budgeted separately, as the page recommends, and there the stages add linearly. A small feedback gain lets muscle noise pile up and lets the planning error through; a large one passes the feedback sensors&rsquo; noise into the hand; with equal noises the best gain is 0.62. Endpoint error is measured from the target the arm chose, which here has the same spread as the error on correct trials. Simplified: the decision is one noisy threshold rather than the drift-diffusion model, the decoder is the plain average, and the reach is the page&rsquo;s feedback loop with no delay, run for 50 steps of 10 ms. A variance from 400 runs is uncertain by about 7%, and the budget averages over 200 frozen seeds per stage.</p>
+        </div>
     </section>
 
     <section class="prose">
@@ -156,5 +195,6 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script><script src="a13-demo.js"></script>
 </body>
 </html>

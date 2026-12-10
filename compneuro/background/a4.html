@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -117,6 +118,48 @@
         <p>where <math><msub><mi>r</mi><mtext>max</mtext></msub></math> is the highest rate the cell can fire and <math><mi>Pr</mi><mo stretchy="false">(</mo><mi>G</mi><mo>≤</mo><mi>g</mi><mo stretchy="false">)</mo></math> is the fraction of pixels whose drive <math><mi>G</mi></math> is at most <math><mi>g</mi></math>. In practice it is each pixel's rank among all pixels, divided by their number. The filter flattens the spectrum; this flattens the histogram.</p>
     </section>
 
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A natural-like image made in the page goes through the model above, with the values in its table: a difference-of-Gaussians filter, then a rectifier or a rank transform. Compare the input and output spectra on the log-log plot first, then move the surround weight from 0.9 to 1 and down to 0 and watch where the output stays flat.</p></div>
+        <div class="figure" id="demo-a4">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Image" id="demo-a4-image" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="leaves" aria-pressed="true">Dead leaves</button>
+                    <button type="button" data-value="pink" aria-pressed="false">1/f noise</button>
+                </div>
+                <div class="seg" role="group" aria-label="Filter" id="demo-a4-filter">
+                    <button type="button" data-value="dog" aria-pressed="true">Center-surround</button>
+                    <button type="button" data-value="white" aria-pressed="false">Exact whitening</button>
+                    <button type="button" data-value="best" aria-pressed="false">Noise-matched</button>
+                </div>
+                <div class="seg" role="group" aria-label="Output image" id="demo-a4-view">
+                    <button type="button" data-value="drive" aria-pressed="true">Drive g</button>
+                    <button type="button" data-value="onoff" aria-pressed="false">ON and OFF</button>
+                    <button type="button" data-value="rank" aria-pressed="false">Rank</button>
+                </div>
+                <button type="button" class="btn" id="demo-a4-new">New image</button>
+            </div>
+            <canvas id="demo-a4-img" role="img" aria-label="The input contrast image beside the model's output (the linear drive, the ON and OFF rectified responses, or the rank transform), and histograms of the input and of the drive (and, in the rank view, of the rank output) in units of their standard deviation, on a logarithmic density axis, with a Gaussian for comparison"></canvas>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.6rem 1.2rem; margin-top: 0.8rem;">
+                <div style="min-width: 0;"><canvas id="demo-a4-spec" role="img" aria-label="Ring-averaged power spectra of the input and of the filtered output on log-log axes, power against spatial frequency in cycles per pixel, with the line fitted to the clean input, the noise power when noise is added, and the band where the output is flat shaded"></canvas></div>
+                <div style="min-width: 0;"><canvas id="demo-a4-gain" role="img" aria-label="Above, the filter's gain against spatial frequency on log-log axes, with a line rising as f to the power alpha over 2 for comparison and the flat band shaded. Below, a slice through the center of the filter's kernel against distance in pixels, scaled to its peak"></canvas></div>
+            </div>
+            <p class="readout" id="demo-a4-readout"></p>
+            <p class="sr-only" id="demo-a4-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a4-ws">Surround weight, w<sub>s</sub></label><output id="demo-a4-ws-out" for="demo-a4-ws"></output></div>
+                    <input type="range" id="demo-a4-ws" min="0" max="1.2" step="0.05" value="0.9"></div>
+                <div class="ctl"><div class="row"><label for="demo-a4-ss">Surround width, &sigma;<sub>s</sub></label><output id="demo-a4-ss-out" for="demo-a4-ss"></output></div>
+                    <input type="range" id="demo-a4-ss" min="2.5" max="8" step="0.5" value="4"></div>
+                <div class="ctl"><div class="row"><label for="demo-a4-sc">Center width, &sigma;<sub>c</sub></label><output id="demo-a4-sc-out" for="demo-a4-sc"></output></div>
+                    <input type="range" id="demo-a4-sc" min="0.5" max="2" step="0.1" value="1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a4-sn">Added noise, &sigma;<sub>n</sub></label><output id="demo-a4-sn-out" for="demo-a4-sn"></output></div>
+                    <input type="range" id="demo-a4-sn" min="0" max="1" step="0.01" value="0"></div>
+            </div>
+            <p class="caption">The gray input spectrum falls about as 1/f<sup>2</sup>; the green output is flat only over the shaded band, from about 0.016 to 0.063 cycles per pixel with the table&rsquo;s values on the first image, where the filter&rsquo;s gain rises like the dotted f<sup>&alpha;/2</sup> line. Set the surround weight to 1 and the band&rsquo;s low end moves up, because a balanced filter&rsquo;s gain rises as f<sup>2</sup> there; set it to 0 and nothing is flattened. <b>Exact whitening</b> flattens the whole range, yet the whitened <b>Dead leaves</b> keep their edges and a histogram with a sharp peak and long tails (high kurtosis), while <b>1/f noise</b> whitens to plain Gaussian noise: flat is not independent. Then add noise: the center-surround filter amplifies it at high frequencies, where it now outweighs the image. Pick <b>Noise-matched</b>: its gain peaks at f*, where image power equals noise power. With little noise f* lies above the highest frequency in the image; as the noise grows it slides down, to about 0.14 cycles per pixel at 0.5 and 0.07 at 1, and the kernel&rsquo;s center widens and its surround spreads and fades, giving up whitening to keep the redundancy that protects the signal. The table stops the noise at 0.5; the slider goes to 1 so the peak comes down near 0.1 cycles per pixel, where the center-surround filter&rsquo;s gain peaks. <b>Rank</b> applies Laughlin&rsquo;s transform, and its histogram, added to the plot, is flat: the filter flattens the spectrum, the rank flattens the histogram. Simplifications: the image is 256 by 256 pixels rather than 512, made in the page rather than photographed. Dead leaves are overlapping disks of random brightness with radii from 2.5 to 85 pixels, drawn so the power falls about as 1/f<sup>2</sup>; 1/f noise has the same spectrum with random phases. Both wrap around at their edges like a tile, so the filter is applied by FFT with no border to crop; the spectra still use a Hann window, and start at 2 cycles per image, below which the window blurs them into the mean. Noise-matched uses the A and &alpha; fitted to the clean image, the rectifier&rsquo;s threshold &theta; is 0, and each picture is scaled to its own spread.</p>
+        </div>
+    </section>
+
     <section class="prose">
         <h2>Whitening and noise</h2>
         <p>Whitening boosts high frequencies, where natural images have little power. But images carry noise (photon noise in the eye, sensor noise in a camera), roughly white, with the same power <math><msup><mi>N</mi><mn>2</mn></msup></math> at every frequency. Where <math><mi>S</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo></math> drops below <math><msup><mi>N</mi><mn>2</mn></msup></math>, a whitening filter mostly amplifies noise. A good approximation to Atick and Redlich's answer is two filters in a row: a Wiener filter, <math><mi>S</mi><mo>/</mo><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>, which suppresses frequencies where noise beats signal, then a whitening filter for the signal, <math><mn>1</mn><mo>/</mo><msqrt><mi>S</mi></msqrt></math>. Their product is</p>
@@ -177,5 +220,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a4-demo.js"></script>
 </body>
 </html>

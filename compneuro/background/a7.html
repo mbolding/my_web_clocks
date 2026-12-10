@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -80,6 +81,52 @@
         <p>With <math><mi>a</mi><mo>=</mo><mn>0.12</mn></math> and <math><msub><mi>T</mi><mtext>er</mtext></msub><mo>=</mo><mn>0.35</mn></math> s, a drift of 0.25 gives 95% correct and a mean reaction time near 0.57 s; a drift of 0.1 gives 77% correct and about 0.67 s. Check your simulation against these.</p>
     </section>
 
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The model above, with its starting values, run at two levels of difficulty that share one bound and one non-decision time: a hard level with drift 0.10 and an easy one with drift 0.25. First lower the hard level&rsquo;s drift and watch it get slower and less accurate at once; then move the bound and watch both levels trade speed for accuracy together.</p></div>
+        <div class="figure" id="demo-a7">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Data shown as bars and points" id="demo-a7-view" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="sim" aria-pressed="true">Simulated trials</button>
+                    <button type="button" data-value="mine" aria-pressed="false" disabled title="Available after you measure your reaction times below">My run</button>
+                </div>
+                <button type="button" class="btn" id="demo-a7-new">New trials</button>
+                <button type="button" class="btn" id="demo-a7-pause">Pause</button>
+            </div>
+            <canvas id="demo-a7-paths" role="img" aria-label="Example trials at both levels: the evidence x against time from the stimulus, each path starting at a/2 after the non-decision time and stopping at the correct bound a or the error bound 0"></canvas>
+            <canvas id="demo-a7-hist" role="img" aria-label="Reaction-time histograms for the hard and easy levels, correct responses pointing up and errors pointing down, as proportions of all trials, with the model's prediction drawn over them as lines"></canvas>
+            <canvas id="demo-a7-curve" role="img" aria-label="Percent correct and mean reaction time against drift rate from 0 to 0.4 per second: the model's curves for the bound on the sliders and for a hurried and a careful bound, with the two levels' data as points with 95 percent intervals"></canvas>
+            <p class="readout" id="demo-a7-readout"></p>
+            <p class="sr-only" id="demo-a7-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a7-vh">Drift rate, hard level, <i>v</i></label><output id="demo-a7-vh-out" for="demo-a7-vh"></output></div>
+                    <input type="range" id="demo-a7-vh" min="0" max="0.4" step="0.01" value="0.1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-ve">Drift rate, easy level, <i>v</i></label><output id="demo-a7-ve-out" for="demo-a7-ve"></output></div>
+                    <input type="range" id="demo-a7-ve" min="0" max="0.4" step="0.01" value="0.25"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-a">Boundary separation, <i>a</i></label><output id="demo-a7-a-out" for="demo-a7-a"></output></div>
+                    <input type="range" id="demo-a7-a" min="0.04" max="0.24" step="0.01" value="0.12"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-ter">Non-decision time, <i>T</i><sub>er</sub></label><output id="demo-a7-ter-out" for="demo-a7-ter"></output></div>
+                    <input type="range" id="demo-a7-ter" min="0.2" max="0.5" step="0.01" value="0.35"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-n">Simulated trials per level</label><output id="demo-a7-n-out" for="demo-a7-n"></output></div>
+                    <input type="range" id="demo-a7-n" min="0" max="5" step="1" value="3"></div>
+            </div>
+            <div class="toolbar" style="margin: 0.6rem 0 0.2rem;">
+                <button type="button" class="btn" id="demo-a7-run">Measure my reaction times</button>
+                <p class="caption" id="demo-a7-run-note" style="margin: 0; flex: 1 1 16rem;">Optional: 60 quick trials of a two-choice task, about two minutes. Dots flicker on both sides of a line; press F if more fall on the left and J if more fall on the right (or tap the buttons). Your responses stay in this page and are never stored or sent.</p>
+            </div>
+            <div id="demo-a7-task" hidden style="max-width: 34rem; margin: 0.4rem auto 0.6rem;">
+                <canvas id="demo-a7-task-cv" role="img" aria-label="The task display: a vertical line with flickering dots on either side, more of them on one side"></canvas>
+                <div class="toolbar" style="margin: 0.5rem 0 0; justify-content: space-between;">
+                    <button type="button" class="btn" id="demo-a7-left">&larr; Left (F)</button>
+                    <span class="caption" id="demo-a7-task-info" style="margin: 0;"></span>
+                    <button type="button" class="btn" id="demo-a7-right">Right (J) &rarr;</button>
+                </div>
+                <div class="toolbar" style="margin: 0.5rem 0 0;"><button type="button" class="btn" id="demo-a7-stop">Stop the run (Esc)</button></div>
+            </div>
+            <p class="caption" id="demo-a7-caption">The top panel plays a few trials at their real speed: each path waits out the non-decision time (shaded), starts at <i>a</i>/2 and stops at a bound. The middle panel is the plot your own data needs: each level&rsquo;s reaction times, correct up and errors down, as proportions of all trials, with the model&rsquo;s exact prediction as a line. The hard level is slower and makes more errors from one change, its drift. Raise the bound and both levels get slower and more accurate together; lower it and they hurry and err. Notice that errors take as long as correct responses on average here, because the start sits halfway; your own errors probably will not be, and that is where this simple model fails. The bottom panel asks the report-out question: with one bound and one non-decision time, do both levels fall on the same pair of curves? The readout gives the EZ estimates from the simulated trials, so you can see how well they recover the sliders&rsquo; values at a given number of trials. The simulation steps every 0.1 ms, as this page says, so its decision times run a few milliseconds long. <b>My run</b> shows your own trials against the model, with the sliders set from EZ (one drift per level, the bound and non-decision time averaged over the two); 30 trials per level is far too few for a real fit, so treat it as a preview of the assignment.</p>
+        </div>
+    </section>
+
     <section class="prose">
         <h2>Shapes, not just means</h2>
         <p>Many models can fit two means. The distribution is harder to fake: reaction times are skewed to the right, with a sharp leading edge and a long tail, and the model produces that shape unprompted. It also predicts that as a task gets harder the fastest responses hardly move while the tail stretches (Ratcliff and McKoon, 2008).</p>
@@ -133,7 +180,7 @@
         <ul>
             <li><b>Contaminant trials.</b> Responses faster than about 150 to 200 ms are guesses, and very slow ones are lapses. A handful distorts the variance EZ depends on. Set cutoffs before you fit, and report how many trials you dropped.</li>
             <li><b>Perfect accuracy.</b> At 100% correct, <math><mi>L</mi></math> is infinite and EZ fails. Make the easy level harder, or replace <math><msub><mi>P</mi><mi>c</mi></msub></math> with <math><mn>1</mn><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false">)</mo></math> for <math><mi>N</mi></math> trials, and say so.</li>
-            <li><b>A coarse time step.</b> The bound is checked only at the end of each step, so decision times come out too long: about 7 ms with a 1 ms step at these parameters, still about 3 ms at 0.1 ms. The error shrinks only as the square root of the step. Halve it and check how much moves.</li>
+            <li><b>A coarse time step.</b> The bound is checked only at the end of each step, so decision times come out too long: by a few milliseconds even at 0.1 ms (about 3 ms at the easy level and about 6 ms at the hard one, in the demo above), and about three times as much with a 1 ms step. The error shrinks only as the square root of the step. Halve it and check how much moves.</li>
             <li><b>A noisy objective.</b> A simulated score changes from run to run and stalls the search. Fix the seed for every evaluation, and start from several places, including the EZ estimate. If a model bin is empty, the score divides by zero: give empty bins a small floor.</li>
             <li><b>Parameters that trade off.</b> Bound, drift and non-decision time partly stand in for one another. Fit simulated data with known parameters and as many trials as yours: this parameter recovery tells you how big a change must be to count as real.</li>
             <li><b>Timing in the browser.</b> Keyboards and screens add delays, often tens of milliseconds, that land in <math><msub><mi>T</mi><mtext>er</mtext></msub></math>. Compare it across your own conditions on one machine, not with published values.</li>
@@ -164,5 +211,7 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a7-demo.js"></script>
 </body>
 </html>

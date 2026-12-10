@@ -20,6 +20,7 @@
     <li><a href="../schedule.html">Schedule</a></li>
     <li><a href="../rhythm.html">How a week works</a></li>
     <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
     <li><a href="../tas.html">For TAs</a></li>
@@ -67,6 +68,54 @@
             <msubsup><mi>σ</mi><mi>F</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>q</mi><mn>2</mn></msup><mi>λ</mi><mo>=</mo><mi>q</mi><msub><mi>μ</mi><mi>F</mi></msub>
         </math></div>
         <p>so with twitches of a fixed size the standard deviation grows only as the square root of the mean. A straight line needs twitches that get bigger as force rises, and they do: motor units are recruited small ones first (Henneman's size principle, 1957), so a strong contraction adds force in large, noisy lumps. Jones, Hamilton and Wolpert (2002) tested this in a thumb muscle (extensor pollicis longus). In voluntary contractions the standard deviation of force rose linearly with mean force. With electrical stimulation of the muscle, which bypasses orderly recruitment, it stayed flat over the same range of forces. In their model of the motor-unit pool, orderly recruitment by twitch size was needed for a straight line, and the line's slope did not depend on how variable the motor neurons fired. So the straight line may come from how the motor-unit pool is organized, not from noise in the brain's command.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A simulated hand runs the experiment described in <i>Building it</i> below, holds at several loads or sweeps in time with a metronome, and the page analyzes it the way you will: filter, take standard deviations, plot them against force, and fit the line through the origin, the line with an intercept and the power law. Its force noise has standard deviation <math><msub><mi>σ</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><mi>u</mi></math>. Start with pure signal-dependent noise, the default, and compare the two traces with the force plot; then raise the force-independent noise and watch the intercept and <math><mi>p</mi></math>.</p></div>
+        <div class="figure" id="demo-a10">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="How effort is set" id="demo-a10-mode" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="hold" aria-pressed="true">Holding loads</button>
+                    <button type="button" data-value="move" aria-pressed="false">Moving in rhythm</button>
+                </div>
+                <div class="seg" role="group" aria-label="Order of the conditions" id="demo-a10-order" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="shuffle" aria-pressed="true">Shuffled order</button>
+                    <button type="button" data-value="ascend" aria-pressed="false">Easiest first</button>
+                </div>
+                <button type="button" class="btn" id="demo-a10-new">New trials</button>
+            </div>
+            <canvas id="demo-a10-traces" role="img" aria-label="Raw data at the easiest and the hardest level: for holds, three seconds of vertical acceleration after the high-pass filter at the lightest and heaviest load on the same scale; for sweeps, two seconds of acceleration at the slowest and fastest frequency with each half-cycle's peak marked"></canvas>
+            <canvas id="demo-a10-plot" role="img" aria-label="Two plots. Left: standard deviation against mean, in newtons for holds or meters per second squared for sweeps, one point per level with standard-error bars, the fitted line through the origin, the fitted line with an intercept, the fitted power law and the true law of the simulated hand. Right: the same points on log-log axes with the power-law fit and reference lines of slope 1 and slope 0.5"></canvas>
+            <p class="readout" id="demo-a10-readout"></p>
+            <p class="sr-only" id="demo-a10-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a10-k">Signal-dependent noise, <i>k</i></label><output id="demo-a10-k-out" for="demo-a10-k"></output></div>
+                    <input type="range" id="demo-a10-k" min="0" max="6" step="0.1" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a10-s0">Force-independent noise, &sigma;<sub>0</sub></label><output id="demo-a10-s0-out" for="demo-a10-s0"></output></div>
+                    <input type="range" id="demo-a10-s0" min="0" max="0.4" step="0.01" value="0"></div>
+                <div class="ctl"><div class="row"><label for="demo-a10-levels">Levels of effort</label><output id="demo-a10-levels-out" for="demo-a10-levels"></output></div>
+                    <input type="range" id="demo-a10-levels" min="3" max="8" step="1" value="5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a10-holds">Holds per load</label><output id="demo-a10-holds-out" for="demo-a10-holds"></output></div>
+                    <input type="range" id="demo-a10-holds" min="2" max="10" step="1" value="5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a10-fatigue">Fatigue by the end of the session</label><output id="demo-a10-fatigue-out" for="demo-a10-fatigue"></output></div>
+                    <input type="range" id="demo-a10-fatigue" min="0" max="100" step="5" value="0"></div>
+            </div>
+            <p class="caption" id="demo-a10-caption">With the defaults the two traces shake by the same amount although the heavier hold carries more than three times the mass: pure signal-dependent noise predicts the same acceleration at every load (<math><msub><mi>σ</mi><mi>a</mi></msub><mo>=</mo><mi>k</mi><mi>g</mi></math>), and only after converting to force does the line through the origin appear. Raise <b>Force-independent noise</b> and the intercept rises above 0 while <math><mi>p</mi></math> falls below 1; drop to 3 levels or 2 holds and the intervals widen, and 3 points say little about shape (with 2 or 3 holds, resampling them gives intervals that are too narrow: a bootstrap needs more values than that). Set <i>k</i> to 0, add some <math><msub><mi>σ</mi><mn>0</mn></msub></math> and fatigue, and switch to <b>Easiest first</b>: the heaviest loads now come last, when the hand is most tired, and a slope appears that the muscle&rsquo;s force law never had. In <b>Moving in rhythm</b> the same hand sweeps 10 cm (<math><mi>A</mi></math> = 5 cm) at 1 to 3 Hz, the mass drops out, and <i>k</i> comes out the same as for holding. Error bars are standard errors (over the holds, or <math><mi>σ</mi><mo>/</mo><msqrt><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></msqrt></math> for <math><mi>n</mi></math> peaks), and intervals in the readout come from 1,000 bootstrap resamples. Simplified: the hand weighs exactly the assumed 0.4 kg and the phone 0.2 kg, the sweeps are perfectly timed and sized, so all their spread is force noise apart from about 0.01 m/s² of sensor noise in each peak, and the tremor&rsquo;s shape (a wobble near 10 Hz that slows with load) is scaled so that the part left after the 2 Hz high-pass has exactly the model&rsquo;s standard deviation. The fits are ordinary least squares on the level means.</p>
+            <div id="demo-a10-rec" style="border-top: 1px solid var(--line); margin-top: 0.9rem; padding-top: 0.8rem;">
+                <p class="caption" style="margin-top: 0;"><b>Optional, on a phone:</b> measure yourself. Rest your forearm on a table, strap the phone to the back of your hand, set the load below, press <b>Record a hold</b> and hold still for 15 s after a 3 s countdown; record the floor once with the phone lying on the table (30 s). The motion sensor is read only while a recording runs, the numbers are analyzed in this page, and nothing is stored or sent. Your holds appear as open diamonds on the force plot, converted with a 0.2 kg phone and a 0.4 kg hand. The demo above works fully without them.</p>
+                <div class="controls">
+                    <div class="ctl"><div class="row"><label for="demo-a10-recload">Load in your hand for the next hold</label><output id="demo-a10-recload-out" for="demo-a10-recload"></output></div>
+                        <input type="range" id="demo-a10-recload" min="0" max="1.5" step="0.1" value="0"></div>
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn" id="demo-a10-record">Record a hold</button>
+                    <button type="button" class="btn" id="demo-a10-floor">Record the floor</button>
+                    <button type="button" class="btn" id="demo-a10-clear" hidden>Clear my recordings</button>
+                </div>
+                <p class="readout" id="demo-a10-rec-out">No recordings yet.</p>
+            </div>
+        </div>
     </section>
 
     <section class="prose">
@@ -165,5 +214,6 @@
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
+<script src="../demo.js"></script><script src="a10-demo.js"></script>
 </body>
 </html>
