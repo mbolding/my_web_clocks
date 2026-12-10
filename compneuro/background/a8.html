@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A8: Bayesian combination of vision and hearing · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A8: the Bayesian (maximum-likelihood) observer that weights vision and hearing by their reliability, how to measure your own localization noise, how to test the prediction, and what Ernst and Banks and Alais and Burr found.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A8"><h1>A8: Bayesian combination of vision and hearing</h1></div>
+    <p class="lede">A light flashes and a click sounds, and you are asked where the event happened. Your eyes say one place and your ears say another. This page covers the model that settles the disagreement, how to measure the noise in your own seeing and hearing, and how to turn it into a prediction with no free parameters.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A8"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>A ventriloquist moves the puppet&rsquo;s mouth and you hear the voice come from the puppet. The old explanation was that vision &ldquo;captures&rdquo; sound: when the two disagree, the eyes win. The alternative is that each sense gives a noisy estimate, and the best single guess from two independent estimates is an average weighted by how reliable each is. Vision wins at locating things because it is usually far more precise than hearing, not because it is in charge. Make vision worse and the weights should shift toward hearing.</p>
+        <p>Ernst and Banks (2002) tested this with sight and touch. They measured how variable each sense was alone at judging the height of a bar, adding noise to the visual display to make vision less reliable, then predicted with nothing left to fit how much each sense should count when both were present. The predicted weights and precision matched what people did. Alais and Burr (2004) did the same for vision and hearing, the case you will test. With a sharp visual blob, vision dominated, as in ventriloquism. With a heavily blurred blob, sound dominated. In between, neither did, and the combined judgment was usually more precise than either sense alone.</p>
+        <p>This is the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, at the level of whole senses. In <a href="a6.html">A6</a> you averaged noisy neurons; here the brain averages noisy senses, and the averaging is only best if it knows how noisy each one is.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Let the true location of the event be <math><mi>s</mi></math>, in degrees of visual angle from the center of the screen. On each presentation your visual system produces a measurement <math><msub><mi>x</mi><mi>V</mi></msub></math> and your auditory system a measurement <math><msub><mi>x</mi><mi>A</mi></msub></math>. Each is the truth plus independent Gaussian noise, with standard deviations <math><msub><mi>σ</mi><mi>V</mi></msub></math> and <math><msub><mi>σ</mi><mi>A</mi></msub></math>. The reliability of a cue is the inverse of its variance, <math><mn>1</mn><mo>/</mo><msup><mi>σ</mi><mn>2</mn></msup></math>.</p>
+        <p>With no prior preference for any location, the Bayesian observer&rsquo;s best estimate (the location with the highest posterior probability given both measurements, here the same as the maximum-likelihood estimate) is a weighted average:</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo>=</mo>
+            <msub><mi>w</mi><mi>V</mi></msub><msub><mi>x</mi><mi>V</mi></msub><mo>+</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>x</mi><mi>A</mi></msub>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>w</mi><mi>V</mi></msub><mo>=</mo>
+            <mfrac><mrow><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></mfrac>
+            <mo>=</mo>
+            <mfrac><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></mfrac>
+        </math></div>
+        <ul class="where">
+            <li><math><msub><mi>w</mi><mi>V</mi></msub></math> and <math><msub><mi>w</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mi>V</mi></msub></math>, the weights: each cue&rsquo;s share of the total reliability.</li>
+            <li><math><msub><mi>σ</mi><mi>V</mi></msub></math> and <math><msub><mi>σ</mi><mi>A</mi></msub></math>, in degrees, which you measure from your own vision-alone and hearing-alone trials.</li>
+        </ul>
+        <p>The combined estimate is less variable than either cue:</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup><mo>=</mo>
+            <mfrac><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></mfrac>
+        </math></div>
+        <p>or, in terms of reliability,</p>
+        <div class="eq"><math display="block">
+            <mfrac><mn>1</mn><msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup></mfrac><mo>=</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mfrac>
+        </math></div>
+        <p>Reliabilities add. No other weighted average of the two cues has a smaller variance, and the gain is largest, a factor of <math><msqrt><mn>2</mn></msqrt></math> in standard deviation, when the senses are equally reliable. When one sense is far better, combining barely helps.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>A worked example (illustrative numbers, not data), with hearing fixed at 4°</caption>
+            <thead><tr><th>Visual target</th><th><math><msub><mi>σ</mi><mi>V</mi></msub></math></th><th><math><msub><mi>σ</mi><mi>A</mi></msub></math></th><th><math><msub><mi>w</mi><mi>V</mi></msub></math></th><th><math><msub><mi>σ</mi><mtext>VA</mtext></msub></math></th></tr></thead>
+            <tbody>
+                <tr><td>Sharp dot</td><td>1°</td><td>4°</td><td>0.94</td><td>0.97°</td></tr>
+                <tr><td>Blurred</td><td>4°</td><td>4°</td><td>0.50</td><td>2.83°</td></tr>
+                <tr><td>Very blurred</td><td>8°</td><td>4°</td><td>0.20</td><td>3.58°</td></tr>
+            </tbody>
+        </table></div>
+        <h3>Testing the weights: a small conflict</h3>
+        <p>When light and sound come from one place, every weighting gives the same average, so the weights are invisible. Put them a little apart: the light at <math><msub><mi>s</mi><mi>V</mi></msub></math> and the sound at <math><msub><mi>s</mi><mi>A</mi></msub></math>, a few degrees apart. The model predicts that your average reported location is</p>
+        <div class="eq"><math display="block">
+            <mi>E</mi><mo stretchy="false">[</mo><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo stretchy="false">]</mo><mo>=</mo>
+            <msub><mi>w</mi><mi>V</mi></msub><msub><mi>s</mi><mi>V</mi></msub><mo>+</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>s</mi><mi>A</mi></msub>
+        </math></div>
+        <p>or, measured from the sound,</p>
+        <div class="eq"><math display="block">
+            <mi>E</mi><mo stretchy="false">[</mo><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo stretchy="false">]</mo><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub><mo>=</mo>
+            <msub><mi>w</mi><mi>V</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mi>V</mi></msub><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <p>Plot your mean response, measured from the sound, against the conflict <math><msub><mi>s</mi><mi>V</mi></msub><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub></math>. The slope is your empirical visual weight: 1 for pure visual capture, 0 for pure auditory capture.</p>
+        <h3>A prior</h3>
+        <p>You may also expect events near the middle of the screen. A Gaussian prior of mean <math><msub><mi>μ</mi><mi>p</mi></msub></math> and width <math><msub><mi>σ</mi><mi>p</mi></msub></math> enters as a third cue:</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo>=</mo>
+            <mfrac>
+                <mrow><msub><mi>x</mi><mi>V</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>x</mi><mi>A</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup></mrow>
+                <mrow><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup></mrow>
+            </mfrac>
+        </math></div>
+        <p>It pulls answers toward the center, most when the senses are least reliable. With targets spread evenly over a range much wider than <math><msub><mi>σ</mi><mi>A</mi></msub></math> it is weak, but check your data for the pull before you ignore it.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>A simulated observer runs the experiment above: light alone, sound alone, and both together at seven conflicts, with the model&rsquo;s weights and the worked example&rsquo;s noise levels. Its results are drawn as the two plots you will make. Start with the sharp dot, where the responses land next to the light, then switch to <b>Very blurred</b> and watch them move to the sound.</p></div>
+        <div class="figure" id="demo-a8">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Visual target" id="demo-a8-target">
+                    <button type="button" data-value="1" aria-pressed="true">Sharp dot</button>
+                    <button type="button" data-value="4" aria-pressed="false">Blurred</button>
+                    <button type="button" data-value="8" aria-pressed="false">Very blurred</button>
+                </div>
+                <div class="seg" role="group" aria-label="How the observer combines the senses" id="demo-a8-observer" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="optimal" aria-pressed="true">Weights by reliability</button>
+                    <button type="button" data-value="capture" aria-pressed="false">Vision always wins</button>
+                </div>
+                <button type="button" class="btn" id="demo-a8-new">New trials</button>
+            </div>
+            <canvas id="demo-a8-dist" role="img" aria-label="Responses at one conflict: a histogram of the simulated combined responses over location in degrees, with the predicted spread of responses to the light alone, to the sound alone and to both, and dotted lines at the light and the sound"></canvas>
+            <canvas id="demo-a8-plots" role="img" aria-label="Two summary plots. Left: the mean combined response measured from the sound against the conflict between light and sound, with 95% intervals, the predicted line of slope equal to the visual weight, and the lines for pure visual and pure auditory capture. Right: the spread of responses to vision alone, hearing alone and both, and the predicted spread for both, each with a 95% bootstrap interval"></canvas>
+            <p class="readout" id="demo-a8-readout"></p>
+            <p class="sr-only" id="demo-a8-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a8-sv">Visual noise, &sigma;<sub>V</sub></label><output id="demo-a8-sv-out" for="demo-a8-sv"></output></div>
+                    <input type="range" id="demo-a8-sv" min="0.5" max="12" step="0.5" value="1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a8-sa">Auditory noise, &sigma;<sub>A</sub></label><output id="demo-a8-sa-out" for="demo-a8-sa"></output></div>
+                    <input type="range" id="demo-a8-sa" min="1" max="12" step="0.5" value="4"></div>
+                <div class="ctl"><div class="row"><label for="demo-a8-conflict">Conflict shown, light minus sound</label><output id="demo-a8-conflict-out" for="demo-a8-conflict"></output></div>
+                    <input type="range" id="demo-a8-conflict" min="-6" max="6" step="2" value="4"></div>
+                <div class="ctl"><div class="row"><label for="demo-a8-n">Trials per condition</label><output id="demo-a8-n-out" for="demo-a8-n"></output></div>
+                    <input type="range" id="demo-a8-n" min="20" max="240" step="20" value="60"></div>
+                <div class="ctl"><div class="row"><label for="demo-a8-motor">Response (click) noise</label><output id="demo-a8-motor-out" for="demo-a8-motor"></output></div>
+                    <input type="range" id="demo-a8-motor" min="0" max="4" step="0.25" value="0"></div>
+            </div>
+            <p class="caption" id="demo-a8-caption">With the sharp dot the combined responses pile up beside the light, the ventriloquist effect, and the slope in <i>Testing the weights</i> is near 1. Switch to <b>Very blurred</b>: the pile moves toward the sound and the slope falls to about 0.2, though the observer&rsquo;s rule never changed, only &sigma;<sub>V</sub>. At <b>Blurred</b> the two senses are equally reliable, neither wins, and the combined spread drops to 2.83&deg;, a factor of &radic;2 below either sense alone (see <i>Spread of responses</i>). Raise the response noise to 3&deg;: clicking adds the same noise to every condition, so the combined spread falls short of its prediction, and with the sharp dot the predicted weight drops to about 0.7 while the measured slope stays near 0.94, so vision seems to count for more than it should. Lower the trials to see how wide the bootstrap intervals get. <b>Vision always wins</b> shows what failing the test looks like: a slope of 1 at every blur, and a combined spread no better than vision alone. Each condition&rsquo;s spread is the standard deviation of its responses (the combined one after subtracting each conflict&rsquo;s mean), single-sense targets are at the center, and intervals come from 1,000 bootstrap resamples. The simulated observer combines at every conflict, so it cannot show the breakdown at large conflicts described below.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2>When not to combine</h2>
+        <p>Averaging only makes sense if the light and the sound came from one event; a flash on your left and a bang on your right are probably two things. Körding and colleagues (2007) wrote down an observer that infers whether there was one cause or two, from how far apart the cues land relative to their noise, and mixes the two answers:</p>
+        <div class="eq"><math display="block">
+            <msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>A</mi></msub><mo>=</mo>
+            <msub><mi>p</mi><mtext>common</mtext></msub><mspace width="0.2em"/><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo>+</mo>
+            <mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mtext>common</mtext></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mrow><mi>A</mi><mo>,</mo><mtext>alone</mtext></mrow></msub>
+        </math></div>
+        <p>where <math><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>A</mi></msub></math> is where you report the sound, <math><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub></math> the combined estimate from above, <math><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mrow><mi>A</mi><mo>,</mo><mtext>alone</mtext></mrow></msub></math> the estimate from hearing alone (with the prior, if you use one), and <math><msub><mi>p</mi><mtext>common</mtext></msub></math> the posterior probability that the two cues share one cause. It is near 1 when <math><mo stretchy="false">|</mo><msub><mi>x</mi><mi>V</mi></msub><mo>−</mo><msub><mi>x</mi><mi>A</mi></msub><mo stretchy="false">|</mo></math> is small compared with <math><msqrt><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></msqrt></math> and falls toward 0 as the gap grows. It also depends on how often you expect a light and a sound to share a cause, a prior the model treats as a free parameter (the paper gives the full formula). So the simple model applies only to small conflicts. Keep yours to a few degrees, where the flash and click still feel like one event.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What the brain might be doing</h2>
+        <p>The model says what is computed, not how. Ma, Beck, Latham and Pouget (2006) showed in theory that with the Poisson-like variability of <a href="a6.html">A6</a>, adding the activity of two populations yields one that encodes the combined posterior. Fetsch and colleagues (2012) varied cue reliability at random while monkeys judged heading from visual and vestibular cues, and decoding neurons in area MSTd predicted how the monkeys reweighted the cues, including their modest departures from optimal. Whether the brain represents probabilities in general, or only behaves as if it did in tasks like these, is still argued.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <h3>Collect your data</h3>
+        <p>Run <a href="../tasks/a8.html">the light-and-sound task</a>. It shuffles the three conditions together so practice and fatigue affect all of them equally: light alone, sound alone, and both together, with no conflict and with small conflicts in both directions (by default the light 2° or 4° left or right of the sound). Its defaults are 60 trials of each sense alone and 20 at each of the five conflicts, 100 with both; a standard deviation estimated from <math><mi>n</mi></math> trials is uncertain by roughly <math><mn>1</mn><mo>/</mo><msqrt><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></math> of itself, about 9% at 60 trials. Use wired headphones and sit at a fixed distance. The task converts screen positions to degrees from the screen width and viewing distance you enter (at 57 cm from the screen, 1 cm is about 1°), and saves your trials as a CSV file that the starter code reads.</p>
+        <h3>Estimate each sense&rsquo;s noise</h3>
+        <p>How you get <math><msub><mi>σ</mi><mi>V</mi></msub></math> and <math><msub><mi>σ</mi><mi>A</mi></msub></math> depends on how the task asks for your answer.</p>
+        <ul>
+            <li><b>If you click where you perceived the event</b>, as in the course&rsquo;s task, regress your responses on the true locations within each condition. The slope tells you whether you compress or stretch space; the standard deviation of the residuals, divided by the slope, is that condition&rsquo;s <math><mi>σ</mi></math> in stimulus units. Dividing by a fitted slope adds the slope&rsquo;s own error, which is large when the positions span not much more than the noise: in 4,000 simulated runs of the sample file&rsquo;s design, 60 trials each, <math><msub><mi>σ</mi><mi>A</mi></msub></math> was uncertain by about 18% and the most blurred light&rsquo;s <math><msub><mi>σ</mi><mi>V</mi></msub></math> by about 22%, not 9%. If your slope is close to 1, the standard deviation of response minus position is the steadier estimate, so compare the two.</li>
+            <li><b>If you judge which of two presentations was farther right</b>, as Alais and Burr did, fit a cumulative Gaussian to the proportion of &ldquo;right&rdquo; answers against the offset <math><mi>Δ</mi></math> between the two:</li>
+        </ul>
+        <div class="eq"><math display="block">
+            <mi>P</mi><mo stretchy="false">(</mo><mtext>right</mtext><mo stretchy="false">)</mo><mo>=</mo>
+            <mi>Φ</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>Δ</mi><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>σ</mi><mi>ψ</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>Φ</mi></math>, the standard normal cumulative distribution function.</li>
+            <li><math><mi>μ</mi></math>, the point of subjective equality: the offset at which you answer &ldquo;right&rdquo; half the time. In conflict trials it shifts by the amount the weights predict.</li>
+            <li><math><msub><mi>σ</mi><mi>ψ</mi></msub></math>, the width of the function. Both presentations are noisy, so <math><msub><mi>σ</mi><mi>ψ</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><mspace width="0.1em"/><mi>σ</mi></math> if they are equally reliable. The factor cancels in the weights, so it matters only for absolute values.</li>
+        </ul>
+        <p>Fit by maximum likelihood on the individual yes/no answers (a binomial likelihood), not by least squares on the proportions, and allow a small lapse rate (a few percent of answers that ignore the stimulus) so that one careless press does not widen the fit. Rohde, van Dam and Ernst (2016) walk through both designs and their analysis step by step. The course&rsquo;s task uses the first design; the second would need a task of your own.</p>
+        <h3>Make the prediction and compare</h3>
+        <p>From the single-sense estimates compute <math><msub><mi>w</mi><mi>V</mi></msub></math> and <math><msub><mi>σ</mi><mtext>VA</mtext></msub></math>. Measure the combined <math><msub><mi>σ</mi><mtext>VA</mtext></msub></math> the same way as the single-sense ones, from the no-conflict combined trials, or from all combined trials after subtracting each conflict level&rsquo;s mean. Unlike <a href="a1.html">A1</a> and <a href="a7.html">A7</a>, there is nothing to step through time: each simulated trial is one draw of <math><msub><mi>x</mi><mi>V</mi></msub></math> and <math><msub><mi>x</mi><mi>A</mi></msub></math> from normals around the positions you presented. The starter code has this observer, with the weights and the prediction, and runs it once through your own trial list as a check that its spread matches the formula. Until your own estimates are in, it predicts from the worked example&rsquo;s values. It also comes with a sample file from a simulated observer whose true noise levels it states, so you can check that your analysis finds them before you trust it on your own data.</p>
+        <p>For the minimum, make two plots; the starter code draws both, once your estimates fill them. First, <math><msub><mi>σ</mi><mi>V</mi></msub></math>, <math><msub><mi>σ</mi><mi>A</mi></msub></math> and the measured <math><msub><mi>σ</mi><mtext>VA</mtext></msub></math> as points with error bars, beside the predicted <math><msub><mi>σ</mi><mtext>VA</mtext></msub></math> with its own error bar. Second, your mean combined response against the conflict, with the predicted line of slope <math><msub><mi>w</mi><mi>V</mi></msub></math>. Get every error bar by bootstrapping: resample trials within each condition with replacement, recompute everything, including the prediction, and repeat 1,000 times. The prediction inherits the noise of your single-sense estimates, so its error bar is not zero.</p>
+        <h3>The stretch: blur the light</h3>
+        <p>The visual target is a Gaussian blob already; tick one or both blurred lights in the task to add two or three blur widths, interleaved at random so you cannot settle on one fixed weighting. On a laptop screen the widest blur that fits is far narrower than Alais and Burr&rsquo;s, so check that your most blurred light really is as hard to place as the sound before you rely on it. Measure <math><msub><mi>σ</mi><mi>V</mi></msub></math> at each width, predict <math><msub><mi>w</mi><mi>V</mi></msub></math> for each, and plot the measured weights against the predicted ones with the identity line; the starter code draws this plot when your file has more than one blur. In Alais and Burr&rsquo;s data, neither sense dominated at an intermediate blur, which is what the model predicts once vision alone is about as imprecise as hearing alone.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Response noise that does not combine.</b> Clicking adds motor noise in every condition, and averaging senses cannot remove it. It inflates all three <math><mi>σ</mi></math> values and makes the combined condition look worse than predicted. Estimate it by clicking on a visible, steady target, and subtract its variance, or use the two-presentation design.</li>
+            <li><b>Sound over headphones is not in space.</b> A sound moved by level or timing differences between the ears is heard inside the head, and its mapping to the screen is often biased. Remove each sense&rsquo;s bias before computing the conflict, or it is not the conflict you think you presented.</li>
+            <li><b>Timing in the browser.</b> Audio output can lag the screen by tens of milliseconds, and more over Bluetooth. A flash and click that are far apart in time may not be heard and seen as one event. Use wired headphones, and look at the output delay the task reports when you press <b>Test the sound</b>.</li>
+            <li><b>Compressed responses.</b> If your clicks fall short of the targets, with a slope <math><mi>g</mi></math> below 1 against the true location in your no-conflict combined trials, the conflict slope measured from the sound is no longer <math><msub><mi>w</mi><mi>V</mi></msub></math> but <math><mi>g</mi><msub><mi>w</mi><mi>V</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>, pulled toward one half. Undo it before you compare with the prediction: <math><msub><mi>w</mi><mi>V</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mtext>slope</mtext><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mi>g</mi></math>. <i>Going deeper</i> shows where this comes from.</li>
+            <li><b>Too much conflict.</b> Large conflicts break the one-cause assumption: the light stops pulling the sound, and the visual weight you measure falls below the prediction.</li>
+            <li><b>Uncertain predictions.</b> With 60 trials per condition the prediction is itself uncertain by 10% or more, so a match means overlapping bootstrap intervals. Say how large a mismatch your data could have detected.</li>
+            <li><b>Optimal is not guaranteed.</b> Battaglia, Jacobs and Aslin (2003) found that people relied on vision more than the model predicts. A mismatch is a result, not a failed assignment; report which way it goes.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>Did your combined localization beat your best single sense, and by as much as the model predicted? If not, what took the gain away?</li>
+            <li>Was your empirical visual weight close to the predicted one, and was any mismatch toward vision, as Battaglia and colleagues found?</li>
+            <li>Combining two unreliable senses gives a more reliable estimate. What does the brain need to know about its own noise to do this, and where could it get that knowledge?</li>
+            <li>The model predicted your combined data with no free parameters. Does that make it an explanation of how you localize, or only a prediction? Would a brain with fixed weights, learned from everyday scenes, pass your test as well? What would tell the two apart?</li>
+        </ul>
+    </section>
+
+    <details class="deeper" id="deeper">
+        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the weighted average comes from and why no other average beats it, what a prior and compressed clicks do to the conflict slope, and how click noise and noise shared by the senses spoil the test.</span></summary>
+        <div class="prose">
+            <h3>Where the weighted average comes from</h3>
+            <p>Given the true location <math><mi>s</mi></math>, the two measurements are independent Gaussians, so the likelihood of <math><mi>s</mi></math> is the product of their densities:</p>
+            <div class="eq"><math display="block">
+                <mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>V</mi></msub><mo>|</mo><mi>s</mi><mo stretchy="false">)</mo><mspace width="0.15em"/><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>A</mi></msub><mo>|</mo><mi>s</mi><mo stretchy="false">)</mo><mo>∝</mo><mo>exp</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>V</mi></msub><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup></mrow></mfrac><mo>−</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>A</mi></msub><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></mfrac><mo>)</mo></mrow>
+            </math></div>
+            <p>Take the logarithm, expand the squares and collect the powers of <math><mi>s</mi></math>; everything without an <math><mi>s</mi></math> is a constant:</p>
+            <div class="eq"><math display="block">
+                <mo>ln</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>[</mo><msup><mi>s</mi><mn>2</mn></msup><mrow><mo>(</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mfrac><mo>)</mo></mrow><mo>−</mo><mn>2</mn><mi>s</mi><mrow><mo>(</mo><mfrac><msub><mi>x</mi><mi>V</mi></msub><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><msub><mi>x</mi><mi>A</mi></msub><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mfrac><mo>)</mo></mrow><mo>]</mo></mrow><mo>+</mo><mtext>const</mtext>
+            </math></div>
+            <p>Write <math><mi>Λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></math> for the summed reliability and complete the square:</p>
+            <div class="eq"><math display="block">
+                <mo>ln</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mfrac><mi>Λ</mi><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mi>s</mi><mo>−</mo><mfrac><mrow><msub><mi>x</mi><mi>V</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>x</mi><mi>A</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow><mi>Λ</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mtext>const</mtext>
+            </math></div>
+            <p>This is a Gaussian in <math><mi>s</mi></math>. Its center is <math><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo>=</mo><msub><mi>w</mi><mi>V</mi></msub><msub><mi>x</mi><mi>V</mi></msub><mo>+</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>x</mi><mi>A</mi></msub></math> with <math><msub><mi>w</mi><mi>V</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>/</mo><mi>Λ</mi></math>, the page&rsquo;s weights, and its variance is <math><mn>1</mn><mo>/</mo><mi>Λ</mi><mo>=</mo><msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup></math>, the page&rsquo;s combined variance. With a flat prior the posterior is proportional to the likelihood, so the posterior peak, the posterior mean and the maximum-likelihood estimate are one and the same. Note what the derivation used: Gaussian noise, independence, and a single location shared by both cues. The last section below drops independence; <i>When not to combine</i>, above, drops the single location.</p>
+            <h3>Why no other average does better</h3>
+            <p>The posterior width belongs to one trial; what you measure is how <math><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub></math> scatters from trial to trial. Take any average <math><mi>w</mi><msub><mi>x</mi><mi>V</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>A</mi></msub></math>. Both cues are centered on <math><mi>s</mi></math>, so every such average is unbiased, and with independent noise its variance is</p>
+            <div class="eq"><math display="block">
+                <mi>V</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>w</mi><mn>2</mn></msup><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup>
+            </math></div>
+            <p>Set the derivative to zero:</p>
+            <div class="eq"><math display="block">
+                <mn>2</mn><mi>w</mi><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>=</mo><mn>0</mn><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mi>w</mi><mo>=</mo><mfrac><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></mrow></mfrac><mo>=</mo><msub><mi>w</mi><mi>V</mi></msub>
+            </math></div>
+            <p>The second derivative, <math><mn>2</mn><mo stretchy="false">(</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></math>, is positive, so this is a minimum. Putting <math><msub><mi>w</mi><mi>V</mi></msub></math> back in, the two terms are <math><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><msubsup><mi>σ</mi><mi>A</mi><mn>4</mn></msubsup></math> and <math><msubsup><mi>σ</mi><mi>V</mi><mn>4</mn></msubsup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup></math> over <math><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math>, which sum to <math><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>/</mo><mo stretchy="false">(</mo><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>=</mo><msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup></math>. Nor can a nonlinear rule do better: the Fisher information of two independent Gaussian measurements is the sum of their reliabilities, <math><mi>Λ</mi></math>, and the Cram&eacute;r-Rao bound says no unbiased estimator has a variance below <math><mn>1</mn><mo>/</mo><mi>Λ</mi></math>. The weighted average reaches the bound.</p>
+            <p>How much does combining buy? Let <math><mi>ρ</mi><mo>≤</mo><mn>1</mn></math> be the ratio of the better sense&rsquo;s <math><mi>σ</mi></math> to the worse one&rsquo;s. Dividing numerator and denominator of <math><msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup></math> by the larger variance gives</p>
+            <div class="eq"><math display="block">
+                <mfrac><msub><mi>σ</mi><mtext>VA</mtext></msub><msub><mi>σ</mi><mtext>better</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup></mrow></msqrt></mfrac>
+            </math></div>
+            <p>which is 0.71 at <math><mi>ρ</mi><mo>=</mo><mn>1</mn></math>, the factor of <math><msqrt><mn>2</mn></msqrt></math> on the page, 0.89 at <math><mi>ρ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>, and 0.97 at <math><mi>ρ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>4</mn></math>, the sharp dot of the worked example. A 3% gain in precision is invisible in a few hundred trials: since a standard deviation from <math><mi>n</mi></math> trials is uncertain by about <math><mn>1</mn><mo>/</mo><msqrt><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></math> of itself, measuring each spread to within 1.5%, half the gain, takes over two thousand trials per condition. With a sharp light, test the weights; the precision gain is worth testing only where the senses are about equally reliable, which is what blurring the light buys you.</p>
+            <h3>What a prior and compressed clicks do to the slopes</h3>
+            <p>With one sense and a Gaussian prior of mean <math><msub><mi>μ</mi><mi>p</mi></msub></math> and width <math><msub><mi>σ</mi><mi>p</mi></msub></math>, the same completing of the square gives <math><mover accent="true"><mi>s</mi><mo>^</mo></mover><mo>=</mo><mi>g</mi><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><msub><mi>μ</mi><mi>p</mi></msub></math> with <math><mi>g</mi><mo>=</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup><mo>/</mo><mo stretchy="false">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></math>. Averaged over trials at one true location, the response is <math><mi>g</mi><mi>s</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><msub><mi>μ</mi><mi>p</mi></msub></math>, a line of slope <math><mi>g</mi></math>, and its scatter about the line has standard deviation <math><mi>g</mi><mi>σ</mi></math>. That is why the page tells you to divide the residual standard deviation by the slope: it returns the sensory <math><mi>σ</mi></math> whatever the prior, and the same holds for any gain applied to your estimate before you click.</p>
+            <p>With both senses the prior shrinks the combined estimate by one factor, <math><mi>g</mi><mo>=</mo><mi>Λ</mi><mo>/</mo><mo stretchy="false">(</mo><mi>Λ</mi><mo>+</mo><mn>1</mn><mo>/</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></math>, so the mean response is <math><mi>g</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mi>V</mi></msub><msub><mi>s</mi><mi>V</mi></msub><mo>+</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>s</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><msub><mi>μ</mi><mi>p</mi></msub></math>. The task places the light and the sound at <math><msub><mi>s</mi><mi>V</mi></msub><mo>=</mo><mi>c</mi><mo>+</mo><mi>Δ</mi><mo>/</mo><mn>2</mn></math> and <math><msub><mi>s</mi><mi>A</mi></msub><mo>=</mo><mi>c</mi><mo>−</mo><mi>Δ</mi><mo>/</mo><mn>2</mn></math>, about a random center <math><mi>c</mi></math>, so <math><msub><mi>w</mi><mi>V</mi></msub><msub><mi>s</mi><mi>V</mi></msub><mo>+</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>s</mi><mi>A</mi></msub><mo>=</mo><mi>c</mi><mo>+</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mi>V</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">)</mo><mi>Δ</mi></math>. Measured from the sound, the mean response is</p>
+            <div class="eq"><math display="block">
+                <mi>E</mi><mo stretchy="false">[</mo><msub><mover accent="true"><mi>s</mi><mo>^</mo></mover><mtext>VA</mtext></msub><mo stretchy="false">]</mo><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mi>g</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>c</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>+</mo><mrow><mo>[</mo><mi>g</mi><msub><mi>w</mi><mi>V</mi></msub><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>g</mi></mrow><mn>2</mn></mfrac><mo>]</mo></mrow><mi>Δ</mi>
+            </math></div>
+            <p>Since <math><mi>c</mi></math> is drawn independently of <math><mi>Δ</mi></math>, the conflict slope is the bracket, which lies between <math><msub><mi>w</mi><mi>V</mi></msub></math> and one half. At <math><mi>g</mi><mo>=</mo><mn>1</mn></math> it is <math><msub><mi>w</mi><mi>V</mi></msub></math>, the page&rsquo;s result. At <math><mi>g</mi><mo>=</mo><mn>0.8</mn></math> and <math><msub><mi>w</mi><mi>V</mi></msub><mo>=</mo><mn>0.94</mn></math> it is 0.85, and dividing it by <math><mi>g</mi></math> would give 1.07, a visual weight above 1. The right correction solves the bracket for the weight, <math><msub><mi>w</mi><mi>V</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mtext>slope</mtext><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>g</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mi>g</mi></math>, with <math><mi>g</mi></math> the slope of your no-conflict responses against position. Equivalently, measure responses from the midpoint <math><mi>c</mi></math> instead of the sound; the slope is then <math><mi>g</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mi>V</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">)</mo></math>. A fixed bias, such as hearing every sound a little to the left, moves the intercept and not the slope.</p>
+            <h3>Noise that does not average</h3>
+            <p>Two kinds of noise break the independence the derivation assumed. The first is click noise, <math><mi>m</mi><mo>∼</mo><mi>N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></math>, added to every answer after the senses have been combined. Every measured variance grows by <math><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup></math>, the combined one included, and a prediction made from the measured single senses has the weight</p>
+            <div class="eq"><math display="block">
+                <msub><mover accent="true"><mi>w</mi><mo>~</mo></mover><mi>V</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup></mrow><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup></mrow></mfrac>
+            </math></div>
+            <p>pulled toward one half, while the measured slope is untouched, because the click noise has mean zero. With <math><msub><mi>σ</mi><mi>V</mi></msub><mo>=</mo><mn>1</mn></math>, <math><msub><mi>σ</mi><mi>A</mi></msub><mo>=</mo><mn>4</mn></math> and <math><msub><mi>σ</mi><mi>m</mi></msub><mo>=</mo><mn>3</mn></math> degrees the prediction is 0.71 against a true weight of 0.94, so vision seems to count for more than it should; at <math><msub><mi>σ</mi><mi>V</mi></msub><mo>=</mo><mn>8</mn></math> the prediction is 0.26 against 0.20, and vision seems to count for less. With the sharp dot the predicted combined spread is also too small, 2.67° against a measured 3.15°. That first case is a bias of the same sign as the extra reliance on vision that Battaglia, Jacobs and Aslin (2003) reported, so rule the artefact out before you read your own mismatch that way: subtract an estimate of <math><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup></math> from every measured variance before predicting.</p>
+            <p>The second is noise shared by the two senses, with correlation <math><mi>r</mi></math>: an error in where your eyes point, say, which moves both where you see the light and where you place an in-head sound on the screen. The variance of the average gains a cross term, <math><mi>V</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>w</mi><mn>2</mn></msup><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><mi>w</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mi>r</mi><msub><mi>σ</mi><mi>V</mi></msub><msub><mi>σ</mi><mi>A</mi></msub></math>, and setting its derivative to zero now gives</p>
+            <div class="eq"><math display="block">
+                <msub><mi>w</mi><mi>V</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>−</mo><mi>r</mi><msub><mi>σ</mi><mi>V</mi></msub><msub><mi>σ</mi><mi>A</mi></msub></mrow><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>σ</mi><mi>V</mi></msub><msub><mi>σ</mi><mi>A</mi></msub></mrow></mfrac>
+            </math></div>
+            <div class="eq"><math display="block">
+                <msubsup><mi>σ</mi><mtext>VA</mtext><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><msubsup><mi>σ</mi><mi>V</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mi>r</mi><msub><mi>σ</mi><mi>V</mi></msub><msub><mi>σ</mi><mi>A</mi></msub></mrow></mfrac>
+            </math></div>
+            <p>At <math><mi>r</mi><mo>=</mo><mn>0</mn></math> these are the page&rsquo;s formulas. Once <math><mi>r</mi></math> exceeds <math><msub><mi>σ</mi><mi>V</mi></msub><mo>/</mo><msub><mi>σ</mi><mi>A</mi></msub></math> the best weight on vision is above 1: with the sharp dot and <math><mi>r</mi><mo>=</mo><mn>0.3</mn></math> it is 1.01, and the combined spread is 1.00°, essentially no better than vision alone. This is <a href="a6.html">A6</a> again. Averaging defeats only the noise the sources do not share, and noise that moves every source the way a real change in location would cannot be averaged away, whether the sources are neurons or senses. A brain that gets reliable behavior from unreliable parts needs not only to know how noisy each part is, but which of its noise is private.</p>
+        </div>
+    </details>
+
+    <section class="prose" id="challenges">
+        <h2>Optional challenges</h2>
+        <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
+        <ol class="challenges" data-challenges="A8"></ol>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A8"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A8"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="../demo.js"></script><script src="a8-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+/*
+ * BME 450/550 Computational Neuroscience: renders every page part that comes
+ * from course.js (the schedule, modules, next class, TA rotation, grading
+ * weights, the question shortlist, the term and draft note), and checks
+ * course.js for slips.
+ *
+ * Nothing here needs editing when dates or assignments change: edit course.js.
+ * Add ?today=2027-02-10 to any page's address to see it as of that date; the
+ * links between pages keep it.
+ */
+(function () {
+    'use strict';
+    const C = window.COURSE;
+    if (!C) return;
+    // The folder site.js sits in, so links work from the background/ pages too.
+    const ROOT = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+
+    const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const warnings = [];
+    const warn = w => warnings.push(w);
+
+    // ---- Dates, held as local midnight so arithmetic never crosses a time zone.
+    function parseQuiet(s) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+        if (!m) return null;
+        const d = new Date(+m[1], +m[2] - 1, +m[3]);
+        return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+    }
+    function parse(s, where) {
+        const d = parseQuiet(s);
+        if (!d) warn(s === undefined || s === '' ? `${where} has no date.` : `${where}: "${s}" is not a real date written YYYY-MM-DD.`);
+        return d;
+    }
+    const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const monday = d => addDays(d, -((d.getDay() + 6) % 7));
+    const fmt = d => d ? `${DAY[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}` : 'date to be set';
+    const fmtShort = d => d ? `${MON[d.getMonth()]} ${d.getDate()}` : '?';
+    const fmtLong = d => `${DAY_LONG[d.getDay()]}, ${MON_LONG[d.getMonth()]} ${d.getDate()}`;
+    function fmtRange(a, b) {
+        if (!a) return '?';
+        if (!b || key(a) === key(b)) return fmtShort(a);
+        return a.getMonth() === b.getMonth() ? `${fmtShort(a)} to ${b.getDate()}` : `${fmtShort(a)} to ${fmtShort(b)}`;
+    }
+    const joinAnd = list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // ?today= previews another date. A typo there is the reader's, not course.js's.
+    let PREVIEW = null;
+    function today() {
+        const q = new URLSearchParams(location.search).get('today');
+        if (q) {
+            const d = parseQuiet(q);
+            if (d) { PREVIEW = q; return d; }
+            console.warn(`Ignoring ?today=${q}: write it as YYYY-MM-DD.`);
+        }
+        const n = new Date();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    const TODAY = today();
+
+    // ---- Build the term from course.js.
+    let meetingDays = Array.isArray(C.meetingDays) ? [...new Set(C.meetingDays)].filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [];
+    if (!meetingDays.length) { warn('meetingDays should list the class days, 0 = Sunday to 6 = Saturday. Using Tuesday and Thursday.'); meetingDays = [2, 4]; }
+    meetingDays.sort((a, b) => (a + 6) % 7 - (b + 6) % 7);   // Monday first, like the weeks
+    const isMeetingDay = d => meetingDays.includes(d.getDay());
+
+    const first = parse(C.firstClass, 'firstClass');
+    const last = parse(C.lastClass, 'lastClass');
+    if (first && !isMeetingDay(first)) warn(`firstClass (${fmt(first)}) is not a class day.`);
+    if (last && !isMeetingDay(last)) warn(`lastClass (${fmt(last)}) is not a class day.`);
+    if (first && last && last < first) warn('lastClass comes before firstClass.');
+
+    const breaks = (C.breaks || []).map((b, i) => {
+        if (!b.title) warn(`breaks[${i}] has no title.`);
+        const out = { ...b, title: b.title || 'Break', s: parse(b.start, `breaks[${i}].start`), e: parse(b.end, `breaks[${i}].end`) };
+        if (out.s && out.e && out.e < out.s) warn(`${out.title} ends before it starts.`);
+        return out;
+    }).filter(b => b.s && b.e);
+    const inBreak = d => breaks.find(b => d >= b.s && d <= b.e);
+
+    const modules = C.modules || [];
+    const assignments = [];
+    const ids = new Set();
+    modules.forEach((mod, mi) => {
+        if (!mod.assignments || !mod.assignments.length) warn(`Module ${mod.number || mi + 1} has no assignments yet.`);
+        (mod.assignments || []).forEach((a, ai) => {
+            const id = a.id || `Module ${mod.number || mi + 1}, assignment ${ai + 1}`;
+            if (!a.id) warn(`${id} has no id.`);
+            if (ids.has(id)) warn(`Assignment ${id} appears twice.`);
+            ids.add(id);
+            assignments.push({ ...a, id, module: mod, L: parse(a.launch, `${id} launch`), D: parse(a.due, `${id} due`) });
+        });
+    });
+    const modFirst = new Map();
+    for (const a of assignments) if (a.L && (!modFirst.has(a.module) || a.L < modFirst.get(a.module).L)) modFirst.set(a.module, a);
+
+    const specials = new Map();
+    (C.sessions || []).forEach((s, i) => {
+        const d = parse(s.date, `sessions[${i}]`);
+        if (!d) return;
+        if (specials.has(key(d))) warn(`Two entries in sessions are on ${fmt(d)}; only the last one is used. Put both notes in one entry.`);
+        specials.set(key(d), { ...s, d });
+    });
+
+    // Every class from the first to the last, with what happens in it.
+    const classes = [];
+    const classByKey = new Map();
+    if (first && last) {
+        for (let d = first; d <= last; d = addDays(d, 1)) {
+            if (!isMeetingDay(d)) continue;
+            const k = key(d), brk = inBreak(d);
+            const c = { d, k, brk, launches: [], reports: [], special: specials.get(k) || null };
+            classes.push(c);
+            if (!brk) classByKey.set(k, c);
+        }
+    }
+    for (const a of assignments) {
+        for (const [d, field, list] of [[a.L, 'launch', 'launches'], [a.D, 'due', 'reports']]) {
+            if (!d) continue;
+            const c = classByKey.get(key(d));
+            if (c) {
+                c[list].push(a);
+                if (list === 'reports' && c.special && c.special.noReport)
+                    warn(`${a.id} is due ${fmt(d)}, but that class (${c.special.title || 'a special session'}) has no report-outs.`);
+            }
+            else if (inBreak(d)) warn(`${a.id} ${field} date ${fmt(d)} falls in ${inBreak(d).title.toLowerCase()}.`);
+            else warn(`${a.id} ${field} date ${fmt(d)} is not a class day.`);
+        }
+        if (a.L && a.D && a.D <= a.L) warn(`${a.id} is due (${fmt(a.D)}) on or before its launch (${fmt(a.L)}).`);
+    }
+    for (const s of specials.values()) {
+        if (!classByKey.has(key(s.d))) warn(`The session on ${fmt(s.d)} (${s.title || s.note || 'no title'}) is not on a class day.`);
+    }
+    if (C.grading) {
+        const sum = C.grading.reduce((t, g) => t + (+g.weight || 0), 0);
+        if (sum !== 100) warn(`The grading weights add up to ${sum}%, not 100%.`);
+    }
+    const nQ = (C.questions || []).length;
+    if (C.assumedQuestion && !(C.assumedQuestion >= 1 && C.assumedQuestion <= nQ)) warn(`assumedQuestion is ${C.assumedQuestion}, but there are ${nQ} questions.`);
+    const demo = C.demoDay ? { ...C.demoDay, s: parse(C.demoDay.start, 'demoDay.start'), e: parse(C.demoDay.end, 'demoDay.end') } : null;
+    if (demo && demo.s && demo.e && demo.e < demo.s) warn('demoDay ends before it starts.');
+
+    // A module's span: first launch to last report. The first module starts at
+    // the first class (mentors are paired at the kickoff) and the last runs to
+    // demo day (or the last class).
+    function moduleSpan(mod) {
+        const as = assignments.filter(a => a.module === mod && a.L && a.D);
+        if (!as.length) return null;
+        let s = as.reduce((m, a) => a.L < m ? a.L : m, as[0].L);
+        let e = as.reduce((m, a) => a.D > m ? a.D : m, as[0].D);
+        const i = modules.indexOf(mod);
+        if (i === 0 && first && first < s) s = first;
+        if (i === modules.length - 1) {
+            const end = demo && demo.e ? demo.e : last;
+            if (end && end > e) e = end;
+        }
+        return { s, e };
+    }
+
+    // ---- How one class is written.
+    const link = a => `<a href="${ROOT}modules.html#${encodeURIComponent(a.id)}">${esc(a.id)}</a>`;
+    // Every assignment has a background page at background/a1.html and so on.
+    const bgHref = a => `${ROOT}background/${encodeURIComponent(a.id.toLowerCase())}.html`;
+    function classHTML(c, opts = {}) {
+        const date = opts.date === false ? '' : `<span class="date">${fmt(c.d)}</span>`;
+        if (c.brk) return `<div class="session none">${date}<span class="what">No class, ${esc(c.brk.title.toLowerCase())}</span></div>`;
+        const s = c.special || {};
+        const parts = [];
+        const reports = s.noReport ? [] : c.reports;
+        if (reports.length) parts.push(`Report ${reports.map(link).join(' and ')}`);
+        if (c.launches.length) parts.push(`${parts.length ? 'then launch' : 'Launch'} ${c.launches.map(link).join(' and ')}`);
+        const derived = parts.join(', ');
+        const what = s.title ? esc(s.title) : (derived || 'Class');
+        const notes = [];
+        if (s.title && derived) notes.push(derived);
+        for (const a of c.launches) {
+            notes.push(`<b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}. Due ${fmt(a.D)}.${a.light ? ' <span class="tag">light</span>' : ''}`);
+            if (a.scheduleNote) notes.push(esc(a.scheduleNote));
+        }
+        if (s.note) notes.push(esc(s.note));
+        const modLabel = opts.modules !== false ? c.launches.filter(a => modFirst.get(a.module) === a)
+            .map(a => `<span class="module-label">Module ${esc(a.module.number)} begins: ${esc(a.module.title)}</span>`).join('') : '';
+        return `<div class="session">${modLabel}${date}<span class="what">${what}</span>${notes.map(n => `<span class="note">${n}</span>`).join('')}</div>`;
+    }
+
+    // ---- Page parts.
+    function renderWarnings() {
+        if (!warnings.length) return;
+        console.warn('course.js:', warnings);
+        const box = document.createElement('div');
+        box.className = 'warning no-print';
+        box.setAttribute('role', 'alert');
+        box.innerHTML = `<b>Check course.js.</b> Something in it does not line up:<ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+        const main = document.querySelector('main');
+        if (main) main.prepend(box);
+    }
+
+    function renderNextUp(el) {
+        if (!classes.length) return;
+        const n = classes.find(c => !c.brk && c.d >= TODAY) || null;
+        let html;
+        if (first && TODAY < first) {
+            const s = specials.get(key(first));
+            html = `<p class="eyebrow">Before the term</p><p>The first class is <b>${fmtLong(first)}</b>, ${esc(C.meetingTime)}, ${esc(C.room)}${s && s.title ? `: ${esc(s.title)}` : ''}.</p>`;
+        } else if (n) {
+            const isToday = key(n.d) === key(TODAY);
+            html = `<p class="eyebrow">${isToday ? 'Today' : 'Next class'}</p><p><b>${fmtLong(n.d)}</b>, ${esc(C.meetingTime)}</p>${classHTML(n, { modules: false, date: false })}`;
+        } else if (demo && demo.e && TODAY <= demo.e) {
+            html = `<p class="eyebrow">${demo.s && TODAY >= demo.s ? 'This week' : 'Next'}</p><p><b>${esc(demo.title)}</b>, ${fmtRange(demo.s, demo.e)}. ${esc(demo.note || '')}</p>`;
+        } else {
+            html = `<p class="eyebrow">The term is over</p><p>Thank you, everyone.</p>`;
+        }
+        el.innerHTML = html;
+        el.hidden = false;
+    }
+
+    function renderSchedule(el) {
+        const weeks = [];
+        for (const c of classes) {
+            const m = key(monday(c.d));
+            let w = weeks[weeks.length - 1];
+            if (!w || w.m !== m) { w = { m, mon: monday(c.d), classes: [] }; weeks.push(w); }
+            w.classes.push(c);
+        }
+        const todayMon = key(monday(TODAY));
+        const stateOf = (mon, end) => key(mon) === todayMon ? ' current' : (end < TODAY ? ' past' : '');
+        let n = 0, rows = '';
+        for (const w of weeks) {
+            const state = stateOf(w.mon, addDays(w.mon, 6));
+            if (w.classes.every(c => c.brk)) {
+                const b = w.classes[0].brk;
+                rows += `<tr class="break${state}"><td class="week"><b>Break</b><span>${fmtShort(w.mon)}</span></td><td colspan="${meetingDays.length}">${esc(b.title)}, ${fmtRange(b.s, b.e)}. ${esc(b.note || 'No class.')}</td></tr>`;
+                continue;
+            }
+            n++;
+            const starts = w.classes.some(c => c.launches.some(a => modFirst.get(a.module) === a));
+            const cells = meetingDays.map(dow => {
+                const c = w.classes.find(x => x.d.getDay() === dow);
+                return `<td class="day">${c ? classHTML(c) : ''}</td>`;
+            }).join('');
+            rows += `<tr class="${((starts ? 'module-start' : '') + state).trim()}"><td class="week"><b>Week ${n}</b><span>${fmtShort(w.mon)}</span></td>${cells}</tr>`;
+        }
+        if (demo && demo.s) {
+            const state = stateOf(monday(demo.s), demo.e || demo.s);
+            rows += `<tr class="exam${state}"><td class="week"><b>Finals</b><span>${fmtShort(monday(demo.s))}</span></td><td colspan="${meetingDays.length}"><div class="session"><span class="date">${fmtRange(demo.s, demo.e)}</span><span class="what">${esc(demo.title || 'Demo day')}</span><span class="note">${esc(demo.note || '')}</span></div></td></tr>`;
+        }
+        el.innerHTML = `<div class="table-wrap"><table class="schedule"><thead><tr><th class="week">Week</th>${meetingDays.map(d => `<th>${DAY_LONG[d]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function renderKeyDates(el) {
+        el.innerHTML = (C.keyDates || []).map((k, i) => {
+            const d = parse(k.date, `keyDates[${i}]`); if (!d) return '';
+            const e = k.end ? parse(k.end, `keyDates[${i}].end`) : null;
+            return `<li><span class="d">${e ? `${fmt(d)} to ${fmt(e)}` : fmt(d)}</span><span>${esc(k.title || '')}</span></li>`;
+        }).join('');
+    }
+
+    // The starter code, the browser task and any open data for an assignment,
+    // as one line of links. `starter.files` are paths under the site root.
+    function materialsHTML(a) {
+        const bits = [];
+        const st = a.starter || {};
+        const files = st.files || [];
+        if (files.length) {
+            const py = files.filter(f => /\.py$/.test(f)), m = files.filter(f => /\.m$/.test(f)), other = files.filter(f => !/\.(py|m)$/.test(f));
+            const ln = f => `<a href="${ROOT}${esc(f)}" download><code>${esc(f.split('/').pop())}</code></a>`;
+            const groups = [];
+            if (py.length) groups.push(`Python ${py.map(ln).join(', ')}`);
+            if (m.length) groups.push(`MATLAB ${m.map(ln).join(', ')}`);
+            if (other.length) groups.push(`sample data ${other.map(ln).join(', ')}`);
+            bits.push(`<span class="mat">Starter code: ${groups.join('; ')}.${st.note ? ` ${esc(st.note)}` : ''}</span>`);
+        }
+        if (a.task) bits.push(`<span class="mat">Task: <a href="${ROOT}${esc(a.task.href)}">${esc(a.task.label)}</a>${a.task.note ? `. ${esc(a.task.note)}` : ''}</span>`);
+        if (a.data) bits.push(`<span class="mat">Data: <a href="${esc(a.data.href)}">${esc(a.data.label)}</a>${a.data.note ? `. ${esc(a.data.note)}` : ''}</span>`);
+        return bits.length ? `<dt>Materials</dt><dd class="materials">${bits.join('')}</dd>` : '';
+    }
+    // Optional challenges: harder, open-ended extensions for anyone who wants
+    // more. They are not part of the minimum or the stretch goal, and not graded.
+    // A title that already ends in . ? or ! gets no extra period.
+    const stop = t => /[.?!]$/.test(String(t).trim()) ? '' : '.';
+    function challengeItems(a) {
+        return (a.challenges || []).map(c => `<li><b>${esc(c.title)}${stop(c.title)}</b> ${esc(c.text)}</li>`).join('');
+    }
+    function challengesHTML(a) {
+        const n = (a.challenges || []).length;
+        return n ? `<details class="challenges"><summary>Optional challenges (${n})</summary><p class="muted">For anyone who wants more. Not required and not graded.</p><ol>${challengeItems(a)}</ol></details>` : '';
+    }
+
+    function assignmentHTML(a, headingLevel = 3) {
+        const h = `h${headingLevel}`;
+        const showDay = a.D ? DAY_LONG[a.D.getDay()] : 'report day';
+        return `<article class="card assignment" id="${esc(a.id)}">
+            <${h}>${esc(a.id)}: ${esc(a.title || 'Title to come')} <span class="tag draft">Draft</span>${a.light ? ' <span class="tag">Light</span>' : ''}</${h}>
+            <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.scheduleNote ? `. ${esc(a.scheduleNote)}` : ''}</p>
+            <dl class="template">
+                <dt>The question</dt><dd>${esc(a.question || 'To be written.')}</dd>
+                <dt>Starting point</dt><dd>${esc(a.start || 'To be written.')}</dd>
+                <dt>Minimum</dt><dd>${esc(a.minimum || 'To be written.')}</dd>
+                <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
+                <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
+                ${materialsHTML(a)}
+            </dl>
+            ${challengesHTML(a)}
+            <p class="more"><a href="${bgHref(a)}">Background, the model and readings for ${esc(a.id)}</a></p>
+        </article>`;
+    }
+
+    // ---- Background pages: background/a1.html and so on. The heading, dates,
+    // brief, readings and the links to the next and previous assignments all
+    // come from course.js; only the explanation itself is written in the page.
+    function findAssignment(el, attr) {
+        const id = el.getAttribute(attr);
+        const a = assignments.find(x => x.id === id);
+        if (!a) warn(`A page asks for assignment "${id}", which is not in course.js.`);
+        return a;
+    }
+    function renderBackgroundHead(el) {
+        const a = findAssignment(el, 'data-background');
+        if (!a) return;
+        const m = a.module;
+        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Module ${esc(m.number)} &middot; ${esc(m.title)}</a></p>
+            <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
+            <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span></p>`;
+        document.title = `${a.id}: ${a.title} · BME 450/550 Computational Neuroscience (draft)`;
+    }
+    function renderBrief(el) {
+        const a = findAssignment(el, 'data-brief');
+        if (!a) return;
+        const showDay = a.D ? DAY_LONG[a.D.getDay()] : 'report day';
+        el.innerHTML = `<dl class="template">
+                <dt>The question</dt><dd>${esc(a.question || 'To be written.')}</dd>
+                <dt>Starting point</dt><dd>${esc(a.start || 'To be written.')}</dd>
+                <dt>Minimum</dt><dd>${esc(a.minimum || 'To be written.')}</dd>
+                <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
+                <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
+                ${materialsHTML(a)}
+            </dl>`;
+    }
+    function renderChallenges(el) {
+        const a = findAssignment(el, 'data-challenges');
+        if (!a) return;
+        el.innerHTML = (a.challenges || []).length ? challengeItems(a) : '<li class="muted">Challenges to come.</li>';
+    }
+    // Every assignment's starter code in one list, for the computing page.
+    function renderStarterList(el) {
+        el.innerHTML = assignments.map(a => {
+            const mat = materialsHTML(a).replace(/^<dt>Materials<\/dt><dd class="materials">|<\/dd>$/g, '');
+            return `<li><a href="${bgHref(a)}"><b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}</a><span class="note">${mat || 'Starter code to come.'}</span></li>`;
+        }).join('');
+    }
+    function readingHTML(r) {
+        const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
+        return `<li><span class="cite">${esc(r.authors)} (${esc(r.year)}). ${title}${stop(r.title)} <i>${esc(r.source)}</i>.</span>${r.free ? ' <span class="tag">Free to read</span>' : ''}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</li>`;
+    }
+    function renderReadings(el) {
+        const a = findAssignment(el, 'data-readings');
+        if (!a) return;
+        const rs = a.readings || [];
+        el.innerHTML = rs.length ? rs.map(readingHTML).join('') : '<li class="muted">Readings to come.</li>';
+    }
+    // The reading list: the course-wide books, then every assignment's
+    // readings by module, with a switch to show only the free ones.
+    function renderReadingList(el) {
+        const general = C.generalReadings || [];
+        const all = general.concat(...assignments.map(a => a.readings || []));
+        // Count each work once, even where two assignments share it.
+        const unique = [...new Map(all.map(r => [r.url || r.title, r])).values()];
+        const freeCount = unique.filter(r => r.free).length;
+        const block = (rs) => rs.length ? `<ol class="readings">${rs.map(r => readingHTML(r).replace('<li>', `<li${r.free ? ' data-free' : ''}>`)).join('')}</ol>` : '<p class="muted small">Readings to come.</p>';
+        el.innerHTML = `<p class="small muted">${unique.length} readings, ${freeCount} of them free to read.
+                <label class="free-only"><input type="checkbox" id="free-only"> Show only the ones that are free to read</label></p>
+            <section><h2 id="general">For the whole course</h2>${block(general)}</section>
+            ${modules.map(m => {
+                const as = assignments.filter(a => a.module === m);
+                return `<section class="reading-module"><h2 id="module-${esc(m.number)}">Module ${esc(m.number)}: ${esc(m.title)}</h2>
+                    ${as.map(a => `<h3><a href="${bgHref(a)}">${esc(a.id)}: ${esc(a.title || '')}</a></h3>${block(a.readings || [])}`).join('')}
+                </section>`;
+            }).join('')}`;
+        const box = el.querySelector('#free-only');
+        box.addEventListener('change', () => el.classList.toggle('only-free', box.checked));
+    }
+
+    function renderPager(el) {
+        const a = findAssignment(el, 'data-pager');
+        if (!a) return;
+        const i = assignments.indexOf(a), prev = assignments[i - 1], next = assignments[i + 1];
+        el.innerHTML = `${prev ? `<a rel="prev" href="${bgHref(prev)}"><span>Previous</span>${esc(prev.id)}: ${esc(prev.title || "")}</a>` : '<span></span>'}
+            ${next ? `<a rel="next" href="${bgHref(next)}"><span>Next</span>${esc(next.id)}: ${esc(next.title || "")}</a>` : ''}`;
+    }
+
+    function renderModules(el) {
+        const nav = `<ul class="module-nav" aria-label="Modules">${modules.map(m => `<li><a href="#module-${esc(m.number)}">${esc(m.number)}. ${esc(m.title)}</a></li>`).join('')}</ul>`;
+        el.innerHTML = nav + modules.map((mod, i) => {
+            const span = moduleSpan(mod);
+            const as = assignments.filter(a => a.module === mod);
+            const launches = as.length ? `Launches: ${as.map(a => `${esc(a.id)} ${fmtShort(a.L)}`).join(', ')}.` : 'No assignments yet.';
+            const mentors = i === 0 ? 'Mentors and pairs are set at the kickoff.' : 'Mentors and pairs change at the start of the module.';
+            return `<section class="module" id="module-${esc(mod.number)}">
+                <p class="eyebrow">Module ${esc(mod.number)} &middot; ${esc(mod.layer || '')}</p>
+                <div class="module-head"><h2>${esc(mod.title)}</h2>${span ? `<span class="dates">${fmtShort(span.s)} to ${fmtShort(span.e)}</span>` : ''}</div>
+                <p class="prose">${esc(mod.summary || '')}</p>
+                <p class="small muted">${launches} ${mentors}</p>
+                ${as.map(a => assignmentHTML(a)).join('')}
+            </section>`;
+        }).join('');
+        // The page was drawn after load, so jump to #A4 and the like by hand.
+        if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+    }
+
+    function renderExample(el) {
+        const a = assignments.find(x => x.id === el.dataset.assignment) || assignments[0];
+        if (a) el.innerHTML = assignmentHTML(a, 3);
+    }
+
+    function renderQuestions(el) {
+        el.innerHTML = (C.questions || []).map((q, i) => {
+            const assumed = i + 1 === C.assumedQuestion;
+            return `<li${assumed ? ' class="assumed"' : ''}>${esc(q)}${assumed ? ' <span class="tag">draft assumes this</span>' : ''}</li>`;
+        }).join('');
+    }
+
+    function renderRotation(el) {
+        const rows = assignments.filter(a => a.L).sort((a, b) => a.L - b.L).map(a => {
+            const wed = addDays(a.L, -1);
+            const plan = wed.getDay() === 3 && !inBreak(wed) ? fmt(wed) : 'To be arranged';
+            return `<tr><td>${plan}</td><td>${fmt(a.L)}: ${link(a)} ${esc(a.title || '')}</td><td class="muted">To be assigned</td></tr>`;
+        }).join('');
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Wednesday planning</th><th>Thursday launch</th><th>Launch lead</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function renderMentoring(el) {
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Module</th><th>Mentoring period</th><th>Mentor</th></tr></thead><tbody>${modules.map(m => {
+            const span = moduleSpan(m);
+            return `<tr><td>${esc(m.number)}. ${esc(m.title)}</td><td>${span ? `${fmtShort(span.s)} to ${fmtShort(span.e)}` : '?'}</td><td class="muted">An IDNE 702 TA, paired in class</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+
+    function renderWeights(el) {
+        el.innerHTML = (C.grading || []).map(g => `<div class="weight"><div class="label"><b>${esc(g.component)}</b><span>${esc(g.detail || '')}</span></div><div class="pct">${+g.weight}%</div><div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, +g.weight || 0))}%"></i></div></div>`).join('');
+    }
+
+    function fill(sel, text) { if (text) document.querySelectorAll(sel).forEach(e => { e.textContent = text; }); }
+
+    // Keep a ?today= preview when moving between the course pages.
+    function carryPreview() {
+        if (!PREVIEW) return;
+        for (const a of document.querySelectorAll('a[href]')) {
+            const raw = a.getAttribute('href');
+            if (/^[a-z]+:/i.test(raw) && !raw.startsWith(ROOT)) continue;
+            if (raw.startsWith('#')) continue;
+            const u = new URL(raw, location.href);
+            // Only the course pages carry the preview, not the way back to the gallery.
+            if (!ROOT || !u.href.startsWith(ROOT)) continue;
+            u.searchParams.set('today', PREVIEW);
+            a.setAttribute('href', u.pathname + u.search + u.hash);
+        }
+    }
+
+    function run() {
+        const parts = {
+            'next-up': renderNextUp, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
+            questions: renderQuestions, 'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
+        };
+        // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
+        const safely = (name, f) => { try { f(); } catch (e) { console.error(e); warn(`The ${name} could not be drawn (${e.message}).`); } };
+        for (const [id, f] of Object.entries(parts)) {
+            const el = document.getElementById(id);
+            if (el) safely(id.replace('-', ' '), () => f(el));
+        }
+        safely('example assignment', () => document.querySelectorAll('[data-assignment]').forEach(renderExample));
+        safely('assignment heading', () => document.querySelectorAll('[data-background]').forEach(renderBackgroundHead));
+        safely('assignment brief', () => document.querySelectorAll('[data-brief]').forEach(renderBrief));
+        safely('readings', () => document.querySelectorAll('[data-readings]').forEach(renderReadings));
+        safely('challenges', () => document.querySelectorAll('[data-challenges]').forEach(renderChallenges));
+        safely('next and previous links', () => document.querySelectorAll('[data-pager]').forEach(renderPager));
+        safely('course details', () => {
+            fill('[data-course="meeting"]', `${joinAnd(meetingDays.map(d => DAY_LONG[d]))}, ${C.meetingTime}, ${C.room}`);
+            fill('[data-course="thread"]', C.thread);
+            fill('[data-course="assumed"]', C.assumedQuestion ? String(C.assumedQuestion) : '');
+            fill('[data-course="count"]', String(assignments.length));
+            fill('[data-course="status"]', C.status);
+            fill('[data-course="term"]', C.term);
+            fill('[data-course="ta-meeting"]', C.taMeeting);
+        });
+        safely('links', carryPreview);
+        // Closed <details> do not print: open the optional sections for printing.
+        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
+        window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
+        renderWarnings();
+    }
+
+    // Exposed for checking from the console or a test: the derived term.
+    window.COURSE_SCHEDULE = { classes: classes.map(c => ({ date: c.k, break: !!c.brk, launches: c.launches.map(a => a.id), reports: c.reports.map(a => a.id), title: c.special && c.special.title || null })), warnings };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+})();

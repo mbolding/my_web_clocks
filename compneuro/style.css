@@ -1,0 +1,565 @@
+/* BME 450/550 Computational Neuroscience: shared styles for every page.
+   A reading column, light and dark, and print styles. The last section, "Textbook", sets the
+   pages like a book (serif on warm paper, small caps, rules, numbered figures and equations) and
+   overrides the neutral palette above; delete it to go back to the plain look. */
+:root {
+    --bg: #f6f6f4; --surface: #ffffff; --ink: #1d2226; --muted: #5b646b; --line: #d9dcdd; --soft: #eceeed;
+    --accent: #17715f; --accent-soft: #dff0eb; --on-accent: #ffffff;
+    --warn: #8a5a00; --warn-soft: #fff3d6;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121517; --surface: #1a1e21; --ink: #e4e7e8; --muted: #9aa3a8; --line: #2e3438; --soft: #22272a;
+        --accent: #5cc8ad; --accent-soft: #173a33; --on-accent: #0d1a17;
+        --warn: #f0c060; --warn-soft: #3a2f14;
+        color-scheme: dark;
+    }
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem); line-height: 1.65;
+}
+img, canvas { max-width: 100%; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Header and the shared navigation */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header .inner {
+    max-width: 62rem; margin: 0 auto; padding: clamp(0.8rem, 2vw, 1.2rem) clamp(1rem, 4vw, 2rem) 0.6rem;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
+}
+.home-link { font-size: 0.85rem; color: var(--muted); text-decoration: none; flex-basis: 100%; }
+.home-link:hover { color: var(--accent); }
+.course-name { font-weight: 650; font-size: clamp(1.05rem, 1rem + 0.5vw, 1.25rem); color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
+.draft-note {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--warn); background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+    padding: 0.05rem 0.5rem; border-radius: 999px; white-space: nowrap;
+}
+nav.site-nav { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.site-nav ul {
+    list-style: none; margin: 0 auto; max-width: 62rem; padding: 0 clamp(0.5rem, 3vw, 1.5rem);
+    display: flex; gap: 0.1rem; overflow-x: auto; scrollbar-width: none;
+}
+nav.site-nav ul::-webkit-scrollbar { display: none; }
+nav.site-nav li { margin: 0; }
+nav.site-nav a {
+    display: block; padding: 0.65rem 0.65rem; font-size: 0.9rem; white-space: nowrap;
+    color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent;
+}
+nav.site-nav a:hover { color: var(--ink); }
+nav.site-nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+/* On a phone every link stays in sight: the list wraps, and the bar scrolls away with the page. */
+@media (max-width: 600px) {
+    html { scroll-padding-top: 1rem; }
+    nav.site-nav { position: static; }
+    nav.site-nav ul { flex-wrap: wrap; overflow: visible; padding: 0.2rem 0.5rem; }
+    nav.site-nav a { padding: 0.4rem 0.5rem; font-size: 0.86rem; }
+}
+
+/* Page body */
+main { max-width: 62rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2rem) 3rem; }
+.prose { max-width: 42rem; }
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 1.3rem + 2vw, 2.5rem); margin: 0 0 0.6rem; font-weight: 700; }
+h2 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.65rem); margin: 2.6rem 0 0.7rem; font-weight: 650; }
+h3 { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; font-weight: 650; }
+p, ul, ol { margin: 0 0 1rem; }
+li + li { margin-top: 0.3rem; }
+.lede { font-size: clamp(1.08rem, 1rem + 0.4vw, 1.25rem); color: var(--muted); max-width: 40rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.3rem; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+
+/* Boxes */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(0.9rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.4rem); margin: 0 0 1rem; }
+.card > :last-child { margin-bottom: 0; }
+.card h3:first-child, .card h2:first-child { margin-top: 0; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; max-width: 42rem; }
+.callout > :last-child { margin-bottom: 0; }
+.quote { border-left: 3px solid var(--line); margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; font-style: italic; max-width: 42rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.grid .card { margin: 0; }
+.cards-links a.card { display: block; text-decoration: none; color: var(--ink); }
+.cards-links a.card:hover { border-color: var(--accent); }
+.cards-links a.card strong { color: var(--accent); display: block; margin-bottom: 0.2rem; }
+.cards-links a.card span { color: var(--muted); font-size: 0.92rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+th { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.kv th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--ink); width: 9.5rem; }
+@media (max-width: 560px) {
+    table.kv, table.kv tbody, table.kv tr, table.kv th, table.kv td { display: block; width: auto; }
+    table.kv th { border-bottom: 0; padding-bottom: 0; }
+}
+
+/* The layered class system on the home page */
+.layers { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.4rem; max-width: 42rem; counter-reset: layer; }
+.layers li { margin: 0; display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.8rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.8rem; }
+.layers li b { color: var(--accent); font-size: 0.9rem; }
+@media (max-width: 480px) { .layers li { grid-template-columns: 1fr; gap: 0; } }
+
+/* The question shortlist */
+ol.questions { padding-left: 1.4rem; max-width: 42rem; }
+ol.questions li::marker { color: var(--accent); font-weight: 650; }
+ol.questions li.assumed { font-weight: 600; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 0.45rem; margin-left: 0.35rem; vertical-align: 0.1em; }
+.tag.draft { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
+
+/* The neuron figure */
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(0.8rem, 2.5vw, 1.2rem); margin: 0 0 1rem; }
+.figure canvas { display: block; width: 100%; touch-action: pan-y; }
+.figure .controls { display: grid; gap: 0.75rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin: 0.9rem 0 0.4rem; }
+.figure .ctl { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.88rem; color: var(--muted); }
+.figure .ctl output { font-family: var(--mono); color: var(--ink); font-size: 0.85rem; }
+.figure .ctl .row { display: flex; justify-content: space-between; gap: 0.5rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 1.6rem; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button, .btn {
+    font: inherit; font-size: 0.88rem; border: 0; background: var(--surface); color: var(--ink);
+    padding: 0.45rem 0.8rem; cursor: pointer; min-height: 2.25rem;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+@media (max-width: 480px) {
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+    .seg button { font-size: 0.82rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+}
+.btn { border: 1px solid var(--line); border-radius: 8px; }
+.btn:hover, .seg button:hover { outline: 1px solid var(--accent); outline-offset: -1px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; margin: 0 0 0.7rem; }
+.readout { font-family: var(--mono); font-size: 0.85rem; background: var(--soft); border-radius: 6px; padding: 0.45rem 0.7rem; margin: 0.4rem 0 0.6rem; }
+.caption { font-size: 0.88rem; color: var(--muted); margin: 0.4rem 0 0; }
+
+/* Schedule */
+.next-up { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 0.8rem 1rem; margin: 0 0 1.5rem; max-width: 42rem; }
+.next-up .eyebrow { margin: 0; }
+.next-up p { margin: 0.15rem 0 0; }
+.schedule { width: 100%; }
+.schedule th.week, .schedule td.week { width: 5.5rem; white-space: nowrap; }
+.schedule td.week b { display: block; }
+.schedule td.week span { font-size: 0.82rem; color: var(--muted); }
+.schedule td.day { width: 44%; }
+.session { display: flex; flex-direction: column; gap: 0.1rem; }
+.session .date { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.session .what { font-weight: 600; }
+.session .what a { text-decoration: none; }
+.session .what a:hover { text-decoration: underline; }
+.session .note { font-size: 0.88rem; color: var(--muted); }
+.session.none .what { font-weight: 400; color: var(--muted); }
+.schedule tr.module-start td { border-top: 2px solid var(--line); }
+.schedule .module-label { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem; }
+.schedule tr.break td { background: var(--soft); text-align: center; color: var(--muted); font-weight: 600; }
+.schedule tr.break td.week { text-align: left; }
+.schedule tr.exam td { background: var(--accent-soft); }
+.schedule tr.current td { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.schedule tr.current td.week b::after { content: " \2190  now"; font-size: 0.72rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.schedule tr.past td.week b { color: var(--muted); font-weight: 500; }
+@media (max-width: 640px) {
+    .schedule thead { display: none; }
+    .schedule, .schedule tbody, .schedule tr, .schedule td { display: block; width: auto !important; }
+    .schedule tr { border-bottom: 1px solid var(--line); padding: 0.4rem 0; }
+    .schedule td { border: 0; padding: 0.3rem 0.6rem; }
+    .schedule tr.module-start { border-top: 2px solid var(--line); }
+    .schedule tr.module-start td { border-top: 0; }
+    .schedule td.week b { display: inline; margin-right: 0.5rem; }
+}
+.key-dates { list-style: none; padding: 0; display: grid; gap: 0.3rem; max-width: 42rem; }
+.key-dates li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.6rem; margin: 0; }
+.key-dates .d { font-variant-numeric: tabular-nums; color: var(--muted); }
+@media (max-width: 420px) { .key-dates li { grid-template-columns: 1fr; gap: 0; } }
+.warning { background: var(--warn-soft); color: var(--ink); border: 1px solid var(--warn); border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0 0 1.25rem; font-size: 0.92rem; }
+.warning ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+
+/* Modules and assignments */
+.module { margin: 0 0 2.4rem; }
+.module h2 { margin-top: 0.4rem; }
+.module-head { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; }
+.module-head .dates { font-size: 0.9rem; color: var(--muted); }
+.assignment h3 { margin: 0 0 0.25rem; }
+.assignment .when { font-size: 0.88rem; color: var(--muted); margin: 0 0 0.7rem; }
+.assignment:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+dl.template.card { margin-bottom: 1rem; }
+dl.template { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.45rem 1rem; margin: 0; }
+dl.template dt { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+dl.template dd { margin: 0; }
+@media (max-width: 560px) { dl.template { grid-template-columns: 1fr; gap: 0.1rem; } dl.template dd { margin-bottom: 0.5rem; } }
+.module-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.module-nav li { margin: 0; }
+.module-nav a { display: block; font-size: 0.88rem; text-decoration: none; padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); }
+.module-nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Grading */
+.weights { display: grid; gap: 0.6rem; margin: 0 0 1rem; max-width: 42rem; }
+.weight { display: grid; grid-template-columns: 1fr 3.2rem; gap: 0.2rem 0.8rem; align-items: center; }
+.weight .label b { display: block; }
+.weight .label span { font-size: 0.88rem; color: var(--muted); }
+.weight .pct { font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+.weight .bar { grid-column: 1 / -1; height: 0.5rem; background: var(--soft); border-radius: 4px; overflow: hidden; }
+.weight .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* Week rhythm */
+ol.rhythm { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.8rem; }
+ol.rhythm > li { margin: 0; }
+ol.rhythm .day { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.timeline { -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; height: 1.9rem; border-radius: 6px; overflow: hidden; margin: 0.6rem 0 0.3rem; font-size: 0.75rem; }
+.timeline span { display: flex; align-items: center; justify-content: center; color: var(--on-accent); background: var(--accent); white-space: nowrap; overflow: hidden; padding: 0 0.3rem; }
+.timeline span:nth-child(2) { background: color-mix(in srgb, var(--accent) 40%, var(--surface)); color: var(--ink); }
+.timeline span:nth-child(3) { background: color-mix(in srgb, var(--accent) 27%, var(--surface)); color: var(--ink); }
+.timeline span:nth-child(4) { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--ink); }
+
+footer.site-footer { max-width: 62rem; margin: 0 auto; padding: 1.2rem clamp(1rem, 4vw, 2rem) 2.5rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+footer.site-footer p { margin: 0 0 0.3rem; }
+
+/* Print: the schedule and the syllabus on paper */
+@media print {
+    :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --soft: #f2f2f2; --accent: #000; --accent-soft: #f2f2f2; color-scheme: light; }
+    body { font-size: 10.5pt; line-height: 1.45; }
+    nav.site-nav, .home-link, .no-print, .figure, .next-up, .module-nav { display: none !important; }
+    .site-header { border: 0; }
+    .site-header .inner, main, footer.site-footer { max-width: none; padding-left: 0; padding-right: 0; }
+    main { padding-top: 0.5rem; }
+    a { color: inherit; text-decoration: none; }
+    .card, .callout, .layers li { border-color: #bbb; break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    .schedule tr { break-inside: avoid; }
+    .schedule tr.current td { background: none; }
+    .schedule tr.current td.week b::after { content: none; }
+    .draft-note { border: 1px solid #000; background: none; color: #000; }
+    .assignment { break-inside: avoid; }
+}
+
+/* Background pages: background/a1.html and so on */
+nav.site-nav a[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.assignment .more { margin: 0.8rem 0 0; font-size: 0.92rem; }
+main.background > .prose, main.background > section { margin-top: 2.2rem; }
+main.background .when { color: var(--muted); font-size: 0.92rem; margin-top: -0.4rem; }
+main.background .brief .template { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; }
+main.background h3 { margin-top: 1.6rem; }
+.eq { overflow-x: auto; overflow-y: hidden; margin: 0.9rem 0 1rem; padding: 0.2rem 0; }
+.eq math { font-size: 1.12em; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+ul.where { padding-left: 1.2rem; }
+ul.where li { font-size: 0.95rem; }
+table.params { max-width: 30rem; }
+table.params caption { text-align: left; font-size: 0.88rem; color: var(--muted); padding-bottom: 0.3rem; }
+ol.readings { padding-left: 1.3rem; }
+ol.readings li { margin-bottom: 0.7rem; }
+ol.readings .note { display: block; font-size: 0.9rem; color: var(--muted); }
+nav.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 3rem 0 0; }
+nav.pager a { display: block; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; font-size: 0.92rem; }
+nav.pager a:hover { border-color: var(--accent); }
+nav.pager a span { display: block; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+nav.pager a[rel="next"] { text-align: right; grid-column: 2; }
+@media (max-width: 520px) { nav.pager { grid-template-columns: 1fr; } nav.pager a[rel="next"] { grid-column: 1; } }
+@media print { nav.pager, .assignment .more { display: none; } }
+section.demo { margin-top: 2.2rem; }
+section.demo > .prose p:first-child { margin-top: 0; }
+/* Reading list */
+label.free-only { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: 0.6rem; color: var(--ink); cursor: pointer; }
+#reading-list.only-free ol.readings li:not([data-free]) { display: none; }
+#reading-list h3 { font-size: 1.02rem; margin: 1.3rem 0 0.4rem; }
+#reading-list h3 a { text-decoration: none; }
+#reading-list h3 a:hover { text-decoration: underline; }
+
+/* Starter code, tasks and data, in an assignment's brief */
+dd.materials .mat { display: block; }
+dd.materials .mat + .mat { margin-top: 0.25rem; }
+dd.materials code, ol.starter-list code { font-family: var(--mono); font-size: 0.88em; }
+
+/* Optional challenges, folded away on the modules page */
+details.challenges { margin: 0.9rem 0 0; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+details.challenges > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.challenges ol, ol.challenges { padding-left: 1.3rem; }
+details.challenges li, ol.challenges li { margin-bottom: 0.5rem; }
+details.challenges .muted { margin: 0.4rem 0; font-size: 0.9rem; }
+
+/* "Going deeper": optional theory on a background page, closed until opened */
+details.deeper { margin-top: 2.2rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); padding: 0 clamp(0.8rem, 3vw, 1.4rem); }
+details.deeper > summary { cursor: pointer; list-style: none; padding: 0.9rem 0; }
+details.deeper > summary::-webkit-details-marker { display: none; }
+details.deeper > summary h2 { display: inline; margin: 0; font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem); }
+details.deeper > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--accent); transition: transform 0.15s; }
+details.deeper[open] > summary::before { transform: rotate(90deg); }
+details.deeper > summary .tag { margin-left: 0.5rem; vertical-align: middle; }
+details.deeper > summary .lead { display: block; margin: 0.3rem 0 0 1.2em; font-size: 0.92rem; color: var(--muted); }
+details.deeper[open] { padding-bottom: 1rem; }
+details.deeper h3 { margin-top: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { details.deeper > summary::before { transition: none; } }
+
+/* Starter code list on the computing page */
+ol.starter-list { padding-left: 1.3rem; }
+ol.starter-list li { margin-bottom: 0.7rem; }
+ol.starter-list .note { display: block; font-size: 0.9rem; color: var(--muted); }
+ol.starter-list .note .mat { display: block; }
+
+/* Task pages (tasks/a5.html and so on): a focused area for running yourself as the subject */
+.task-stage { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: clamp(0.8rem, 3vw, 1.4rem); margin: 1.2rem 0; }
+.task-privacy { font-size: 0.92rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 0.8rem; }
+@media print { details.deeper { border-left-width: 1px; } }
+
+/* Notes that are still being checked ("To be confirmed"), and code blocks, as on the Cheaha page. */
+.tbc { display: inline-block; font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 999px; padding: 0 0.45rem; margin-left: 0.3rem; vertical-align: 0.1em; white-space: nowrap; }
+pre { background: var(--soft); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0 0 1rem; overflow-x: auto; max-width: 42rem; line-height: 1.45; }
+
+/* ======================================================================
+   Textbook: a modest book look, layered over everything above. System fonts only, nothing fetched.
+
+   Reading text, headings, captions and equations are set like a book: a serif
+   on warm paper, small-caps labels, double rules under the running head and
+   between chapters, booktabs tables, numbered figures and equations, a tinted
+   aside for "Going deeper". Everything you
+   operate or scan stays in the system sans: the navigation, tables, controls,
+   readouts and the task pages.
+
+   Every variable the canvas demos read (--ink, --muted, --line, --soft,
+   --surface, --accent, --accent-soft, --warn, --sans) keeps its name and stays a
+   plain hex colour, since demo.js and neuron.js hand them straight to canvas. */
+
+/* ---------- Paper and ink ---------- */
+:root {
+    --bg: #f8f4ec; --surface: #fffdf8; --ink: #26221c; --muted: #5d5548; --line: #ddd3c1; --soft: #f0e9dc;
+    --accent: #1d6350; --accent-soft: #e3eee6; --on-accent: #ffffff;
+    --warn: #865400; --warn-soft: #fbefd2;
+    --rule: #b3a184;            /* sepia: double rules and hairlines */
+    --aside: #f2ecdf;           /* the tint of a textbook aside */
+    --serif: "Iowan Old Style", Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Book Antiqua",
+             "Sitka Text", Cambria, Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+    /* Night reading: the same page by lamplight, warm and dark. */
+    :root {
+        --bg: #1a1814; --surface: #221f1a; --ink: #e9e2d4; --muted: #aba191; --line: #39332a; --soft: #2a261f;
+        --accent: #6fc6aa; --accent-soft: #1d362e; --on-accent: #0f1e19;
+        --warn: #e9bd62; --warn-soft: #362b13;
+        --rule: #5a5040;
+        --aside: #24211b;
+    }
+}
+
+body {
+    font-family: var(--serif);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+    line-height: 1.6;
+    font-kerning: normal;
+}
+
+a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Everything that is chrome, a control or data stays in the sans, so it reads as such */
+nav.site-nav, .home-link, table, .figure .controls, .figure .toolbar, .readout, .seg button, .btn,
+input, select, textarea, button, label.free-only, .module-nav, nav.pager, .timeline, .layers li b,
+.task-stage, .warning, footer.site-footer .small {
+    font-family: var(--sans);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+code, .mono, .readout, .figure .ctl output { font-family: var(--mono); }
+
+/* ---------- Running head: the course name in small caps over a double rule ---------- */
+.site-header { background: var(--bg); border-bottom: 0; }
+.site-header .inner { padding-bottom: 0.5rem; }
+.course-name {
+    font-family: var(--serif); font-weight: 600; letter-spacing: 0.05em;
+    font-variant-caps: small-caps; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+}
+.draft-note {
+    font-family: var(--serif); text-transform: none; font-variant-caps: all-small-caps;
+    font-size: 0.98rem; letter-spacing: 0.08em; border-radius: 3px; padding: 0 0.45rem;
+}
+nav.site-nav {
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    border-bottom: 3px double var(--rule);
+}
+nav.site-nav a { font-size: 0.92rem; }
+/* The bar scrolls sideways, which clips an outline drawn outside a link, so draw it inside */
+nav.site-nav a:focus-visible { outline-offset: -3px; }
+
+/* ---------- Headings ---------- */
+h1, h2, h3 { letter-spacing: 0; }
+h1 { font-weight: 500; font-size: clamp(1.85rem, 1.4rem + 2.1vw, 2.75rem); line-height: 1.15; margin-bottom: 0.7rem; }
+h2 { font-weight: 600; font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.7rem); margin-top: 2.8rem; }
+h3 { font-weight: 500; font-style: italic; font-size: 1.18rem; }
+.card h3, .assignment h3 { font-style: normal; font-weight: 600; }
+
+/* Section labels and the chapter line above a title: small caps, letter-spaced */
+.eyebrow {
+    font-size: 1.1rem; font-weight: 500; text-transform: none; letter-spacing: 0.09em;
+    font-variant-caps: all-small-caps; color: var(--accent); margin-bottom: 0.15rem;
+}
+.eyebrow a { text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; }
+
+/* A background page opens like a chapter: "Module 2" over the title, the dates, then a double rule */
+main.background > [data-background] {
+    border-bottom: 3px double var(--rule); padding-bottom: 0.9rem; margin-bottom: 1.4rem; max-width: 46rem;
+}
+main.background > [data-background] .eyebrow { font-size: 1.15rem; }
+main.background > [data-background] .when { margin-bottom: 0; }
+main.background .when { font-style: italic; margin-top: 0; }
+main.background .when .tag { font-style: normal; }
+main.background > h1:first-child { border-bottom: 3px double var(--rule); padding-bottom: 0.7rem; max-width: 46rem; }
+
+.lede { font-size: clamp(1.12rem, 1.04rem + 0.4vw, 1.3rem); line-height: 1.55; color: var(--muted); }
+
+/* ---------- Text ---------- */
+@media (max-width: 600px) { .prose p, .prose li { hyphens: auto; -webkit-hyphens: auto; } }
+code, .mono { font-size: 0.86em; }
+.small { font-size: 0.9rem; }
+.quote { border-left: 0; margin-left: 0; padding: 0.1rem 1.75rem; color: var(--ink); }
+
+/* ---------- Hanging numbers for numbered lists ---------- */
+ol.readings, ol.challenges, details.challenges ol, ol.questions, ol.starter-list, .prose ol:not([class]) {
+    list-style: none; counter-reset: hang; padding-left: 2.1rem;
+}
+ol.readings > li, ol.challenges > li, details.challenges ol > li, ol.questions > li, ol.starter-list > li, .prose ol:not([class]) > li {
+    counter-increment: hang; position: relative;
+}
+ol.readings > li::before, ol.challenges > li::before, details.challenges ol > li::before, ol.questions > li::before,
+ol.starter-list > li::before, .prose ol:not([class]) > li::before {
+    content: counter(hang) "."; position: absolute; left: -2.1rem; width: 1.6rem; text-align: right;
+    color: var(--accent); font-weight: 600; font-variant-numeric: lining-nums tabular-nums;
+}
+/* With room to spare, the numbers hang in the margin and the text lines up with the paragraphs */
+@media (min-width: 52rem) {
+    ol.readings, ol.challenges, ol.questions, ol.starter-list, .prose ol:not([class]) { padding-left: 0; }
+}
+ol.challenges > li.muted::before, ol.readings > li.muted::before { content: none; }
+ul.where li::marker, .prose ul li::marker { color: var(--rule); }
+
+/* ---------- Boxes: nearly square corners, hairlines ---------- */
+.card, .figure, nav.pager a, main.background .brief .template, .task-stage, .warning, .layers li { border-radius: 3px; }
+.card { border-color: var(--line); box-shadow: 0 1px 0 color-mix(in srgb, var(--rule) 30%, transparent); }
+.callout { border-left: 2px solid var(--accent); border-radius: 0; background: var(--accent-soft); }
+.next-up { border-radius: 3px; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.tag {
+    text-transform: none; font-variant-caps: all-small-caps;
+    font-size: 0.95rem; letter-spacing: 0.07em; border-radius: 3px; padding: 0 0.35rem; line-height: 1.3;
+}
+
+/* ---------- Tables: booktabs rules, set in the sans ---------- */
+table { border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.table-wrap { margin-bottom: 1.4rem; }
+thead th { border-bottom: 1px solid var(--ink); }
+th, td { border-bottom-color: var(--line); }
+tbody tr:last-child > * { border-bottom: 0; }
+table.params caption { font-family: var(--serif); font-size: 0.92rem; padding-bottom: 0.45rem; }
+.schedule tr.module-start td { border-top: 1px solid var(--rule); }
+@media (max-width: 640px) {
+    .schedule tr.module-start { border-top: 1px solid var(--rule); }
+    .schedule tr.module-start td { border-top: 0; }
+    .schedule tbody tr:first-child { border-top: 0; }
+}
+
+/* ---------- Figures: the demos, with a numbered caption under a rule ---------- */
+main { counter-reset: figure eq; }
+.figure { counter-increment: figure; background: var(--surface); border-color: var(--line); }
+.figure .caption {
+    margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px solid var(--line);
+    font-size: 0.94rem; line-height: 1.5; color: var(--muted);
+}
+.figure .caption::before {
+    content: "Figure " counter(figure) ".\2002"; font-variant-caps: all-small-caps; letter-spacing: 0.07em;
+    font-size: 1.1em; font-weight: 700; color: var(--ink);
+}
+.seg, .btn { border-radius: 4px; }
+.readout { border-radius: 2px; border-left: 2px solid var(--rule); }
+
+/* ---------- Display equations: set off, centred, numbered at the right ---------- */
+.eq {
+    counter-increment: eq; display: flex; align-items: center; gap: 0.75rem;
+    margin: 1.35rem 0 1.45rem; padding: 0.15rem 0;
+}
+.eq::before { content: ""; flex: 0 0 2.6em; }
+.eq > math { flex: 1 0 auto; text-align: center; }
+.eq::after {
+    content: "(" counter(eq) ")"; flex: 0 0 2.6em; text-align: right;
+    font-size: 0.95rem; color: var(--muted); font-variant-numeric: lining-nums tabular-nums;
+}
+/* On a phone the number drops under a wide equation rather than push it off the screen */
+@media (max-width: 560px) {
+    .eq { flex-wrap: wrap; gap: 0 0.5rem; }
+    .eq::before { content: none; }
+    .eq::after { flex: none; margin-left: auto; font-size: 0.85rem; }
+    .eq math { font-size: 1.05em; }   /* the body is a size up on the serif, so keep equations at their old size */
+}
+
+/* ---------- The brief, on the modules and background pages ---------- */
+dl.template dt {
+    font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: 0.07em; font-size: 1.08rem; color: var(--muted);
+}
+.module { padding-top: 0.4rem; }
+.module + .module { border-top: 3px double var(--rule); padding-top: 1.6rem; }
+.module .eyebrow { font-size: 1.15rem; }
+.module h2 { margin-top: 0.1rem; font-size: clamp(1.5rem, 1.25rem + 1vw, 1.95rem); font-weight: 500; }
+.module-head .dates, .assignment .when { font-style: italic; }
+.module-nav a { border-radius: 3px; background: transparent; }
+
+/* ---------- "Going deeper": a boxed aside on a tinted panel ---------- */
+details.deeper {
+    background: var(--aside); border: 1px solid var(--rule); border-left: 1px solid var(--rule);
+    border-radius: 2px; box-shadow: inset 0 0 0 3px var(--aside), inset 0 0 0 4px color-mix(in srgb, var(--rule) 45%, transparent);
+    padding: 0 clamp(1rem, 3.5vw, 1.8rem);
+}
+details.deeper > summary { padding: 1rem 0 0.95rem; }
+details.deeper > summary h2 {
+    font-variant-caps: small-caps; letter-spacing: 0.05em; font-weight: 600;
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+}
+details.deeper[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 0.4rem; }
+details.deeper > summary .lead { font-style: italic; font-size: 0.97rem; }
+details.deeper .prose { max-width: 44rem; }
+details.deeper[open] { padding-bottom: 1.3rem; }
+
+/* Optional challenges on the modules page */
+details.challenges { border-top-color: var(--rule); }
+details.challenges > summary { font-variant-caps: small-caps; letter-spacing: 0.04em; }
+
+/* ---------- Pager, reading list, footer ---------- */
+nav.pager a { background: transparent; border-color: var(--rule); }
+ol.readings .note, ol.starter-list .note { font-size: 0.94rem; }
+footer.site-footer { border-top: 3px double var(--rule); font-style: italic; font-size: 0.92rem; }
+
+/* Grading and rhythm */
+.weight .bar { border-radius: 0; height: 0.4rem; }
+.weight .bar i { border-radius: 0; }
+ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter-spacing: 0.09em; font-size: 1.08rem; }
+.timeline { border-radius: 2px; }
+.layers li { background: var(--surface); }
+
+/* ---------- Task pages: the instrument stays plain sans, the page around it reads like the rest ---------- */
+.task-privacy { border-left: 2px solid var(--rule); font-style: italic; }
+.task-stage { background: var(--surface); }
+.task-stage h2, .task-stage h3 { font-family: var(--serif); }
+.task-stage h2:first-child, .task-stage > :first-child > h2:first-child { margin-top: 0.1rem; }
+
+/* ---------- Print: plain black on white, still serif ---------- */
+@media print {
+    :root {
+        --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --soft: #f2f2f2;
+        --accent: #000; --accent-soft: #f2f2f2; --warn: #000; --warn-soft: #fff; --rule: #888; --aside: #fff;
+        color-scheme: light;
+    }
+    body { font-size: 10.5pt; line-height: 1.45; }
+    nav.site-nav { border: 0; }
+    table { font-size: 9.5pt; }
+    details.deeper { box-shadow: none; background: none; }
+    a { text-decoration: none; }
+}

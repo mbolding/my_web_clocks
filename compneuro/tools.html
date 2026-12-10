@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computing and tools · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Cheaha through Open OnDemand, the class repository, the body as an instrument, and open data for BME 450/550.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../">&larr; Web Clocks</a>
+        <a class="course-name" href="index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="schedule.html">Schedule</a></li>
+    <li><a href="rhythm.html">How a week works</a></li>
+    <li><a href="modules.html">Modules</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html" aria-current="page">Computing and tools</a></li>
+    <li><a href="tas.html">For TAs</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">What you will work with</p>
+    <h1>Computing and tools</h1>
+    <p class="lede">Code runs in a web browser on UAB&rsquo;s computing cluster, the class shares one code repository, and your own body is the main piece of lab equipment.</p>
+
+    <section class="prose">
+        <h2>Cheaha, through Open OnDemand</h2>
+        <p>Cheaha is UAB&rsquo;s research computing cluster. Sign in at <a href="https://rc.uab.edu">rc.uab.edu</a> with your UAB credentials and open Jupyter, MATLAB or RStudio in the browser. There is nothing to install on your own computer.</p>
+        <p>Accounts are set up in the first class, and a TA-led build session early in the term practices the setup. <a href="cheaha.html">Setting up Cheaha</a> walks through it step by step, from the account to running the first starter, with what to do when something goes wrong. Cheaha is large enough that big simulations are within reach, such as the whole fly brain model built from the FlyWire connectome.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Python or MATLAB</h2>
+        <p>Each student chooses. Every assignment has starter code in both, written to run as it is in Jupyter or MATLAB on Cheaha, or on your own computer. Python needs NumPy, SciPy and Matplotlib; MATLAB needs no toolboxes, and the MATLAB files also run in GNU Octave.</p>
+        <p>The starter code is a starting point, not a solution: it sets up the inputs, loads the data and draws the plots, and leaves the model the assignment is about for you to write, at the places marked <code>TODO</code>. Each file runs from start to finish before you change anything, so you can see what it does first.</p>
+    </section>
+
+    <section class="prose" id="starter">
+        <h2>Starter code and tasks, by assignment</h2>
+        <p>Download a file and run it. In Jupyter, put it beside your notebook and run <code>%run a1_starter.py</code>, or open it and copy the cells (each begins <code># %%</code>). In MATLAB, open it and run it section by section (each begins <code>%%</code>). The browser tasks run on a phone or laptop and save your data to your own device; nothing is sent anywhere.</p>
+        <ol class="starter-list" id="starter-list"></ol>
+    </section>
+
+    <section class="prose">
+        <h2>The class repository</h2>
+        <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build and a short explainer for each module. By the end of the semester it is the course&rsquo;s own textbook, written by the class.</p>
+        <p class="muted">The repository link will be posted here before the first class.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The body as an instrument</h2>
+        <p>There is no hardware budget, and you do not need one. Phones and laptops carry good instruments: accelerometers, microphones, webcams, and the browser for running quick experiments on yourself. You will measure your own reaction times, voice and movement. Other hardware is borrowed where it is available.</p>
+        <p>Recordings of yourself are yours. Put only what you are comfortable sharing into the class repository.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Open data</h2>
+        <ul>
+            <li><a href="https://flywire.ai">FlyWire</a>: the wiring diagram of a whole fly brain.</li>
+            <li><a href="https://dandiarchive.org">DANDI</a>: an archive of neurophysiology data.</li>
+            <li><a href="https://openneuro.org">OpenNeuro</a>: open brain imaging and electrophysiology datasets.</li>
+            <li><a href="https://observatory.brain-map.org/visualcoding">The Allen Brain Observatory</a>: activity recorded in mouse visual cortex.</li>
+            <li><a href="https://crcns.org">CRCNS</a>: datasets shared for computational neuroscience.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>References</h2>
+        <p>There is no reading schedule. These two books are the references to turn to:</p>
+        <ul>
+            <li>Dayan and Abbott, <cite>Theoretical Neuroscience</cite>.</li>
+            <li>Gerstner, Kistler, Naud and Paninski, <cite>Neuronal Dynamics</cite>, <a href="https://neuronaldynamics.epfl.ch/">free online</a>.</li>
+        </ul>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

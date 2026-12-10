@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BME 450/550 Computational Neuroscience · Spring 2027 (draft)</title>
+<meta name="description" content="Course site for BME 450/550 Computational Neuroscience at UAB, Spring 2027. A first draft. No lectures: students build and simulate the models themselves and explain them in class.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../">&larr; Web Clocks</a>
+        <a class="course-name" href="index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="index.html" aria-current="page">Home</a></li>
+    <li><a href="schedule.html">Schedule</a></li>
+    <li><a href="rhythm.html">How a week works</a></li>
+    <li><a href="modules.html">Modules</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html">Computing and tools</a></li>
+    <li><a href="tas.html">For TAs</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">BME 450 and BME 550 &middot; <span data-course="term">Spring 2027</span></p>
+    <h1>Computational Neuroscience</h1>
+    <p class="lede">Learn how the nervous system computes by building and simulating the models yourself. There are no lectures. Each week you build something, in code or with hardware or real data, and then show it and explain it to the class.</p>
+    <noscript><p class="warning">The schedule parts of this site are built from one data file and need JavaScript.</p></noscript>
+    <div class="next-up" id="next-up" hidden aria-live="polite"></div>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>Students do most of the talking. The four areas in the catalog description are the territory, and the class covers them in order. Within them, the questions, the models, the tools and even the destination are partly open, and the course builds itself over the semester.</p>
+        <p>The class builds one shared system, layer by layer:</p>
+    </section>
+    <ol class="layers" aria-label="The layers of the class system">
+        <li><b>The parts</b><span>Biophysics of axon and synapse</span></li>
+        <li><b>The inputs</b><span>Sensory coding, with an emphasis on vision and audition</span></li>
+        <li><b>The core</b><span>Planning and decision-making</span></li>
+        <li><b>The output</b><span>Synthesis of motor responses</span></li>
+        <li><b>The system</b><span>The layers connected, shown on demo day</span></li>
+    </ol>
+
+    <section class="prose">
+        <h2>Catalog description</h2>
+        <blockquote class="quote">This course examines the computational principles used by the nervous system. Topics include: biophysics of axon and synapse, sensory coding (with an emphasis on vision and audition), planning and decision-making, and synthesis of motor responses. There will be an emphasis on a systems approach throughout. Homework includes simulations.</blockquote>
+    </section>
+
+    <section class="prose">
+        <h2>How the course works</h2>
+        <ul>
+            <li><b>No lectures.</b> Class time is for launching problems, building, and hearing what everyone found.</li>
+            <li><b>Thursday is launch day.</b> A short bit of context, a demo of the starter code or kit, then about 45 minutes of building in class, so everyone leaves with something already running.</li>
+            <li><b>Tuesday is report day.</b> Each student or pair shows what they built, live, with one figure of what they found, what failed, and what it says about the course question. Then open discussion.</li>
+            <li><b>The IDNE 702 TAs</b> plan each week with Mark, lead the Thursday launches on rotation, and mentor every student.</li>
+            <li><b>Python or MATLAB</b>, your choice, on UAB&rsquo;s Cheaha cluster in the browser. Nothing to install.</li>
+        </ul>
+        <p><a href="rhythm.html">How a week works, day by day</a></p>
+    </section>
+
+    <section>
+        <h2>Try it: the week-one idea</h2>
+        <div class="prose">
+            <p>A neuron is noisy, so does it fire at the same moments every time it gets the same input? This is a leaky integrate-and-fire neuron, the first thing you will build, run 20 times. The top panel shows the input and the voltage of trial 1 (with trial 2 faint behind it). The bottom panel marks every spike of all 20 trials.</p>
+        </div>
+        <div class="figure" id="lif">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Input to the neuron">
+                    <button type="button" data-mode="constant" aria-pressed="false">Constant input</button>
+                    <button type="button" data-mode="frozen" aria-pressed="true">Frozen noise</button>
+                    <button type="button" data-mode="fresh" aria-pressed="false">Fresh noise</button>
+                </div>
+                <button type="button" class="btn" id="lif-new">New trials</button>
+                <button type="button" class="btn" id="lif-pause">Pause</button>
+            </div>
+            <canvas id="lif-v" role="img" aria-label="The input current and the membrane voltage of trial 1, with trial 2 faint behind it, over one second"></canvas>
+            <canvas id="lif-r" role="img" aria-label="A spike raster: one row per trial, a tick for every spike, over one second"></canvas>
+            <p class="readout" id="lif-readout"></p>
+            <p class="sr-only" id="lif-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="lif-mu">Mean input</label><output id="lif-mu-out" for="lif-mu"></output></div>
+                    <input type="range" id="lif-mu" min="5" max="35" step="0.5" value="16"></div>
+                <div class="ctl"><div class="row"><label for="lif-sigma">Noise amplitude</label><output id="lif-sigma-out" for="lif-sigma"></output></div>
+                    <input type="range" id="lif-sigma" min="0" max="15" step="0.5" value="10"></div>
+                <div class="ctl"><div class="row"><label for="lif-tau">Membrane time constant</label><output id="lif-tau-out" for="lif-tau"></output></div>
+                    <input type="range" id="lif-tau" min="5" max="50" step="1" value="20"></div>
+            </div>
+            <p class="caption">Switch between <b>Constant input</b> and <b>Frozen noise</b>. With a steady input the spikes start out close together, but each trial&rsquo;s own small internal noise adds up and they drift apart. With the same fluctuating input on every trial, the spikes lock to its rises and line up in columns, as Mainen and Sejnowski (1995) found in real neurons. <b>Fresh noise</b> gives every trial a different input, so nothing lines up. Input is in millivolts (current times membrane resistance), and the dotted line marks the input needed to reach threshold.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2>The overarching question</h2>
+        <p>The course hangs on one important question the field has not answered. The class picks one from this shortlist, or rewrites it, in the first week:</p>
+        <ol class="questions" id="questions"></ol>
+        <p>One more thread runs through all of them: <em data-course="thread"></em></p>
+        <p class="callout">Until the class chooses, the draft assignments on this site assume question <span data-course="assumed"></span>.</p>
+    </section>
+
+    <section>
+        <h2>Course details</h2>
+        <div class="table-wrap"><table class="kv">
+            <tr><th scope="row">Course</th><td>BME 450-2F (undergraduate) and BME 550-2F (graduate), 3 credit hours, taught together</td></tr>
+            <tr><th scope="row">Meets</th><td data-course="meeting"></td></tr>
+            <tr><th scope="row">Instructor</th><td>Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a></td></tr>
+            <tr><th scope="row">TAs</th><td>The IDNE 702 TAs, from Topics in Neuroengineering II, which meets <span data-course="ta-meeting">Wednesday, 2:00 to 4:30 pm</span></td></tr>
+            <tr><th scope="row">Languages</th><td>Python or MATLAB, each student&rsquo;s choice</td></tr>
+            <tr><th scope="row">Computing</th><td>UAB&rsquo;s Cheaha cluster through Open OnDemand at rc.uab.edu: Jupyter, MATLAB and RStudio in the browser</td></tr>
+            <tr><th scope="row">Prerequisites</th><td>BME 450: BME 312. BME 550: none listed</td></tr>
+        </table></div>
+    </section>
+
+    <section>
+        <h2>On this site</h2>
+        <div class="grid cards-links">
+            <a class="card" href="schedule.html"><strong>Schedule</strong><span>Every class, week by week, from the kickoff to demo day.</span></a>
+            <a class="card" href="rhythm.html"><strong>How a week works</strong><span>Thursday launch, building, Tuesday report, and the assignment template.</span></a>
+            <a class="card" href="modules.html"><strong>Modules and assignments</strong><span>The five modules and their <span data-course="count"></span> draft assignments, each with a background page and a demo to try.</span></a>
+            <a class="card" href="readings.html"><strong>Readings</strong><span>The papers behind each assignment, and books for the whole course.</span></a>
+            <a class="card" href="grading.html"><strong>Grading</strong><span>The weights and the weekly rubric.</span></a>
+            <a class="card" href="tools.html"><strong>Computing and tools</strong><span>Cheaha, the class repository, the body as an instrument, open data.</span></a>
+            <a class="card" href="tas.html"><strong>For TAs</strong><span>The IDNE 702 role and the Wednesday planning meeting.</span></a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+<script src="neuron.js"></script>
+</body>
+</html>

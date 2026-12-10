@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A3: A probabilistic synapse with short-term depression · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A3: probabilistic transmitter release, the binomial model of failures, a vesicle pool that runs down with use, how to simulate it, and how many synapses make transmission reliable.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A3"><h1>A3: A probabilistic synapse with short-term depression</h1></div>
+    <p class="lede">A spike arrives at a synapse, and most of the time nothing happens. This page covers why transmission is a matter of chance, the model you will build (random release from a vesicle pool that runs down with use), how to simulate it, and how many synapses it takes to get a signal through.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A3"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p><a href="a1.html">A1</a> showed that a neuron turns a fluctuating input into precise spikes, and <a href="a2.html">A2</a> that random channels add jitter mainly in small patches of membrane. The step where things get really unreliable is the synapse.</p>
+        <p>A spike reaching a presynaptic terminal lets in calcium, which can make a vesicle of transmitter fuse with the membrane. Whether a given vesicle fuses is a matter of chance. Del Castillo and Katz (1954) showed at the frog neuromuscular junction that the response to a nerve impulse is built from whole packets, or <i>quanta</i>, each the size of the small spontaneous potentials seen at rest, and that the number released on each impulse fluctuates at random. When they lowered the calcium (and raised the magnesium) so that only a few quanta were released, some impulses released none at all: a <i>failure</i>.</p>
+        <p>At the neuromuscular junction a normal impulse releases so many quanta that failures essentially never happen, and the muscle fiber responds to every impulse. Central synapses are different. In rat hippocampal slices, when only one or a few synapses onto a CA1 pyramidal cell are stimulated, more than half of the arriving spikes produce no response. Allen and Stevens (1994) ruled out the stimulus failing to fire the axon, the spike failing to reach the terminal and the slices being too cold: the unreliability is in the release itself.</p>
+        <p>Release also depends on history. A synapse that has just released has fewer vesicles ready until its pool refills. This is <i>short-term depression</i>, and it acts over hundreds of milliseconds, the same timescale as the gaps between spikes.</p>
+        <p>So, for the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, this assignment puts a number on one of the noisiest steps in the brain, and on the simplest way around it: use more synapses.</p>
+        <p>To make that a number, the course uses a provisional definition. <b>Transmission is reliable when a failure, a presynaptic spike that releases no vesicle at any synapse, happens on no more than 1 percent of spikes</b>, judged once for a 5 Hz input and once for a 50 Hz input. It counts only whether something got through, not how much, and other definitions are possible (Going deeper, at the end of the page, compares a few), but it is the one the minimum uses, so everyone&rsquo;s answers can be compared.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>Treat a connection as <math><mi>N</mi></math> independent release sites, each holding at most one docked vesicle. When a spike arrives, each site that holds a vesicle releases it with probability <math><mi>p</mi></math>. The number of vesicles released by one spike, <math><mi>K</mi></math>, then follows the binomial distribution. Taking every site to be full for now,</p>
+        <div class="eq"><math display="block">
+            <mi>P</mi><mo stretchy="false">(</mo><mi>K</mi><mo>=</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mrow><mi>N</mi><mo>!</mo></mrow><mrow><mi>k</mi><mo>!</mo><mspace width="0.1em"/><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac><mspace width="0.2em"/>
+            <msup><mi>p</mi><mi>k</mi></msup>
+            <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow></msup>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>N</mi></math>, the number of release sites. Here each site stands for one synapse, so <math><mi>N</mi></math> is also the number of synapses.</li>
+            <li><math><mi>p</mi></math>, the release probability of a site that holds a vesicle. At central synapses it ranges from below 0.1 to near 0.9, and it varies a lot from one synapse to the next.</li>
+            <li><math><mi>k</mi></math>, a possible count, from 0 to <math><mi>N</mi></math>.</li>
+        </ul>
+                <p>A failure is <math><mi>K</mi><mo>=</mo><mn>0</mn></math>, so the failure probability and the number of synapses needed to keep it at or below a tolerance <math><mi>ε</mi></math> (the course&rsquo;s 0.01) are</p>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mtext>fail</mtext></msub><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>N</mi></msup>
+            <mspace width="1.5em"/>
+            <mi>N</mi><mo>≥</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.2em"/><mi>ε</mi></mrow><mrow><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        </math></div>
+        <p>With <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math> that is 7 synapses; with <math><mi>p</mi><mo>=</mo><mn>0.2</mn></math>, 21; with <math><mi>p</mi><mo>=</mo><mn>0.1</mn></math>, 44. The size of the response varies too. Its mean and coefficient of variation are</p>
+        <div class="eq"><math display="block">
+            <mo stretchy="false">⟨</mo><mi>K</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>N</mi><mi>p</mi>
+            <mspace width="1.5em"/>
+            <mtext>CV</mtext><mo>=</mo><msqrt><mfrac><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><mrow><mi>N</mi><mi>p</mi></mrow></mfrac></msqrt>
+        </math></div>
+        <p>so the failures fall off exponentially with <math><mi>N</mi></math>, while the relative spread of the response falls only as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>, like the open-channel count in <a href="a2.html">A2</a>.</p>
+        <p>Real connections do use several contacts. In slices from rats about two weeks old, Markram and colleagues (1997) found that one layer 5 pyramidal cell contacts another at 4 to 8 sites (counted in the light microscope), and that single spikes still failed to produce a response in 14 percent of trials on average, with a range from 0 to 73 percent across connections.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>Up to 200 synapses, each with one vesicle site, driven by the same spike train: the binomial model above with the vesicle pool described in the next section, using the parameters in its table. Start by moving the number of synapses and watch where the failure fraction crosses 1 percent, then raise the input rate from 5 Hz to 50 Hz.</p></div>
+        <div class="figure" id="demo-a3">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Presynaptic spike train" id="demo-a3-trainseg" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="regular" aria-pressed="true">Regular train</button>
+                    <button type="button" data-value="poisson" aria-pressed="false">Poisson train</button>
+                </div>
+                <button type="button" class="btn" id="demo-a3-new">New trials</button>
+                <button type="button" class="btn" id="demo-a3-play">Play the train</button>
+            </div>
+            <canvas id="demo-a3-train" role="img" aria-label="The first seconds of the train: a raster with one row per synapse and a tick at every release, a dot where a site was empty, and below it the number of vesicles released on each spike, with failures circled and the expected release from the depression model drawn as a line"></canvas>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.6rem 1.2rem; margin-top: 0.8rem;">
+                <div style="min-width: 0;"><canvas id="demo-a3-fail" role="img" aria-label="Failure fraction on a logarithmic axis against the number of synapses from 1 to 200: simulated points with standard errors, the formula with depression, the formula without depression, and the 1 percent tolerance"></canvas></div>
+                <div style="min-width: 0;"><canvas id="demo-a3-need" role="img" aria-label="Number of synapses needed for 1 percent failures, on a logarithmic axis, against the input rate from 1 to 100 Hz: the formula for regular and Poisson trains, the value without depression, the simulated value at the current rate, and a band at 4 to 8 contacts"></canvas></div>
+            </div>
+            <p class="readout" id="demo-a3-readout"></p>
+            <p class="sr-only" id="demo-a3-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a3-n">Number of synapses, N</label><output id="demo-a3-n-out" for="demo-a3-n"></output></div>
+                    <input type="range" id="demo-a3-n" min="1" max="200" step="1" value="10"></div>
+                <div class="ctl"><div class="row"><label for="demo-a3-p">Release probability, p</label><output id="demo-a3-p-out" for="demo-a3-p"></output></div>
+                    <input type="range" id="demo-a3-p" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a3-tau">Recovery time constant</label><output id="demo-a3-tau-out" for="demo-a3-tau"></output></div>
+                    <input type="range" id="demo-a3-tau" min="0" max="1000" step="10" value="500"></div>
+                <div class="ctl"><div class="row"><label for="demo-a3-rate">Input rate</label><output id="demo-a3-rate-out" for="demo-a3-rate"></output></div>
+                    <input type="range" id="demo-a3-rate" min="1" max="100" step="1" value="5"></div>
+            </div>
+            <p class="caption" id="demo-a3-caption">In <b>Failures against the number of synapses</b>, the dashed line is the binomial result with every site full and the solid line adds depression: at 5 Hz you need 17 synapses instead of 7 for 1 percent failures, and at 50 Hz about 120. <b>Synapses needed</b> shows why a fast input is costly: past a few hertz each spike finds fewer vesicles ready, so the count climbs with rate, far above the 4 to 8 contacts Markram and colleagues found between pyramidal cells. Switch to <b>Poisson train</b> and the simulated failures sit above the formula, because every site sees the same short intervals and runs dry at the same moments. Failures are counted over 10,000 spikes after the pool settles, so rates below about 0.1 percent are rough, and a caret at the floor means none were seen.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2>A pool that runs down</h2>
+        <p>Now let the supply run out. A site that has released stays empty until a new vesicle docks, at random, with a recovery time constant <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math>. The chance that an empty site has refilled after a time <math><mi>Δ</mi></math> is</p>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mtext>refill</mtext></msub><mo stretchy="false">(</mo><mi>Δ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo>
+            <msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup>
+        </math></div>
+        <p>Averaged over many sites, or many trials, the fraction of sites that hold a vesicle, <math><mi>x</mi></math>, follows the model of Tsodyks and Markram (1997). Between spikes it recovers toward 1, and at each spike a fraction <math><mi>p</mi></math> of it is used:</p>
+        <div class="eq"><math display="block">
+            <mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo>
+            <mfrac><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow><msub><mi>τ</mi><mtext>rec</mtext></msub></mfrac>
+            <mspace width="1.5em"/>
+            <mtext>at each spike:</mtext><mspace width="0.5em"/>
+            <mi>x</mi><mo>→</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>x</mi>
+        </math></div>
+        <p>The expected release per site on a spike is <math><mi>p</mi><mi>x</mi></math>, with <math><mi>x</mi></math> taken just before the spike. (Tsodyks and Markram call <math><mi>p</mi></math> the utilization, <math><msub><mi>U</mi><mtext>SE</mtext></msub></math>; their full model also has a short inactive state for used resources, which you can leave out.) For a long train the pool settles to a steady level <math><msup><mi>x</mi><mo>*</mo></msup></math> just before each spike. For a regular train with interval <math><mi>T</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>r</mi></math>, and for a Poisson train of rate <math><mi>r</mi></math> (in spikes per second, or Hz),</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>x</mi><mtext>reg</mtext><mo>*</mo></msubsup><mo>=</mo>
+            <mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>T</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup></mrow>
+            <mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>T</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup></mrow></mfrac>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msubsup><mi>x</mi><mtext>Poisson</mtext><mo>*</mo></msubsup><mo>=</mo>
+            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>p</mi><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></mfrac>
+        </math></div>
+        <p>and in steady state the failure probability becomes <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>. Depression lowers the effective release probability from <math><mi>p</mi></math> to <math><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup></math>, and so raises the number of synapses you need. With the values in the table, a regular 5 Hz train gives <math><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo>≈</mo><mn>0.25</mn></math> and needs 17 synapses for 1 percent failures; at 50 Hz, <math><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo>≈</mo><mn>0.04</mn></math> and it needs about 120.</p>
+        <p>A second consequence is the stretch goal. In steady state each site releases <math><mi>r</mi><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup></math> vesicles per second. For a Poisson train that is <math><mi>r</mi><mi>p</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>p</mi><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo></math>, which grows roughly in proportion to <math><mi>r</mi></math> only up to about <math><mi>r</mi><mo>≈</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>p</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo></math> (4 Hz here) and then levels off toward <math><mn>1</mn><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></math>. Above that rate the steady output says little about the input rate, though a sudden change in rate still produces a transient. Abbott and colleagues (1997) argued that this makes depression a form of gain control: the response per spike falls roughly as <math><mn>1</mn><mo>/</mo><mi>r</mi></math>, so the same percentage change in rate gives about the same transient response whether the input fires slowly or fast. Tsodyks and Markram (1997) argued along similar lines that how fast a synapse depresses, set by its release probability, decides whether it passes firing rates or the timing of synchronous spikes.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Release probability <math><mi>p</mi></math></td><td>0.5 (try 0.1 to 0.9)</td></tr>
+                <tr><td>Recovery time constant <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math></td><td>500 ms (try 100 to 1000 ms)</td></tr>
+                <tr><td>Presynaptic rate <math><mi>r</mi></math></td><td>5 Hz and 50 Hz</td></tr>
+                <tr><td>Number of synapses <math><mi>N</mi></math></td><td>1 to 200</td></tr>
+                <tr><td>Failure tolerance <math><mi>ε</mi></math></td><td>0.01 (the course&rsquo;s definition of reliable)</td></tr>
+                <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math>, if you use one</td><td>0.1 ms</td></tr>
+            </tbody>
+        </table></div>
+        <p>Many synapses also facilitate, raising <math><mi>p</mi></math> for a while after each spike. That is a natural extension, not part of the minimum.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>The starter code, under Materials in the brief above, gives you one synapse and the spike trains; the population and the failure counting are yours. Between spikes a site can only refill, so you do not need a time step: the starter&rsquo;s function <code>synapse</code> simulates one site event by event, keeping a true-or-false flag (full or empty) and the time of the last spike. At each presynaptic spike at time <math><msub><mi>t</mi><mi>j</mi></msub></math>:</p>
+        <ol>
+            <li>If the site is empty, draw a uniform random number and refill the site if it is below <math><msub><mi>P</mi><mtext>refill</mtext></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></math>. This is exact, because the refilling process has no memory.</li>
+            <li>If the site is full, release with probability <math><mi>p</mi></math> and mark the site empty if it released.</li>
+            <li>Record whether the site was full and whether it released.</li>
+        </ol>
+        <p>Setting <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math> to 0 turns depression off. For <math><mi>N</mi></math> synapses on the same train, write <code>release_counts</code>, which returns <math><msub><mi>K</mi><mi>j</mi></msub></math>, the number of sites that released on each spike. You can call <code>synapse</code> once per site, but it is faster to run the same three steps on all the sites at once with arrays.</p>
+        <p>Vectorized that way, 200 synapses cost little more than one. To drive the <a href="a1.html">A1</a> neuron with this synapse you need a time step after all: refill each empty site with probability <math><mi>Δ</mi><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></math> per step (or exactly, <math><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup></math>), and turn release into current by adding <math><msub><mi>K</mi><mi>j</mi></msub><mi>w</mi></math>, where <math><mi>w</mi></math> is the jump per vesicle, to a synaptic input <math><mi>R</mi><mi>I</mi></math> (in millivolts, as in A1) that decays with a time constant of 2 to 5 ms, the order of a fast AMPA receptor current. Because that decay is much faster than <math><msub><mi>τ</mi><mi>m</mi></msub></math>, each vesicle moves the voltage by only a small fraction of <math><mi>w</mi></math>.</p>
+        <p>For the presynaptic spikes, the minimum needs only a regular train, made by the starter&rsquo;s <code>regular_train</code>. The starter also makes a Poisson train, with <code>poisson_train</code> (which draws the intervals from an exponential distribution with mean <math><mn>1</mn><mo>/</mo><mi>r</mi></math>), for the checks below. For the minimum, make these:</p>
+        <ul>
+            <li><b>One synapse, one train.</b> Plot the spike times, whether each released, and the occupancy. Then average the outcome over a few hundred trials of the same train and lay the curve <math><mi>p</mi><mi>x</mi></math> from the equation above on top (write it in <code>expected_release</code>; the starter&rsquo;s plotting helpers draw both). They should match: that tests your code. Do it once with <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math> set to 0 (no depression), where every spike should release with probability <math><mi>p</mi></math>.</li>
+            <li><b>Failures against the number of synapses.</b> For <math><mi>N</mi></math> from 1 to 200, run a long train, drop the first few seconds while the pool settles (the starter&rsquo;s <code>T_SETTLE</code> is 2.5 s, five times <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math>), and count the fraction of spikes with <math><mi>K</mi><mo>=</mo><mn>0</mn></math> and its standard error (in <code>failure_fraction</code>). Plot it on a logarithmic vertical axis against <math><mi>N</mi></math>, with depression, at 5 and 50 Hz. Read off where each curve crosses 1 percent: that is the number of synapses the course&rsquo;s definition calls reliable, at 5 Hz and at 50 Hz.</li>
+            <li><b>Recommended checks, not required.</b> Add the points without depression, and draw the formula <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math> over each set: for a regular train the simulation should match it. Then run a Poisson train, where it should not (see What to watch for). The comparison without depression is also where the stretch starts.</li>
+            <li><b>For the stretch.</b> Plot the steady release per spike and per second against <math><mi>r</mi></math> from 1 to 100 Hz. Then double the rate partway through a train, once from 5 to 10 Hz and once from 50 to 100 Hz, compare the transients, and find the rate below which Abbott&rsquo;s rule breaks down. There is no single right answer to that: say how you measured the transient and where you drew the line.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Too few spikes to see rare failures.</b> To estimate a failure rate near 1 percent you need thousands of spikes: with <math><mi>M</mi></math> spikes and a measured failure fraction <math><mi>f</mi></math>, the standard error is <math><msqrt><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo><mo>/</mo><mi>M</mi></mrow></msqrt></math>. Zero failures in 100 spikes means "probably below a few percent", not zero. Use error bars. Even with the starter&rsquo;s 10,000 spikes the standard error near 1 percent is about 0.1 percent, so the crossing moves a little from run to run. At 5 Hz the formula gives 1.05 percent at 16 synapses, so a correct simulation read at every <math><mi>N</mi></math> gives 16 about a third of the time and 17 otherwise. At 50 Hz, where the curve is shallow, it can land several synapses either side of 120.</li>
+            <li><b>The transient.</b> The first spikes of a train find a full pool and release far more often. Counting them makes depression look weaker. Wait several <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math> before you start counting.</li>
+            <li><b>The formula is exact only for regular trains.</b> With a Poisson train, all the sites see the same spike times, so after a short interval they are all depleted at once. Their failures are correlated, and the true failure rate is higher than <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>, by several times at 5 Hz with 20 synapses. A mismatch only for Poisson input is probably not a bug: explain it.</li>
+            <li><b>Independence.</b> The binomial model assumes it. Synapses on one axon share its spike failures, and one bouton can release several vesicles. Say what you assumed.</li>
+            <li><b>One number for <math><mi>p</mi></math>.</b> Real release probabilities differ widely across synapses, and a few high-<math><mi>p</mi></math> ones can carry most of the reliability. Try drawing <math><mi>p</mi></math> for each site from a distribution with the same mean.</li>
+            <li><b>Reliable for what?</b> The course&rsquo;s definition counts a spike as transmitted if one vesicle is released anywhere, and one vesicle may not bring a neuron near threshold. Use it for the minimum. Going deeper shows how much the answer moves if reliability means a small CV or several vesicles per spike; if you think one of those matters more, say so in your report-out.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>How many synapses does your model need for 1 percent failures, at 5 Hz and at 50 Hz, and how does that compare with the 4 to 8 contacts Markram and colleagues found between pyramidal cells?</li>
+            <li>If the brain could make reliable synapses, as it does at the neuromuscular junction, why would it build behavior on unreliable ones in cortex? One proposal is that failures save energy (Levy and Baxter, 2002); another is that depression filters the signal. Which, if either, can your model speak to?</li>
+            <li>What does depression do to a slow and to a fast input, and what could a neuron gain from that?</li>
+            <li>Your formula predicts the failure rate very well. Does it explain why a connection is built from several low-probability synapses, or does it only describe what happens once it is?</li>
+        </ul>
+    </section>
+
+    <details class="deeper" id="deeper">
+        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the failure formula and the steady states come from, why Poisson input needs more synapses than the formula says, and how the answer changes under stricter definitions of reliable.</span></summary>
+        <div class="prose">
+        <h3>Why it takes about 4.6 vesicles per spike</h3>
+        <p>Take <math><mi>N</mi></math> sites that release independently, site <math><mi>i</mi></math> with probability <math><msub><mi>q</mi><mi>i</mi></msub></math> on a given spike. A failure needs every site to stay silent, and the probabilities of independent events multiply:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mtext>fail</mtext></msub><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <p>With every <math><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mi>p</mi></math> this is <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>. Take logarithms of <math><msub><mi>P</mi><mtext>fail</mtext></msub><mo>≤</mo><mi>ε</mi></math> to get <math><mi>N</mi><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>ln</mi><mo>⁡</mo><mi>ε</mi></math>, and divide by <math><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></math>, which is negative, so the inequality flips: that is the formula for <math><mi>N</mi></math> on the page. For small <math><mi>p</mi></math>, <math><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo>≈</mo><mo>−</mo><mi>p</mi></math>, so</p>
+        <div class="eq"><math display="block">
+            <mi>N</mi><mo>≈</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>ε</mi><mo stretchy="false">)</mo></mrow><mi>p</mi></mfrac>
+            <mspace width="1.5em"/><mtext>or</mtext><mspace width="1.5em"/>
+            <mi>N</mi><mi>p</mi><mo>≈</mo><mi>ln</mi><mo>⁡</mo><mn>100</mn><mo>≈</mo><mn>4.6</mn>
+        </math></div>
+        <p>This is the Poisson limit of the binomial, where <math><mi>P</mi><mo stretchy="false">(</mo><mi>K</mi><mo>=</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">⟨</mo><mi>K</mi><mo stretchy="false">⟩</mo></mrow></msup></math>. Because <math><mo>−</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>p</mi></math> for every <math><mi>p</mi></math>, it is an upper bound: 9.2 against the exact 7 at <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math>, 46 against 44 at <math><mi>p</mi><mo>=</mo><mn>0.1</mn></math>. More generally, <math><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo>≤</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub></mrow></msup></math> for each site, so <math><msub><mi>P</mi><mtext>fail</mtext></msub><mo>≤</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">⟨</mo><mi>K</mi><mo stretchy="false">⟩</mo></mrow></msup></math> for any set of release probabilities: a connection that releases <math><mi>ln</mi><mo>⁡</mo><mn>100</mn><mo>≈</mo><mn>4.6</mn></math> vesicles per spike on average always fails on at most 1 percent of spikes, and when every <math><msub><mi>q</mi><mi>i</mi></msub></math> is small it needs about that many (with large ones it can get by with fewer, 3.5 for seven sites at 0.5). Your answers should fit: at 5 Hz, 17 synapses times 0.248 is 4.2 vesicles; at 50 Hz, 120 times 0.0377 is 4.5.</p>
+        <p>The product depends on more than the mean. By the inequality between arithmetic and geometric means, <math><mo>∏</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>≤</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">⟨</mo><mi>q</mi><mo stretchy="false">⟩</mo><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>, where <math><mo stretchy="false">⟨</mo><mi>q</mi><mo stretchy="false">⟩</mo></math> is the mean, with equality only when every <math><msub><mi>q</mi><mi>i</mi></msub></math> is the same. Without depression, a spread in <math><mi>p</mi></math> helps a given connection: eight synapses, half at 0.9 and half at 0.1, fail on <math><mn>6.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math> of spikes, against <math><mn>3.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math> for eight at 0.5. With depression it reverses, because the high-<math><mi>p</mi></math> sites run dry. At 5 Hz, sites at 0.9 and 0.1 release on 0.32 and 0.083 of spikes in steady state, a mean of 0.20, below the 0.25 of sites at 0.5, so a half-and-half mix needs 19 or 20 synapses instead of 17.</p>
+
+        <h3>Where the steady states come from</h3>
+        <p>Follow the mean occupancy from just before spike <math><mi>n</mi></math>, <math><msub><mi>x</mi><mi>n</mi></msub></math>, to just before spike <math><mi>n</mi><mo>+</mo><mn>1</mn></math>. The spike leaves <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>n</mi></msub></math>. Between spikes <math><mi>d</mi><mi>x</mi><mo>/</mo><mi>d</mi><mi>t</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></math>, so the empty fraction <math><mn>1</mn><mo>−</mo><mi>x</mi></math> decays by a factor <math><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup></math> over an interval <math><mi>Δ</mi></math>:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup>
+        </math></div>
+        <p>For a regular train <math><mi>Δ</mi><mo>=</mo><mi>T</mi></math> every time. Write <math><mi>E</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>T</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup></math> and set <math><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><msup><mi>x</mi><mo>*</mo></msup></math>: then <math><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn><mo>−</mo><mi>E</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>E</mi><msup><mi>x</mi><mo>*</mo></msup></math>, so <math><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>E</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>E</mi></math>, which is <math><msubsup><mi>x</mi><mtext>reg</mtext><mo>*</mo></msubsup></math>. Each spike multiplies the distance from <math><msup><mi>x</mi><mo>*</mo></msup></math> by <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>E</mi></math>, 0.34 at 5 Hz and 0.48 at 50 Hz, so the mean settles within a few spikes.</p>
+        <p>For a Poisson train the next interval is exponential and independent of <math><msub><mi>x</mi><mi>n</mi></msub></math>, and the recursion is linear in <math><msub><mi>x</mi><mi>n</mi></msub></math>, so its average only needs</p>
+        <div class="eq"><math display="block">
+            <mi>a</mi><mo>=</mo><mo stretchy="false">⟨</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup><mo stretchy="false">⟩</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>r</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>Δ</mi></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></msup><mi>d</mi><mi>Δ</mi>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mo>=</mo><mfrac><mrow><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></mrow></mfrac>
+        </math></div>
+        <p>The same fixed-point step gives <math><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>a</mi><mo stretchy="false">)</mo></math>, and with <math><mn>1</mn><mo>−</mo><mi>a</mi><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo></math> and <math><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>a</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>p</mi><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo></math> the factors of <math><mn>1</mn><mo>+</mo><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></math> cancel, leaving <math><msubsup><mi>x</mi><mtext>Poisson</mtext><mo>*</mo></msubsup></math>.</p>
+        <p>The limits: for <math><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo>→</mo><mn>0</mn></math> both give 1, no depression. For a fast train <math><mi>E</mi><mo>≈</mo><mn>1</mn><mo>−</mo><mi>T</mi><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></math>, and once <math><mi>T</mi><mo>≪</mo><mi>p</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></math> both approach <math><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>p</mi><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub><mo stretchy="false">)</mo></math> (0.080 at 50 Hz, against the exact 0.075), so each site releases <math><mi>r</mi><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo>→</mo><mn>1</mn><mo>/</mo><msub><mi>τ</mi><mtext>rec</mtext></msub></math> vesicles a second: refilling sets the ceiling. Put that into the first section and the synapses needed become <math><mi>N</mi><mo>≈</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>ε</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>r</mi><msub><mi>τ</mi><mtext>rec</mtext></msub></math>, which grows in proportion to the rate and no longer depends on <math><mi>p</mi></math>: 115 at 50 Hz, against the exact 120. The model leaves out Tsodyks and Markram&rsquo;s inactive state, facilitation, sites that hold several vesicles and refilling that speeds up with calcium, any of which would move these numbers.</p>
+
+        <h3>Why Poisson input needs more synapses</h3>
+        <p>Given the spike times, every site runs the same process with its own random numbers, so the sites are independent given the train, and each holds a vesicle at spike <math><mi>j</mi></math> with probability <math><msub><mi>x</mi><mi>j</mi></msub></math> from the recursion above with the actual intervals. (Because the recursion is linear, it holds exactly for one site&rsquo;s probability, not only for an average.) The exact failure fraction is therefore an average over spikes:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mtext>fail</mtext></msub><mo>=</mo><mo stretchy="false">⟨</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mi>N</mi></msup><mo stretchy="false">⟩</mo><mo>≥</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">⟨</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">⟩</mo><mo stretchy="false">)</mo></mrow><mi>N</mi></msup>
+        </math></div>
+        <p>For a regular train every <math><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><msup><mi>x</mi><mo>*</mo></msup></math> and the two sides are equal, which is why the page&rsquo;s formula is exact there. For a Poisson train <math><msub><mi>x</mi><mi>j</mi></msub></math> varies, and because <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math> is convex in <math><mi>x</mi></math>, Jensen&rsquo;s inequality makes the left side larger. Spikes that follow a short gap find every site low at once, and they supply most of the failures. At 5 Hz with 20 synapses the average is 3.2 percent against 0.66 from the formula, and 1 percent takes 31 synapses rather than the formula&rsquo;s 19 (the formula averages occupancy over the irregular train, so it differs from the 17 for a regular one); at 50 Hz it takes about 234, beyond the demo&rsquo;s 200. Irregular timing, the usual case in cortex, costs more than the mean rate suggests.</p>
+
+        <h3>Stricter definitions of reliable</h3>
+        <p>The course&rsquo;s definition asks only for <math><mi>K</mi><mo>≥</mo><mn>1</mn></math>. One stricter version asks for a steady response size: with <math><mi>q</mi><mo>=</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup></math>, the CV of <math><mi>K</mi></math> is <math><msqrt><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>N</mi><mi>q</mi></mrow></msqrt></math>. At 5 Hz with 17 synapses it is 0.42, close to the median CV of 0.41 Markram and colleagues (1997) measured across their connections; bringing it to 0.1 takes <math><mi>N</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>0.01</mn><mi>q</mi><mo stretchy="false">)</mo><mo>≈</mo><mn>303.3</mn></math>, so 304 synapses. Failures fall exponentially with <math><mi>N</mi></math> but the spread only as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>, so &ldquo;never silent&rdquo; is cheap and &ldquo;always the same size&rdquo; is expensive. Another asks for at least <math><mi>k</mi></math> vesicles, if that is what the postsynaptic cell needs:</p>
+        <div class="eq"><math display="block">
+            <mi>P</mi><mo stretchy="false">(</mo><mi>K</mi><mo>&lt;</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><mi>N</mi><mo>!</mo></mrow><mrow><mi>i</mi><mo>!</mo><mspace width="0.1em"/><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo><mo>!</mo></mrow></mfrac><msup><mi>q</mi><mi>i</mi></msup><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mi>i</mi></mrow></msup><mo>≤</mo><mi>ε</mi>
+        </math></div>
+        <p>With a regular train, <math><mi>k</mi><mo>=</mo><mn>2</mn></math>, 3 and 5 need 24, 31 and 43 synapses at 5 Hz, and 174, 220 and 304 at 50 Hz.</p>
+        <p>So redundancy works, but its price rises with the input rate, with irregular timing and with how strict the definition is, and a single cortical connection of 4 to 8 contacts pays none of these prices. The brain seems instead to accept failures at each connection, as Markram and colleagues saw, and to get reliability, where it needs it, from many converging inputs and many neurons. Levy and Baxter (2002) argued that failures can even save energy for the information they pass on, and Faisal and colleagues (2008) review how noise like this is handled at every level, from synapses up to behavior.</p>
+        </div>
+    </details>
+
+    <section class="prose" id="challenges">
+        <h2>Optional challenges</h2>
+        <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
+        <ol class="challenges" data-challenges="A3"></ol>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A3"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A3"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="../demo.js"></script><script src="a3-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A12: Closing the loop from a decision to a simulated body · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A12: joining a drift-diffusion decision to a simulated arm with noisy muscles, feeding the outcome back, and correcting the movement with delayed sensory feedback.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A12"><h1>A12: Closing the loop from a decision to a simulated body</h1></div>
+    <p class="lede">A choice is only worth something once the body carries it out. This page covers joining the drift-diffusion model of A7 to a simulated arm with noisy muscles, feeding each reach&rsquo;s outcome into the next trial, and letting the arm correct itself while it moves, which is harder than it looks.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A12"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>In <a href="a7.html">A7</a> a decision came from noisy evidence summed to a bound. In <a href="a10.html">A10</a> the muscles added noise that grows with force. In <a href="a11.html">A11</a> a filter weighed noisy measurements against a prediction. A12 puts them in one loop: a decision launches a reach to one of two targets, the reach lands somewhere, and the outcome changes the next trial.</p>
+        <p>Noise now enters at every stage. Noisy evidence makes some choices wrong; noisy muscles make some correct choices miss; the senses that report the hand are noisy and late. This is the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, asked of a whole loop: can it still act reliably, and which part does the work?</p>
+        <p>Keep two kinds of feedback apart. <b>Outcome feedback</b> arrives after the trial (hit or miss, right or wrong) and can only change the next one. <b>Online feedback</b> arrives during the movement and can change this one. The minimum asks for the first, the stretch for the second.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <h3>The decision</h3>
+        <p>The decision is your drift-diffusion model from <a href="a7.html">A7</a>, with its notation and scaling (<math><mi>s</mi><mo>=</mo><mn>0.1</mn></math>, time in seconds). The starter code holds a placeholder, <code>decide</code>, a few lines of the same model so the loop runs from the start; replace it with your own A7 function, keeping what it returns (the choice, the decision time and the path of <math><mi>x</mi></math>). One Euler step of the decision variable is</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>v</mi><mi>Δ</mi><mi>t</mi><mo>+</mo>
+            <mi>s</mi><msqrt><mrow><mi>Δ</mi><mi>t</mi></mrow></msqrt><mspace width="0.2em"/><msub><mi>ξ</mi><mi>n</mi></msub>
+        </math></div>
+        <p>starting at <math><mi>a</mi><mo>/</mo><mn>2</mn></math>, with <math><mi>v</mi></math> the drift, <math><mi>a</mi></math> the bound and <math><msub><mi>ξ</mi><mi>n</mi></msub></math> a fresh standard normal number. In A7 the two bounds meant &ldquo;correct&rdquo; and &ldquo;error&rdquo;; here they must mean targets, so when <math><mi>x</mi></math> reaches <math><mi>a</mi></math> the model chooses the right-hand target and when it reaches 0, the left. Pick the correct target at random on each trial and give the drift its sign: <math><mo>+</mo><mi>v</mi></math> when the right-hand target is correct, <math><mo>−</mo><mi>v</mi></math> when the left is. In A7 the non-decision time <math><msub><mi>T</mi><mtext>er</mtext></msub></math> included pressing a key. Now the arm's movement is simulated, so keep only a latency <math><msub><mi>T</mi><mn>0</mn></msub></math> for seeing the stimulus and starting the movement, about 0.2 s.</p>
+
+        <h3>The body</h3>
+        <p>The simplest body that has inertia is the hand as a point mass moving along one line, pushed by a muscle force <math><mi>F</mi></math> and slowed by viscous damping:</p>
+        <div class="eq"><math display="block">
+            <mi>m</mi><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>p</mi></mrow><mrow><mi>d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac>
+            <mo>=</mo><mi>F</mi><mo>−</mo><mi>b</mi><mfrac><mrow><mi>d</mi><mi>p</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>p</mi></math>, the hand position in meters, 0 at the start, with the targets at <math><mo>±</mo><mn>0.10</mn></math> m.</li>
+            <li><math><mi>m</mi></math>, the effective mass of hand and forearm (about 1 kg), and <math><mi>b</mi></math>, the damping from muscle and tissue (about 5 N&middot;s/m).</li>
+        </ul>
+        <p>Write <math><mi>q</mi><mo>=</mo><mi>d</mi><mi>p</mi><mo>/</mo><mi>d</mi><mi>t</mi></math> for the velocity and step the two with semi-implicit Euler: update the velocity first, then use the new velocity for the position. It is as easy as plain Euler and better behaved for anything that oscillates.</p>
+        <div class="eq"><math display="block">
+            <msub><mi>q</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>q</mi><mi>n</mi></msub><mo>+</mo>
+            <mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mi>m</mi></mfrac><mo stretchy="false">(</mo><msub><mi>F</mi><mi>n</mi></msub><mo>−</mo><mi>b</mi><msub><mi>q</mi><mi>n</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msub><mi>p</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>n</mi></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><mspace width="0.1em"/><msub><mi>q</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>
+        </math></div>
+
+        <h3>The plan and the command</h3>
+        <p>Once the decision is made, plan a smooth reach of distance <math><mi>D</mi></math> (signed: positive for right, negative for left) lasting <math><mi>T</mi></math>, using the minimum-jerk path of Flash and Hogan (1985) from A10&rsquo;s stretch goal and A11&rsquo;s simulated reaches. With <math><mi>φ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></math> running from 0 to 1 after the movement starts at <math><msub><mi>t</mi><mn>0</mn></msub></math>, the planned position, velocity and acceleration are</p>
+        <div class="eq"><math display="block">
+            <msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><mn>10</mn><msup><mi>φ</mi><mn>3</mn></msup><mo>−</mo><mn>15</mn><msup><mi>φ</mi><mn>4</mn></msup><mo>+</mo><mn>6</mn><msup><mi>φ</mi><mn>5</mn></msup><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <msup><mi>q</mi><mo>*</mo></msup><mo>=</mo><mfrac><mi>D</mi><mi>T</mi></mfrac><mo stretchy="false">(</mo><mn>30</mn><msup><mi>φ</mi><mn>2</mn></msup><mo>−</mo><mn>60</mn><msup><mi>φ</mi><mn>3</mn></msup><mo>+</mo><mn>30</mn><msup><mi>φ</mi><mn>4</mn></msup><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mfrac><mrow><mi>d</mi><msup><mi>q</mi><mo>*</mo></msup></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mi>D</mi><msup><mi>T</mi><mn>2</mn></msup></mfrac><mo stretchy="false">(</mo><mn>60</mn><mi>φ</mi><mo>−</mo><mn>180</mn><msup><mi>φ</mi><mn>2</mn></msup><mo>+</mo><mn>120</mn><msup><mi>φ</mi><mn>3</mn></msup><mo stretchy="false">)</mo>
+        </math></div>
+        <p>Putting the plan into the body's equation gives the feedforward command, computed from the brain's own estimates of mass and damping:</p>
+        <div class="eq"><math display="block">
+            <mi>u</mi><mo>=</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mfrac><mrow><mi>d</mi><msup><mi>q</mi><mo>*</mo></msup></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mover accent="true"><mi>b</mi><mo>^</mo></mover><msup><mi>q</mi><mo>*</mo></msup>
+        </math></div>
+        <p>The muscle then delivers it with signal-dependent noise, as in A10:</p>
+        <div class="eq"><math display="block">
+            <mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><msub><mi>ξ</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
+        </math></div>
+        <p>where <math><msub><mi>ξ</mi><mi>j</mi></msub></math> is a standard normal number drawn once per piece of <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms and held, not drawn fresh every time step (see below). The arm smooths over many pieces, so <math><mi>k</mi><mo>=</mo><mn>0.2</mn></math> and <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms, against A10&rsquo;s few percent for steady force and its 20 ms pieces, are tuning choices that give a spread of a few millimeters. A trial succeeds if the choice was correct and the hand ends within <math><mi>w</mi></math> of the chosen target at <math><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>T</mi></math>.</p>
+
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values (Δt = 0.1 ms throughout)</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Drift <math><mi>v</mi></math>, bound <math><mi>a</mi></math>, noise <math><mi>s</mi></math></td><td>0.1 to 0.3 per s; 0.08 to 0.16; 0.1 (as in A7)</td></tr>
+                <tr><td>Latency before movement <math><msub><mi>T</mi><mn>0</mn></msub></math></td><td>0.2 s</td></tr>
+                <tr><td>Mass <math><mi>m</mi></math>, damping <math><mi>b</mi></math></td><td>1 kg; 5 N&middot;s/m</td></tr>
+                <tr><td>Target distance; half-width <math><mi>w</mi></math></td><td>10 cm; 1 cm</td></tr>
+                <tr><td>Movement duration <math><mi>T</mi></math></td><td>0.2 to 0.8 s (0.5 s to start)</td></tr>
+                <tr><td>Motor noise <math><mi>k</mi></math>, held for <math><mi>δ</mi></math></td><td>0.2, for 10 ms</td></tr>
+                <tr><td>Time between trials <math><msub><mi>T</mi><mtext>ITI</mtext></msub></math></td><td>1 s</td></tr>
+            </tbody>
+        </table></div>
+        <p>With these values and no feedback, the endpoint has a standard deviation of about 4.5 mm at <math><mi>T</mi><mo>=</mo><mn>0.5</mn></math> s and about 9 mm at 0.2 s. Faster reaches need bigger forces, so they are noisier: a speed-accuracy trade-off produced by the noise alone, which is Harris and Wolpert&rsquo;s (1998) argument from <a href="a10.html">A10</a>. The 1.2 kg hand of the next section, which the starter uses, spreads a little less with the same 10 cm plan, about 4.2 mm at 0.5 s, because the same noisy force moves a heavier hand less; once its amplitude is learned it spreads a little more again, about 4.7 mm.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The loop on this page, run for 200 trials with the starting values above: a drift-diffusion decision picks a target, a point-mass hand with noisy muscles reaches for it, and each outcome sets up the next trial. The real hand is 20% heavier than the brain assumes, as if it held a tool, so first switch the reach between <b>Fixed</b> and <b>Learned</b> and watch the errors and the success rate.</p></div>
+        <div class="figure" id="demo-a12">
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">Between trials, the amplitude</span>
+                <div class="seg" role="group" aria-label="Between trials, the reach amplitude" id="demo-a12-amp" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="fixed" aria-pressed="false">Fixed</button>
+                    <button type="button" data-value="learn" aria-pressed="true">Learned</button>
+                </div>
+            </div>
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">Between trials, the bound</span>
+                <div class="seg" role="group" aria-label="Between trials, the decision bound" id="demo-a12-bound">
+                    <button type="button" data-value="fixed" aria-pressed="true">Fixed</button>
+                    <button type="button" data-value="choice" aria-pressed="false">Up after wrong choice</button>
+                    <button type="button" data-value="any" aria-pressed="false">Up after any miss</button>
+                </div>
+            </div>
+            <div class="toolbar">
+                <span class="caption" style="margin: 0;">During the reach</span>
+                <div class="seg" role="group" aria-label="During the reach, online feedback" id="demo-a12-online">
+                    <button type="button" data-value="none" aria-pressed="true">No feedback</button>
+                    <button type="button" data-value="delay" aria-pressed="false">Delayed</button>
+                    <button type="button" data-value="smith" aria-pressed="false">With prediction</button>
+                </div>
+                <button type="button" class="btn" id="demo-a12-new">New trials</button>
+                <button type="button" class="btn" id="demo-a12-pause">Pause</button>
+            </div>
+            <canvas id="demo-a12-trial" role="img" aria-label="One trial replayed at its real speed, in seconds from the stimulus: the evidence x rising from a/2 to a bound, the latency before the movement, then the hand's position in centimeters moving along its planned path toward the chosen target, with the previous trials' endpoints faintly"></canvas>
+            <canvas id="demo-a12-runs" role="img" aria-label="The 200 trials of the run: each reach's endpoint error in millimeters colored by outcome (hit, correct choice that missed, wrong choice), the learned amplitude A in centimeters, the decision bound a, and the success rate in blocks of 20 trials with the between-trial updates and without them on the same noise"></canvas>
+            <canvas id="demo-a12-budget" role="img" aria-label="Reward rate in successes per second against the resting bound and against the movement duration, the exact curves for reaches without online feedback with the best value marked, the current setting as a dot, and this run's measured reward rate with a 95 percent interval"></canvas>
+            <p class="readout" id="demo-a12-readout"></p>
+            <p class="sr-only" id="demo-a12-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a12-v">Drift rate, <i>v</i></label><output id="demo-a12-v-out" for="demo-a12-v"></output></div>
+                    <input type="range" id="demo-a12-v" min="0" max="0.4" step="0.01" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-a">Resting bound, <i>a</i><sub>0</sub></label><output id="demo-a12-a-out" for="demo-a12-a"></output></div>
+                    <input type="range" id="demo-a12-a" min="0.04" max="0.24" step="0.01" value="0.12"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-T">Movement duration, <i>T</i></label><output id="demo-a12-T-out" for="demo-a12-T"></output></div>
+                    <input type="range" id="demo-a12-T" min="0.2" max="0.8" step="0.05" value="0.5"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-m">Real mass of hand and tool, <i>m</i></label><output id="demo-a12-m-out" for="demo-a12-m"></output></div>
+                    <input type="range" id="demo-a12-m" min="0.8" max="1.6" step="0.05" value="1.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-k">Motor noise, <i>k</i></label><output id="demo-a12-k-out" for="demo-a12-k"></output></div>
+                    <input type="range" id="demo-a12-k" min="0" max="0.4" step="0.02" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-beta">Learning rate, <i>β</i></label><output id="demo-a12-beta-out" for="demo-a12-beta"></output></div>
+                    <input type="range" id="demo-a12-beta" min="0.05" max="0.8" step="0.05" value="0.2"></div>
+                <div class="ctl"><div class="row"><label for="demo-a12-tau">Sensory delay, <i>τ</i></label><output id="demo-a12-tau-out" for="demo-a12-tau"></output></div>
+                    <input type="range" id="demo-a12-tau" min="0" max="200" step="10" value="100"></div>
+            </div>
+            <p class="caption" id="demo-a12-caption">Start with <b>Learned</b> against <b>Fixed</b>. With the 1.2 kg hand a fixed 10 cm plan lands about 6 mm short, so roughly one correct choice in five misses; learning the amplitude (the <i>A</i> strip) removes the bias within about ten trials and lifts the success rate (bottom strip, blocks of 20) above the dashed run, which has the same noise and no updates. Then fix the amplitude and choose <b>Up after any miss</b>: the bound climbs after motor misses, decisions get slower and a little more accurate, and the hand still falls short. That is the wrong-credit trap; <b>Up after wrong choice</b> sends only decision errors to the bound. The bottom panel asks where the time should go: shorter reaches spread more (about 4 to 5 mm at 0.5 s, 8 to 9 mm at 0.2 s), so the reward rate has a peak in the movement duration as well as in the bound. <b>Delayed</b> adds online feedback from senses 100 ms late: with the mass set to 1 kg the hand is about 1 cm past the target when the trial is scored, having swung over 5 cm past it and turned back, and with the 1.2 kg hand it is about 3 cm past (the dashed run; with <b>Learned</b> on, the amplitude shrinks to about 7.6 cm to cancel it), and longer delays set it oscillating. <b>With prediction</b> adds the Smith predictor and the spread drops below 2 mm. Simplified: one run of 200 trials; online feedback uses <i>K</i><sub>p</sub> = 100 N/m and <i>K</i><sub>d</sub> = 10 N&middot;s/m with sensory noise of 1 mm and 1 cm/s, each held for 5 ms; after a failure the bound jumps by 0.01 and relaxes at <i>&rho;</i> = 0.2. The reward-rate curves are exact for reaches without online feedback (from the A7 formulas and the endpoint&rsquo;s normal spread), with the amplitude at its steady state (a learned amplitude keeps chasing the noise, which widens the spread, more so at a large <i>&beta;</i>) and the bound at rest; the open circle is this run&rsquo;s last 100 trials with a 95% interval. The top panel replays the run one trial at a time at its real speed, or shows the last trial if your device asks for reduced motion.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2>Closing the loop between trials</h2>
+        <p>Feed the outcome back in at least one of these two ways, and know which part of the loop each fixes.</p>
+        <p><b>Fixing the movement.</b> Make the real arm different from the brain's model of it, say <math><mi>m</mi><mo>=</mo><mn>1.2</mn></math> kg while <math><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo>=</mo><mn>1</mn></math> kg, as if the hand held a tool. Every reach then falls about 6 mm short. Write the planned distance as <math><mi>D</mi><mo>=</mo><mo>±</mo><mi>A</mi></math>, the sign set by the choice, and learn the amplitude <math><mi>A</mi></math> (starting at 0.10 m). After each trial, change it by a fraction of the error <math><msub><mi>e</mi><mi>n</mi></msub></math>, the distance from the chosen target measured along the direction of the reach (positive for an overshoot, negative for an undershoot):</p>
+        <div class="eq"><math display="block">
+            <msub><mi>A</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>n</mi></msub><mo>−</mo><mi>β</mi><msub><mi>e</mi><mi>n</mi></msub>
+        </math></div>
+        <p>with a learning rate <math><mi>β</mi></math> of 0.1 to 0.5. Learning the amplitude, not a signed distance, keeps the correction&rsquo;s sign right in both directions and lets learning on one side carry over to the other. This is error-based adaptation of the kind Thoroughman and Shadmehr (2000) measured trial by trial in people reaching in a force field, where each movement was changed by part of the previous one's error.</p>
+        <p><b>Fixing the decision.</b> People slow down after an error (Rabbitt, 1966). One way to model this is to raise the bound after a failure and let it relax back:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>a</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>a</mi><mi>n</mi></msub><mo>+</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo>−</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>Δ</mi><mi>a</mi><mspace width="0.1em"/><msub><mi>E</mi><mi>n</mi></msub>
+        </math></div>
+        <p>where <math><msub><mi>E</mi><mi>n</mi></msub></math> is 1 if trial <math><mi>n</mi></math> was a wrong choice and 0 otherwise, <math><msub><mi>a</mi><mn>0</mn></msub></math> is the resting bound, <math><mi>ρ</mi></math> (about 0.2) sets how fast it relaxes and <math><mi>Δ</mi><mi>a</mi></math> (about 0.01) is the jump. Post-error slowing is solid; whether it comes from a raised bound or from something else, such as attention pulled away by the error, is still argued.</p>
+        <h3>One time budget</h3>
+        <p>Decision and movement now share one clock, so judge the loop by its reward rate, successes per second:</p>
+        <div class="eq"><math display="block">
+            <mtext>RR</mtext><mo>=</mo>
+            <mfrac><msub><mi>P</mi><mtext>success</mtext></msub><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo><mo>+</mo><mi>T</mi><mo>+</mo><msub><mi>T</mi><mtext>ITI</mtext></msub></mrow></mfrac>
+        </math></div>
+        <p>where <math><msub><mi>P</mi><mtext>success</mtext></msub></math> is the fraction of trials that end on the correct target and <math><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo></math> the mean decision time. Bogacz and colleagues (2006) showed that for the diffusion model alone there is a bound that maximizes reward rate. With a body attached there are two knobs: time spent deciding buys a correct choice, time spent moving buys a hit. Where should the next 100 ms go?</p>
+    </section>
+
+    <section class="prose">
+        <h2>Feedback during the movement</h2>
+        <p>For the stretch, add a feedback term to the command, before the noise is applied:</p>
+        <div class="eq"><math display="block">
+            <mi>u</mi><mo>=</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mfrac><mrow><mi>d</mi><msup><mi>q</mi><mo>*</mo></msup></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mover accent="true"><mi>b</mi><mo>^</mo></mover><msup><mi>q</mi><mo>*</mo></msup>
+            <mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">(</mo><msup><mi>p</mi><mo>*</mo></msup><mo>−</mo><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">)</mo>
+            <mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">(</mo><msup><mi>q</mi><mo>*</mo></msup><mo>−</mo><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo stretchy="false">)</mo>
+        </math></div>
+        <p>Here <math><msub><mi>K</mi><mi>p</mi></msub></math> (N/m) and <math><msub><mi>K</mi><mi>d</mi></msub></math> (N&middot;s/m) are a stiffness and a damping set by the controller, and <math><mover accent="true"><mi>p</mi><mo>^</mo></mover></math> and <math><mover accent="true"><mi>q</mi><mo>^</mo></mover></math> are the brain's estimates of where the hand is and how fast it moves. Start with <math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn></math> and <math><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>10</mn></math>.</p>
+        <p>The catch is that the senses are late: visual corrections of a reach take roughly 100 ms or more to begin, the fastest proprioceptive ones several tens of milliseconds. So the measurement is</p>
+        <div class="eq"><math display="block">
+            <mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>σ</mi><mi>y</mi></msub><mi>η</mi>
+        </math></div>
+        <p>with a delay <math><mi>τ</mi></math> of about 100 ms, sensory noise of size <math><msub><mi>σ</mi><mi>y</mi></msub></math> (a millimeter or two) and <math><mi>η</mi></math> standard normal; do the same for velocity. Feed the delayed values straight in and you correct where the hand was a tenth of a second ago. With the values above, even without sensory noise a 100 ms delay turns a 4.5 mm open-loop spread into an overshoot with more spread than no feedback at all: the hand swings more than 5 cm past the target late in the reach and is still coming back, at about 70 cm/s, when the trial is scored, about 1 cm past it. Plot the whole path, not only the endpoint. Doubling the gains sets the hand oscillating, so it ends centimeters from the target. With no delay, the same controller lands within half a millimeter. In this model it is the delay, not the sensory noise, that limits online correction.</p>
+        <p>The fix is to predict. Run a copy of the body, an internal forward model, on the noise-free command, and use it to fill in what the senses have not yet reported:</p>
+        <div class="eq"><math display="block">
+            <mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <p>This is a Smith predictor, an engineering scheme that Miall, Weir, Wolpert and Stein (1993) proposed the cerebellum might implement; that remains a hypothesis. With an accurate model it brings the spread with a 100 ms delay down to about 1.5 mm, with no overshoot. A Kalman filter as in <a href="a11.html">A11</a>, extended to account for the delay, is the principled version: it also weighs the noisy measurement against the prediction instead of trusting it fully.</p>
+        <p>Your controller tracks one fixed path. Todorov and Jordan (2002) argued that the best controller under noise does not: it corrects only errors that threaten the goal, since every correction costs noisy force.</p>
+        <h3>Changes of mind</h3>
+        <p>Online feedback can also be more evidence. Resulaj, Kiani, Wolpert and Shadlen (2009) had people report the direction of moving dots by moving a handle, and on some trials the hand turned around mid-reach. In their model, the evidence still in the processing pipeline when the bound is crossed keeps being summed for a short time, and the choice reverses if the total crosses a second, change-of-mind bound; changes of mind fixed errors more often than they spoiled correct choices. To try it, keep stepping <math><mi>x</mi></math> for a fixed time after the decision, and on a reversal add a second minimum-jerk reach of <math><mo>−</mo><mn>2</mn><mi>D</mi></math>, starting at the reversal, on top of the first. Adding a new plan to the old one is the scheme Flash and Henis (1991) found fit people&rsquo;s reaches when the target jumped. Score the trial when the second reach ends.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <p>The starter code, in Python and MATLAB, gives you the body and the pieces around it as separate functions: the parameters in the table, the placeholder <code>decide</code>, <code>min_jerk_plan</code>, <code>feedforward_command</code>, and <code>simulate_arm</code>, the point-mass hand stepped every 0.1 ms with its noise held for 10 ms. It also has plotting helpers for the figures below. The loop is yours. A trial has three phases: deciding (step <math><mi>x</mi></math> until a bound), waiting <math><msub><mi>T</mi><mn>0</mn></msub></math>, and moving (compute <math><mi>u</mi></math>, apply the noise, step the body). Then score the trial and apply your between-trial update. Keep the decision, body and controller as separate functions: in A13 your loop connects to the rest of the class system.</p>
+        <p>Test the pieces first; the starter does this for its own. With <math><mi>k</mi><mo>=</mo><mn>0</mn></math>, <math><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo>=</mo><mi>m</mi></math> and <math><mover accent="true"><mi>b</mi><mo>^</mo></mover><mo>=</mo><mi>b</mi></math>, the hand must land within a fraction of a millimeter of the target. Check the decision against the A7 formulas for accuracy and mean decision time, and check it again once your A7 model has replaced the placeholder.</p>
+        <p>For the minimum, run a few hundred trials and plot:</p>
+        <ul>
+            <li>one trial in time: the decision variable rising to its bound, then the hand's path to the target;</li>
+            <li>the endpoints of all reaches, colored by outcome: correct hit, correct miss, wrong choice;</li>
+            <li>the quantity your outcome feedback updates (<math><msub><mi>A</mi><mi>n</mi></msub></math> or <math><msub><mi>a</mi><mi>n</mi></msub></math>) and the success rate in blocks of 20 trials, with and without the update.</li>
+        </ul>
+        <p>For the live demo, redraw the figure every 10 to 20 ms of simulated time; the starter&rsquo;s <code>replay_trial</code> does this for one trial (in MATLAB with <code>drawnow</code>; in Python it needs an interactive backend, such as <code>%matplotlib widget</code> in Jupyter). Use your fitted drift and bound from A7 if you have them, divided by 10 if your fitting software used <math><mi>s</mi><mo>=</mo><mn>1</mn></math>. For the failure case, pick the one that teaches most: a rushed reach that misses, a delay that sets the arm oscillating, or a miss blamed on the wrong stage.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Motor noise that averages away.</b> Drawn fresh every 0.1 ms, the arm's inertia smooths it to almost nothing. Hold it for <math><mi>δ</mi></math> = 10 ms, then halve <math><mi>Δ</mi><mi>t</mi></math> and check the endpoint spread does not change. Sensory noise has the same trap: a fresh draw every 0.1 ms is averaged away by the loop, so hold it for a few milliseconds too.</li>
+            <li><b>Wrong credit.</b> If a motor miss raises the decision bound, the loop slows the decision to fix a muscle problem. Score wrong choices and motor misses separately, and send each to the part it should fix. The motor error is still worth learning from on a wrong-choice trial: measure it from the target the hand went to.</li>
+            <li><b>Off-by-one delays.</b> A delay of <math><mi>τ</mi></math> is <math><mi>τ</mi><mo>/</mo><mi>Δ</mi><mi>t</mi></math> steps back in a stored history. Check it by setting <math><mi>τ</mi></math> to 0 and getting the undelayed result.</li>
+            <li><b>Differentiating noisy positions.</b> Velocity from the difference of two noisy samples 0.1 ms apart is mostly noise. Measure velocity directly or estimate it with a filter.</li>
+            <li><b>A learning rate that chases noise.</b> Large <math><mi>β</mi></math> corrects the bias fast, then jumps after every noisy reach; small <math><mi>β</mi></math> is steady but slow.</li>
+            <li><b>Too few trials.</b> At 90% success, 200 trials give a standard error of about 2 percentage points. Compare settings with the same random seeds, and report uncertainty. Some effects are smaller than one run can show. At the starting values only about one choice in twelve is wrong, so the bound rule changes the success rate by about one trial in 200, and post-error slowing of a few tens of milliseconds rests on about 15 wrong choices, so in one run it can even come out reversed. That is not a bug: check the rule by its bound trace, and measure small effects over several seeds.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>Where in your loop does reliability come from: summing evidence, correcting during the movement, or learning between trials? Turn each off in turn and see what breaks.</li>
+            <li>With a fixed time budget, is the next 100 ms better spent deciding or moving?</li>
+            <li>Why can delayed feedback make a movement worse than no feedback, and what does the brain need to know to avoid it?</li>
+            <li>Your loop reproduces post-error slowing, or adaptation to a heavier hand. Does that explain why people do it, or only predict that they will?</li>
+        </ul>
+    </section>
+
+    <details class="deeper" id="deeper">
+        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the heavier hand&rsquo;s undershoot and the speed-accuracy trade-off come from, why a 100 ms delay sits at the edge of stability, and how one time budget should be split between deciding and moving.</span></summary>
+        <div class="prose">
+        <h3>Why the heavier hand falls short, and then arrives</h3>
+        <p>Leave out the noise and let the brain know the damping, <math><mover accent="true"><mi>b</mi><mo>^</mo></mover><mo>=</mo><mi>b</mi></math>. The real hand obeys <math><mi>m</mi><mi>p</mi><mo>″</mo><mo>+</mo><mi>b</mi><mi>p</mi><mo>′</mo><mo>=</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><msup><mi>q</mi><mo>*</mo></msup><mo>′</mo><mo>+</mo><mi>b</mi><msup><mi>q</mi><mo>*</mo></msup></math>, with primes for time derivatives. The plan itself satisfies <math><mi>m</mi><msup><mi>p</mi><mo>*</mo></msup><mo>″</mo><mo>+</mo><mi>b</mi><msup><mi>p</mi><mo>*</mo></msup><mo>′</mo><mo>=</mo><mi>m</mi><msup><mi>q</mi><mo>*</mo></msup><mo>′</mo><mo>+</mo><mi>b</mi><msup><mi>q</mi><mo>*</mo></msup></math>. Subtract the two and write <math><mi>ε</mi><mo>=</mo><mi>p</mi><mo>−</mo><msup><mi>p</mi><mo>*</mo></msup></math> for the error:</p>
+        <div class="eq"><math display="block">
+            <mi>m</mi><mi>ε</mi><mo>″</mo><mo>+</mo><mi>b</mi><mi>ε</mi><mo>′</mo><mo>=</mo><mo stretchy="false">(</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>q</mi><mo>*</mo></msup><mo>′</mo>
+        </math></div>
+        <p>Everything starts at rest, so integrating once from the start gives <math><mi>m</mi><mi>ε</mi><mo>′</mo><mo>+</mo><mi>b</mi><mi>ε</mi><mo>=</mo><mo stretchy="false">(</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo><msup><mi>q</mi><mo>*</mo></msup></math>, a first-order equation with time constant <math><mi>m</mi><mo>/</mo><mi>b</mi></math>. Its solution at the end of the plan is</p>
+        <div class="eq"><math display="block">
+            <mi>ε</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo>−</mo><mi>m</mi></mrow><mi>m</mi></mfrac>
+            <msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><mi>b</mi><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><mo>/</mo><mi>m</mi></mrow></msup><msup><mi>q</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>t</mi>
+        </math></div>
+        <p>Two limits bracket it. With no damping the exponential is 1, the integral is <math><mi>D</mi></math>, and the hand falls short by <math><mi>D</mi><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>/</mo><mi>m</mi></math>, a sixth of the reach, 16.7 mm. With heavy damping (<math><mi>b</mi><mi>T</mi><mo>/</mo><mi>m</mi></math> large) the exponential only sees the last moments of the plan, where <math><msup><mi>q</mi><mo>*</mo></msup></math> is near zero, and the error vanishes, because a damped arm is driven mostly by the <math><mi>b</mi><msup><mi>q</mi><mo>*</mo></msup></math> term, which the brain has right. The page's values sit between, <math><mi>b</mi><mi>T</mi><mo>/</mo><mi>m</mi><mo>≈</mo><mn>2.1</mn></math>, and the integral gives 6.35 mm short, the &ldquo;about 6 mm&rdquo; of the demo.</p>
+        <p>What the scoring leaves out is what happens next. At <math><mi>T</mi></math> the plan's velocity is zero, so <math><mi>ε</mi><mo>′</mo><mo>=</mo><mo>−</mo><mi>b</mi><mi>ε</mi><mo>/</mo><mi>m</mi></math>: the hand is still moving toward the target, at about 2.6 cm/s, and the gap closes with time constant <math><mi>m</mi><mo>/</mo><mi>b</mi><mo>=</mo><mn>0.24</mn></math> s. The total impulse of the command is <math><mi>b</mi><mi>D</mi></math> whatever the mass, so the hand eventually stops exactly on target. The heavier hand is late, not wrong. Learning the amplitude fixes the lateness by aiming past the target, which is one reason adaptation can look like a change of goal when it is a change of timing.</p>
+
+        <h3>Where the speed-accuracy trade-off comes from</h3>
+        <p>The arm is linear, so the endpoint is a weighted sum of the force: <math><mi>p</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>h</mi><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><mi>F</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mi>d</mi><mi>t</mi></math>. A unit impulse of force gives the hand a velocity <math><mn>1</mn><mo>/</mo><mi>m</mi></math> that decays at rate <math><mi>b</mi><mo>/</mo><mi>m</mi></math>; integrating that velocity gives the response a time <math><mi>r</mi></math> after the impulse</p>
+        <div class="eq"><math display="block">
+            <mi>h</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>b</mi></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>b</mi><mi>r</mi><mo>/</mo><mi>m</mi></mrow></msup><mo stretchy="false">)</mo>
+        </math></div>
+        <p>The noisy part of <math><mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><msub><mi>ξ</mi><mi>j</mi></msub><mo stretchy="false">)</mo></math> adds <math><mi>k</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ξ</mi><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub></math> to the endpoint, with <math><msub><mi>c</mi><mi>j</mi></msub></math> the integral of <math><mi>u</mi><mi>h</mi></math> over piece <math><mi>j</mi></math>, about <math><mi>δ</mi><mi>u</mi><mi>h</mi></math> when the pieces are short. Independent pieces add their variances:</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mtext>end</mtext><mn>2</mn></msubsup><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>c</mi><mi>j</mi><mn>2</mn></msubsup>
+            <mo>≈</mo><msup><mi>k</mi><mn>2</mn></msup><mi>δ</mi><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>u</mi><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>h</mi><msup><mrow><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mspace width="0.2em"/><mi>d</mi><mi>t</mi>
+        </math></div>
+        <p>The factor <math><mi>δ</mi></math> is the trap in &ldquo;What to watch for&rdquo;: the spread grows as <math><msqrt><mi>δ</mi></msqrt></math>, so noise drawn fresh every 0.1 ms instead of every 10 ms spreads the hand ten times less. To see the trade-off, take the undamped limit, where <math><mi>h</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><mo>/</mo><mi>m</mi></math> and <math><mi>u</mi><mo>=</mo><mi>m</mi><mi>D</mi><mi>α</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>/</mo><msup><mi>T</mi><mn>2</mn></msup></math> with <math><mi>α</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>60</mn><mi>φ</mi><mo>−</mo><mn>180</mn><msup><mi>φ</mi><mn>2</mn></msup><mo>+</mo><mn>120</mn><msup><mi>φ</mi><mn>3</mn></msup></math>. The masses cancel, and substituting <math><mi>t</mi><mo>=</mo><mi>φ</mi><mi>T</mi></math> pulls out the powers of <math><mi>T</mi></math>:</p>
+        <div class="eq"><math display="block">
+            <msubsup><mi>σ</mi><mtext>end</mtext><mn>2</mn></msubsup><mo>≈</mo><mfrac><mrow><msup><mi>k</mi><mn>2</mn></msup><mi>δ</mi><msup><mi>D</mi><mn>2</mn></msup></mrow><mi>T</mi></mfrac>
+            <msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>α</mi><msup><mrow><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>φ</mi>
+        </math></div>
+        <p>Expanding the polynomial and integrating term by term, the integral is <math><mn>40</mn><mo>/</mo><mn>7</mn></math>, so</p>
+        <div class="eq"><math display="block">
+            <msub><mi>σ</mi><mtext>end</mtext></msub><mo>≈</mo><mi>k</mi><mi>D</mi><msqrt><mfrac><mrow><mn>40</mn><mi>δ</mi></mrow><mrow><mn>7</mn><mi>T</mi></mrow></mfrac></msqrt>
+        </math></div>
+        <p>The spread is proportional to the distance and to <math><mn>1</mn><mo>/</mo><msqrt><mi>T</mi></msqrt></math>: 6.8 mm at 0.5 s and 10.7 mm at 0.2 s without damping. The full integral with <math><mi>b</mi><mo>=</mo><mn>5</mn></math> gives 4.5 and 8.7 mm, the page's numbers; damping filters the noise and makes the trade-off steeper. Nothing in the model asks for a trade-off. It follows from noise that scales with the command, which is the argument of Harris and Wolpert (1998), who went on to show that choosing the path that minimizes this variance reproduces the smooth reaches people make.</p>
+
+        <h3>Why a 100 ms delay sits at the edge</h3>
+        <p>Add the delayed feedback of the stretch, with an exact model and no noise. Subtracting the plan as before gives</p>
+        <div class="eq"><math display="block">
+            <mi>m</mi><mi>ε</mi><mo>″</mo><mo>+</mo><mi>b</mi><mi>ε</mi><mo>′</mo><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mi>ε</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mi>ε</mi><mo>′</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">[</mo><msup><mi>p</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msup><mi>p</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">[</mo><msup><mi>q</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msup><mi>q</mi><mo>*</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo>
+        </math></div>
+        <p>The forcing <math><mi>f</mi></math> is zero only when <math><mi>τ</mi><mo>=</mo><mn>0</mn></math>. With a delay it is about <math><mi>τ</mi><mo stretchy="false">(</mo><msub><mi>K</mi><mi>p</mi></msub><msup><mi>q</mi><mo>*</mo></msup><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><msup><mi>q</mi><mo>*</mo></msup><mo>′</mo><mo stretchy="false">)</mo></math>, a push whose total over the reach is <math><mi>τ</mi><msub><mi>K</mi><mi>p</mi></msub><mi>D</mi></math>, forward, because the controller compares where the hand was with where it should be now. That is the overshoot. Whether the error then settles depends on the left side of the first equation. Try <math><mi>ε</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>λ</mi><mi>t</mi></mrow></msup></math>:</p>
+        <div class="eq"><math display="block">
+            <mi>m</mi><msup><mi>λ</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>λ</mi><mo>+</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mi>p</mi></msub><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mi>λ</mi><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi><mi>τ</mi></mrow></msup><mo>=</mo><mn>0</mn>
+        </math></div>
+        <p>The loop loses stability when a root reaches the imaginary axis, <math><mi>λ</mi><mo>=</mo><mi>i</mi><mi>ω</mi></math>. Since <math><mo stretchy="false">|</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>ω</mi><mi>τ</mi></mrow></msup><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn></math>, the magnitudes must match, <math><msqrt><mrow><msubsup><mi>K</mi><mi>p</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>K</mi><mi>d</mi><mn>2</mn></msubsup><msup><mi>ω</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mi>ω</mi><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><msup><mi>ω</mi><mn>2</mn></msup></mrow></msqrt></math>, which fixes the crossover frequency <math><msub><mi>ω</mi><mi>c</mi></msub></math>. The delay only turns the phase, by <math><mi>ω</mi><mi>τ</mi></math>, so the loop stays stable while that turn is smaller than the phase margin <math><msub><mi>θ</mi><mtext>m</mtext></msub></math>, the phase left over at <math><msub><mi>ω</mi><mi>c</mi></msub></math> without delay: <math><mi>τ</mi><mo>&lt;</mo><msub><mi>θ</mi><mtext>m</mtext></msub><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></math>. For <math><mi>m</mi><mo>=</mo><mn>1</mn></math> kg, <math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn></math> and <math><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>10</mn></math>, <math><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>12.0</mn></math> rad/s and <math><msub><mi>θ</mi><mtext>m</mtext></msub><mo>=</mo><mn>72.8</mn><mo>°</mo></math>, so the limit is 106 ms: a 100 ms delay leaves the loop barely damped. Doubling both gains raises <math><msub><mi>ω</mi><mi>c</mi></msub></math> to 21.5 rad/s and drops the limit to 63 ms, which is why the doubled controller oscillates. Stiffer is faster, and faster is less tolerant of delay.</p>
+        <p>The Smith predictor removes the delay from the loop. With an exact forward model and no noise, <math><msub><mi>p</mi><mtext>model</mtext></msub><mo>=</mo><mi>p</mi></math>, so <math><mover accent="true"><mi>p</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>+</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>, and the characteristic equation loses its exponential: <math><mi>m</mi><msup><mi>λ</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">)</mo><mi>λ</mi><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>0</mn></math>, with roots <math><mo>−</mo><mn>7.5</mn><mo>±</mo><mn>6.6</mn><mi>i</mi></math> per second for the 1 kg hand, well damped. What this leaves out is the point: the predictor is only as good as the model, and the delayed senses then serve to correct the model, not to steer the hand. Miall, Weir, Wolpert and Stein (1993) proposed the cerebellum as the place that keeps both the model and its delay. For the course question, this is reliability bought by prediction: a slow, noisy sense made useful by an internal copy of the body.</p>
+
+        <h3>Spending one time budget</h3>
+        <p>Without online feedback and with the amplitude learned, so the endpoints are centered on the target, the two stages fail independently and the reward rate separates into a decision part and a movement part:</p>
+        <div class="eq"><math display="block">
+            <mtext>RR</mtext><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <mfrac><mrow><msub><mi>P</mi><mtext>c</mtext></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msub><mi>P</mi><mtext>hit</mtext></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>T</mi><mo>+</mo><msub><mi>T</mi><mtext>ITI</mtext></msub></mrow></mfrac>
+        </math></div>
+        <p>with <math><msub><mi>P</mi><mtext>c</mtext></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup><mo stretchy="false">)</mo></math> and <math><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mn>2</mn><mi>v</mi><mo stretchy="false">)</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>v</mi><mi>a</mi><mo>/</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math> from A7, and <math><msub><mi>P</mi><mtext>hit</mtext></msub><mo>=</mo><mi>erf</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>w</mi><mo>/</mo><mo stretchy="false">[</mo><msqrt><mn>2</mn></msqrt><msub><mi>σ</mi><mtext>end</mtext></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo stretchy="false">)</mo></math> from the spread above. Take logarithms, <math><mi>ln</mi><mo>⁡</mo><mtext>RR</mtext><mo>=</mo><mi>ln</mi><mo>⁡</mo><msub><mi>P</mi><mtext>c</mtext></msub><mo>+</mo><mi>ln</mi><mo>⁡</mo><msub><mi>P</mi><mtext>hit</mtext></msub><mo>−</mo><mi>ln</mi><mo>⁡</mo><msub><mi>T</mi><mtext>tot</mtext></msub></math>, and set both derivatives to zero. Since <math><msub><mi>T</mi><mtext>tot</mtext></msub></math> rises one for one with <math><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo></math> and with <math><mi>T</mi></math>, the optimum is where</p>
+        <div class="eq"><math display="block">
+            <mfrac><mrow><mi>d</mi><mi>ln</mi><mo>⁡</mo><msub><mi>P</mi><mtext>c</mtext></msub></mrow><mrow><mi>d</mi><mo stretchy="false">⟨</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo stretchy="false">⟩</mo></mrow></mfrac><mo>=</mo>
+            <mfrac><mrow><mi>d</mi><mi>ln</mi><mo>⁡</mo><msub><mi>P</mi><mtext>hit</mtext></msub></mrow><mrow><mi>d</mi><mi>T</mi></mrow></mfrac><mo>=</mo>
+            <mfrac><mn>1</mn><msub><mi>T</mi><mtext>tot</mtext></msub></mfrac>
+        </math></div>
+        <p>This answers &ldquo;where should the next 100 ms go&rdquo;: to whichever stage raises the log of its success faster per second, until the two rates are equal and both match the rate at which the whole trial's time is worth spending. With the page's values (<math><mi>v</mi><mo>=</mo><mn>0.2</mn></math>, a 1 kg hand) the optimum is near <math><mi>a</mi><mo>=</mo><mn>0.121</mn></math> and <math><mi>T</mi><mo>=</mo><mn>0.39</mn></math> s, where 92% of choices are right, 93% of reaches hit (a spread of 5.4 mm), a trial lasts 1.84 s and both rates equal 0.54 per second. The reward rate is 0.466 successes per second there and 0.458 at the starting values: flat near its peak, so a loop can be far from optimal in its settings and close to it in what it earns. This extends the reward-rate argument of Bogacz and colleagues (2006) to a second stage; it leaves out the extra spread a learned amplitude carries, online correction, which makes <math><msub><mi>P</mi><mtext>hit</mtext></msub></math> depend on more than <math><mi>T</mi></math>, and any cost of effort.</p>
+        </div>
+    </details>
+
+    <section class="prose" id="challenges">
+        <h2>Optional challenges</h2>
+        <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
+        <ol class="challenges" data-challenges="A12"></ol>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A12"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A12"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a12-demo.js"></script>
+</body>
+</html>

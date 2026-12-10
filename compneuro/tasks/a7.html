@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A7 task: left or right, how fast? · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="The A7 browser task: flickering dots fall on both sides of a line and you say which side has more, at two or three levels of difficulty, under one instruction or in blocks of speed and accuracy. You download your trials as a CSV for the A7 drift-diffusion starter code. Nothing is uploaded or stored.">
+<link rel="stylesheet" href="../style.css">
+<style>
+    .task-form { display: grid; gap: 1rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+    .task-form fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem 0.8rem; margin: 0; min-width: 0; }
+    .task-form legend { font-weight: 600; padding: 0 0.3rem; }
+    .task-form .f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; margin: 0.45rem 0; font-size: 0.92rem; }
+    .task-form .f label { flex: 1 1 10rem; }
+    .task-form input[type="number"] {
+        font: inherit; font-size: 0.92rem; width: 5.5rem; padding: 0.3rem 0.4rem; border: 1px solid var(--line); border-radius: 6px;
+        background: var(--bg); color: var(--ink); min-height: 2.1rem;
+    }
+    .task-form input[type="radio"], .task-form input[type="checkbox"] { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.15rem; }
+    .task-form .chk { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.5rem 0; font-size: 0.92rem; }
+    .task-form .hint { font-size: 0.84rem; color: var(--muted); margin: 0.3rem 0 0; }
+    .task-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0 0.2rem; }
+    .plan { font-size: 0.92rem; }
+    .field { position: relative; width: 100%; max-width: 40rem; margin: 0 auto; height: clamp(13rem, 42vh, 22rem); background: var(--soft); border-radius: 8px; overflow: hidden; user-select: none; -webkit-user-select: none; outline-offset: 3px; }
+    .field:focus-visible { outline: 2px solid var(--accent); }
+    .field canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .field .msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0.8rem 1rem; background: color-mix(in srgb, var(--soft) 92%, transparent); color: var(--ink); font-size: 0.95rem; line-height: 1.45; }
+    .field .msg[hidden] { display: none; }
+    .field .msg .big { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; margin: 0 0 0.3rem; }
+    .field .msg .big.speed { color: var(--warn); }
+    .field .msg .big.accuracy { color: var(--accent); }
+    .field .msg p { margin: 0.2rem 0; max-width: 32rem; }
+    .field .msg .task-actions { justify-content: center; margin-top: 0.6rem; }
+    .field .progress { position: absolute; right: 0.6rem; top: 0.35rem; font-size: 0.78rem; color: var(--muted); font-family: var(--mono); pointer-events: none; }
+    .field .mode { position: absolute; left: 0.6rem; top: 0.35rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); pointer-events: none; max-width: calc(100% - 8.5rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .answer { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; max-width: 40rem; margin: 0.6rem auto 0; }
+    .answer button {
+        font: inherit; font-size: 1.05rem; font-weight: 600; min-height: clamp(3.6rem, 12vh, 5.5rem); border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .answer button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .answer button.flash { background: var(--accent-soft); }
+    .answer kbd { font-family: var(--mono); font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+    .run-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; max-width: 40rem; margin: 0.6rem auto 0; font-size: 0.88rem; color: var(--muted); }
+    #run, #done { scroll-margin-top: 4.5rem; }
+    .done-box h2 { margin-top: 0; }
+    .done-box table { max-width: 34rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <h1>A7 task: left or right, how fast?</h1>
+    <p class="lede">Dots flicker on both sides of a line, a few more on one side than the other, and you say which side has more. From your reaction times and your accuracy you fit a drift-diffusion model to yourself.</p>
+    <p>This is the data collection for <a href="../background/a7.html">A7: your own reaction times and a drift-diffusion model</a>. It is the task from the background page&rsquo;s demo, made long enough to fit: two or three levels of difficulty mixed at random within every block, so you cannot set a different bound for each, a practice block, rests between blocks, and for the stretch goal alternating blocks in which you are told to be fast or to be accurate. It saves one row per trial in the CSV file that the A7 starter code reads.</p>
+    <p class="task-privacy">Everything runs in this page. Nothing is uploaded, sent or stored: the page uses no network, no cookies and no browser storage, so reloading it loses your trials. The CSV file is saved only when you press Download, and only to your own device.</p>
+
+    <div class="task-stage" id="task">
+        <section id="setup" aria-labelledby="setup-h">
+            <h2 id="setup-h">1. Set up</h2>
+            <p>Sit comfortably in a quiet place where you will not be interrupted, with the screen at a normal distance. On a laptop or desktop, rest two fingers on <kbd>F</kbd> (left) and <kbd>J</kbd> (right); the arrow keys work too. On a phone or tablet, hold it in both hands and tap the two big buttons with your thumbs. Use the same device and the same keys or buttons for the whole run.</p>
+            <form class="task-form" id="form" onsubmit="return false">
+                <fieldset>
+                    <legend>Instructions</legend>
+                    <div class="chk"><input type="radio" name="design" id="design-min" value="min" checked><label for="design-min"><b>One instruction</b> (the minimum): every block asks you to be as fast and as accurate as you can.</label></div>
+                    <div class="chk"><input type="radio" name="design" id="design-sat" value="sat"><label for="design-sat"><b>Speed and accuracy blocks</b> (the stretch): blocks alternate between &ldquo;as fast as you can&rdquo; and &ldquo;as accurately as you can&rdquo;.</label></div>
+                </fieldset>
+                <fieldset>
+                    <legend>Difficulty levels</legend>
+                    <div class="f"><label for="lv-0">Hard: percent of dots on the correct side</label><input type="number" id="lv-0" min="51" max="90" step="1" value="54"></div>
+                    <div class="f"><label for="lv-1">Easy: percent of dots on the correct side</label><input type="number" id="lv-1" min="51" max="90" step="1" value="60"></div>
+                    <div class="chk"><input type="checkbox" id="lv-2-on"><label for="lv-2-on">Add a middle level, <input type="number" id="lv-2" min="51" max="90" step="1" value="57" aria-label="Middle level, percent of dots on the correct side" style="width: 4.5rem">%</label></div>
+                    <p class="hint">The model needs errors: aim for about 65% to 95% correct at each level. If practice feels far too easy or too hard, move the numbers closer to 50 or further from it.</p>
+                </fieldset>
+                <fieldset>
+                    <legend>Trials</legend>
+                    <div class="f"><label for="n-level">Trials at each level<span id="n-level-sat" hidden>, under each instruction</span></label><input type="number" id="n-level" min="10" max="300" step="1" value="100"></div>
+                    <div class="f"><label for="block-size">Trials per block, between rests</label><input type="number" id="block-size" min="10" max="120" step="1" value="40"></div>
+                    <p class="hint">The background page asks for 100 or more trials per level after practice. A trial takes about two seconds.</p>
+                </fieldset>
+            </form>
+            <p class="plan" id="plan" aria-live="polite"></p>
+            <p class="hint muted small">The dots change about 17 times a second. If flickering patterns bother you, skip the task and talk to the instructor.</p>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="start-practice">Start with practice</button>
+                <button type="button" class="btn" id="start-main">Skip practice</button>
+            </div>
+        </section>
+
+        <section id="run" aria-labelledby="run-h" hidden>
+            <h2 id="run-h" class="sr-only">The task</h2>
+            <div class="field" id="field" tabindex="0" aria-describedby="keys-help">
+                <canvas id="field-canvas" aria-hidden="true"></canvas>
+                <div class="mode" id="mode"></div>
+                <div class="progress" id="progress"></div>
+                <div class="msg" id="msg" hidden></div>
+            </div>
+            <div class="answer" role="group" aria-label="Your answer">
+                <button type="button" id="btn-left">&larr; Left <kbd>F</kbd></button>
+                <button type="button" id="btn-right">Right <kbd>J</kbd> &rarr;</button>
+            </div>
+            <div class="run-bar">
+                <span id="keys-help">Keys: <kbd>F</kbd> or Left for left, <kbd>J</kbd> or Right for right, Space to go on after a rest, Escape to pause.</span>
+                <button type="button" class="btn" id="pause">Pause</button>
+            </div>
+            <p class="sr-only" id="status" aria-live="polite"></p>
+        </section>
+
+        <section id="done" class="done-box" aria-labelledby="done-h" hidden>
+            <h2 id="done-h">Done</h2>
+            <p id="done-text"></p>
+            <div class="table-wrap"><table id="done-table"></table></div>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="download">Download a7_rt.csv</button>
+                <button type="button" class="btn" id="again">Set up a new run</button>
+            </div>
+            <p class="hint muted small">Put the file beside <code>a7_starter.py</code> or <code>a7_starter.m</code>. If you run the task again, save the new file under another name and change <code>DATA_FILE</code> in the starter, or combine the files first, keeping one header line.</p>
+        </section>
+    </div>
+
+    <section class="prose">
+        <h2>What happens on each trial</h2>
+        <ol>
+            <li>A short line appears in the middle of the screen for 0.4 to 0.8 s, a random wait so you cannot time your answer.</li>
+            <li>Dots appear on both sides of a vertical line and are redrawn at new places about every 60 ms (every 3 or 4 frames on a 60 Hz screen). Each time, every one of the 24 dots lands on the correct side with the level&rsquo;s probability (for example 54%), so any single glimpse can point the wrong way. The longer you watch, the clearer the answer gets: the evidence arrives as a noisy stream, as in the model.</li>
+            <li>Answer as soon as you have decided: <kbd>F</kbd> or the left button if more dots fall on the left, <kbd>J</kbd> or the right button if more fall on the right. The dots stay until you answer, up to 4 s.</li>
+            <li>A word tells you whether you were right. In speed blocks, an answer slower than 0.65 s also gets &ldquo;Faster!&rdquo;, and an answer faster than 0.15 s gets &ldquo;Too fast&rdquo; in every block, since it cannot have used the dots. The table at the end counts only answers between 0.2 and 3 s, the cutoffs the starter code uses unless you change its <code>RT_MIN</code> and <code>RT_MAX</code>, so its trial counts match what the starter keeps.</li>
+        </ol>
+        <p>Practice is 12 trials (16 with speed and accuracy blocks, 8 under each instruction) and is saved as block 0, which the starter code drops. After every block the page rests and shows how you did in it. Escape or Pause stops at any time; a trial still on screen is thrown away and repeated when you carry on, an answer already given is kept, and you can also stop and save what you have. If you switch to another tab or window, the page pauses itself.</p>
+    </section>
+
+    <section class="prose">
+        <h2>How the page times you</h2>
+        <ul>
+            <li><b>Onset.</b> The clock for each trial starts at the screen frame in which the dots are first drawn: the page draws them inside <code>requestAnimationFrame</code> and takes that frame&rsquo;s time stamp.</li>
+            <li><b>Response.</b> The time of your key press or tap is the event&rsquo;s own time stamp, on the same clock (<code>performance.now()</code>), so the page&rsquo;s own delays in handling it do not count.</li>
+            <li><b>What it cannot see.</b> The delay from the frame to light leaving the screen, and from your finger to the browser, is not measured. It is usually tens of milliseconds and fairly constant on one device, so it ends up in the non-decision time <i>T</i><sub>er</sub>. Compare <i>T</i><sub>er</sub> between your own conditions, not with published values, and keep to one device.</li>
+        </ul>
+        <h2>The file</h2>
+        <p>One row per trial, practice included as block 0, with these columns:</p>
+        <ul>
+            <li><code>block</code>: 0 for practice, then 1, 2, &hellip; between rests.</li>
+            <li><code>instruction</code>: <code>neutral</code> (as fast and as accurately as you can), <code>speed</code> or <code>accuracy</code>.</li>
+            <li><code>level</code>: the percent of the dots on the correct side, for example <code>54</code>.</li>
+            <li><code>stim_side</code>: the side with more dots, <code>left</code> or <code>right</code>.</li>
+            <li><code>response</code>: <code>left</code>, <code>right</code>, or <code>none</code> if you did not answer within 4 s.</li>
+            <li><code>correct</code>: 1 or 0 (0 for no answer).</li>
+            <li><code>rt_ms</code>: the reaction time in milliseconds, from the frame the dots appeared to your answer (<code>NaN</code> with no answer).</li>
+        </ul>
+        <p>The starter code reads this file as it is, under the name <code>a7_rt.csv</code>. Its sample file, <code>a7_sample_rt.csv</code>, has the same columns, from a simulated observer with known parameters.</p>
+        <p><a href="../background/a7.html">Back to the A7 background page</a></p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="a7.js"></script>
+</body>
+</html>

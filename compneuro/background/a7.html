@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A7: Your own reaction times and a drift-diffusion model · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Background for A7: the drift-diffusion model of two-choice decisions, how to simulate it, how to fit it to your own reaction times and accuracy, and what speed against accuracy does to its parameters.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <div data-background="A7"><h1>A7: Your own reaction times and a drift-diffusion model</h1></div>
+    <p class="lede">Make a hard choice and you are slower and more often wrong. Hurry, and you make more mistakes. This page covers a model with four numbers that claims to explain both your speed and your accuracy, how to simulate it, how to fit it to your own reaction times, and what is still argued about it.</p>
+
+    <section class="brief">
+        <h2>The assignment</h2>
+        <div data-brief="A7"></div>
+    </section>
+
+    <section class="prose">
+        <h2>The idea</h2>
+        <p>In a two-choice task (are the dots moving left or right?) the evidence arrives as a noisy stream: each moment of looking tips the balance a little one way or the other. (In the brain each moment of evidence would be the activity of a noisy population like the one you decoded in <a href="a6.html">A6</a>.) A sensible decision maker adds it up over time and commits once the total is convincing. Set the bar high and you are slow but usually right; set it low and you are fast but often wrong. That is the speed-accuracy tradeoff.</p>
+        <p>The statistics came first. Abraham Wald (1945) worked out the sequential probability ratio test: keep sampling until the summed log likelihood ratio crosses one of two bounds. Wald and Wolfowitz (1948) proved that no test reaches the same error rates with fewer samples on average. Stone (1960) and Laming (1968) applied it to human reaction times, and Roger Ratcliff (1978) wrote down the continuous version, the drift-diffusion model, fitting whole reaction-time distributions for correct responses and errors.</p>
+        <p>The model is also the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, in its simplest form. Each moment of evidence is unreliable; summing over time makes the choice reliable, and the price is paid in time. In A7 you measure that price on yourself.</p>
+    </section>
+
+    <section class="prose">
+        <h2>The model</h2>
+        <p>A single decision variable <math><mi>x</mi></math> stands for the evidence gathered so far for one answer over the other. It starts at <math><mi>z</mi></math> and drifts toward the correct answer while being buffeted by noise:</p>
+        <div class="eq"><math display="block">
+            <mi>d</mi><mi>x</mi><mo>=</mo><mi>v</mi><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mo>+</mo><mi>s</mi><mspace width="0.1em"/><mi>d</mi><mi>W</mi>
+        </math></div>
+        <ul class="where">
+            <li><math><mi>v</mi></math>, the drift rate: the average strength of the evidence. Easy stimuli have large drift.</li>
+            <li><math><mi>s</mi></math>, the size of the noise (in units of <math><mi>x</mi></math> per <math><msqrt><mtext>s</mtext></msqrt></math>), and <math><mi>d</mi><mi>W</mi></math> the increment of a Wiener process: over a short time <math><mi>Δ</mi><mi>t</mi></math>, a normal random number with variance <math><mi>Δ</mi><mi>t</mi></math>.</li>
+            <li>Two absorbing bounds at <math><mn>0</mn></math> and <math><mi>a</mi></math>. Reaching <math><mi>a</mi></math> gives the correct answer, reaching <math><mn>0</mn></math> the error. The boundary separation <math><mi>a</mi></math> is your caution.</li>
+            <li><math><mi>z</mi></math>, the starting point. With no reason to favor either answer, <math><mi>z</mi><mo>=</mo><mi>a</mi><mo>/</mo><mn>2</mn></math>. The bounds here are &ldquo;correct&rdquo; and &ldquo;error&rdquo;, not &ldquo;left&rdquo; and &ldquo;right&rdquo;, so a bias toward one key cannot be expressed: keep <math><mi>z</mi></math> at <math><mi>a</mi><mo>/</mo><mn>2</mn></math>.</li>
+        </ul>
+        <p>The reaction time is the time to reach a bound plus a non-decision time <math><msub><mi>T</mi><mtext>er</mtext></msub></math> for seeing the stimulus and moving your finger.</p>
+        <p>Multiply <math><mi>v</mi></math>, <math><mi>a</mi></math>, <math><mi>z</mi></math> and <math><mi>s</mi></math> all by the same number and every prediction is unchanged, so one is fixed by convention, and published values depend on which. Ratcliff&rsquo;s convention, used here, is <math><mi>s</mi><mo>=</mo><mn>0.1</mn></math> with time in seconds. Some software uses <math><mi>s</mi><mo>=</mo><mn>1</mn></math>, making <math><mi>v</mi></math> and <math><mi>a</mi></math> ten times larger.</p>
+        <p>With an unbiased start, the probability of a correct answer and the mean decision time are</p>
+        <div class="eq"><math display="block">
+            <msub><mi>P</mi><mi>c</mi></msub><mo>=</mo>
+            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup></mrow></mfrac>
+            <mo>,</mo><mspace width="1.5em"/>
+            <msub><mi>T</mi><mtext>dec</mtext></msub><mo>=</mo>
+            <mfrac><mi>a</mi><mrow><mn>2</mn><mi>v</mi></mrow></mfrac>
+            <mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>v</mi><mi>a</mi><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+        </math></div>
+        <p>and the mean reaction time is <math><msub><mi>T</mi><mtext>dec</mtext></msub><mo>+</mo><msub><mi>T</mi><mtext>er</mtext></msub></math>. Lowering the drift makes you both slower and less accurate; raising the bound makes you more accurate and slower. One mechanism ties speed and accuracy together, and that is the claim A7 tests.</p>
+        <div class="table-wrap"><table class="params">
+            <caption>Starting values, typical of fits to simple two-choice tasks (s = 0.1, time in seconds)</caption>
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Drift rate <math><mi>v</mi></math></td><td>0.1 (hard) to 0.3 (easy) per s</td></tr>
+                <tr><td>Boundary separation <math><mi>a</mi></math></td><td>0.08 (hurried) to 0.16 (careful)</td></tr>
+                <tr><td>Starting point <math><mi>z</mi></math></td><td><math><mi>a</mi><mo>/</mo><mn>2</mn></math></td></tr>
+                <tr><td>Non-decision time <math><msub><mi>T</mi><mtext>er</mtext></msub></math></td><td>0.3 to 0.45 s</td></tr>
+                <tr><td>Noise <math><mi>s</mi></math></td><td>0.1 per √s (fixed)</td></tr>
+                <tr><td>Time step <math><mi>Δ</mi><mi>t</mi></math></td><td>0.1 ms</td></tr>
+            </tbody>
+        </table></div>
+        <p>With <math><mi>a</mi><mo>=</mo><mn>0.12</mn></math> and <math><msub><mi>T</mi><mtext>er</mtext></msub><mo>=</mo><mn>0.35</mn></math> s, a drift of 0.25 gives 95% correct and a mean reaction time near 0.57 s; a drift of 0.1 gives 77% correct and about 0.67 s. Check your simulation against these.</p>
+    </section>
+
+    <section class="demo">
+        <h2>Try it</h2>
+        <div class="prose"><p>The model above, with its starting values, run at two levels of difficulty that share one bound and one non-decision time: a hard level with drift 0.10 and an easy one with drift 0.25. First lower the hard level&rsquo;s drift and watch it get slower and less accurate at once; then move the bound and watch both levels trade speed for accuracy together.</p></div>
+        <div class="figure" id="demo-a7">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Data shown as bars and points" id="demo-a7-view" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" data-value="sim" aria-pressed="true">Simulated trials</button>
+                    <button type="button" data-value="mine" aria-pressed="false" disabled title="Available after you measure your reaction times below">My run</button>
+                </div>
+                <button type="button" class="btn" id="demo-a7-new">New trials</button>
+                <button type="button" class="btn" id="demo-a7-pause">Pause</button>
+            </div>
+            <canvas id="demo-a7-paths" role="img" aria-label="Example trials at both levels: the evidence x against time from the stimulus, each path starting at a/2 after the non-decision time and stopping at the correct bound a or the error bound 0"></canvas>
+            <canvas id="demo-a7-hist" role="img" aria-label="Reaction-time histograms for the hard and easy levels, correct responses pointing up and errors pointing down, as proportions of all trials, with the model's prediction drawn over them as lines"></canvas>
+            <canvas id="demo-a7-curve" role="img" aria-label="Percent correct and mean reaction time against drift rate from 0 to 0.4 per second: the model's curves for the bound on the sliders and for a hurried and a careful bound, with the two levels' data as points with 95 percent intervals"></canvas>
+            <p class="readout" id="demo-a7-readout"></p>
+            <p class="sr-only" id="demo-a7-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-a7-vh">Drift rate, hard level, <i>v</i></label><output id="demo-a7-vh-out" for="demo-a7-vh"></output></div>
+                    <input type="range" id="demo-a7-vh" min="0" max="0.4" step="0.01" value="0.1"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-ve">Drift rate, easy level, <i>v</i></label><output id="demo-a7-ve-out" for="demo-a7-ve"></output></div>
+                    <input type="range" id="demo-a7-ve" min="0" max="0.4" step="0.01" value="0.25"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-a">Boundary separation, <i>a</i></label><output id="demo-a7-a-out" for="demo-a7-a"></output></div>
+                    <input type="range" id="demo-a7-a" min="0.04" max="0.24" step="0.01" value="0.12"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-ter">Non-decision time, <i>T</i><sub>er</sub></label><output id="demo-a7-ter-out" for="demo-a7-ter"></output></div>
+                    <input type="range" id="demo-a7-ter" min="0.2" max="0.5" step="0.01" value="0.35"></div>
+                <div class="ctl"><div class="row"><label for="demo-a7-n">Simulated trials per level</label><output id="demo-a7-n-out" for="demo-a7-n"></output></div>
+                    <input type="range" id="demo-a7-n" min="0" max="5" step="1" value="3"></div>
+            </div>
+            <div class="toolbar" style="margin: 0.6rem 0 0.2rem;">
+                <button type="button" class="btn" id="demo-a7-run">Measure my reaction times</button>
+                <p class="caption" id="demo-a7-run-note" style="margin: 0; flex: 1 1 16rem;">Optional: 60 quick trials of a two-choice task, about two minutes. Dots flicker on both sides of a line; press F if more fall on the left and J if more fall on the right (or tap the buttons). Your responses stay in this page and are never stored or sent.</p>
+            </div>
+            <div id="demo-a7-task" hidden style="max-width: 34rem; margin: 0.4rem auto 0.6rem;">
+                <canvas id="demo-a7-task-cv" role="img" aria-label="The task display: a vertical line with flickering dots on either side, more of them on one side"></canvas>
+                <div class="toolbar" style="margin: 0.5rem 0 0; justify-content: space-between;">
+                    <button type="button" class="btn" id="demo-a7-left">&larr; Left (F)</button>
+                    <span class="caption" id="demo-a7-task-info" style="margin: 0;"></span>
+                    <button type="button" class="btn" id="demo-a7-right">Right (J) &rarr;</button>
+                </div>
+                <div class="toolbar" style="margin: 0.5rem 0 0;"><button type="button" class="btn" id="demo-a7-stop">Stop the run (Esc)</button></div>
+            </div>
+            <p class="caption" id="demo-a7-caption">The top panel plays a few trials at their real speed: each path waits out the non-decision time (shaded), starts at <i>a</i>/2 and stops at a bound. The middle panel is the plot your own data needs: each level&rsquo;s reaction times, correct up and errors down, as proportions of all trials, with the model&rsquo;s exact prediction as a line. The hard level is slower and makes more errors from one change, its drift. Raise the bound and both levels get slower and more accurate together; lower it and they hurry and err. Notice that errors take as long as correct responses on average here, because the start sits halfway; your own errors probably will not be, and that is where this simple model fails. The bottom panel asks the report-out question: with one bound and one non-decision time, do both levels fall on the same pair of curves? The readout gives the EZ estimates from the simulated trials, so you can see how well they recover the sliders&rsquo; values at a given number of trials. The simulation steps every 0.1 ms, as this page says, so its decision times run a few milliseconds long. <b>My run</b> shows your own trials against the model, with the sliders set from EZ (one drift per level, the bound and non-decision time averaged over the two); 30 trials per level is far too few for a real fit, so treat it as a preview of the assignment, whose full task is linked under Materials at the top of the page.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2>Shapes, not just means</h2>
+        <p>Many models can fit two means. The distribution is harder to fake: reaction times are skewed to the right, with a sharp leading edge and a long tail, and the model produces that shape unprompted. It also predicts that as a task gets harder the fastest responses hardly move while the tail stretches (Ratcliff and McKoon, 2008).</p>
+        <p>One prediction often fails: with an unbiased start, errors and correct responses have the same reaction-time distribution, but people are often slower on errors when careful and faster when hurrying. The full model adds trial-to-trial variability: in the drift (Ratcliff, 1978), which produces slow errors, and in the starting point (an idea from Laming, 1968, added to the diffusion model later), which produces fast errors, plus variability in <math><msub><mi>T</mi><mtext>er</mtext></msub></math>. These variability parameters are hard to pin down with a few hundred trials, so fit the simple model first and see what it misses.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Speed against accuracy</h2>
+        <p>The textbook story is clean: difficulty changes only the drift, and an instruction to hurry or to be careful changes only the bound. Ratcliff and McKoon (2008) illustrate both. The stretch goal tests the second half on you. Do not assume the answer: Rae and colleagues (2014) found that stressing speed also lowered the drift rate, and some studies find a shorter non-decision time under speed instructions as well (Zhang and Rowe, 2014). Let every parameter vary between instructions, then ask which changes are larger than their uncertainty.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What the brain might be doing</h2>
+        <p>In monkeys judging the direction of moving dots, neurons in the lateral intraparietal area (LIP) ramp up during the decision, faster for stronger motion, and reach a similar level just before the eye movement that reports the choice (Roitman and Shadlen, 2002). That looks like the accumulator and its bound, but the link is debated. Latimer and colleagues (2015) argued that single-trial LIP activity steps rather than ramps, and Katz and colleagues (2016) inactivated LIP with muscimol and found no measurable effect on the monkeys&rsquo; choices in the motion task. Yet electrically stimulating LIP does bias choices and reaction times (Hanks, Ditterich and Shadlen, 2006). Where, or whether, the brain integrates the way the model says is still open.</p>
+    </section>
+
+    <section class="prose">
+        <h2>Building it</h2>
+        <h3>Collect your data</h3>
+        <p>Run <a href="../tasks/a7.html">the reaction-time task</a> (under Materials at the top of this page) on yourself. It is the demo&rsquo;s task, made long enough to fit: two or three difficulty levels mixed at random within every block, so you cannot set a different bound for each, a practice block that the starter code drops, rests between blocks, and a CSV file of your trials at the end. Aim for 100 or more trials per level, at levels giving about 65% to 95% correct: the model needs errors, so adjust the levels if practice is far too easy or too hard. For the stretch goal, choose the speed and accuracy design, which alternates blocks of &ldquo;as fast as you can&rdquo; and &ldquo;as accurately as you can&rdquo;. The starter code reads the file, drops trials outside your cutoffs and prints accuracy and reaction time for every level; until you have your own file it uses a sample from a simulated observer with known parameters, which is also the place to test your fit.</p>
+        <h3>Simulate the model</h3>
+        <p>Step the equation with the Euler method, exactly as for the neuron in <a href="a1.html">A1</a>:</p>
+        <div class="eq"><math display="block">
+            <msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo>
+            <mi>v</mi><mi>Δ</mi><mi>t</mi><mo>+</mo><mi>s</mi><msqrt><mrow><mi>Δ</mi><mi>t</mi></mrow></msqrt><mspace width="0.1em"/><msub><mi>ξ</mi><mi>n</mi></msub>
+        </math></div>
+        <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal number at every step. Start at <math><mi>z</mi></math>, stop when <math><mi>x</mi><mo>≥</mo><mi>a</mi></math> or <math><mi>x</mi><mo>≤</mo><mn>0</mn></math>, and record which bound and when. The starter code&rsquo;s <code>simulate_ddm</code> does exactly this, for thousands of trials at once as a vector, and checks itself against the closed-form results; read it before you trust it, since your fit will call it hundreds of times.</p>
+        <h3>Fit it: a quick estimate</h3>
+        <p>The EZ-diffusion method of Wagenmakers, van der Maas and Grasman (2007) turns three numbers from each condition into <math><mi>v</mi></math>, <math><mi>a</mi></math> and <math><msub><mi>T</mi><mtext>er</mtext></msub></math> with no search. Take the proportion correct <math><msub><mi>P</mi><mi>c</mi></msub></math>, and the mean <math><mtext>MRT</mtext></math> and variance <math><mtext>VRT</mtext></math> of the correct reaction times in seconds. With <math><mi>L</mi><mo>=</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>P</mi><mi>c</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>, the log odds of being correct,</p>
+        <div class="eq"><math display="block">
+            <msup><mi>v</mi><mn>4</mn></msup><mo>=</mo><msup><mi>s</mi><mn>4</mn></msup><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><msubsup><mi>P</mi><mi>c</mi><mn>2</mn></msubsup><mi>L</mi><mo>−</mo><msub><mi>P</mi><mi>c</mi></msub><mi>L</mi><mo>+</mo><msub><mi>P</mi><mi>c</mi></msub><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><mtext>VRT</mtext></mfrac>
+        </math></div>
+        <div class="eq"><math display="block">
+            <mi>a</mi><mo>=</mo><mfrac><mrow><msup><mi>s</mi><mn>2</mn></msup><mi>L</mi></mrow><mi>v</mi></mfrac>
+            <mo>,</mo><mspace width="1.5em"/>
+            <msub><mi>T</mi><mtext>er</mtext></msub><mo>=</mo><mtext>MRT</mtext><mo>−</mo><msub><mi>T</mi><mtext>dec</mtext></msub>
+        </math></div>
+        <p>where <math><msub><mi>T</mi><mtext>dec</mtext></msub></math> is the mean decision time from the formula above, using the <math><mi>v</mi></math> and <math><mi>a</mi></math> just found (take the positive fourth root for <math><mi>v</mi></math>; this assumes accuracy above 50%). EZ assumes an unbiased start and no trial-to-trial variability: treat it as a first estimate.</p>
+        <h3>Fit it: the whole distribution</h3>
+        <p>To lay the model over your distributions, fit their shapes by quantile fitting. For each condition, split your correct reaction times at their 10th, 30th, 50th, 70th and 90th percentiles into six bins, and the errors too if there are a dozen or more (otherwise put all errors in one bin, so accuracy still counts). For candidate parameters, simulate about 10,000 trials per condition, count the fraction landing in each bin, and score the mismatch with</p>
+        <div class="eq"><math display="block">
+            <msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><munder><mo>∑</mo><mtext>conditions</mtext></munder><mi>N</mi><munder><mo>∑</mo><mtext>bins</mtext></munder>
+            <mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mtext>obs</mtext></msub><mo>−</mo><msub><mi>p</mi><mtext>model</mtext></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>p</mi><mtext>model</mtext></msub></mfrac>
+        </math></div>
+        <p>where <math><mi>N</mi></math> is the condition&rsquo;s number of trials and the <math><mi>p</mi></math> are proportions of all its trials (the correct bins sum to <math><msub><mi>P</mi><mi>c</mi></msub></math>). Minimize it with a simplex search (Nelder-Mead: <code>scipy.optimize.minimize</code> in Python, <code>fminsearch</code> in MATLAB). Share <math><mi>a</mi></math> and <math><msub><mi>T</mi><mtext>er</mtext></msub></math> across difficulty levels and give each level its own <math><mi>v</mi></math>. If the fit holds with that constraint, one mechanism has explained both speed and accuracy. In Python, the PyDDM package (Shinn, Lam and Murray, 2020; <code>pip install pyddm</code>) fits the same models by computing the distributions instead of simulating them.</p>
+        <p>To show it, plot each condition&rsquo;s correct reaction times as a histogram pointing up and its errors pointing down, as proportions of all trials, then simulate many trials at the fitted parameters, bin them with the same edges and draw them over your data as lines. The starter&rsquo;s <code>plot_rt_distributions</code> draws this plot; until your fit returns numbers it draws the page&rsquo;s starting values, labeled as not fitted. The EZ estimates and the fit itself are yours to write.</p>
+    </section>
+
+    <section class="prose">
+        <h2>What to watch for</h2>
+        <ul>
+            <li><b>Contaminant trials.</b> Responses faster than about 150 to 200 ms are guesses, and very slow ones are lapses. A handful distorts the variance EZ depends on. Set cutoffs before you fit, and report how many trials you dropped.</li>
+            <li><b>Perfect accuracy.</b> At 100% correct, <math><mi>L</mi></math> is infinite and EZ fails. Make the easy level harder, or replace <math><msub><mi>P</mi><mi>c</mi></msub></math> with <math><mn>1</mn><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false">)</mo></math> for <math><mi>N</mi></math> trials, and say so.</li>
+            <li><b>A coarse time step.</b> The bound is checked only at the end of each step, so decision times come out too long: by a few milliseconds even at 0.1 ms (about 3 ms at the easy level and about 6 ms at the hard one, in the demo above), and about three times as much with a 1 ms step. The error shrinks only as the square root of the step. In a fit it shows up in the bound: paths that cross and come back between checks are missed, so a simulated bound acts about <math><mn>1.17</mn><mi>s</mi><msqrt><mrow><mi>Δ</mi><mi>t</mi></mrow></msqrt></math> wider than it is (0.004 at 1 ms with <math><mi>s</mi><mo>=</mo><mn>0.1</mn></math>), and a fit at that step returns a bound about that much too small. Halve the step and check how much moves.</li>
+            <li><b>A noisy objective.</b> A simulated score changes from run to run and stalls the search. Fix the seed for every evaluation, and start from several places, including the EZ estimate. A fixed seed makes the score repeat, but its simulation noise is still there: rerun the whole fit with two or three seeds and see how far the parameters move. If a model bin is empty, the score divides by zero: give empty bins a small floor.</li>
+            <li><b>Parameters that trade off.</b> Bound, drift and non-decision time partly stand in for one another. Fit simulated data with known parameters and as many trials as yours: this parameter recovery tells you how big a change must be to count as real.</li>
+            <li><b>Timing in the browser.</b> Keyboards and screens add delays, often tens of milliseconds, that land in <math><msub><mi>T</mi><mtext>er</mtext></msub></math>. Compare it across your own conditions on one machine, not with published values.</li>
+        </ul>
+    </section>
+
+    <section class="prose">
+        <h2>Questions for the report-out</h2>
+        <ul>
+            <li>With the bound and non-decision time shared, does one drift per difficulty level capture both your speed and your accuracy? Where does the fit fail?</li>
+            <li>When you changed the instructions, which parameters moved, and by more than your parameter recovery says is noise?</li>
+            <li>Every moment of evidence in the model is noisy. How does integrating it make your choices reliable, and what does that reliability cost?</li>
+            <li>The model predicts your reaction times, and LIP neurons ramp the way it does, yet silencing them left decisions intact. Is the model an explanation of how you decide, or only a good description of your data?</li>
+        </ul>
+    </section>
+
+    <details class="deeper" id="deeper">
+        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the page&rsquo;s formulas for accuracy, decision time and EZ come from, why adding up evidence pays off only as the square root of time, and how close you come to an ideal observer of the task&rsquo;s dots.</span></summary>
+        <div class="prose">
+            <h3>Where the two formulas come from</h3>
+            <p>Let <math><mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> be the probability of reaching <math><mi>a</mi></math> before <math><mn>0</mn></math> when the evidence now stands at <math><mi>x</mi></math>. One Euler step later the evidence is at <math><mi>x</mi><mo>+</mo><mi>v</mi><mi>Δ</mi><mi>t</mi><mo>+</mo><mi>s</mi><msqrt><mrow><mi>Δ</mi><mi>t</mi></mrow></msqrt><mspace width="0.1em"/><mi>ξ</mi></math>, and from there the chance is again <math><mi>π</mi></math>, so <math><mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> is the average of <math><mi>π</mi></math> over that step. Expand to second order, using <math><mo stretchy="false">⟨</mo><mi>ξ</mi><mo stretchy="false">⟩</mo><mo>=</mo><mn>0</mn></math> and <math><mo stretchy="false">⟨</mo><msup><mi>ξ</mi><mn>2</mn></msup><mo stretchy="false">⟩</mo><mo>=</mo><mn>1</mn></math>:</p>
+            <div class="eq"><math display="block">
+                <mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>v</mi><mi>Δ</mi><mi>t</mi><mspace width="0.1em"/><msup><mi>π</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>s</mi><mn>2</mn></msup><mi>Δ</mi><mi>t</mi><mspace width="0.1em"/><msup><mi>π</mi><mo>″</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>o</mi><mo stretchy="false">(</mo><mi>Δ</mi><mi>t</mi><mo stretchy="false">)</mo>
+            </math></div>
+            <p>Cancel <math><mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math>, divide by <math><mi>Δ</mi><mi>t</mi></math> and let it shrink:</p>
+            <div class="eq"><math display="block">
+                <mfrac><msup><mi>s</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>π</mi><mo>″</mo></msup><mo>+</mo><mi>v</mi><msup><mi>π</mi><mo>′</mo></msup><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><mi>π</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mi>π</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn>
+            </math></div>
+            <p>whose solution is</p>
+            <div class="eq"><math display="block">
+                <mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>v</mi><mi>x</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup></mrow></mfrac>
+            </math></div>
+            <p>At <math><mi>x</mi><mo>=</mo><mi>a</mi><mo>/</mo><mn>2</mn></math>, write the denominator as <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo stretchy="false">)</mo></math> with <math><mi>k</mi><mo>=</mo><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></math>; the first factor cancels the numerator and leaves <math><msub><mi>P</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo stretchy="false">)</mo></math>, the page&rsquo;s formula. The mean time to a bound, <math><mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math>, follows the same argument, except that every step costs <math><mi>Δ</mi><mi>t</mi></math>:</p>
+            <div class="eq"><math display="block">
+                <mfrac><msup><mi>s</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>T</mi><mo>″</mo></msup><mo>+</mo><mi>v</mi><msup><mi>T</mi><mo>′</mo></msup><mo>=</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><mi>T</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn>
+            </math></div>
+            <p>whose solution is</p>
+            <div class="eq"><math display="block">
+                <mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mi>π</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>x</mi></mrow><mi>v</mi></mfrac>
+            </math></div>
+            <p>Check it: <math><mi>a</mi><mi>π</mi><mo>/</mo><mi>v</mi></math> solves the equation with zero on the right, and <math><mo>−</mo><mi>x</mi><mo>/</mo><mi>v</mi></math> gives exactly <math><mo>−</mo><mn>1</mn></math>; both ends are zero. At <math><mi>a</mi><mo>/</mo><mn>2</mn></math>, <math><mi>T</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>P</mi><mi>c</mi></msub><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></math>, and since <math><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>=</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>, this is the page&rsquo;s <math><msub><mi>T</mi><mtext>dec</mtext></msub></math>.</p>
+            <p>The limits say what the model means. With no drift, <math><mi>tanh</mi><mo>⁡</mo><mspace width="0.2em"/><mi>u</mi><mo>≈</mo><mi>u</mi></math> gives <math><msub><mi>T</mi><mtext>dec</mtext></msub><mo>→</mo><msup><mi>a</mi><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>, 0.36 s at <math><mi>a</mi><mo>=</mo><mn>0.12</mn></math>, with <math><msub><mi>P</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>: noise alone still ends every trial, by chance. With a strong drift, <math><msub><mi>T</mi><mtext>dec</mtext></msub><mo>→</mo><mi>a</mi><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>v</mi><mo stretchy="false">)</mo></math>, the time to cross half the gap at speed <math><mi>v</mi></math>. At any drift, the odds of an error are exactly <math><msup><mi>e</mi><mrow><mo>−</mo><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup></math>, and when the bound is high, <math><mi>a</mi><mo>≈</mo><mn>2</mn><mi>v</mi><msub><mi>T</mi><mtext>dec</mtext></msub></math>, so</p>
+            <div class="eq"><math display="block">
+                <mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>c</mi></msub></mrow><msub><mi>P</mi><mi>c</mi></msub></mfrac><mo>≈</mo><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><mrow><mn>2</mn><msup><mi>v</mi><mn>2</mn></msup></mrow><msup><mi>s</mi><mn>2</mn></msup></mfrac><msub><mi>T</mi><mtext>dec</mtext></msub><mo>)</mo></mrow>
+            </math></div>
+            <p>Errors fall exponentially with the time spent deciding. At <math><mi>v</mi><mo>=</mo><mn>0.25</mn></math> each extra 100 ms divides the odds of an error by about 3.5; at <math><mi>v</mi><mo>=</mo><mn>0.1</mn></math>, by only 1.22. That is the speed-accuracy tradeoff in numbers, and why care is cheap on easy trials and expensive on hard ones.</p>
+
+            <h3>Why adding up helps, and what a leak costs</h3>
+            <p>Take the bounds away and watch the evidence, measured from its start. Its increments are independent, so their means and their variances add: after time <math><mi>t</mi></math> the mean is <math><mi>v</mi><mi>t</mi></math> and the variance <math><msup><mi>s</mi><mn>2</mn></msup><mi>t</mi></math>. The separation of the two answers in units of noise is</p>
+            <div class="eq"><math display="block">
+                <msup><mi>d</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>v</mi><mi>t</mi></mrow><mrow><mi>s</mi><msqrt><mi>t</mi></msqrt></mrow></mfrac><mo>=</mo><mfrac><mi>v</mi><mi>s</mi></mfrac><msqrt><mi>t</mi></msqrt>
+            </math></div>
+            <p>the same square-root law as pooling <math><mi>N</mi></math> independent neurons in <a href="a6.html">A6</a>, with time in place of neurons. Now let the integrator forget, as a neuron&rsquo;s membrane does, with time constant <math><mi>τ</mi></math>: <math><mi>d</mi><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mi>x</mi><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo><mi>d</mi><mi>t</mi><mo>+</mo><mi>s</mi><mspace width="0.1em"/><mi>d</mi><mi>W</mi></math>. Taking the average of the equation gives <math><mi>d</mi><mi>m</mi><mo>/</mo><mi>d</mi><mi>t</mi><mo>=</mo><mi>v</mi><mo>−</mo><mi>m</mi><mo>/</mo><mi>τ</mi></math>, and the variance obeys <math><mi>d</mi><mi>V</mi><mo>/</mo><mi>d</mi><mi>t</mi><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>V</mi><mo>/</mo><mi>τ</mi></math> (each step adds <math><msup><mi>s</mi><mn>2</mn></msup><mi>Δ</mi><mi>t</mi></math> and the leak shrinks what is there by <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>Δ</mi><mi>t</mi><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math>). Starting from zero,</p>
+            <div class="eq"><math display="block">
+                <mi>m</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>v</mi><mi>τ</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><mi>τ</mi></mrow></msup><mo stretchy="false">)</mo>
+            </math></div>
+            <div class="eq"><math display="block">
+                <mi>V</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>s</mi><mn>2</mn></msup><mi>τ</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>t</mi><mo>/</mo><mi>τ</mi></mrow></msup><mo stretchy="false">)</mo>
+            </math></div>
+            <p>and after a long time the separation settles at</p>
+            <div class="eq"><math display="block">
+                <msup><mi>d</mi><mo>′</mo></msup><mo>→</mo><mfrac><mi>v</mi><mi>s</mi></mfrac><msqrt><mrow><mn>2</mn><mi>τ</mi></mrow></msqrt>
+            </math></div>
+            <p>For <math><mi>t</mi><mo>≪</mo><mi>τ</mi></math> both expand back to <math><mi>v</mi><mi>t</mi></math> and <math><msup><mi>s</mi><mn>2</mn></msup><mi>t</mi></math>; for <math><mi>t</mi><mo>≫</mo><mi>τ</mi></math>, looking longer stops helping. With <math><mi>v</mi><mo>=</mo><mi>s</mi><mo>=</mo><mn>0.1</mn></math> and 0.3 s of evidence, a perfect integrator reaches <math><msup><mi>d</mi><mo>′</mo></msup><mo>=</mo><mn>0.55</mn></math>, one with <math><mi>τ</mi><mo>=</mo><mn>1</mn></math> s nearly the same, <math><mi>τ</mi><mo>=</mo><mn>100</mn></math> ms 0.43, and the 20 ms membrane of <a href="a1.html">A1</a> only 0.20. If the brain integrates for hundreds of milliseconds, a single membrane cannot be the integrator; slow recurrent excitation in a circuit, through NMDA receptors, is one proposed mechanism (Wang, 2002).</p>
+
+            <h3>How good could you be? The ideal observer for these dots</h3>
+            <p>Wald&rsquo;s test says what the best observer of the task does: add up the log likelihood ratio, sample by sample. In one refresh of the task, if <math><mi>n</mi></math> of the 24 dots fall on the right, the ratio for &ldquo;right&rdquo; over &ldquo;left&rdquo; is</p>
+            <div class="eq"><math display="block">
+                <mi>ℓ</mi><mo>=</mo><mi>n</mi><mi>λ</mi><mo>−</mo><mo stretchy="false">(</mo><mn>24</mn><mo>−</mo><mi>n</mi><mo stretchy="false">)</mo><mi>λ</mi><mo>=</mo><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>24</mn><mo stretchy="false">)</mo><mi>λ</mi>
+            </math></div>
+            <p>where <math><mi>λ</mi><mo>=</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>p</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math> is the evidence carried by one dot. When right is correct, <math><mi>n</mi></math> is binomial with mean <math><mn>24</mn><mi>p</mi></math> and variance <math><mn>24</mn><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></math>, so each refresh adds a step of mean <math><mi>μ</mi><mo>=</mo><mn>24</mn><mo stretchy="false">(</mo><mn>2</mn><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>λ</mi></math> and variance <math><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mn>96</mn><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><msup><mi>λ</mi><mn>2</mn></msup></math>: a random walk, which in the limit of many small steps is the diffusion model (Bogacz and colleagues, 2006, show how this and other models reduce to the diffusion model, and when its bound is the best one). Because <math><msub><mi>P</mi><mi>c</mi></msub></math> depends only on <math><mo stretchy="false">(</mo><mi>v</mi><mo>/</mo><mi>s</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mi>s</mi><mo stretchy="false">)</mo></math> and <math><msub><mi>T</mi><mtext>dec</mtext></msub></math> is <math><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>v</mi><mo>/</mo><mi>s</mi><mo stretchy="false">)</mo></math> times a function of that product, the time needed for a given accuracy scales as <math><mn>1</mn><mo>/</mo><msup><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>/</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math>. For the ideal observer that quantity per refresh is</p>
+            <div class="eq"><math display="block">
+                <mfrac><msup><mi>μ</mi><mn>2</mn></msup><msup><mi>σ</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mrow><mn>6</mn><msup><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac>
+            </math></div>
+            <p>(<math><mi>λ</mi></math> cancels). With a refresh every 60 ms, that is 2.58 per second at <math><mi>p</mi><mo>=</mo><mn>0.54</mn></math> and 16.7 per second at <math><mi>p</mi><mo>=</mo><mn>0.60</mn></math>. The page&rsquo;s starting drifts, 0.10 and 0.25 with <math><mi>s</mi><mo>=</mo><mn>0.1</mn></math>, give 1 and 6.25 per second: an efficiency of about 39% and 38%. Put as time, the ideal observer reaches 77% correct on the hard level with 0.13 s of evidence on average, where the starting values need 0.32 s. Your own fitted drifts give your own efficiency. The shortfall is noise added inside you, and dots you never registered: the unreliable brain, measured in behavior. Treat the numbers as approximate, since a single refresh at 60% is not a small step.</p>
+
+            <h3>Where EZ comes from, and what the simple model leaves out</h3>
+            <p>EZ inverts three summary numbers. From <math><msub><mi>P</mi><mi>c</mi></msub></math>, <math><mi>L</mi><mo>=</mo><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></math>, so <math><mi>a</mi><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup><mi>L</mi><mo>/</mo><mi>v</mi></math>. The second moment of the time to a bound obeys the same equation as <math><mi>T</mi></math> with <math><mo>−</mo><mn>2</mn><mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> on the right; solving it and subtracting <math><msup><mi>T</mi><mn>2</mn></msup></math> gives the variance of the decision time (Wagenmakers and colleagues, 2007):</p>
+            <div class="eq"><math display="block">
+                <mtext>VRT</mtext><mo>=</mo><mfrac><mrow><mi>a</mi><msup><mi>s</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>v</mi><mn>3</mn></msup></mrow></mfrac><mfrac><mrow><mn>2</mn><mi>y</mi><msup><mi>e</mi><mi>y</mi></msup><mo>−</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>y</mi></mrow></msup><mo>+</mo><mn>1</mn></mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mi>y</mi></msup><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="1em"/><mi>y</mi><mo>=</mo><mo>−</mo><mi>L</mi>
+            </math></div>
+            <p>With the start halfway, correct and error times have the same distribution (the first-passage densities at the two bounds differ only by the constant factor <math><msup><mi>e</mi><mrow><mi>v</mi><mi>a</mi><mo>/</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msup></math>), and a fixed <math><msub><mi>T</mi><mtext>er</mtext></msub></math> adds no variance, so this is the variance of your correct reaction times. Substituting <math><mi>a</mi><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup><mi>L</mi><mo>/</mo><mi>v</mi></math> gives <math><mtext>VRT</mtext><mo>=</mo><msup><mi>s</mi><mn>4</mn></msup><mi>L</mi><mspace width="0.1em"/><mi>g</mi><mo>/</mo><msup><mi>v</mi><mn>4</mn></msup></math>, where <math><mi>g</mi></math> is half the second fraction; with <math><msub><mi>P</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>L</mi></mrow></msup><mo stretchy="false">)</mo></math> it simplifies to <math><mi>g</mi><mo>=</mo><msubsup><mi>P</mi><mi>c</mi><mn>2</mn></msubsup><mi>L</mi><mo>−</mo><msub><mi>P</mi><mi>c</mi></msub><mi>L</mi><mo>+</mo><msub><mi>P</mi><mi>c</mi></msub><mo>−</mo><mn>0.5</mn></math>. Solving for <math><msup><mi>v</mi><mn>4</mn></msup></math> gives the page&rsquo;s formula. As <math><mi>v</mi><mo>→</mo><mn>0</mn></math> the variance tends to <math><msup><mi>a</mi><mn>4</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>24</mn><msup><mi>s</mi><mn>4</mn></msup><mo stretchy="false">)</mo></math>, 0.086 s² at <math><mi>a</mi><mo>=</mo><mn>0.12</mn></math>.</p>
+            <p>The same symmetry is what the simple model cannot escape: it predicts error and correct times alike. Let the drift vary from trial to trial (Ratcliff, 1978) and errors come mostly from trials with a weak drift, which are also slow, so errors are slower than correct responses; let the start vary and errors come mostly from trials that began near the error bound, which are fast. Both are noise in the decision process itself, a second kind of unreliability on top of the moment-to-moment noise that integration averages away, and one that more time cannot remove.</p>
+        </div>
+    </details>
+
+    <section class="prose" id="challenges">
+        <h2>Optional challenges</h2>
+        <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
+        <ol class="challenges" data-challenges="A7"></ol>
+    </section>
+
+    <section class="prose">
+        <h2>Readings</h2>
+        <ol class="readings" data-readings="A7"></ol>
+    </section>
+
+    <nav class="pager" aria-label="Other assignments" data-pager="A7"></nav>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="a7-demo.js"></script>
+</body>
+</html>
