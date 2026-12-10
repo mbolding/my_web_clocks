@@ -73,6 +73,23 @@ window.COURSE = {
         'Does the wiring diagram determine the computation?',
         'Is the brain a prediction machine?',
     ],
+    // Books and reviews for the whole course, at the top of the reading list.
+    // Each assignment's own readings are with the assignment below.
+    generalReadings: [
+        { authors: 'Gerstner W, Kistler WM, Naud R, Paninski L', year: 2014, title: 'Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition',
+          source: 'Cambridge University Press', url: 'https://neuronaldynamics.epfl.ch/online/', free: true,
+          note: 'A free online textbook for Module 1 and much of what follows: neuron models, noise and networks, with Python exercises on the same site.' },
+        { authors: 'Dayan P, Abbott LF', year: 2001, title: 'Theoretical Neuroscience: Computational and Mathematical Modeling of Neural Systems',
+          source: 'MIT Press', url: 'https://www.gatsby.ucl.ac.uk/~dayan/book/',
+          note: 'The standard graduate text. Its chapters on neural coding, decoding and reinforcement learning cover Modules 2 and 3.' },
+        { authors: 'Sterling P, Laughlin S', year: 2015, title: 'Principles of Neural Design',
+          source: 'MIT Press', url: 'https://muse.jhu.edu/book/40220',
+          note: 'Why neurons and circuits are built the way they are, argued from energy, noise and information. Good background for the course question.' },
+        { authors: 'Faisal AA, Selen LP, Wolpert DM', year: 2008, title: 'Noise in the nervous system',
+          source: 'Nature Reviews Neuroscience 9:292-303', url: 'https://doi.org/10.1038/nrn2258', free: true,
+          note: 'Where noise comes from at every level, from ion channels to behavior, and how the nervous system copes with it. The course question in one review.' },
+    ],
+
     // Which question (1-based) the draft assignments assume, until the class chooses.
     assumedQuestion: 1,
     thread: 'When is a model of the brain an explanation, and when is it only a prediction?',

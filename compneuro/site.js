@@ -316,6 +316,28 @@
         const rs = a.readings || [];
         el.innerHTML = rs.length ? rs.map(readingHTML).join('') : '<li class="muted">Readings to come.</li>';
     }
+    // The reading list: the course-wide books, then every assignment's
+    // readings by module, with a switch to show only the free ones.
+    function renderReadingList(el) {
+        const general = C.generalReadings || [];
+        const all = general.concat(...assignments.map(a => a.readings || []));
+        // Count each work once, even where two assignments share it.
+        const unique = [...new Map(all.map(r => [r.url || r.title, r])).values()];
+        const freeCount = unique.filter(r => r.free).length;
+        const block = (rs) => rs.length ? `<ol class="readings">${rs.map(r => readingHTML(r).replace('<li>', `<li${r.free ? ' data-free' : ''}>`)).join('')}</ol>` : '<p class="muted small">Readings to come.</p>';
+        el.innerHTML = `<p class="small muted">${unique.length} readings, ${freeCount} of them free to read.
+                <label class="free-only"><input type="checkbox" id="free-only"> Show only the ones that are free to read</label></p>
+            <section><h2 id="general">For the whole course</h2>${block(general)}</section>
+            ${modules.map(m => {
+                const as = assignments.filter(a => a.module === m);
+                return `<section class="reading-module"><h2 id="module-${esc(m.number)}">Module ${esc(m.number)}: ${esc(m.title)}</h2>
+                    ${as.map(a => `<h3><a href="${bgHref(a)}">${esc(a.id)}: ${esc(a.title || '')}</a></h3>${block(a.readings || [])}`).join('')}
+                </section>`;
+            }).join('')}`;
+        const box = el.querySelector('#free-only');
+        box.addEventListener('change', () => el.classList.toggle('only-free', box.checked));
+    }
+
     function renderPager(el) {
         const a = findAssignment(el, 'data-pager');
         if (!a) return;
@@ -395,7 +417,7 @@
     function run() {
         const parts = {
             'next-up': renderNextUp, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
-            questions: renderQuestions, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
+            questions: renderQuestions, 'reading-list': renderReadingList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
         const safely = (name, f) => { try { f(); } catch (e) { console.error(e); warn(`The ${name} could not be drawn (${e.message}).`); } };
