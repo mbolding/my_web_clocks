@@ -30,7 +30,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
-├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (seven pages + course.js data + site.js + neuron.js + style.css), listed under "Other Apps"
+├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (eight pages + a background page and demo per assignment in background/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -138,23 +138,40 @@ under "Other Apps" and not counted as a clock. Don't apply the clock-file
 conventions to it.
 
 `compneuro/` is the course site for BME 450/550 Computational Neuroscience at
-UAB, Spring 2027, a first draft. It has seven pages (`index.html`,
-`schedule.html`, `rhythm.html`, `modules.html`, `grading.html`, `tools.html`,
-`tas.html`) sharing `style.css` (system fonts, one accent colour, light and dark,
-print styles) and the same header and top navigation. Every date, module,
-assignment and grading weight lives in `compneuro/course.js`, a plain object on
-`window.COURSE`, and `site.js` renders the schedule, modules, TA rotation and
-weights from it: the schedule is derived by walking the class days from
-`firstClass` to `lastClass`, placing each assignment's `launch` and `due`, merging
-the special `sessions` and dropping `breaks`. So a date changes in `course.js` and
-nowhere else; `site.js` shows a warning bar if a date lands on a day with no
-class or in a break, and `?today=YYYY-MM-DD` previews the highlighted week.
-`neuron.js` is the home page's leaky integrate-and-fire demo on plain canvas
-(constant, frozen or fresh noisy input, 20 trials, a raster and a reliability
-score). The site is public: no student names, rosters or grades, the TAs are
-only "the IDNE 702 TAs", and the only email address is the instructor's. It
-fetches nothing. It is listed under "Other Apps" and not counted as a clock.
-Don't apply the clock-file conventions to it.
+UAB, Spring 2027, a first draft. It has eight top-level pages (`index.html`,
+`schedule.html`, `rhythm.html`, `modules.html`, `readings.html`, `grading.html`,
+`tools.html`, `tas.html`) and a background page for each assignment in
+`background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts,
+one accent colour, light and dark, print styles) and the same header and top
+navigation. Every date, module, assignment, grading weight and reading lives in
+`compneuro/course.js`, a plain object on `window.COURSE`, and `site.js` renders
+the schedule, modules, TA rotation, weights and reading list from it: the
+schedule is derived by walking the class days from `firstClass` to `lastClass`,
+placing each assignment's `launch` and `due`, merging the special `sessions` and
+dropping `breaks`. So a date changes in `course.js` and nowhere else; `site.js`
+shows a warning bar if a date lands on a day with no class or in a break, and
+`?today=YYYY-MM-DD` previews the highlighted week. `site.js` finds the site root
+from its own URL, so the same file works from `background/`.
+
+Each background page explains that week's model in plain language with its
+equations in MathML (drawn by the browser, no maths library), what to watch for,
+questions for the report-out and the assignment's readings. Its heading, dates,
+brief, readings and previous/next links are filled from `course.js`; the prose
+is written in the page. Each has a "Try it" demo on plain canvas: A1 reuses
+`neuron.js` (the home page's leaky integrate-and-fire neuron, with constant,
+frozen or fresh noisy input, 20 trials, a raster and a reliability score), and
+A2 to A13 each have their own `background/aN-demo.js` built on the shared
+helpers in `demo.js` (`window.Demo`: HiDPI canvases, axes, sliders, segmented
+buttons, a seeded random generator). A5 can record a few seconds from the
+microphone and A10 can read the phone's motion sensor; both run only on a button
+press and the data stays in the page. Readings are
+`{ authors, year, title, source, url, free, note }`, and each was checked against
+PubMed or the publisher; `readings.html` gathers them, with `generalReadings` for
+the course-wide books, and can show only the free ones. The site is public: no
+student names, rosters or grades, the TAs are only "the IDNE 702 TAs", and the
+only email address is the instructor's. It fetches nothing. It is listed under
+"Other Apps" and not counted as a clock. Don't apply the clock-file conventions
+to it.
 
 `dicom/` is DICOM Explorer, a three-plane viewer and tag browser for DICOM files
 the user opens or drops in, listed under "Other Apps" and not counted as a
