@@ -30,7 +30,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
-├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (eight pages + a background page and demo per assignment in background/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
+├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (eight pages + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -164,7 +164,26 @@ A2 to A13 each have their own `background/aN-demo.js` built on the shared
 helpers in `demo.js` (`window.Demo`: HiDPI canvases, axes, sliders, segmented
 buttons, a seeded random generator). A5 can record a few seconds from the
 microphone and A10 can read the phone's motion sensor; both run only on a button
-press and the data stays in the page. Readings are
+press and the data stays in the page. Below the readings each page has a
+folded "Going deeper" section (`<details class="deeper">`, optional theory with
+the derivations written out) and the assignment's optional challenges, which
+come from its `challenges` list in `course.js` and are not graded.
+
+Every assignment has starter code in `starter/aN/`: `aN_starter.py` (NumPy,
+SciPy and Matplotlib, cells marked `# %%`) and `aN_starter.m` (no toolboxes,
+sections marked `%%`, with each helper function in its own `.m` file beside it,
+since a script's local functions are not portable between MATLAB and Octave),
+plus small sample data where the assignment uses a recording. A starter gives
+the brief's starting point and stops short of its minimum: it runs as it is,
+draws its plots and prints what is left, and the student's part is marked
+`TODO`. The MATLAB files are tested in GNU Octave. A5, A7, A8 and A10 have a
+browser task in `tasks/` (`aN.html` with `aN.js`) that the student runs on
+themselves: a voice recorder, a reaction-time task, a light-and-sound
+localization task and a phone motion logger with a metronome. Each saves its
+data as a WAV or CSV file on the student's own device, in the format the
+starter reads, and sends or stores nothing. An assignment's `starter`, `task`
+and `data` (an open dataset, such as A4's natural images) appear under
+"Materials" in its brief, and `tools.html` lists every starter. Readings are
 `{ authors, year, title, source, url, free, note }`, and each was checked against
 PubMed or the publisher; `readings.html` gathers them, with `generalReadings` for
 the course-wide books, and can show only the free ones. The site is public: no

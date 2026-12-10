@@ -274,3 +274,39 @@ label.free-only { display: inline-flex; gap: 0.4rem; align-items: center; margin
 #reading-list h3 { font-size: 1.02rem; margin: 1.3rem 0 0.4rem; }
 #reading-list h3 a { text-decoration: none; }
 #reading-list h3 a:hover { text-decoration: underline; }
+
+/* Starter code, tasks and data, in an assignment's brief */
+dd.materials .mat { display: block; }
+dd.materials .mat + .mat { margin-top: 0.25rem; }
+dd.materials code, ol.starter-list code { font-family: var(--mono); font-size: 0.88em; }
+
+/* Optional challenges, folded away on the modules page */
+details.challenges { margin: 0.9rem 0 0; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+details.challenges > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.challenges ol, ol.challenges { padding-left: 1.3rem; }
+details.challenges li, ol.challenges li { margin-bottom: 0.5rem; }
+details.challenges .muted { margin: 0.4rem 0; font-size: 0.9rem; }
+
+/* "Going deeper": optional theory on a background page, closed until opened */
+details.deeper { margin-top: 2.2rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); padding: 0 clamp(0.8rem, 3vw, 1.4rem); }
+details.deeper > summary { cursor: pointer; list-style: none; padding: 0.9rem 0; }
+details.deeper > summary::-webkit-details-marker { display: none; }
+details.deeper > summary h2 { display: inline; margin: 0; font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem); }
+details.deeper > summary::before { content: "\25B8"; display: inline-block; width: 1.2em; color: var(--accent); transition: transform 0.15s; }
+details.deeper[open] > summary::before { transform: rotate(90deg); }
+details.deeper > summary .tag { margin-left: 0.5rem; vertical-align: middle; }
+details.deeper > summary .lead { display: block; margin: 0.3rem 0 0 1.2em; font-size: 0.92rem; color: var(--muted); }
+details.deeper[open] { padding-bottom: 1rem; }
+details.deeper h3 { margin-top: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { details.deeper > summary::before { transition: none; } }
+
+/* Starter code list on the computing page */
+ol.starter-list { padding-left: 1.3rem; }
+ol.starter-list li { margin-bottom: 0.7rem; }
+ol.starter-list .note { display: block; font-size: 0.9rem; color: var(--muted); }
+ol.starter-list .note .mat { display: block; }
+
+/* Task pages (tasks/a5.html and so on): a focused area for running yourself as the subject */
+.task-stage { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: clamp(0.8rem, 3vw, 1.4rem); margin: 1.2rem 0; }
+.task-privacy { font-size: 0.92rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 0.8rem; }
+@media print { details.deeper { border-left-width: 1px; } }

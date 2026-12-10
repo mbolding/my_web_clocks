@@ -259,6 +259,35 @@
         }).join('');
     }
 
+    // The starter code, the browser task and any open data for an assignment,
+    // as one line of links. `starter.files` are paths under the site root.
+    function materialsHTML(a) {
+        const bits = [];
+        const st = a.starter || {};
+        const files = st.files || [];
+        if (files.length) {
+            const py = files.filter(f => /\.py$/.test(f)), m = files.filter(f => /\.m$/.test(f)), other = files.filter(f => !/\.(py|m)$/.test(f));
+            const ln = f => `<a href="${ROOT}${esc(f)}" download><code>${esc(f.split('/').pop())}</code></a>`;
+            const groups = [];
+            if (py.length) groups.push(`Python ${py.map(ln).join(', ')}`);
+            if (m.length) groups.push(`MATLAB ${m.map(ln).join(', ')}`);
+            if (other.length) groups.push(`sample data ${other.map(ln).join(', ')}`);
+            bits.push(`<span class="mat">Starter code: ${groups.join('; ')}.${st.note ? ` ${esc(st.note)}` : ''}</span>`);
+        }
+        if (a.task) bits.push(`<span class="mat">Task: <a href="${ROOT}${esc(a.task.href)}">${esc(a.task.label)}</a>${a.task.note ? `. ${esc(a.task.note)}` : ''}</span>`);
+        if (a.data) bits.push(`<span class="mat">Data: <a href="${esc(a.data.href)}">${esc(a.data.label)}</a>${a.data.note ? `. ${esc(a.data.note)}` : ''}</span>`);
+        return bits.length ? `<dt>Materials</dt><dd class="materials">${bits.join('')}</dd>` : '';
+    }
+    // Optional challenges: harder, open-ended extensions for anyone who wants
+    // more. They are not part of the minimum or the stretch goal, and not graded.
+    function challengeItems(a) {
+        return (a.challenges || []).map(c => `<li><b>${esc(c.title)}.</b> ${esc(c.text)}</li>`).join('');
+    }
+    function challengesHTML(a) {
+        const n = (a.challenges || []).length;
+        return n ? `<details class="challenges"><summary>Optional challenges (${n})</summary><p class="muted">For anyone who wants more. Not required and not graded.</p><ol>${challengeItems(a)}</ol></details>` : '';
+    }
+
     function assignmentHTML(a, headingLevel = 3) {
         const h = `h${headingLevel}`;
         const showDay = a.D ? DAY_LONG[a.D.getDay()] : 'report day';
@@ -271,7 +300,9 @@
                 <dt>Minimum</dt><dd>${esc(a.minimum || 'To be written.')}</dd>
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
+                ${materialsHTML(a)}
             </dl>
+            ${challengesHTML(a)}
             <p class="more"><a href="${bgHref(a)}">Background, the model and readings for ${esc(a.id)}</a></p>
         </article>`;
     }
@@ -304,7 +335,20 @@
                 <dt>Minimum</dt><dd>${esc(a.minimum || 'To be written.')}</dd>
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
+                ${materialsHTML(a)}
             </dl>`;
+    }
+    function renderChallenges(el) {
+        const a = findAssignment(el, 'data-challenges');
+        if (!a) return;
+        el.innerHTML = (a.challenges || []).length ? challengeItems(a) : '<li class="muted">Challenges to come.</li>';
+    }
+    // Every assignment's starter code in one list, for the computing page.
+    function renderStarterList(el) {
+        el.innerHTML = assignments.map(a => {
+            const mat = materialsHTML(a).replace(/^<dt>Materials<\/dt><dd class="materials">|<\/dd>$/g, '');
+            return `<li><a href="${bgHref(a)}"><b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}</a><span class="note">${mat || 'Starter code to come.'}</span></li>`;
+        }).join('');
     }
     function readingHTML(r) {
         const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
@@ -417,7 +461,7 @@
     function run() {
         const parts = {
             'next-up': renderNextUp, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
-            questions: renderQuestions, 'reading-list': renderReadingList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
+            questions: renderQuestions, 'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
         const safely = (name, f) => { try { f(); } catch (e) { console.error(e); warn(`The ${name} could not be drawn (${e.message}).`); } };
@@ -429,6 +473,7 @@
         safely('assignment heading', () => document.querySelectorAll('[data-background]').forEach(renderBackgroundHead));
         safely('assignment brief', () => document.querySelectorAll('[data-brief]').forEach(renderBrief));
         safely('readings', () => document.querySelectorAll('[data-readings]').forEach(renderReadings));
+        safely('challenges', () => document.querySelectorAll('[data-challenges]').forEach(renderChallenges));
         safely('next and previous links', () => document.querySelectorAll('[data-pager]').forEach(renderPager));
         safely('course details', () => {
             fill('[data-course="meeting"]', `${joinAnd(meetingDays.map(d => DAY_LONG[d]))}, ${C.meetingTime}, ${C.room}`);
@@ -440,6 +485,9 @@
             fill('[data-course="ta-meeting"]', C.taMeeting);
         });
         safely('links', carryPreview);
+        // Closed <details> do not print: open the optional sections for printing.
+        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
+        window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
         renderWarnings();
     }
 

@@ -9,9 +9,11 @@
  *   population vector   atan2(sum n_i sin theta_i, sum n_i cos theta_i)
  *   maximum likelihood   argmax sum n_i log f_i(theta) - T sum f_i(theta)
  * and the Cramer-Rao bound 1 / sqrt(I_F), I_F = T sum f_i'^2 / f_i.
- * Optional shared noise, as in "When neurons share their noise": a gamma
- * distributed gain (mean 1) on every rate, or a shared input shift delta, so
- * the population encodes theta + delta. The decoders never see either.
+ * Optional shared noise, as in "When neurons share their noise": input noise,
+ * one shift delta per trial that every neuron sees, so the population encodes
+ * theta + delta (the second half of the minimum, which sets the floor), or a
+ * gamma distributed gain (mean 1) on every rate (one of the stretch's other
+ * correlations). The decoders never see either.
  *
  * Angles live on a lattice of L = 16384 steps per circle (0.022 degrees), so
  * the tuning curve, its log and derivatives are lookups. L is a multiple of
@@ -352,7 +354,7 @@
         function summary(done) {
             const s = shown, N = s.N;
             let text = `Trial shown: ${fmtN(N)} neuron${N > 1 ? 's' : ''}, true direction ${P.theta}°`;
-            if (s.mode === 'input') text += ` (shared input moved it ${signed(wrapDeg(s.shift))})`;
+            if (s.mode === 'input') text += ` (input noise moved it ${signed(wrapDeg(s.shift))})`;
             if (s.mode === 'gain') text += ` (shared gain ${s.gain.toFixed(2)})`;
             if (s.tot === 0) text += `, no spikes at all, so both decoders guess at random. `;
             else text += `, ${fmtN(s.tot)} spike${s.tot === 1 ? "" : "s"}. Population vector ${s.cancel ? 'undefined (the arrows cancel), so a random guess, ' : ''}${dirDeg(s.pv)} (error ${signed(wrapDeg(s.pv - s.th))}), maximum likelihood ${dirDeg(s.ml)} (error ${signed(wrapDeg(s.ml - s.th))}). `;
@@ -362,7 +364,7 @@
             if (r.silent[k] > 0) text += ` (${Math.round(r.silent[k] * 100)}% of trials silent)`;
             if (k !== last) text += `; with 1,024: ${deg(r.pv[last])}, ${deg(r.ml[last])}, bound ${deg(crDeg(1024))}`;
             text += '.';
-            if (P.mode === 'input') text += ` Floor from the shared input: ${deg(Math.sqrt(P.delta * P.delta + crDeg(1024) ** 2))} at 1,024 neurons, ${P.delta}° as N grows without limit.`;
+            if (P.mode === 'input') text += ` Floor from the input noise: ${deg(Math.sqrt(P.delta * P.delta + crDeg(1024) ** 2))} at 1,024 neurons, ${P.delta}° as N grows without limit.`;
             if (P.mode !== 'independent' && shownRef) text += ` Independent noise at 1,024: ${deg(shownRef.ml[last])}.`;
             return text;
         }
@@ -499,7 +501,7 @@
                 { kind: 'line', color: c.second, mark: 'square', text: 'maximum likelihood' },
                 { kind: 'line', color: c.ink, lw: 1.2, text: 'Cramér-Rao bound' },
             ];
-            if (P.mode === 'input') items.push({ kind: 'line', color: c.ink, dash: [5, 3], lw: 1.2, text: 'bound with shared input' });
+            if (P.mode === 'input') items.push({ kind: 'line', color: c.ink, dash: [5, 3], lw: 1.2, text: 'bound with input noise' });
             if (P.mode !== 'independent') items.push({ kind: 'line', color: c.second, alpha: 0.55, text: 'independent noise' });
             items.push({ kind: 'line', color: c.muted, dash: [2, 3], lw: 1.2, text: 'chance' });
             const lh = legend(ctx, c, items, x0, top + 16, x1 - x0, true);
@@ -525,7 +527,7 @@
             // chance
             ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]);
             ctx.beginPath(); ctx.moveTo(box.x, Y(CHANCE)); ctx.lineTo(box.x + box.w, Y(CHANCE)); ctx.stroke();
-            // the bound, and the bound plus the shared input
+            // the bound, and the bound plus the input noise
             const t = tables(P.kappa, P.r0);
             const cr = N => DEG / Math.sqrt(N * t.info);
             ctx.setLineDash([]); ctx.strokeStyle = c.ink; ctx.lineWidth = 1.2;
@@ -563,7 +565,7 @@
                 ctx.strokeStyle = c.muted; ctx.setLineDash([1, 3]); ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.moveTo(box.x, Y(P.delta)); ctx.lineTo(box.x + box.w, Y(P.delta)); ctx.stroke(); ctx.setLineDash([]);
                 ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                ctx.fillText(`σδ = ${P.delta}°`, box.x + 4, Y(P.delta) + 2);
+                ctx.fillText(`floor, σδ = ${P.delta}°`, box.x + 4, Y(P.delta) + 2);
             }
             if (!allDone()) {
                 ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';

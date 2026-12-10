@@ -1,13 +1,15 @@
 /*
  * A10 "Try it": signal-dependent noise in a simulated hand, measured the way
- * the page's "Building it" describes, and optionally in the reader's own hand
- * through the phone's motion sensor.
+ * the page's "Building it" describes: mainly by moving in rhythm with a
+ * metronome at several sizes of movement, and, as a side note, by holding
+ * loads still. Recording your own hand is the job of the task page
+ * (tasks/a10.html), not of this demo.
  *
  * The model on the page: the force has mean u and standard deviation
  * sigma_F = sigma_0 + k u (the page's line with an intercept; sigma_0 = 0 is
  * pure signal-dependent noise, F = u (1 + k xi)).
  *
- * Holding loads. Hand 0.4 kg + phone 0.2 kg + water 0 to 1.5 kg = m_eff, so the
+ * Holding loads (the side note). Hand 0.4 kg + phone 0.2 kg + water 0 to 1.5 kg = m_eff, so the
  * mean force is u = m_eff g and the acceleration shakes with
  * sigma_a = sigma_F / m_eff. Each hold is 15 s of three-axis acceleration at
  * 100 Hz: band-limited tremor (a resonance near 10 Hz that drops as
@@ -20,9 +22,11 @@
  * variances of its unit tremor and unit sensor noise and their covariance), so
  * moving the k, sigma_0 or fatigue sliders needs no new random numbers.
  *
- * Moving in rhythm. x = A sin(2 pi f t), A = 5 cm, 1 to 3 Hz, 40 s each at
- * 100 Hz, on a 0.6 kg hand and phone. Each half-cycle's acceleration lobe has
- * peak (2 pi f)^2 A plus noise of standard deviation sigma_0 / m + k a_peak.
+ * Moving in rhythm (the main method). x = A sin(2 pi f t) with f = 1 Hz (a
+ * metronome at 120 clicks a minute, one click at each end), spans 2A of 5 to
+ * 40 cm, 30 s each at 100 Hz, on a 0.6 kg hand and phone. Each half-cycle's
+ * acceleration lobe has peak (2 pi f)^2 A plus noise of standard deviation
+ * sigma_0 / m + k a_peak.
  * The trace is low-passed at 15 Hz, the first 3 s dropped, and each
  * half-cycle's absolute peak found with a parabola through three samples.
  *
@@ -44,7 +48,8 @@
         const SENSOR = 0.02;                       // sensor noise per axis, m/s^2
         const F_RES0 = 10, M_RES0 = HAND + PHONE, Q_RES = 2;
         const HP_FC = 2, LP_FC = 15;
-        const AMP = 0.05, F_LO = 1, F_HI = 3, SWEEP_S = 40, SKIP_S = 3, M_MOVE = HAND + PHONE, SHOW_MOVE_S = 2;
+        const F_MOVE = 1, BPM = 120, SPAN_LO = 0.05, SPAN_HI = 0.40, SWEEP_S = 30, SKIP_S = 3, M_MOVE = HAND + PHONE, SHOW_MOVE_S = 2;
+        const spanOf = (i, L) => SPAN_LO + (SPAN_HI - SPAN_LO) * i / (L - 1);
         const BOOT = 1000;
         const $ = s => root.querySelector(s);
         const readout = $('#demo-a10-readout');
@@ -52,7 +57,7 @@
             tr: D.canvas($('#demo-a10-traces'), w => w < 480 ? 260 : Math.round(Math.min(290, Math.max(250, w * 0.3)))),
             pl: D.canvas($('#demo-a10-plot'), w => w < 560 ? 660 : Math.round(Math.min(370, Math.max(330, w * 0.44)))),
         };
-        const P = { mode: 'hold', order: 'shuffle', k: 2, s0: 0, levels: 5, holds: 5, fatigue: 0, seed: 1, recLoad: 0 };
+        const P = { mode: 'move', order: 'shuffle', k: 2, s0: 0, levels: 5, holds: 5, fatigue: 0, seed: 1 };
         const stats = { computeMs: 0, drawMs: 0, firstFrameMs: 0, readyMs: 0, bootMs: 0, frames: 0 };
 
         // ---- Number formats
@@ -61,6 +66,7 @@
         const sig = v => { const a = Math.abs(v); return fx(v, a >= 10 ? 1 : a >= 1 ? 2 : a >= 0.1 ? 2 : 3); };
         const pct = v => fx(100 * v, Math.abs(v) < 0.1 ? 2 : 1) + '%';
         const kg = v => (Math.round(v * 100) / 100).toString() + ' kg';
+        const cm = v => String(Math.round(v * 1000) / 10) + ' cm';
 
         // ---- Controls
         const holdsCtl = $('#demo-a10-holds');
@@ -68,11 +74,11 @@
         const order = D.seg($('#demo-a10-order'), v => { P.order = v; schedule(); });
         D.slider(root, 'demo-a10-k', v => v.toFixed(1) + '%', v => { P.k = v; schedule(); });
         const s0Slider = D.slider(root, 'demo-a10-s0', v => v === 0 ? 'none' : v.toFixed(2) + ' N' + (P.mode === 'move' ? ` (${(v / M_MOVE).toFixed(2)} m/s²)` : ''), v => { P.s0 = v; schedule(); });
-        D.slider(root, 'demo-a10-levels', v => P.mode === 'move' ? `${v} frequencies` : `${v} loads`, v => { P.levels = v; schedule(); });
-        const holdsSlider = D.slider(root, 'demo-a10-holds', v => P.mode === 'move' ? 'one 40 s sweep' : String(v), v => { P.holds = v; schedule(); });
+        D.slider(root, 'demo-a10-levels', v => P.mode === 'move' ? `${v} sizes` : `${v} loads`, v => { P.levels = v; schedule(); });
+        const holdsSlider = D.slider(root, 'demo-a10-holds', v => P.mode === 'move' ? 'one 30 s recording' : String(v), v => { P.holds = v; schedule(); });
         D.slider(root, 'demo-a10-fatigue', v => v === 0 ? 'none' : `noise +${v}%`, v => { P.fatigue = v; schedule(); });
         $('#demo-a10-new').addEventListener('click', () => { P.seed++; schedule(); });
-        P.mode = mode.value || 'hold'; P.order = order.value || 'shuffle';
+        P.mode = mode.value || 'move'; P.order = order.value || 'shuffle';
         P.k = +$('#demo-a10-k').value; P.s0 = +$('#demo-a10-s0').value; P.levels = +$('#demo-a10-levels').value;
         P.holds = +holdsCtl.value; P.fatigue = +$('#demo-a10-fatigue').value;
         function syncMode() {
@@ -80,7 +86,7 @@
             holdsSlider.set(P.holds);
             s0Slider.set(P.s0);
             const lv = $('#demo-a10-levels'), out = $('#demo-a10-levels-out');
-            const t = P.mode === 'move' ? `${lv.value} frequencies` : `${lv.value} loads`;
+            const t = P.mode === 'move' ? `${lv.value} sizes` : `${lv.value} loads`;
             out.textContent = t; lv.setAttribute('aria-valuetext', t);
         }
         syncMode();
@@ -234,16 +240,16 @@
             return { mode: 'hold', levels, floor: sf };
         }
 
-        // ---- Moving: one sweep per frequency. The random draws (each lobe's unit
+        // ---- Moving: one 30 s recording per size. The random draws (each lobe's unit
         // normal, the sensor noise after the 15 Hz low-pass) and the sine are kept
-        // per seed and frequency, so a slider move only rebuilds and filters the
+        // per seed and size, so a slider move only rebuilds and filters the
         // trace. The filter is linear, so filtering the sensor noise on its own and
         // adding it gives the same trace as filtering the sum.
         const NM = SWEEP_S * FS, bufM = new Float64Array(NM);
         let moveCache = new Map(), moveSeed = -1;
-        function moveUnits(f) {
+        function moveUnits(f, span) {
             if (moveSeed !== P.seed) { moveCache = new Map(); moveSeed = P.seed; }
-            const fk = Math.round(f * 1e4);
+            const fk = Math.round(span * 1e5);
             let e = moveCache.get(fk);
             if (e) return e;
             const gL = D.gauss(D.rng(seedOf(P.seed, 71, fk))), gS = D.gauss(D.rng(seedOf(P.seed, 83, fk)));
@@ -258,11 +264,11 @@
         }
         function simulateMove() {
             const L = P.levels, k = P.k / 100, s0 = P.s0;
-            const freqs = Array.from({ length: L }, (_, i) => F_LO + (F_HI - F_LO) * i / (L - 1));
-            const apk = freqs.map(f => (2 * Math.PI * f) ** 2 * AMP);
+            const f = F_MOVE, spans = Array.from({ length: L }, (_, i) => spanOf(i, L));
+            const apk = spans.map(sp => (2 * Math.PI * f) ** 2 * sp / 2);
             const mult = fatigueMults(sessionOrder(L, 1), apk.map(a => a / apk[L - 1]));
-            const levels = freqs.map((f, i) => {
-                const u = moveUnits(f);
+            const levels = spans.map((span, i) => {
+                const u = moveUnits(f, span);
                 const sd = mult.get(i + ':0') * (s0 / M_MOVE + k * apk[i]);
                 const lobes = new Float64Array(u.z.length);
                 for (let j = 0; j < lobes.length; j++) lobes[j] = apk[i] + sd * u.z[j];
@@ -290,7 +296,7 @@
                 const show = Float32Array.from(bufM.subarray(SKIP_S * FS, (SKIP_S + SHOW_MOVE_S) * FS));
                 const showPk = [];
                 for (let j = 0; j < times.length; j++) if (times[j] >= SKIP_S && times[j] <= SKIP_S + SHOW_MOVE_S) showPk.push([times[j] - SKIP_S, peaks[j] * Math.sign(bufM[Math.round(times[j] * FS)] || 1)]);
-                return { f, apk: apk[i], x: ms.m, y: ms.sd, se: ms.sd / Math.sqrt(2 * (n - 1)), vals, n, show, showPk };
+                return { f, span, apk: apk[i], x: ms.m, y: ms.sd, se: ms.sd / Math.sqrt(2 * (n - 1)), vals, n, show, showPk };
             });
             return { mode: 'move', levels };
         }
@@ -402,8 +408,8 @@
                 text += `Acceleration SD ${sig(lo.sa)} m/s² at the lightest load and ${sig(hi.sa)} m/s² at the heaviest; force SD ${sig(lo.y)} N at a mean of ${fx(lo.x, 1)} N and ${sig(hi.y)} N at ${fx(hi.x, 1)} N. `;
             } else {
                 const nn = lv.map(l => l.n);
-                text = `Moving in rhythm: ${lv.length} frequencies from ${F_LO} to ${F_HI} Hz, 10 cm sweeps of 40 s, ${Math.min(...nn)} to ${Math.max(...nn)} peaks per frequency, ${p.order === 'shuffle' ? 'in shuffled order' : 'slowest first'}. `;
-                text += `Mean peak acceleration ${fx(lo.x, 2)} m/s² at ${fx(lo.f, 1)} Hz (predicted ${fx(lo.apk, 2)}) and ${fx(hi.x, 2)} m/s² at ${fx(hi.f, 1)} Hz (predicted ${fx(hi.apk, 2)}), with SD ${sig(lo.y)} and ${sig(hi.y)} m/s². `;
+                text = `Moving in rhythm at ${BPM} clicks a minute (${F_MOVE} cycle a second): ${lv.length} sizes from ${cm(lo.span)} to ${cm(hi.span)} end to end, 30 s each, ${Math.min(...nn) === Math.max(...nn) ? nn[0] : Math.min(...nn) + ' to ' + Math.max(...nn)} peaks per size, ${p.order === 'shuffle' ? 'in shuffled order' : 'smallest first'}. `;
+                text += `Mean peak acceleration ${fx(lo.x, 2)} m/s² at ${cm(lo.span)} (predicted ${fx(lo.apk, 2)}) and ${fx(hi.x, 2)} m/s² at ${cm(hi.span)} (predicted ${fx(hi.apk, 2)}), with SD ${sig(lo.y)} and ${sig(hi.y)} m/s². `;
             }
             if (!lv.some(l => l.y > 1e-9)) return text + 'There is no force noise left once the floor is subtracted: raise k or σ₀.';
             text += `Line through the origin: k = ${pct(f.k0)}${rng(ci && ci.k0, pct)}. `;
@@ -442,7 +448,6 @@
                 ctx.save();
                 ctx.strokeStyle = it.color; ctx.fillStyle = it.color; ctx.lineWidth = it.lw || 1.6;
                 if (it.kind === 'dot') { ctx.beginPath(); ctx.arc(cx + 9, my, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx + 9, my - 6); ctx.lineTo(cx + 9, my + 6); ctx.stroke(); }
-                else if (it.kind === 'diamond') { diamond(ctx, cx + 9, my, 4.5); ctx.lineWidth = 1.4; ctx.stroke(); }
                 else { ctx.setLineDash(it.dash || []); ctx.beginPath(); ctx.moveTo(cx, my); ctx.lineTo(cx + 18, my); ctx.stroke(); }
                 ctx.restore();
                 ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -451,7 +456,6 @@
             }
             return cy + lh - y;
         }
-        function diamond(ctx, x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); }
         // Move the plot's left edge right if the widest y tick label would run
         // into the rotated axis label at r.x + 9.
         function fitLeft(ctx, c, r, box, labels) {
@@ -483,7 +487,7 @@
             const hold = s.mode === 'hold', lv = s.levels, rows = [lv[0], lv[lv.length - 1]];
             ctx.font = c.font; ctx.fillStyle = c.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
             ctx.fillText(hold ? (narrow ? 'Vertical acceleration, first hold, 2 Hz high-pass' : 'Vertical acceleration in the first hold at each end, after the 2 Hz high-pass')
-                : (narrow ? 'Acceleration along the sweep, peaks marked' : 'Acceleration along the sweep, 15 Hz low-pass, each half-cycle’s peak marked'), x0, 8);
+                : (narrow ? 'Acceleration along the movement, peaks marked' : 'Acceleration along the movement, 15 Hz low-pass, each half-cycle’s peak marked'), x0, 8);
             const top = 20, bottom = h - 22, gap = 8, rh = (bottom - top - gap) / 2;
             const dur = hold ? SHOW_S : SHOW_MOVE_S;
             const X = t => x0 + (x1 - x0) * t / dur;
@@ -498,7 +502,7 @@
                 ctx.font = c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                 let head;
                 if (hold) head = narrow ? `${kg(l.load)} water: σa ${sig(l.sa)} m/s², σF ${sig(l.y)} N` : `${kg(l.load)} of water (${fx(l.m, 1)} kg in all, tremor near ${fx(l.fr, 1)} Hz): σa ${sig(l.sa)} m/s², σF ${sig(l.y)} N`;
-                else head = narrow ? `${fx(l.f, 1)} Hz: peaks ${fx(l.x, 2)}, SD ${sig(l.y)} m/s²` : `${fx(l.f, 1)} Hz, predicted peak ${fx(l.apk, 2)} m/s²: measured ${fx(l.x, 2)} m/s², SD ${sig(l.y)} m/s² (${pct(l.y / l.x)})`;
+                else head = narrow ? `${cm(l.span)}: peaks ${fx(l.x, 2)}, SD ${sig(l.y)} m/s²` : `${cm(l.span)} end to end, predicted peak ${fx(l.apk, 2)} m/s²: measured ${fx(l.x, 2)} m/s², SD ${sig(l.y)} m/s² (${pct(l.y / l.x)})`;
                 ctx.fillStyle = r === 0 ? c.third : c.second;
                 ctx.fillText(head, x0, yHead);
                 let ymax = hold ? shared : l.apk * 1.25;
@@ -569,8 +573,6 @@
             }
         }
 
-        const userPoints = () => sim.mode === 'hold' ? rec.holds : [];
-
         function drawLinear(ctx, c, r) {
             const s = sim, f = s.fit, hold = s.mode === 'hold', lv = s.levels, p = s.p;
             const x0 = r.x + 46, x1 = r.x + r.w - 8;
@@ -583,17 +585,14 @@
                 { kind: 'line', color: c.second, dash: [2, 3], lw: 2, text: 'power law' },
                 { kind: 'line', color: c.muted, dash: [1, 4], lw: 1.2, text: 'true law' },
             ];
-            const up = userPoints();
-            if (up.length) items.push({ kind: 'diamond', color: c.ink, text: 'your holds' });
             const lh = legend(ctx, c, items, x0, r.y + 18, x1 - x0);
             const box = { x: x0, y: r.y + 18 + lh + 8, w: x1 - x0, h: 0 };
             box.h = r.y + r.h - 34 - box.y;
-            const xTop = hold ? meff(LOAD_MAX) * G : (2 * Math.PI * F_HI) ** 2 * AMP;
+            const xTop = hold ? meff(LOAD_MAX) * G : (2 * Math.PI * F_MOVE) ** 2 * SPAN_HI / 2;
             const xs = niceStep(xTop * 1.05, Math.max(3, Math.floor(box.w / 55)));
             const xmax = Math.ceil(xTop * 1.05 / xs) * xs;
             let top = 0;
             for (const l of lv) top = Math.max(top, l.y + l.se);
-            for (const u of up) if (u.muF <= xmax) top = Math.max(top, u.sF);
             top = Math.max(top, f.k0 * xmax, f.s0 + f.k1 * xmax) * 1.08;
             if (!(top > 0)) top = 0.1;
             const ys = niceStep(top, Math.max(2, Math.floor(box.h / 26)));
@@ -627,8 +626,6 @@
                 ctx.beginPath(); ctx.moveTo(x, ya); ctx.lineTo(x, yb); ctx.moveTo(x - 3, ya); ctx.lineTo(x + 3, ya); ctx.moveTo(x - 3, yb); ctx.lineTo(x + 3, yb); ctx.stroke();
                 ctx.beginPath(); ctx.arc(x, A.y(l.y), 3.5, 0, 2 * Math.PI); ctx.fill();
             }
-            ctx.lineWidth = 1.4;
-            for (const u of up) { diamond(ctx, A.x(u.muF), A.y(Math.min(u.sF, ymax)), 5); ctx.stroke(); }
             ctx.restore();
             ctx.fillStyle = c.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
             ctx.fillText(`k = ${pct(f.k0)}`, box.x + 8, box.y + 4);
@@ -667,7 +664,7 @@
                 ctx.fillText('No noise left to plot on log axes', box.x + box.w / 2, box.y + box.h / 2);
                 return;
             }
-            const xa = hold ? 4 : 1.5, xb = hold ? 30 : 25;
+            const xa = hold ? 4 : 0.7, xb = hold ? 30 : 12;
             let ylo = Infinity, yhi = 0;
             for (const l of pts) { ylo = Math.min(ylo, l.y); yhi = Math.max(yhi, l.y); }
             const gm = Math.sqrt(ylo * yhi), half = Math.max(Math.sqrt(yhi / ylo) * 1.8, 3.2);
@@ -713,164 +710,9 @@
             ctx.fillText(pText, box.x + 8, box.y + 4);
         }
 
-        // ---- Optional: the reader's own holds from the phone's motion sensor.
-        // Nothing is read until a button is pressed; nothing is stored or sent.
-        const recBtn = $('#demo-a10-record'), floorBtn = $('#demo-a10-floor'), clearBtn = $('#demo-a10-clear'), recOut = $('#demo-a10-rec-out');
-        D.slider(root, 'demo-a10-recload', v => v.toFixed(1) + ' kg', v => { P.recLoad = v; });
-        P.recLoad = +$('#demo-a10-recload').value;
-        const recTimes = { settle: 3, hold: HOLD_S, floor: FLOOR_S };
-        const rec = { holds: [], floor: null, run: null, msg: '' };
-        const recLabels = { hold: recBtn.textContent, floor: floorBtn.textContent };
-
-        function recText() {
-            const lines = [];
-            if (rec.msg) lines.push(rec.msg);
-            if (rec.floor !== null) lines.push(`Your floor: ${sig(rec.floor)} m/s².`);
-            if (rec.holds.length) {
-                const hs = rec.holds.map(u => `${u.load.toFixed(1)} kg: σa ${sig(u.sa)} m/s², σF ${sig(u.sF)} N`);
-                lines.push(`Your holds (${rec.holds.length}): ${hs.join('; ')}.`);
-                const loads = new Set(rec.holds.map(u => u.load));
-                if (loads.size >= 2) {
-                    const n = rec.holds.length, f = fit(rec.holds.map(u => u.muF), rec.holds.map(u => u.sF), n);
-                    let t = `Your line through the origin: k = ${pct(f.k0)}.`;
-                    if (loads.size >= 3) t += ` With an intercept: σ₀ = ${sig(f.s0)} N, slope ${pct(f.k1)}.` + (Number.isFinite(f.p) ? ` Power law p = ${fx(f.p, 2)}.` : '');
-                    else t += ' Record a third load for the intercept and the power law.';
-                    lines.push(t);
-                } else lines.push('Record at least two more loads to fit a line.');
-                if (rec.floor === null) lines.push('No floor recorded yet, so none was subtracted.');
-            }
-            if (!lines.length) lines.push('No recordings yet.');
-            recOut.textContent = lines.join(' ');
-            clearBtn.hidden = !(rec.holds.length || rec.floor !== null);
-        }
-
-        function stopRun(message) {
-            const r = rec.run;
-            if (!r) return;
-            window.removeEventListener('devicemotion', r.onMotion);
-            clearInterval(r.timer);
-            rec.run = null;
-            recBtn.textContent = recLabels.hold; floorBtn.textContent = recLabels.floor;
-            recBtn.disabled = false; floorBtn.disabled = false;
-            if (message) { rec.msg = message; recText(); D.say(root, message); }
-        }
-
-        async function startRun(kind) {
-            if (rec.run) { stopRun(rec.run.kind === kind ? 'Recording stopped.' : ''); return; }
-            if (typeof window.DeviceMotionEvent === 'undefined') { rec.msg = 'This browser does not give pages a motion sensor. Try a phone.'; recText(); D.say(root, rec.msg); return; }
-            if (!window.isSecureContext) { rec.msg = 'The motion sensor needs a secure (https) page.'; recText(); D.say(root, rec.msg); return; }
-            if (typeof DeviceMotionEvent.requestPermission === 'function') {
-                try {
-                    const answer = await DeviceMotionEvent.requestPermission();
-                    if (answer !== 'granted') { rec.msg = 'Permission for the motion sensor was not given.'; recText(); D.say(root, rec.msg); return; }
-                } catch (e) { rec.msg = 'The motion sensor could not be opened.'; recText(); D.say(root, rec.msg); return; }
-            }
-            const dur = kind === 'floor' ? recTimes.floor : recTimes.hold;
-            const run = { kind, load: P.recLoad, dur, data: [], events: 0, valid: 0, t0: performance.now(), phase: 'settle', recStart: 0 };
-            run.onMotion = e => {
-                run.events++;
-                const a = e.accelerationIncludingGravity;
-                if (!a || a.x === null || a.x === undefined) return;
-                run.valid++;
-                if (run.phase === 'rec') run.data.push(e.timeStamp, a.x, a.y, a.z);
-            };
-            rec.run = run;
-            (kind === 'floor' ? floorBtn : recBtn).textContent = 'Stop';
-            (kind === 'floor' ? recBtn : floorBtn).disabled = true;
-            window.addEventListener('devicemotion', run.onMotion);
-            const startMsg = kind === 'floor' ? `Put the phone flat on the table. Recording the floor for ${dur} s after ${recTimes.settle} s.` : `Get into position. Recording a ${dur} s hold with ${run.load.toFixed(1)} kg after ${recTimes.settle} s.`;
-            rec.msg = startMsg; recText(); D.say(root, startMsg);
-            run.timer = setInterval(() => {
-                const el = (performance.now() - run.t0) / 1000;
-                if (el > 1.5 && run.valid === 0) { stopRun(run.events ? 'The motion sensor sent no readings: this device may not have one (most laptops do not).' : 'No motion readings arrived: this device may not have a motion sensor (most laptops do not).'); return; }
-                if (run.phase === 'settle') {
-                    if (el >= recTimes.settle) { run.phase = 'rec'; run.recStart = performance.now(); }
-                    else { rec.msg = `Starting in ${Math.ceil(recTimes.settle - el)} s...`; recText(); }
-                } else {
-                    const left = run.dur - (performance.now() - run.recStart) / 1000;
-                    if (left <= 0) { finishRun(run); return; }
-                    rec.msg = `Recording: ${Math.ceil(left)} s left. Hold still.`; recText();
-                }
-            }, 200);
-        }
-
-        function finishRun(run) {
-            const data = run.data;
-            stopRun('');
-            const res = analyzeRecording(data, run.dur);
-            let msg;
-            if (res.error) msg = res.error;
-            else if (run.kind === 'floor') {
-                rec.floor = res.sigma;
-                msg = `Floor recorded at about ${Math.round(res.fs)} samples per second: ${sig(res.sigma)} m/s².`;
-            } else {
-                const sa = rec.floor !== null ? Math.sqrt(Math.max(0, res.sigma ** 2 - rec.floor ** 2)) : res.sigma;
-                const m = meff(run.load);
-                rec.holds.push({ load: run.load, sa, sF: m * sa, muF: m * G });
-                msg = `Hold recorded with ${run.load.toFixed(1)} kg at about ${Math.round(res.fs)} samples per second: σa ${sig(sa)} m/s², σF ${sig(m * sa)} N.`;
-            }
-            if (!res.error && Math.abs(res.g - G) > 1.5) msg += ` The mean reading was ${fx(res.g, 1)} m/s², not about 9.8, so check the result.`;
-            if (!res.error && res.uneven) msg += ' Some readings were missing (the screen may have locked), so this one is less reliable.';
-            rec.msg = msg; recText(); D.say(root, msg);
-            if (run.kind === 'hold' && !res.error && P.mode !== 'hold') { mode.set('hold'); P.mode = 'hold'; syncMode(); schedule(); }
-            else if (sim) drawAll();
-        }
-
-        // Resample to an even grid, high-pass each axis at 2 Hz (zero-phase),
-        // drop the ends, and combine the three axes.
-        function analyzeRecording(data, dur) {
-            const n = data.length / 4;
-            if (n < 20) return { error: 'Too few readings arrived to analyze.' };
-            const t = new Float64Array(n);
-            for (let i = 0; i < n; i++) t[i] = data[4 * i];
-            const dts = [];
-            for (let i = 1; i < n; i++) dts.push(t[i] - t[i - 1]);
-            dts.sort((a, b) => a - b);
-            const dt = dts[dts.length >> 1];
-            if (!(dt > 0)) return { error: 'The readings had no usable time stamps.' };
-            const fs = 1000 / dt;
-            if (fs < 20) return { error: `Readings came only ${Math.round(fs)} times a second, too slowly for tremor.` };
-            const uneven = dts.filter(d => d > 2.5 * dt).length > 0.02 * dts.length;
-            const span = (t[n - 1] - t[0]) / 1000, m = Math.floor(span * fs);
-            const trim = Math.min(TRIM_S, dur / 5);
-            if (span < 2 * trim + 1) return { error: 'The recording was too short to analyze.' };
-            const hp = biquad('hp', HP_FC, fs, Math.SQRT1_2);
-            const k0 = Math.round(trim * fs), k1 = m - k0;
-            let v = 0, gsum = 0;
-            const x = new Float64Array(m);
-            for (let ax = 1; ax <= 3; ax++) {
-                let j = 0;
-                for (let i = 0; i < m; i++) {
-                    const ti = t[0] + i * 1000 / fs;
-                    while (j < n - 2 && t[j + 1] < ti) j++;
-                    const a = data[4 * j + ax], b = data[4 * (j + 1) + ax], w = Math.min(1, Math.max(0, (ti - t[j]) / ((t[j + 1] - t[j]) || 1)));
-                    x[i] = a + (b - a) * w;
-                }
-                let mean = 0; for (let i = 0; i < m; i++) mean += x[i];
-                gsum += (mean / m) ** 2;
-                filtfilt(hp, x);
-                let mm = 0; for (let i = k0; i < k1; i++) mm += x[i];
-                mm /= k1 - k0;
-                let ss = 0; for (let i = k0; i < k1; i++) ss += (x[i] - mm) ** 2;
-                v += ss / (k1 - k0 - 1);
-            }
-            return { sigma: Math.sqrt(v), fs, g: Math.sqrt(gsum), uneven };
-        }
-
-        recBtn.addEventListener('click', () => startRun('hold'));
-        floorBtn.addEventListener('click', () => startRun('floor'));
-        clearBtn.addEventListener('click', () => {
-            rec.holds = []; rec.floor = null; rec.msg = 'Your recordings were cleared.';
-            recText(); D.say(root, rec.msg);
-            clearBtn.hidden = true;
-            recBtn.focus();
-            if (sim) drawAll();
-        });
-        recText();
-
         schedule(false);
 
         // For checking from the console or a test.
-        window.demoA10 = { stats, P, recTimes, rec, analyzeRecording, get sim() { return sim; } };
+        window.demoA10 = { stats, P, get sim() { return sim; } };
     }
 })();

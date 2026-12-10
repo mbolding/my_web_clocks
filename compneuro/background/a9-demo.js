@@ -9,9 +9,11 @@
  *   w_k <- w_k + alpha delta_t x_k(t-1)            (TD(0))
  *   e_k <- gamma lambda e_k + x_k(t-1); w_k <- w_k + alpha delta_t e_k   (TD(lambda))
  * Defaults are the page's table: gamma = 0.98, D = 15 steps (1.5 s), r = 1,
- * alpha = 0.2 (the value "What to watch for" uses), 300 trials. With these
- * the error on trial 1 is exactly 1 at the reward and 0 elsewhere, and the
- * cue error settles at gamma^D p = 0.74 for p = 1.
+ * alpha = 0.2 (the value "What to watch for" uses), 300 trials, and the
+ * reward on p = 0.75 of trials, as in the minimum (the slider's value in the
+ * page sets it). With these the error on trial 1 (rewarded with seed 1) is
+ * exactly 1 at the reward and 0 elsewhere, and the cue error settles near
+ * gamma^D p = 0.74 x 0.75 = 0.55 (0.74 for p = 1).
  *
  * The reward comes on each trial with probability p, drawn from a seeded
  * generator, so a run is repeatable and "New trials" changes the seed. After
@@ -40,7 +42,7 @@
             heat: D.canvas($('#demo-a9-heat'), w => w < 480 ? 310 : Math.min(380, Math.max(310, w * 0.42))),
             plots: D.canvas($('#demo-a9-plots'), w => w < 560 ? 600 : Math.min(360, Math.max(310, w * 0.42))),
         };
-        const P = { alpha: 0.2, gamma: 0.98, p: 1, D: 15, lambda: 0, n: 300, shown: 25, scale: 'clip', signal: 'td', seed: 1 };
+        const P = { alpha: 0.2, gamma: 0.98, p: 0.75, D: 15, lambda: 0, n: 300, shown: 25, scale: 'clip', signal: 'td', seed: 1 };
         const stats = { simMs: 0, drawMs: 0, frameMs: 0, frames: 0 };
 
         // ---- Number formats (a real minus sign)

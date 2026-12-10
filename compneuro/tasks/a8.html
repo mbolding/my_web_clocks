@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A8 task: where were the flash and the click? · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="The A8 browser task: a light flash and a sound at nearby places, through headphones, with vision alone, hearing alone and both with small conflicts, at up to three blur levels. You click where you perceived the event and download your trials as a CSV for the A8 starter code.">
+<link rel="stylesheet" href="../style.css">
+<style>
+    .task-form { display: grid; gap: 1rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+    .task-form fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem 0.8rem; margin: 0; min-width: 0; }
+    .task-form legend { font-weight: 600; padding: 0 0.3rem; }
+    .task-form .f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; margin: 0.45rem 0; font-size: 0.92rem; }
+    .task-form .f label { flex: 1 1 10rem; }
+    .task-form input[type="number"], .task-form select {
+        font: inherit; font-size: 0.92rem; width: 6.5rem; padding: 0.3rem 0.4rem; border: 1px solid var(--line); border-radius: 6px;
+        background: var(--bg); color: var(--ink); min-height: 2.1rem;
+    }
+    .task-form select { width: 9.5rem; }
+    .task-form input[type="checkbox"] { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+    .task-form .chk { display: flex; gap: 0.5rem; align-items: center; margin: 0.45rem 0; font-size: 0.92rem; }
+    .task-form .hint { font-size: 0.84rem; color: var(--muted); margin: 0.3rem 0 0; }
+    .task-form input:focus-visible, .task-form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0 0.2rem; }
+    .card-box { border: 2px dashed var(--accent); border-radius: 6px; height: 3.2rem; margin: 0.5rem 0 0.2rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--muted); max-width: 100%; }
+    .plan { font-size: 0.92rem; }
+    .task-stage > section > h2:first-child { margin-top: 0; }
+    /* The stimulus field stays dark in both themes, so the flash looks the same in each. */
+    .field { position: relative; width: 100%; height: clamp(15rem, 55vh, 30rem); background: #1e2124; border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: 3px; }
+    .field:focus-visible { outline: 2px solid var(--accent); }
+    .field canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .field.hide-cursor, .field.hide-cursor * { cursor: none; }
+    .field.respond { cursor: crosshair; }
+    .field:fullscreen { height: 100vh; width: 100vw; border-radius: 0; }
+    .field .msg { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: min(92%, 34rem); text-align: center; color: #d8dcdf; font-size: 0.95rem; line-height: 1.45; pointer-events: none; }
+    .field .msg .btn { pointer-events: auto; margin: 0.6rem 0.3rem 0; background: #2c3135; color: #eef1f2; border-color: #4a5156; }
+    .field .msg .btn.primary { background: #5cc8ad; color: #0d1a17; border-color: #5cc8ad; }
+    .field .msg.top { bottom: auto; top: 6%; }
+    .field .progress { position: absolute; right: 0.6rem; top: 0.4rem; font-size: 0.78rem; color: #8d959b; font-family: var(--mono); pointer-events: none; }
+    .run-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin: 0.6rem 0 0; font-size: 0.88rem; color: var(--muted); }
+    .done-box h2 { margin-top: 0; }
+    .note-warn { color: var(--warn); }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <h1>A8 task: where were the flash and the click?</h1>
+    <p class="lede">A light flashes, a click sounds in your headphones, or both, and you click where the event happened. From your answers you measure how noisy your seeing and your hearing are, and test whether you combine them the way a Bayesian observer would.</p>
+    <p>This is the data collection for <a href="../background/a8.html">A8: Bayesian combination of vision and hearing</a>. It gives you the three conditions the background page asks for, light alone, sound alone and both together with small conflicts between them, at up to three blur levels of the light for the stretch goal. It saves one row per trial in the CSV file the A8 starter code reads.</p>
+    <p class="task-privacy">Everything runs in this page. Nothing is uploaded, sent or stored: the page uses no network, no cookies and no browser storage, so reloading it loses your trials. The CSV file is saved only when you press Download, and only to your own device.</p>
+
+    <div class="task-stage" id="task">
+        <section id="setup" aria-labelledby="setup-h">
+            <h2 id="setup-h">Set up</h2>
+            <p>Use wired headphones, the right way round, in a quiet room. Sit centered in front of the screen at a fixed distance, with your eyes about level with the middle of it. A laptop or desktop screen works best; on a phone, turn it sideways.</p>
+            <form class="task-form" id="form" onsubmit="return false">
+                <fieldset>
+                    <legend>Your screen and distance</legend>
+                    <div class="f"><label for="screen-cm">Visible width of the whole screen (cm)</label><input type="number" id="screen-cm" min="4" max="300" step="0.1" value="30"></div>
+                    <div class="f"><label for="dist-cm">Eyes to screen (cm)</label><input type="number" id="dist-cm" min="15" max="300" step="1" value="57"></div>
+                    <p class="hint">Measure the lit part of the screen with a ruler. The box below should then be exactly as wide as a bank card (8.56 cm); if it is not, adjust the screen width until it is.</p>
+                    <div class="card-box" id="card-box" aria-hidden="true">bank card width</div>
+                    <p class="hint" id="geom-text"></p>
+                </fieldset>
+                <fieldset>
+                    <legend>Sound</legend>
+                    <div class="f"><label for="volume">Volume</label><input type="range" id="volume" min="0.02" max="1" step="0.01" value="0.35" style="width: 9rem"></div>
+                    <div class="task-actions" style="margin-top: 0.3rem"><button type="button" class="btn" id="test-sound">Test the sound</button></div>
+                    <p class="hint" id="sound-text">Plays three clicks: far left, middle, far right. If they go right to left, turn your headphones round.</p>
+                </fieldset>
+                <fieldset>
+                    <legend>The light</legend>
+                    <div class="chk"><input type="checkbox" id="blur-0" checked disabled><label for="blur-0">Sharp dot, blur <span data-blur="0">0.3</span>° (always)</label></div>
+                    <div class="chk"><input type="checkbox" id="blur-1"><label for="blur-1">Blurred, <input type="number" id="blur-1-deg" min="0.5" max="20" step="0.5" value="3" aria-label="Blur of the blurred light, degrees" style="width: 4.2rem">°</label></div>
+                    <div class="chk"><input type="checkbox" id="blur-2"><label for="blur-2">Very blurred, <input type="number" id="blur-2-deg" min="0.5" max="20" step="0.5" value="6" aria-label="Blur of the very blurred light, degrees" style="width: 4.2rem">°</label></div>
+                    <p class="hint">For the minimum the sharp dot is enough. For the stretch, add one or both blurred lights; every level is mixed in at random with the others. The blur is the standard deviation of the light&rsquo;s Gaussian blob.</p>
+                </fieldset>
+                <fieldset>
+                    <legend>Trials</legend>
+                    <div class="f"><label for="n-single">Light alone and sound alone, trials of each</label><input type="number" id="n-single" min="2" max="200" step="1" value="60"></div>
+                    <div class="f"><label for="n-conflict">Both, trials at each conflict</label><input type="number" id="n-conflict" min="2" max="100" step="1" value="20"></div>
+                    <div class="f"><label for="conflicts">Conflicts, light minus sound</label><select id="conflicts">
+                        <option value="1">−2, −1, 0, 1, 2°</option>
+                        <option value="2" selected>−4, −2, 0, 2, 4°</option>
+                        <option value="3">−6, −3, 0, 3, 6°</option>
+                    </select></div>
+                    <div class="chk"><input type="checkbox" id="fullscreen" checked><label for="fullscreen">Run full screen</label></div>
+                </fieldset>
+            </form>
+            <p class="plan" id="plan" aria-live="polite"></p>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="start-practice">Start with practice</button>
+                <button type="button" class="btn" id="start-main">Skip practice</button>
+            </div>
+        </section>
+
+        <section id="run" aria-labelledby="run-h" hidden>
+            <h2 id="run-h" class="sr-only">The task</h2>
+            <div class="field" id="field" tabindex="0" aria-describedby="keys-help">
+                <canvas id="field-canvas" aria-hidden="true"></canvas>
+                <div class="progress" id="progress"></div>
+                <div class="msg" id="msg"></div>
+            </div>
+            <div class="run-bar">
+                <span id="keys-help">Start each trial by clicking or tapping the cross, or pressing Space. Then click where the event was. Keys: Left and Right move the marker (Shift for bigger steps), Enter answers, Escape pauses.</span>
+                <span><button type="button" class="btn" id="pause">Pause</button></span>
+            </div>
+            <p class="sr-only" id="status" aria-live="polite"></p>
+        </section>
+
+        <section id="done" class="done-box" aria-labelledby="done-h" hidden>
+            <h2 id="done-h">Done</h2>
+            <p id="done-text"></p>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="download">Download a8_localization.csv</button>
+                <button type="button" class="btn" id="again">Set up a new run</button>
+            </div>
+            <p class="hint muted" id="setup-note"></p>
+        </section>
+    </div>
+
+    <section class="prose">
+        <h2>What happens on each trial</h2>
+        <ol>
+            <li>A cross appears above a faint horizontal line. Click or tap the cross, or press Space, and keep your eyes on it.</li>
+            <li>After a short random wait (0.5 to 0.8 s), one of three things happens on the line: a light flashes for 50 ms, a 40 ms burst of noise plays in your headphones, or both at once, sometimes a few degrees apart.</li>
+            <li>Click or tap the line where the event seemed to be. With both, give one place: where the single event was. Only the left and right position of your click counts.</li>
+        </ol>
+        <p>Practice gives you eight trials and then shows where the light and the sound really were. The main run never does, and it stops for a rest about every 60 trials. Escape or Pause stops at any time; you can carry on, or save what you have.</p>
+    </section>
+
+    <section class="prose">
+        <h2>How the page makes the stimuli</h2>
+        <ul>
+            <li><b>Degrees.</b> A position <math><mi>x</mi></math> centimeters from the center of the field is <math><mi>θ</mi><mo>=</mo><mo>arctan</mo><mo stretchy="false">(</mo><mi>x</mi><mo>/</mo><mi>D</mi><mo stretchy="false">)</mo></math> at viewing distance <math><mi>D</mi></math>, positive to the right. The centimeters come from the screen width you enter. The degrees are approximate: they assume your eyes are level with the center of the field and as far away as you say, and they are only as good as the two numbers you enter. An error of 10% in either scales the light&rsquo;s positions, your clicks and your <math><msub><mi>σ</mi><mi>V</mi></msub></math> by about 10%. The sound&rsquo;s angle is set by its time and level differences, not by your screen, so the light and the sound line up on the screen only as well as your measurements do.</li>
+            <li><b>The light</b> is a Gaussian blob, brightest in the middle, with the blur you choose as its standard deviation, shown for 50 ms (three frames at 60 Hz). Its brightness at the center is the same at every blur.</li>
+            <li><b>The sound</b> is a 40 ms burst of fresh white noise with 2 ms ramps, sent to the two ears through a delay and a gain each (a Web Audio <code>ChannelMerger</code> with a <code>DelayNode</code> per ear). For a source at angle <math><mi>θ</mi></math> the far ear hears it later by Woodworth&rsquo;s interaural time difference, <math><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>θ</mi><mo>+</mo><mo>sin</mo><mi>θ</mi><mo stretchy="false">)</mo></math> with head radius <math><mi>a</mi></math> = 8.75 cm and <math><mi>c</mi></math> = 343 m/s (as in <a href="../background/a5.html">A5</a>), and quieter by a level difference of <math><mn>10</mn><mo>sin</mo><mi>θ</mi></math> dB, a rough broadband value. At 10° that is 89 µs and 1.7 dB. A sound made this way is heard inside your head, not out on the screen, so expect your clicks to be biased and compressed for sound; the starter&rsquo;s regression absorbs that, and the background page says how to allow for it in the conflict.</li>
+            <li><b>Timing.</b> The sound is scheduled on the audio clock and the flash is drawn in the screen frame nearest the moment the browser says the sound will reach your headphones. Browsers report Bluetooth delays poorly, so use wired headphones; the setup line after <b>Test the sound</b> shows the output delay your browser reports.</li>
+            <li><b>Positions.</b> Each event&rsquo;s center is drawn at random from a range that fits your field, and with both, the light and the sound sit half the conflict either side of it. All trials are shuffled together, so you cannot predict which condition, blur or conflict comes next.</li>
+        </ul>
+        <h2>The file</h2>
+        <p>One row per trial, practice included as block 0, with these columns:</p>
+        <ul>
+            <li><code>block</code>: 0 for practice, then 1, 2, &hellip; between rests.</li>
+            <li><code>condition</code>: <code>V</code> light alone, <code>A</code> sound alone, <code>VA</code> both.</li>
+            <li><code>blur</code>: the light&rsquo;s blur in degrees (<code>NaN</code> with no light).</li>
+            <li><code>visual_deg</code>, <code>audio_deg</code>: where the light and the sound were, in degrees from the center, positive to the right (<code>NaN</code> when absent). The conflict is <code>visual_deg</code> minus <code>audio_deg</code>.</li>
+            <li><code>response_deg</code>: where you clicked, in degrees.</li>
+            <li><code>rt_ms</code>: time from the event to your click, in milliseconds.</li>
+        </ul>
+        <p>Save it as <code>a8_localization.csv</code> beside the starter code (<code>a8_starter.py</code> or <code>a8_starter.m</code>), which reads it as it is. Write down your screen width and distance too; the page shows them when you finish.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="a8.js"></script>
+</body>
+</html>

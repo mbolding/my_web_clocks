@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A10 task: log your phone&rsquo;s motion to a metronome · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="The A10 motion-logging page: a metronome clicks, you move your phone back and forth in time at four or more sizes of movement, and the page records the phone's acceleration with and without gravity and saves it as a CSV file for the A10 starter code. Nothing is uploaded or stored.">
+<link rel="stylesheet" href="../style.css">
+<style>
+    .task-form { display: grid; gap: 0.9rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin: 0 0 0.8rem; }
+    .task-form .f { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .task-form .f > span { font-size: 0.9rem; color: var(--muted); }
+    .task-form .seg { width: fit-content; max-width: 100%; flex-wrap: nowrap; }
+    .task-form .seg button { font-size: 0.9rem; padding-left: 0.7rem; padding-right: 0.7rem; }
+    .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+    .btn:disabled, .seg button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.8rem 0 0.2rem; }
+    .msg { margin: 0.6rem 0 0; font-size: 0.92rem; min-height: 1.2em; }
+    .msg.warn { color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0.45rem 0.7rem; }
+    .task-stage h2 { margin-top: 0.2rem; }
+    .task-stage section + section { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 0.9rem; }
+    table.sizes { max-width: 34rem; }
+    table.sizes td:first-child, table.sizes th:first-child { white-space: nowrap; }
+    ol.plan { padding-left: 1.6rem; margin: 0.4rem 0 0.6rem; font-size: 0.93rem; columns: 2 14rem; column-gap: 1.6rem; }
+    ol.plan li { margin: 0.15rem 0; break-inside: avoid; }
+    ol.plan li.done { color: var(--muted); }
+    ol.plan li.done::after { content: " (recorded)"; }
+    ol.plan li.current { font-weight: 600; color: var(--accent); }
+    ol.plan li.current::after { content: " (next)"; font-weight: 400; }
+    .now { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; background: var(--soft); border-radius: 8px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+    .now .big { font-size: clamp(1.4rem, 6vw, 2.2rem); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: center; }
+    .now .what { flex: 1 1 14rem; font-size: 0.95rem; }
+    .beat { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2px solid var(--accent); flex: none; transition: background-color 0.08s ease-out; }
+    .beat.on { background: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .beat { transition: none; } }
+    #a10-trace { display: block; width: 100%; height: clamp(9rem, 30vw, 13rem); background: var(--soft); border-radius: 6px; }
+    .note-phone { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.92rem; margin: 0 0 1rem; }
+    ol.steps li { margin-bottom: 0.4rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main class="background">
+    <h1>A10 task: log your phone&rsquo;s motion to a metronome</h1>
+    <p class="lede">A metronome clicks, you move your phone back and forth in time with it, and the page records the phone&rsquo;s acceleration. Do it at four or more sizes of movement, from small to large, and you have the data to test whether the noise in a movement grows with the force behind it.</p>
+    <p>This is the data collection for <a href="../background/a10.html">A10: your own movement noise with a phone accelerometer</a>. With the same grip throughout, the moving mass is fixed, so each stroke&rsquo;s peak acceleration stands for the force behind it, and the spread of the peaks at each size against their mean is the plot the brief asks for. The page saves every motion reading, with and without gravity, in the CSV file the A10 starter code reads (<code>a10_motion.csv</code>). The starter splits each recording into movement cycles; finding the peaks and fitting the line is your part.</p>
+    <p class="note-phone" id="a10-phone-note">This page needs a phone (or a tablet) with a motion sensor, open in its browser. Most laptops have none: on a laptop you can read the steps and try the metronome, and the sample file that comes with the starter code stands in for your data until you record on a phone.</p>
+    <p class="task-privacy">Everything runs in this page. The motion sensor is read only after you press a button, and only while a check or a recording runs; the readings are kept in this page&rsquo;s memory, not uploaded and not stored (no network, no cookies, no browser storage), so reloading the page loses them. The CSV file is saved only when you press Download, and only to your own device.</p>
+
+    <div class="prose">
+        <h2>How to move</h2>
+        <ol class="steps">
+            <li>Hold the phone in your fist, screen facing you, and keep that grip for every recording. Move it left and right, level, between two marks (tape on a table edge, or two objects you do not touch), arriving at one end on each click.</li>
+            <li>Use the same joints at every size: the forearm and hand moving from the elbow, with the upper arm still, works from 5 to 40 cm. If the large sizes swing the whole arm and the small ones only the wrist, the moving mass changes and acceleration no longer stands for force.</li>
+            <li>Rest a minute between recordings, and record the sizes in the shuffled order the page gives, so tiredness does not line up with size.</li>
+            <li>Keep the screen on and the page open while it records; a locked screen stops the readings.</li>
+        </ol>
+    </div>
+
+    <div class="task-stage" id="a10-task">
+        <section aria-labelledby="a10-setup-h">
+            <h2 id="a10-setup-h">1. Set up</h2>
+            <div class="task-form">
+                <div class="f">
+                    <span id="a10-tempo-label">Metronome, clicks per minute (one click at each end)</span>
+                    <div class="seg" role="group" aria-labelledby="a10-tempo-label" id="a10-tempo">
+                        <button type="button" data-value="90" aria-pressed="false">90</button>
+                        <button type="button" data-value="120" aria-pressed="true">120</button>
+                        <button type="button" data-value="150" aria-pressed="false">150</button>
+                        <button type="button" data-value="180" aria-pressed="false">180</button>
+                    </div>
+                </div>
+                <div class="f">
+                    <span id="a10-sizes-label">Sizes of movement</span>
+                    <div class="seg" role="group" aria-labelledby="a10-sizes-label" id="a10-sizes">
+                        <button type="button" data-value="4" aria-pressed="true">4</button>
+                        <button type="button" data-value="5" aria-pressed="false">5</button>
+                        <button type="button" data-value="6" aria-pressed="false">6</button>
+                    </div>
+                </div>
+                <div class="f">
+                    <span id="a10-reps-label">Recordings of each size</span>
+                    <div class="seg" role="group" aria-labelledby="a10-reps-label" id="a10-reps">
+                        <button type="button" data-value="1" aria-pressed="false">1</button>
+                        <button type="button" data-value="2" aria-pressed="true">2</button>
+                        <button type="button" data-value="3" aria-pressed="false">3</button>
+                    </div>
+                </div>
+                <div class="f">
+                    <span id="a10-dur-label">Length of each recording</span>
+                    <div class="seg" role="group" aria-labelledby="a10-dur-label" id="a10-dur">
+                        <button type="button" data-value="20" aria-pressed="false">20 s</button>
+                        <button type="button" data-value="30" aria-pressed="true">30 s</button>
+                        <button type="button" data-value="45" aria-pressed="false">45 s</button>
+                        <button type="button" data-value="60" aria-pressed="false">60 s</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-wrap"><table class="params sizes">
+                <caption id="a10-sizes-caption">The sizes, and the peak acceleration a smooth back-and-forth movement of that span would have</caption>
+                <thead><tr><th>Label</th><th>Span, end to end</th><th>Expected peak</th></tr></thead>
+                <tbody id="a10-sizes-body"></tbody>
+            </table></div>
+            <p class="caption" id="a10-sizes-note"></p>
+            <div class="task-actions">
+                <button type="button" class="btn" id="a10-check">Check the motion sensor</button>
+                <button type="button" class="btn" id="a10-preview" aria-pressed="false">Try the metronome</button>
+            </div>
+            <p class="msg" id="a10-check-msg" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="a10-rec-h">
+            <h2 id="a10-rec-h">2. Record</h2>
+            <p class="small muted">The order is shuffled. Press Start, pick up the rhythm during the countdown, and keep going until the page says the recording is done. A higher click marks the start and the end of the logging.</p>
+            <ol class="plan" id="a10-plan" aria-label="The recordings, in the order to make them"></ol>
+            <div class="task-actions">
+                <button type="button" class="btn" id="a10-shuffle">Shuffle the order again</button>
+            </div>
+            <div class="now" aria-live="off">
+                <div class="beat" id="a10-beat" aria-hidden="true"></div>
+                <div class="big" id="a10-big" aria-hidden="true">&middot;</div>
+                <div class="what" id="a10-what">Nothing recorded yet.</div>
+            </div>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="a10-start">Start</button>
+                <button type="button" class="btn" id="a10-redo" disabled>Redo the last recording</button>
+            </div>
+            <p class="msg" id="a10-msg" role="status" aria-live="polite"></p>
+            <canvas id="a10-trace" role="img" aria-label="The phone's acceleration without gravity on its three axes over the last few seconds. Nothing recorded yet."></canvas>
+            <p class="caption">The live trace shows the last 5 s of acceleration without gravity on the phone&rsquo;s x, y and z axes, with the clicks marked. With a steady rhythm one axis swings well above the others, in a regular wave that peaks on the clicks; its height grows with the size of the movement and with the tempo.</p>
+        </section>
+
+        <section aria-labelledby="a10-save-h">
+            <h2 id="a10-save-h">3. Save</h2>
+            <p class="readout" id="a10-summary">No recordings yet.</p>
+            <div class="task-actions">
+                <button type="button" class="btn primary" id="a10-download" disabled>Download a10_motion.csv</button>
+                <button type="button" class="btn" id="a10-clear" disabled>Clear all recordings</button>
+            </div>
+            <p class="msg" id="a10-save-msg" role="status" aria-live="polite"></p>
+            <p class="caption">One row per motion reading: <code>t_ms</code> (milliseconds from the start of that recording&rsquo;s logging, which begins on a click), <code>block</code> (1, 2, ... in the order recorded), <code>size_label</code> (such as <code>s2_10cm</code>, size 2 of about 10 cm end to end; s1 is the smallest), <code>tempo_bpm</code>, then the acceleration without gravity (<code>ax</code>, <code>ay</code>, <code>az</code>) and with it (<code>ax_g</code>, <code>ay_g</code>, <code>az_g</code>), in m/s² on the phone&rsquo;s axes. A value the phone did not give is <code>NaN</code>. Put the file beside <code>a10_starter.py</code> or <code>a10_starter.m</code>.</p>
+        </section>
+    </div>
+
+    <div class="prose">
+        <h2>If it does not work</h2>
+        <ul>
+            <li><b>No motion readings.</b> The device has no motion sensor (most laptops), or the browser blocks it. Use a phone, and open the page over https (the course site is). On an iPhone or iPad the page asks for permission when you press a button; if you said no, close the tab, open the page again and allow it.</li>
+            <li><b>No clicks.</b> Turn the volume up and the silent switch off; the clicks play through the browser&rsquo;s sound, which some phones mute in silent mode.</li>
+            <li><b>Only acceleration with gravity.</b> Some phones give no estimate without gravity, and those columns are <code>NaN</code>. The starter then uses the columns with gravity and removes their slow part; hold the phone as level and steady in angle as you can.</li>
+            <li><b>Any logger will do.</b> phyphox (a free app for Android and iOS) records acceleration and exports CSV. To use it with the starter, rename its columns to the ones above, add the <code>block</code>, <code>size_label</code> and <code>tempo_bpm</code> columns, and use a separate metronome.</li>
+        </ul>
+        <p><a href="../background/a10.html">Back to the A10 background page</a></p>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="a10.js"></script>
+</body>
+</html>

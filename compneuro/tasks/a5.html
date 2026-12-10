@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A5 task: record your voice · BME 450/550 Computational Neuroscience (draft)</title>
+<meta name="description" content="Record a few seconds of your own voice in the browser, look at the waveform, play it back and save it as a 16-bit WAV file for the A5 filter bank and Jeffress circuit. Nothing is uploaded or stored.">
+<link rel="stylesheet" href="../style.css">
+<style>
+    .rec-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; margin: 0 0 0.8rem; }
+    .rec-row label { font-size: 0.9rem; color: var(--muted); }
+    .rec-row input[type="text"] {
+        font: inherit; font-family: var(--mono); font-size: 0.88rem; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; min-height: 2.25rem; width: 13rem; max-width: 100%;
+    }
+    .rec-row input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .seg.dur { display: inline-grid; grid-template-columns: repeat(3, auto); width: auto; }
+    .seg.dur button { padding-left: 0.75rem; padding-right: 0.75rem; font-size: 0.88rem; }
+    #a5-wave, #a5-zoom { display: block; width: 100%; background: var(--soft); border-radius: 6px; touch-action: pan-y; }
+    #a5-wave { height: clamp(8rem, 24vw, 12rem); }
+    #a5-zoom { height: clamp(6rem, 16vw, 8rem); margin-top: 0.6rem; }
+    .task-stage .caption + .caption { margin-top: 0.3rem; }
+    .msg { margin: 0.6rem 0 0; font-size: 0.92rem; }
+    .msg.warn { color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0.45rem 0.7rem; }
+    ol.steps li { margin-bottom: 0.4rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="home-link" href="../../">&larr; Web Clocks</a>
+        <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../schedule.html">Schedule</a></li>
+    <li><a href="../rhythm.html">How a week works</a></li>
+    <li><a href="../modules.html" aria-current="true">Modules</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+    <li><a href="../tas.html">For TAs</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">A5 task</p>
+    <h1>Record your voice</h1>
+    <div class="prose">
+        <p class="lede">A few seconds of your own voice, saved as a WAV file that the A5 starter code reads.</p>
+        <p>In <a href="../background/a5.html">A5</a> you run your voice through a cochlear filter bank, turn each band into phase-locked spikes, and build a Jeffress circuit that finds the direction of the sound from the time difference between two ears. This page records the sound. It keeps the microphone&rsquo;s samples as they arrive, without compression, so the timing of every cycle survives, and saves them as 16-bit PCM mono WAV under the name <code>a5_voice.wav</code>. Put that file in the folder with <code>a5_starter.py</code> or <code>a5_starter.m</code> and the starter uses it in place of its synthetic vowel.</p>
+        <ol class="steps">
+            <li>Find a quiet room and hold the phone or sit about 20 to 30 cm from the laptop.</li>
+            <li>Press <b>Record</b>, allow the microphone if the browser asks, and say a steady &ldquo;ah&rdquo; at a normal speaking level until the time runs out. A sentence works too.</li>
+            <li>Look at the waveform and listen. The lower picture zooms into the loudest 30 ms, where each glottal pulse should show as one repeat. If the page says the sound was clipped or very quiet, record again.</li>
+            <li>Press <b>Save WAV</b>. For the stretch goal, record a second voice or a second take and save it under another name.</li>
+        </ol>
+    </div>
+    <p class="task-privacy">Nothing leaves your device. The microphone is used only after you press Record, and only for the seconds you choose; the sound is kept in this page&rsquo;s memory, not uploaded and not stored. Save WAV writes the file to your own device. Reload or leave the page and the recording is gone.</p>
+
+    <div class="task-stage" id="a5-task">
+        <div class="rec-row">
+            <span id="a5-dur-label" class="small muted">Length</span>
+            <div class="seg dur" role="group" aria-labelledby="a5-dur-label" id="a5-dur">
+                <button type="button" data-value="2" aria-pressed="false">2 s</button>
+                <button type="button" data-value="4" aria-pressed="true">4 s</button>
+                <button type="button" data-value="8" aria-pressed="false">8 s</button>
+            </div>
+            <button type="button" class="btn primary" id="a5-rec">Record</button>
+            <button type="button" class="btn" id="a5-play" disabled>Play</button>
+            <button type="button" class="btn" id="a5-save" disabled>Save WAV</button>
+        </div>
+        <div class="rec-row">
+            <label for="a5-name">File name</label>
+            <input type="text" id="a5-name" value="a5_voice.wav" spellcheck="false" autocomplete="off" aria-describedby="a5-name-note">
+            <span class="small muted" id="a5-name-note">The starter looks for <code>a5_voice.wav</code>.</span>
+        </div>
+        <canvas id="a5-wave" role="img" aria-label="The recording's waveform against time. Nothing recorded yet."></canvas>
+        <canvas id="a5-zoom" role="img" aria-label="The loudest 30 milliseconds of the recording. Nothing recorded yet."></canvas>
+        <p class="readout" id="a5-readout">Nothing recorded yet.</p>
+        <p class="msg" id="a5-msg" role="status" aria-live="polite"></p>
+        <p class="caption">Top: the whole recording, scaled to fill the height, with the loudest half second shaded (the part the starter code uses). Bottom: the loudest 30 ms. A voiced &ldquo;ah&rdquo; repeats once per glottal pulse, about every 4 to 10 ms; the pitch in the readout is estimated from that repeat by autocorrelation and is only a guide.</p>
+        <p class="caption">The file holds the samples at the rate your device records, usually 48 or 44.1 kHz, as 16-bit integers, one channel. The starter code reads any rate and resamples to 48 kHz. The browser&rsquo;s echo cancellation, noise suppression and automatic gain are turned off where it allows, since they change the sound in ways the model of the ear does not expect.</p>
+    </div>
+
+    <div class="prose">
+        <h2>If it does not work</h2>
+        <ul>
+            <li><b>The browser said no, or never asked.</b> Recording needs permission for this site. Look for a microphone or lock icon in the address bar, allow the microphone, and press Record again. On a phone, also check that the browser itself may use the microphone in the phone&rsquo;s settings.</li>
+            <li><b>No microphone found.</b> Plug one in or use a phone; a laptop with its lid closed often has none.</li>
+            <li><b>The waveform is flat.</b> Another app may hold the microphone, or the wrong input is chosen in your system&rsquo;s sound settings.</li>
+            <li><b>Any recorder will do.</b> A WAV from a phone&rsquo;s voice memo app, Audacity or any other recorder works with the starter code too; rename it <code>a5_voice.wav</code> or change <code>WAV_FILE</code>. Compressed formats (MP3, M4A) need converting to WAV first.</li>
+        </ul>
+        <p><a href="../background/a5.html">Back to the A5 background page</a></p>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="a5.js"></script>
+</body>
+</html>
