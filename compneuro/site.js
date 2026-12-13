@@ -131,6 +131,11 @@
             else warn(`${a.id} ${field} date ${fmt(d)} is not a class day.`);
         }
         if (a.L && a.D && a.D <= a.L) warn(`${a.id} is due (${fmt(a.D)}) on or before its launch (${fmt(a.L)}).`);
+        const rs = a.readings || [];
+        const nReq = rs.filter(r => r.required).length, nGrad = rs.filter(r => r.grad).length;
+        if (rs.length && nReq !== 1) warn(`${a.id} has ${nReq} readings marked required: true; mark exactly one.`);
+        if (nGrad > 1) warn(`${a.id} has ${nGrad} readings marked grad: true; mark at most one.`);
+        if (rs.some(r => r.required && r.grad)) warn(`${a.id} has a reading marked both required and grad; choose one.`);
     }
     for (const s of specials.values()) {
         if (!classByKey.has(key(s.d))) warn(`The session on ${fmt(s.d)} (${s.title || s.note || 'no title'}) is not on a class day.`);
@@ -354,32 +359,50 @@
         const title = r.url ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title);
         return `<li><span class="cite">${esc(r.authors)} (${esc(r.year)}). ${title}${stop(r.title)} <i>${esc(r.source)}</i>.</span>${r.free ? ' <span class="tag">Free to read</span>' : ''}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</li>`;
     }
+    // One assignment's readings in three groups: the required one, the one
+    // BME 550 students read as well, and the optional rest.
+    function readingGroups(rs, h) {
+        const list = (xs) => `<ol class="readings">${xs.map(r => readingHTML(r).replace('<li>', `<li${r.free ? ' data-free' : ''}>`)).join('')}</ol>`;
+        const group = (xs, title, cls) => xs.length ? `<div class="reading-group ${cls}"><${h} class="reading-group-title">${title}</${h}>${list(xs)}</div>` : '';
+        return group(rs.filter(r => r.required), 'Required', 'required')
+            + group(rs.filter(r => r.grad && !r.required), 'Also required for BME 550', 'grad')
+            + group(rs.filter(r => !r.required && !r.grad), 'Going further (optional)', 'optional');
+    }
     function renderReadings(el) {
         const a = findAssignment(el, 'data-readings');
         if (!a) return;
         const rs = a.readings || [];
-        el.innerHTML = rs.length ? rs.map(readingHTML).join('') : '<li class="muted">Readings to come.</li>';
+        if (!rs.length) { el.innerHTML = '<li class="muted">Readings to come.</li>'; return; }
+        const div = document.createElement('div');
+        div.className = 'reading-groups';
+        div.innerHTML = readingGroups(rs, 'h3');
+        el.replaceWith(div);
     }
     // The reading list: the course-wide books, then every assignment's
-    // readings by module, with a switch to show only the free ones.
+    // readings by module, grouped as required, BME 550 and optional, with
+    // switches to show only the required ones and only the free ones.
     function renderReadingList(el) {
         const general = C.generalReadings || [];
         const all = general.concat(...assignments.map(a => a.readings || []));
         // Count each work once, even where two assignments share it.
         const unique = [...new Map(all.map(r => [r.url || r.title, r])).values()];
         const freeCount = unique.filter(r => r.free).length;
+        const nReq = assignments.filter(a => (a.readings || []).some(r => r.required)).length;
         const block = (rs) => rs.length ? `<ol class="readings">${rs.map(r => readingHTML(r).replace('<li>', `<li${r.free ? ' data-free' : ''}>`)).join('')}</ol>` : '<p class="muted small">Readings to come.</p>';
-        el.innerHTML = `<p class="small muted">${unique.length} readings, ${freeCount} of them free to read.
+        el.innerHTML = `<p class="small muted">${unique.length} readings, ${freeCount} of them free to read. ${nReq} are required, one for each assignment, and BME 550 students read one more for each; the rest are optional.
+                <label class="free-only"><input type="checkbox" id="required-only"> Show only the required readings</label>
                 <label class="free-only"><input type="checkbox" id="free-only"> Show only the ones that are free to read</label></p>
-            <section><h2 id="general">For the whole course</h2>${block(general)}</section>
+            <section class="optional"><h2 id="general">For the whole course (optional)</h2>${block(general)}</section>
             ${modules.map(m => {
                 const as = assignments.filter(a => a.module === m);
                 return `<section class="reading-module"><h2 id="module-${esc(m.number)}">Module ${esc(m.number)}: ${esc(m.title)}</h2>
-                    ${as.map(a => `<h3><a href="${bgHref(a)}">${esc(a.id)}: ${esc(a.title || '')}</a></h3>${block(a.readings || [])}`).join('')}
+                    ${as.map(a => `<h3><a href="${bgHref(a)}">${esc(a.id)}: ${esc(a.title || '')}</a></h3>${(a.readings || []).length ? readingGroups(a.readings, 'h4') : block([])}`).join('')}
                 </section>`;
             }).join('')}`;
         const box = el.querySelector('#free-only');
         box.addEventListener('change', () => el.classList.toggle('only-free', box.checked));
+        const req = el.querySelector('#required-only');
+        req.addEventListener('change', () => el.classList.toggle('only-required', req.checked));
     }
 
     function renderPager(el) {

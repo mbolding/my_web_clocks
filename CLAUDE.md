@@ -187,7 +187,9 @@ starter reads, and sends or stores nothing. An assignment's `starter`, `task`
 and `data` (an open dataset, such as A4's natural images) appear under
 "Materials" in its brief, and `tools.html` lists every starter. Readings are
 `{ authors, year, title, source, url, free, note }`, and each was checked against
-PubMed or the publisher; `readings.html` gathers them, with `generalReadings` for
+PubMed or the publisher. Each assignment marks exactly one `required: true` (read
+by everyone) and at most one `grad: true` (read by BME 550 students as well); the
+rest show as optional, under "Going further"; `readings.html` gathers them, with `generalReadings` for
 the course-wide books, and can show only the free ones. The site is public: no
 student names, rosters or grades, the TAs are named only as "the TAs" (never by name), and the
 only contact details are the instructor's email address and texting

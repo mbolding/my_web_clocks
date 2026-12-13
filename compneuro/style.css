@@ -271,6 +271,9 @@ section.demo > .prose p:first-child { margin-top: 0; }
 /* Reading list */
 label.free-only { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: 0.6rem; color: var(--ink); cursor: pointer; }
 #reading-list.only-free ol.readings li:not([data-free]) { display: none; }
+#reading-list.only-required .optional { display: none; }
+.reading-group-title { font-size: 1rem; margin: 1rem 0 0.4rem; color: var(--muted); }
+.reading-group.required .reading-group-title { color: var(--accent); }
 #reading-list h3 { font-size: 1.02rem; margin: 1.3rem 0 0.4rem; }
 #reading-list h3 a { text-decoration: none; }
 #reading-list h3 a:hover { text-decoration: underline; }
