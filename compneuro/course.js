@@ -49,7 +49,7 @@ window.COURSE = {
         { start: '2027-03-15', end: '2027-03-21', title: 'Spring break', note: 'No class Tuesday Mar 16 or Thursday Mar 18.' },
     ],
 
-    // UAB calendar dates shown on the schedule page.
+    // UAB calendar dates shown with the schedule on the Schedule and modules page.
     keyDates: [
         { date: '2027-01-11', title: 'Classes begin' },
         { date: '2027-01-18', title: 'Martin Luther King Jr. holiday' },

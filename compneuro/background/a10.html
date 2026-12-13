@@ -10,14 +10,14 @@
 <body>
 <header class="site-header">
     <div class="inner">
-        <a class="home-link" href="../../">&larr; Web Clocks</a>
         <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
         <span class="draft-note" data-course="status">Draft, Spring 2027</span>
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
     <li><a href="../index.html">Home</a></li>
-    <li><a href="../modules.html">Schedule and modules</a></li>
+    <li><a href="../contents.html">Contents</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule and modules</a></li>
     <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
@@ -28,19 +28,19 @@
     <p class="lede">Push gently and your hand is steady. Push hard and it shakes. This page covers the idea that motor noise grows in proportion to force, where that noise comes from, how to measure it on yourself with your phone, and why it might shape every movement you make.</p>
 
     <section class="brief">
-        <h2>The assignment</h2>
+        <h2 id="the-assignment">The assignment</h2>
         <div data-brief="A10"></div>
     </section>
 
     <section class="prose">
-        <h2>The idea</h2>
+        <h2 id="the-idea">The idea</h2>
         <p>In <a href="a8.html">A8</a> the noise was in sensing. Module 4 turns to the output: muscles do not produce exactly the force they are asked for.</p>
         <p>The simplest guess is that the error is a fixed amount. The guess that fits the data better is that it scales with the command: twice the force, twice the standard deviation. This is <i>signal-dependent noise</i>. Schmidt and colleagues (1979) built a theory of fast movements on the observation that force variability grows with force. Harris and Wolpert (1998) assumed only that motor commands carry noise with a standard deviation proportional to their size, and showed that planning each movement to minimize the spread of where it ends up gives the smooth, bell-shaped speed profiles people actually make, and a speed-accuracy trade-off like the one Paul Fitts (1954) measured.</p>
         <p>Your job is to test that premise on yourself. It bears on the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i> If the noise is unavoidable and grows with effort, reliability has to come from how the movement is planned.</p>
     </section>
 
     <section class="prose">
-        <h2>The model</h2>
+        <h2 id="the-model">The model</h2>
         <p>Write the force a muscle produces as the commanded force times a noisy factor:</p>
         <div class="eq"><math display="block">
             <mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mi>ξ</mi><mo stretchy="false">)</mo>
@@ -57,7 +57,7 @@
             <msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><mi>c</mi><msubsup><mi>μ</mi><mi>F</mi><mi>p</mi></msubsup>
         </math></div>
         <p>Here <math><msub><mi>μ</mi><mi>F</mi></msub></math> is the mean force at one level of effort and <math><msub><mi>σ</mi><mi>F</mi></msub></math> its standard deviation. The intercept <math><msub><mi>σ</mi><mn>0</mn></msub></math> is noise independent of force. In the power law, <math><mi>p</mi><mo>=</mo><mn>1</mn></math> is pure signal-dependent noise, <math><mi>p</mi><mo>=</mo><mn>0</mn></math> is constant noise, and <math><mi>p</mi><mo>=</mo><mn>0.5</mn></math> is counting noise (below). The slope of a log-log plot gives <math><mi>p</mi></math>.</p>
-        <h3>Where the noise comes from</h3>
+        <h3 id="where-the-noise-comes-from">Where the noise comes from</h3>
         <p>A muscle's force is the sum of many twitches from many motor units. Suppose force in some window comes from a random, Poisson-like number of twitches with mean <math><mi>λ</mi></math>, each of size <math><mi>q</mi></math> (in newtons). Then</p>
         <div class="eq"><math display="block">
             <msub><mi>μ</mi><mi>F</mi></msub><mo>=</mo><mi>q</mi><mi>λ</mi><mo>,</mo>
@@ -68,7 +68,7 @@
     </section>
 
     <section class="demo">
-        <h2>Try it</h2>
+        <h2 id="try-it">Try it</h2>
         <div class="prose"><p>A simulated hand runs the experiment described in <i>Building it</i> below: it moves a phone back and forth in time with a metronome at 120 clicks a minute, one click at each end, at several sizes of movement, and the page analyzes it the way you will: find each stroke&rsquo;s peak acceleration, take the mean and standard deviation at each size, plot one against the other, and fit the line through the origin, the line with an intercept and the power law. Each peak&rsquo;s force noise has standard deviation <math><msub><mi>σ</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><mi>u</mi></math>. Start with pure signal-dependent noise, the default, then raise the force-independent noise and watch the intercept and <math><mi>p</mi></math>. The second mode, <b>Holding loads</b>, is the side test described in <i>Going deeper</i>.</p></div>
         <div class="figure" id="demo-a10">
             <div class="toolbar">
@@ -104,7 +104,7 @@
     </section>
 
     <section class="prose">
-        <h2>What a phone measures</h2>
+        <h2 id="what-a-phone-measures">What a phone measures</h2>
         <p>A phone&rsquo;s accelerometer measures acceleration plus gravity on three axes: lying flat and still, it reads about 9.8 m/s² through the screen. Browsers also give an estimate without gravity, which the operating system makes from the accelerometer and the gyroscope. While the phone moves and tilts a little, that estimate removes gravity better than subtracting an average, but it is an estimate, so the logging page saves both and you can compare them.</p>
         <p>Newton&rsquo;s second law turns acceleration into force. If hand and phone move together as an effective mass <math><msub><mi>m</mi><mtext>eff</mtext></msub></math>, the force behind a stroke is <math><mi>F</mi><mo>=</mo><msub><mi>m</mi><mtext>eff</mtext></msub><mi>a</mi></math>. Move the phone back and forth in time with a metronome, holding it the same way throughout, and <math><msub><mi>m</mi><mtext>eff</mtext></msub></math> is the same in every recording. Each stroke&rsquo;s peak force is then proportional to its peak acceleration, and the coefficient of variation of the peaks is the same in either unit:</p>
         <div class="eq"><math display="block">
@@ -130,7 +130,7 @@
     </section>
 
     <section class="prose">
-        <h2>Noise and the shape of a movement</h2>
+        <h2 id="noise-and-the-shape-of-a-movement">Noise and the shape of a movement</h2>
         <p>The stretch goal is Harris and Wolpert's argument. Take the simplest arm, a mass <math><mi>m</mi></math> pushed by a force held constant over short pieces of duration <math><mi>δ</mi></math> (say 20 ms), with fresh noise from the first equation on each piece (a braking force has negative <math><mi>u</mi></math>, and its spread is <math><mi>k</mi><mrow><mo stretchy="false" form="prefix">|</mo><mi>u</mi><mo stretchy="false" form="postfix">|</mo></mrow></math>). A force <math><msub><mi>u</mi><mi>j</mi></msub></math> applied over piece <math><mi>j</mi></math>, centered at time <math><msub><mi>t</mi><mi>j</mi></msub></math>, moves the final position by <math><msub><mi>u</mi><mi>j</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mi>m</mi></math>, so the noise piles up as</p>
         <div class="eq"><math display="block">
             <mi mathvariant="normal">Var</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>=</mo>
@@ -147,7 +147,7 @@
     </section>
 
     <section class="prose">
-        <h2>Building it</h2>
+        <h2 id="building-it">Building it</h2>
         <p><b>Recording.</b> Open the course&rsquo;s <a href="../tasks/a10.html">motion-logging page</a> on your phone. Choose a tempo (120 clicks a minute is a good start), four or more sizes from small to large, and how many recordings of each. The page gives the recordings in a shuffled order, counts you in with the metronome, logs the acceleration with and without gravity for 30 s (or the length you choose), and saves everything as <code>a10_motion.csv</code> on your phone. It needs https, which the course site has, and on an iPhone a tap to allow the motion sensor. Browsers usually deliver about 60 readings a second, which is plenty: at one cycle a second each push spans 30 readings. Hold the phone in your fist with the same grip throughout, move it level between two marks, and use the same joints at every size.</p>
         <p><b>The starter code.</b> <code>a10_starter.py</code> and <code>a10_starter.m</code> read the CSV, put each recording on an even 100 Hz grid, take the axis the phone moved along (the direction of largest variance), smooth it lightly (10 Hz), and split it into cycles where the acceleration crosses zero going up, dropping the first two while you settle into the rhythm. Each cycle holds two pushes, one positive and one negative peak, one at each end of the movement. Until you record, the starter runs on a sample file from a simulated phone whose answer is known.</p>
         <p><b>Your part.</b> Find the peaks in each cycle, refining each with a parabola through the sample at the peak and its two neighbours. Keep both ends, as two sets or as pooled magnitudes; do not keep only the larger of the two, which for normal noise raises the mean by about 0.56 <math><mi>σ</mi></math> and shrinks the spread to about 0.83 <math><mi>σ</mi></math>. At each size take the mean and standard deviation of the peaks; the standard error of a standard deviation from <math><mi>n</mi></math> independent peaks is about <math><mi>σ</mi><mo>/</mo><msqrt><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></msqrt></math>, or bootstrap over cycles. Plot the standard deviation against the mean, one point per size, fit the line through the origin and the line with an intercept (and the power law if you like), and report <math><mi>k</mi></math> and the intercept with confidence intervals.</p>
@@ -156,7 +156,7 @@
     </section>
 
     <section class="prose">
-        <h2>What to watch for</h2>
+        <h2 id="what-to-watch-for">What to watch for</h2>
         <ul>
             <li><b>Gravity leaking in.</b> A tilt of a few degrees changes the gravity reading by more than the noise you want. If your hand tips the phone with each stroke, the columns with gravity carry part of it in time with the movement and their peaks come out larger or smaller than the true acceleration; compare them with the columns without gravity.</li>
             <li><b>The same moving mass.</b> Acceleration stands for force only if the same parts move at every size. If the large movements swing the whole arm and the small ones only the hand, the large ones understate the force.</li>
@@ -172,7 +172,7 @@
     </section>
 
     <section class="prose">
-        <h2>Questions for the report-out</h2>
+        <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
         <ul>
             <li>Is your spread against mean plot a straight line through the origin? What are <math><mi>k</mi></math> and the intercept, and how sure are you of each?</li>
             <li>Did the two ends of the movement give the same <math><mi>k</mi></math>? If you tried a second tempo, did it? If not, why not?</li>
@@ -182,9 +182,9 @@
     </section>
 
     <details class="deeper" id="deeper">
-        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Why a fixed tempo lets acceleration stand for force even in a springy arm, how orderly recruitment turns counting noise into a straight line, why holding loads is the weaker test, and how the noise in each push adds up to the spread of where a movement ends.</span></summary>
+        <summary><h2 id="going-deeper">Going deeper</h2> <span class="tag">Optional</span><span class="lead">Why a fixed tempo lets acceleration stand for force even in a springy arm, how orderly recruitment turns counting noise into a straight line, why holding loads is the weaker test, and how the noise in each push adds up to the spread of where a movement ends.</span></summary>
         <div class="prose">
-        <h3>Why acceleration stands for force at a fixed tempo</h3>
+        <h3 id="why-acceleration-stands-for-force-at-a-fixed-tempo">Why acceleration stands for force at a fixed tempo</h3>
         <p>The arm is not a free mass. Muscles, tendons and joints resist being moved from a resting posture, roughly like a spring of stiffness <math><mi>K</mi></math>, and they resist speed, like a damper <math><mi>B</mi></math>. With <math><mi>F</mi></math> the muscles&rsquo; net force along the movement,</p>
         <div class="eq"><math display="block">
             <mi>m</mi><mi>a</mi><mo>=</mo><mi>F</mi><mo>−</mo><mi>K</mi><mi>x</mi><mo>−</mo><mi>B</mi><mi>v</mi>
@@ -197,7 +197,7 @@
         </math></div>
         <p>where <math><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><msqrt><mi>K</mi><mo>/</mo><mi>m</mi></msqrt></math> is the arm&rsquo;s natural frequency. At a fixed tempo the bracket is a constant, so the peak force is still proportional to the peak acceleration and the coefficient of variation is the same for both. The limits show why the tempo must stay fixed. Well above it, <math><mi>ω</mi><mo>≫</mo><msub><mi>ω</mi><mn>0</mn></msub></math>, inertia dominates and <math><mi>F</mi><mo>≈</mo><mi>m</mi><mi>a</mi></math>; at twice it the factor is 0.75. Near <math><mi>ω</mi><mo>=</mo><msub><mi>ω</mi><mn>0</mn></msub></math> the arm swings on its own spring and the muscles need almost no force, so the acceleration says nothing about it. Change the tempo between conditions and the factor changes with it. What the model leaves out: <math><mi>K</mi></math> and <math><mi>B</mi></math> rise with co-contraction, so they need not be the same at every size, and the spring force at the turning point carries the spread of where the hand turned, which is not muscle noise.</p>
 
-        <h3>Where a straight line comes from</h3>
+        <h3 id="where-a-straight-line-comes-from">Where a straight line comes from</h3>
         <p>The page&rsquo;s counting model gave <math><msubsup><mi>σ</mi><mi>F</mi><mn>2</mn></msubsup><mo>=</mo><mi>q</mi><msub><mi>μ</mi><mi>F</mi></msub></math> for twitches of one size <math><mi>q</mi></math>. Now build the force by recruitment. Raising the force from <math><msup><mi>μ</mi><mo>′</mo></msup></math> to <math><msup><mi>μ</mi><mo>′</mo></msup><mo>+</mo><mi>d</mi><msup><mi>μ</mi><mo>′</mo></msup></math> recruits units of twitch size <math><mi>q</mi><mo stretchy="false">(</mo><msup><mi>μ</mi><mo>′</mo></msup><mo stretchy="false">)</mo></math>, which add <math><mi>d</mi><msup><mi>μ</mi><mo>′</mo></msup></math> to the mean and, firing independently and Poisson-like, <math><mi>q</mi><mo stretchy="false">(</mo><msup><mi>μ</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mi>d</mi><msup><mi>μ</mi><mo>′</mo></msup></math> to the variance. Summing,</p>
         <div class="eq"><math display="block">
             <msubsup><mi>σ</mi><mi>F</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>μ</mi></msubsup><mi>q</mi><mo stretchy="false">(</mo><msup><mi>μ</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mspace width="0.15em"/><mi>d</mi><msup><mi>μ</mi><mo>′</mo></msup>
@@ -210,14 +210,14 @@
         </math></div>
         <p>a straight line through the origin with <math><mi>k</mi><mo>=</mo><msqrt><mi>ε</mi><mo>/</mo><mn>2</mn></msqrt></math>. In general <math><mi>q</mi><mo>∝</mo><msup><mi>μ</mi><mi>β</mi></msup></math> gives <math><mi>p</mi><mo>=</mo><mo stretchy="false">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>, so the line needs twitch size proportional to the force at which a unit joins. With <math><mi>ε</mi><mo>=</mo><mn>0.05</mn></math> and Poisson firing, <math><mi>k</mi></math> is about 16 percent; real motor units fire more regularly than Poisson, which lowers the level but not the shape. That is what Jones, Hamilton and Wolpert (2002) found in their model: orderly recruitment by twitch size made the scaling linear whatever the firing variability, while the variability set its magnitude. Two limits bend the line. At low force a few units carry everything and the sensor and tremor floor dominate; above the force at which the last unit is recruited, more force comes only from faster firing at fixed <math><mi>q</mi></math>, and the curve bends back toward the square root. Fewer, coarser units mean larger steps, a larger <math><mi>ε</mi></math>, and a larger <math><mi>k</mi></math>: Hamilton, Jones and Wolpert (2004) found the coefficient of variation of torque smaller in stronger muscle groups, and in their simulations it depended mainly on the number of motor units. Averaging over many units is how the body makes force reliable; recruiting large units last is why it never averages the noise away.</p>
 
-        <h3>Holding still: the side test</h3>
+        <h3 id="holding-still-the-side-test">Holding still: the side test</h3>
         <p>Holding a load still, hand, phone and load (effective mass <math><msub><mi>m</mi><mtext>eff</mtext></msub></math>) need a mean force <math><msub><mi>m</mi><mtext>eff</mtext></msub><mi>g</mi></math>. With <math><msub><mi>σ</mi><mi>F</mi></msub><mo>=</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>+</mo><mi>k</mi><msub><mi>μ</mi><mi>F</mi></msub></math>, the acceleration that shakes them is</p>
         <div class="eq"><math display="block">
             <msub><mi>σ</mi><mi>a</mi></msub><mo>=</mo><mfrac><msub><mi>σ</mi><mi>F</mi></msub><msub><mi>m</mi><mtext>eff</mtext></msub></mfrac><mo>=</mo><mfrac><msub><mi>σ</mi><mn>0</mn></msub><msub><mi>m</mi><mtext>eff</mtext></msub></mfrac><mo>+</mo><mi>k</mi><mi>g</mi>
         </math></div>
         <p>Pure signal-dependent noise (<math><msub><mi>σ</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></math>) predicts the same acceleration at every load, 0.2 m/s² for <math><mi>k</mi></math> = 2 percent; noise that does not grow with force makes it fall as the load rises. Converting to force multiplies the mean and the standard deviation by the same guessed mass, so it adds nothing to the test: a flat acceleration line is the whole result. That is weak evidence, because much else changes with load. The hand rings like a mass on a spring, its resonance <math><msqrt><mi>K</mi><mo>/</mo><msub><mi>m</mi><mtext>eff</mtext></msub></msqrt></math> slows as the load grows, and a fixed high-pass filter keeps a different share of the tremor at each load; the tremor is mechanics as much as muscle. The direct test in steady force measures force itself, with no mass to infer, as Jones and colleagues did in the thumb. The rhythmic method avoids both problems: the mass is fixed and cancels, and each push is a large, well-timed force rather than a small wobble around a hold.</p>
 
-        <h3>From noisy force to a noisy endpoint</h3>
+        <h3 id="from-noisy-force-to-a-noisy-endpoint">From noisy force to a noisy endpoint</h3>
         <p>The page&rsquo;s sum over pieces of length <math><mi>δ</mi></math> becomes an integral when the force changes little from piece to piece. There are <math><mi>T</mi><mo>/</mo><mi>δ</mi></math> terms, so <math><msub><mo>∑</mo><mi>j</mi></msub></math> becomes <math><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>δ</mi><mo stretchy="false">)</mo><mo>∫</mo><mi>d</mi><mi>t</mi></math>, and one power of <math><mi>δ</mi></math> survives:</p>
         <div class="eq"><math display="block">
             <mi mathvariant="normal">Var</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>=</mo><mfrac><mrow><msup><mi>k</mi><mn>2</mn></msup><mi>δ</mi></mrow><msup><mi>m</mi><mn>2</mn></msup></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>u</mi><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mspace width="0.15em"/><mi>d</mi><mi>t</mi>
@@ -235,13 +235,13 @@
     </details>
 
     <section class="prose" id="challenges">
-        <h2>Optional challenges</h2>
+        <h2 id="optional-challenges">Optional challenges</h2>
         <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
         <ol class="challenges" data-challenges="A10"></ol>
     </section>
 
     <section class="prose">
-        <h2>Readings</h2>
+        <h2 id="readings">Readings</h2>
         <ol class="readings" data-readings="A10"></ol>
     </section>
 
@@ -249,9 +249,9 @@
 </main>
 
 <footer class="site-footer">
-    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
-    <p class="footer-links"><a href="../tas.html">For TAs</a></p>
+    <p class="footer-links"><a href="../contents.html">Contents</a> &middot; <a href="../glossary.html">Glossary</a> &middot; <a href="../book-index.html">Index</a> &middot; <a href="../tas.html">For TAs</a></p>
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>

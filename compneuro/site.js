@@ -168,6 +168,9 @@
     const link = a => `<a href="${ROOT}modules.html#${encodeURIComponent(a.id)}">${esc(a.id)}</a>`;
     // Every assignment has a background page at background/a1.html and so on.
     const bgHref = a => `${ROOT}background/${encodeURIComponent(a.id.toLowerCase())}.html`;
+    // Modules are the book's parts (Part I, II, ...) and assignments its chapters, numbered in order.
+    const roman = n => { let r = '', x = +n || 0; for (const [v, s] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (x >= v) { r += s; x -= v; } return r; };
+    const chapterNo = a => assignments.indexOf(a) + 1;
     function classHTML(c, opts = {}) {
         const date = opts.date === false ? '' : `<span class="date">${fmt(c.d)}</span>`;
         if (c.brk) return `<div class="session none">${date}<span class="what">No class, ${esc(c.brk.title.toLowerCase())}</span></div>`;
@@ -302,11 +305,20 @@
         if (!a) warn(`A page asks for assignment "${id}", which is not in course.js.`);
         return a;
     }
+    // The contents page: one part per module, one chapter per assignment.
+    function renderContents(el) {
+        el.innerHTML = modules.map(m => {
+            const as = assignments.filter(a => a.module === m);
+            return `<li class="toc-part"><p class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> ${esc(m.layer ? m.layer + ': ' : '')}${esc(m.title)}</a></p>
+                <ol class="toc-chapters">${as.map(a => `<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)} <span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
+        }).join('');
+    }
     function renderBackgroundHead(el) {
         const a = findAssignment(el, 'data-background');
         if (!a) return;
         const m = a.module;
-        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Module ${esc(m.number)} &middot; ${esc(m.title)}</a></p>
+        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Part ${roman(m.number)} &middot; Module ${esc(m.number)} &middot; ${esc(m.title)}</a></p>
+            <p class="chapter-no"><span>Chapter</span> ${chapterNo(a)}</p>
             <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
             <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span></p>`;
         document.title = `${a.id}: ${a.title} · BME 450/550 Computational Neuroscience (draft)`;
@@ -458,7 +470,7 @@
     function run() {
         const parts = {
             schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
-            'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
+            contents: renderContents, 'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
         const safely = (name, f) => { try { f(); } catch (e) { console.error(e); warn(`The ${name} could not be drawn (${e.message}).`); } };
@@ -487,7 +499,7 @@
         openTarget();
         window.addEventListener('hashchange', openTarget);
         // Closed <details> do not print: open the optional sections for printing.
-        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
+        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges, details.late').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
         window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
         renderWarnings();
     }

@@ -10,14 +10,14 @@
 <body>
 <header class="site-header">
     <div class="inner">
-        <a class="home-link" href="../../">&larr; Web Clocks</a>
         <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
         <span class="draft-note" data-course="status">Draft, Spring 2027</span>
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
     <li><a href="../index.html">Home</a></li>
-    <li><a href="../modules.html">Schedule and modules</a></li>
+    <li><a href="../contents.html">Contents</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule and modules</a></li>
     <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
@@ -28,19 +28,19 @@
     <p class="lede">A neuron gets the same input twice. Does it fire at the same moments both times? This page covers the model you will write for A1, how to run it, how to put one number on how reliable its spikes are, and what happened when this question was put to real neurons.</p>
 
     <section class="brief">
-        <h2>The assignment</h2>
+        <h2 id="the-assignment">The assignment</h2>
         <div data-brief="A1"></div>
     </section>
 
     <section class="prose">
-        <h2>The idea</h2>
+        <h2 id="the-idea">The idea</h2>
         <p>Record a cortical neuron in a living animal, show it the same stimulus many times, and the spikes come at different moments on every trial. That variability could mean the neuron itself is a sloppy device, or it could mean the input it receives is never quite the same twice.</p>
         <p>Mainen and Sejnowski (1995) separated the two in slices of rat cortex, where they could control the input exactly. A steady step of current made the first spike or two line up across trials, but after that the spike times drifted apart. A current that fluctuated like real synaptic input, played back identically on every trial, made the spikes line up to within a millisecond, all the way through. So spike generation is precise. What a neuron does with a fluctuating input is repeatable, and the unreliability seen in the living brain comes mostly from the input, not from the neuron.</p>
         <p>You will repeat the experiment on a model neuron that you write yourself. The starter code, under Materials in the brief above, makes the two inputs and draws the rasters; the neuron and the reliability number are yours. That is the first link to the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i> Before asking how a whole brain manages it, ask how unreliable one neuron really is.</p>
     </section>
 
     <section class="prose">
-        <h2>The model</h2>
+        <h2 id="the-model">The model</h2>
         <p>The leaky integrate-and-fire neuron goes back to Louis Lapicque in 1907 (Abbott, 1999, tells the story). It treats the cell membrane as a capacitor, which stores charge, in parallel with a resistor, the leak, which lets charge drain away toward the resting potential. Input current charges the capacitor. When the voltage reaches a threshold, the model declares a spike and resets. Nothing in it makes the shape of a spike; it only decides when spikes happen, which is all this assignment needs.</p>
         <p>Below threshold, the membrane voltage <math><mi>V</mi></math> obeys</p>
         <div class="eq"><math display="block">
@@ -77,7 +77,7 @@
     </section>
 
     <section class="demo">
-        <h2>Try it</h2>
+        <h2 id="try-it">Try it</h2>
         <div class="prose"><p>The same leaky integrate-and-fire neuron, run 20 times with the parameters in the table above. Switch between the three inputs and watch the raster: this is the result your own code should reproduce. Then move the sliders to see what makes spike timing reliable.</p></div>
         <div class="figure" id="lif">
             <div class="toolbar">
@@ -106,7 +106,7 @@
     </section>
 
     <section class="prose">
-        <h2>Two kinds of noise</h2>
+        <h2 id="two-kinds-of-noise">Two kinds of noise</h2>
         <p>A model neuron written exactly as above is deterministic. Give it the same input and it fires at the same moments every time, so the experiment would be over before it began. Real neurons have small sources of noise of their own, chiefly ion channels opening and closing at random (that is <a href="a2.html">A2</a>). So the model needs two different kinds of noise, and keeping them apart is the heart of the assignment.</p>
         <ul>
             <li><b>Input noise</b> is the fluctuating current you inject. For the <i>frozen noise</i> condition, make it once, from a fixed random seed, and play the same copy on every trial.</li>
@@ -116,7 +116,7 @@
     </section>
 
     <section class="prose">
-        <h2>Building it</h2>
+        <h2 id="building-it">Building it</h2>
         <p>Your neuron goes in the function <code>simulate_lif</code> in the starter code, which takes the input, the time step, the membrane time constant and the size of the intrinsic noise, and returns the spike times. Its last argument differs between the two versions: in Python it is the random number generator for the noise, and the resting potential, threshold, reset and refractory period are read from the parameters at the top of the file; in MATLAB it is the struct <code>P</code>, which holds those four, and the noise comes from <code>randn</code>. Until you write it, it returns no spikes, so the script still runs and draws empty rasters. Step the equation forward in time with the Euler method. With intrinsic noise added, one step is</p>
         <div class="eq"><math display="block">
             <msub><mi>V</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>n</mi></msub><mo>+</mo>
@@ -130,7 +130,7 @@
         </math></div>
         <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal random number at every step and <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> sets the size of the intrinsic noise (about 0.4 mV, the value the demo uses, is plenty). The square root of <math><mi>Δ</mi><mi>t</mi></math> is what keeps the noise the same size when you change the time step. After each step, check the threshold, and if it was crossed, record the time and reset.</p>
         <p>The starter then runs 20 trials of one second for each condition and draws the two rasters side by side: one row per trial, a tick at every spike. It also runs your neuron with the noise turned off on three constant inputs and prints its firing rate next to the formula above, so you can check your code before you trust a raster.</p>
-        <h3>One number for reliability</h3>
+        <h3 id="one-number-for-reliability">One number for reliability</h3>
         <p>A raster shows reliability at a glance, but a number lets you compare conditions and plot it against a parameter. A good one, from Schreiber and colleagues (2003), works like this. Turn each trial's spike train into a smooth curve by putting a narrow Gaussian bump (a width of about 2 ms) at every spike. Treat each curve as a long vector <math><msub><mi>s</mi><mi>i</mi></msub></math>. Two trials that spike at the same moments point in the same direction, so average the cosine of the angle between every pair of the <math><mi>N</mi></math> trials:</p>
         <div class="eq"><math display="block">
             <msub><mi>R</mi><mtext>corr</mtext></msub><mo>=</mo>
@@ -143,7 +143,7 @@
     </section>
 
     <section class="prose">
-        <h2>What to watch for</h2>
+        <h2 id="what-to-watch-for">What to watch for</h2>
         <ul>
             <li><b>The same seed in the wrong place.</b> Frozen input needs the same seed on every trial; intrinsic noise needs a different one. If constant input gives perfectly identical trials, your intrinsic noise is frozen too, or missing.</li>
             <li><b>A time step that is too large.</b> Keep <math><mi>Δ</mi><mi>t</mi></math> well below <math><msub><mi>τ</mi><mi>m</mi></msub></math> and below the timescale of the input. Halve it and check that the rasters do not change.</li>
@@ -154,7 +154,7 @@
     </section>
 
     <section class="prose">
-        <h2>Questions for the report-out</h2>
+        <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
         <ul>
             <li>Which features of the frozen input do the spikes lock to: its peaks, or its rises?</li>
             <li>What happens to reliability as you make the input fluctuations smaller, or the membrane time constant longer?</li>
@@ -164,9 +164,9 @@
     </section>
 
     <details class="deeper" id="deeper">
-        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the equations on this page come from, why a leaky neuron locks to a fluctuating input but drifts under a constant one, and what the reliability number measures.</span></summary>
+        <summary><h2 id="going-deeper">Going deeper</h2> <span class="tag">Optional</span><span class="lead">Where the equations on this page come from, why a leaky neuron locks to a fluctuating input but drifts under a constant one, and what the reliability number measures.</span></summary>
         <div class="prose">
-        <h3>From a membrane to the equation</h3>
+        <h3 id="from-a-membrane-to-the-equation">From a membrane to the equation</h3>
         <p>Treat a patch of membrane as a capacitor <math><mi>C</mi></math> in parallel with a leak resistor <math><mi>R</mi></math> whose battery sits at <math><msub><mi>E</mi><mi>L</mi></msub></math>. The injected current <math><mi>I</mi></math> has two places to go: it charges the capacitor, or it leaks out. Conservation of charge says</p>
         <div class="eq"><math display="block">
             <mi>C</mi><mfrac><mrow><mi>d</mi><mi>V</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
@@ -183,7 +183,7 @@
         </math></div>
         <p>and the rate grows in proportion to the input until the refractory period caps it at <math><mn>1</mn><mo>/</mo><msub><mi>t</mi><mtext>ref</mtext></msub></math>, 500 Hz here. What the model leaves out is as instructive: the shape of the spike, the slow currents that make real neurons adapt, the fact that synaptic input changes the membrane's conductance (and so <math><msub><mi>τ</mi><mi>m</mi></msub></math> itself) rather than injecting a fixed current, and any variability in the threshold.</p>
 
-        <h3>Why the noise term has a square root</h3>
+        <h3 id="why-the-noise-term-has-a-square-root">Why the noise term has a square root</h3>
         <p>Leave out the input and the threshold, and write <math><mi>x</mi><mo>=</mo><mi>V</mi><mo>−</mo><msub><mi>E</mi><mi>L</mi></msub></math>. The Euler step with intrinsic noise is <math><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>a</mi><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>b</mi><msub><mi>ξ</mi><mi>n</mi></msub></math> with <math><mi>a</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>Δ</mi><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></math> and <math><mi>b</mi><mo>=</mo><msub><mi>σ</mi><mtext>int</mtext></msub><msqrt><mn>2</mn><mi>Δ</mi><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></msqrt></math>. Since <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is independent of <math><msub><mi>x</mi><mi>n</mi></msub></math>, the variances add: <math><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></math>. At the steady state <math><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi>n</mi></msub></math>, so</p>
         <div class="eq"><math display="block">
             <mi>v</mi><mo>=</mo><mfrac><msup><mi>b</mi><mn>2</mn></msup><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac>
@@ -194,7 +194,7 @@
         </math></div>
         <p>For a step much shorter than <math><msub><mi>τ</mi><mi>m</mi></msub></math> the voltage jitters with a standard deviation of <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> whatever the step; at 0.1 ms and 20 ms it comes out only 0.13 percent larger. That is the reason for the square root. Drop it, kicking the voltage by <math><msub><mi>σ</mi><mtext>int</mtext></msub><msub><mi>ξ</mi><mi>n</mi></msub></math>, and the variance becomes about <math><msubsup><mi>σ</mi><mtext>int</mtext><mn>2</mn></msubsup><msub><mi>τ</mi><mi>m</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>Δ</mi><mi>t</mi><mo stretchy="false">)</mo></math>, which doubles every time you halve the step. The same calculation shows the noise is forgotten on the timescale <math><msub><mi>τ</mi><mi>m</mi></msub></math>, since <math><msup><mi>a</mi><mi>n</mi></msup><mo>≈</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>n</mi><mi>Δ</mi><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></mrow></msup></math>. That forgetting is the subject of the next section.</p>
 
-        <h3>Why a fluctuating input pulls the trials together</h3>
+        <h3 id="why-a-fluctuating-input-pulls-the-trials-together">Why a fluctuating input pulls the trials together</h3>
         <p>Two facts explain the whole result. The first is a slope rule. Near the crossing, a small voltage error <math><mi>δ</mi><mi>V</mi></math> moves the spike by about <math><mi>δ</mi><mi>t</mi><mo>≈</mo><mi>δ</mi><mi>V</mi><mo>/</mo><mover><mi>V</mi><mo>˙</mo></mover></math>, where <math><mover><mi>V</mi><mo>˙</mo></mover></math> is the slope of the voltage at threshold. With a constant input of 16 mV the voltage creeps up to threshold at <math><mo stretchy="false">(</mo><mn>16</mn><mo>−</mo><mn>15</mn><mo stretchy="false">)</mo><mo>/</mo><mn>20</mn><mo>=</mo><mn>0.05</mn></math> mV/ms, so an error of <math><msub><mi>σ</mi><mtext>int</mtext></msub><mo>=</mo><mn>0.4</mn></math> mV moves the spike by about 8 ms (a simulation of 4000 trials gives about 7 ms for the first spike). In a frozen input like the demo&rsquo;s (16 mV mean, 10 mV fluctuations) the median slope at threshold is about 0.5 mV/ms, ten times steeper, which predicts jitter under a millisecond. Spikes lock to the moments when the input drives the voltage steeply through threshold.</p>
         <p>The second fact is that the leak forgets. Take two trials, A and B, with the same input. Between spikes, subtract one equation from the other: the input cancels and</p>
         <div class="eq"><math display="block">
@@ -203,7 +203,7 @@
         <p>so <math><msub><mi>V</mi><mi>A</mi></msub><mo>−</mo><msub><mi>V</mi><mi>B</mi></msub><mo>∝</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></mrow></msup></math>: every difference shrinks by a factor of <math><mi>e</mi></math> every <math><msub><mi>τ</mi><mi>m</mi></msub></math>. Why, then, does constant input stay unreliable? Suppose B was reset a time <math><mi>δ</mi></math> after A. From the solution above, <math><msub><mi>V</mi><mi>A</mi></msub><mo>−</mo><msub><mi>V</mi><mi>B</mi></msub><mo>=</mo><mi>R</mi><mi>I</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></mrow></msup><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mi>δ</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>≈</mo><mover><mi>V</mi><mo>˙</mo></mover><mspace width="0.15em"/><mi>δ</mi></math>, because the slope <math><mover><mi>V</mi><mo>˙</mo></mover><mo>=</mo><mi>R</mi><mi>I</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></mrow></msup><mo>/</mo><msub><mi>τ</mi><mi>m</mi></msub></math> decays at exactly the same rate as the difference. By the slope rule the timing error stays <math><mi>δ</mi></math>: trial B is trial A delayed, and a constant input cannot tell the difference. Each interval then adds a fresh, independent error, so the spread of the <math><mi>n</mi></math>th spike grows like a random walk, as <math><msqrt><mi>n</mi></msqrt></math> times the spread of one interval. In a simulation of 4000 trials at 16 mV one interval varies by 7.0 ms and the tenth spike by 22 ms, against <math><msqrt><mn>10</mn></msqrt><mo>×</mo><mn>7.0</mn><mo>=</mo><mn>22</mn></math>. With only 20 trials the two usually come out somewhere between 5 and 8.5 ms and between 17 and 27 ms. With a fluctuating input the slope at the crossing is set by the input, not by the time since the reset, so the shrinking voltage difference becomes a shrinking timing error and the trials converge. Brette and Guigon (2003) showed that this holds for a broad class of spiking models driven by aperiodic input.</p>
         <p>The limit <math><msub><mi>τ</mi><mi>m</mi></msub><mo>→</mo><mi>∞</mi></math>, a perfect integrator with no leak, makes the point: the difference never decays, so timing errors pile up even under frozen input. In a simulation of one under frozen input, at a firing rate like the leaky neuron's, reliability was 0.42 over the first half second and 0.25 to 0.33 in later half seconds up to four seconds in, while the leaky neuron's stayed between 0.6 and 0.9. Between the limits, a longer <math><msub><mi>τ</mi><mi>m</mi></msub></math> forgets more slowly and smooths the input&rsquo;s rises into gentler slopes, so it should cost reliability; the stretch goal asks you to check, and to watch the firing rate while you do.</p>
 
-        <h3>What the reliability number measures</h3>
+        <h3 id="what-the-reliability-number-measures">What the reliability number measures</h3>
         <p>Take two Gaussian bumps of width <math><msub><mi>σ</mi><mtext>k</mtext></msub></math> at times <math><mi>a</mi></math> and <math><mi>b</mi></math>. Completing the square, <math><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2</mn><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn></math> with <math><mi>m</mi></math> their midpoint, so their dot product is</p>
         <div class="eq"><math display="block">
             <mo>∫</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mtext>k</mtext><mn>2</mn></msubsup></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mtext>k</mtext><mn>2</mn></msubsup></mrow></msup><mi>d</mi><mi>t</mi>
@@ -221,13 +221,13 @@
     </details>
 
     <section class="prose" id="challenges">
-        <h2>Optional challenges</h2>
+        <h2 id="optional-challenges">Optional challenges</h2>
         <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
         <ol class="challenges" data-challenges="A1"></ol>
     </section>
 
     <section class="prose">
-        <h2>Readings</h2>
+        <h2 id="readings">Readings</h2>
         <ol class="readings" data-readings="A1"></ol>
     </section>
 
@@ -235,9 +235,9 @@
 </main>
 
 <footer class="site-footer">
-    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
-    <p class="footer-links"><a href="../tas.html">For TAs</a></p>
+    <p class="footer-links"><a href="../contents.html">Contents</a> &middot; <a href="../glossary.html">Glossary</a> &middot; <a href="../book-index.html">Index</a> &middot; <a href="../tas.html">For TAs</a></p>
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>

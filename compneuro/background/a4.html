@@ -10,14 +10,14 @@
 <body>
 <header class="site-header">
     <div class="inner">
-        <a class="home-link" href="../../">&larr; Web Clocks</a>
         <a class="course-name" href="../index.html">BME 450/550 Computational Neuroscience</a>
         <span class="draft-note" data-course="status">Draft, Spring 2027</span>
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
     <li><a href="../index.html">Home</a></li>
-    <li><a href="../modules.html">Schedule and modules</a></li>
+    <li><a href="../contents.html">Contents</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule and modules</a></li>
     <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
@@ -28,20 +28,20 @@
     <p class="lede">Your eye has about a hundred times more photoreceptors than it has fibers in the optic nerve, and the cells that send the image to the brain mostly ignore the smooth parts of it. This page covers why natural images can be squeezed this way, the linear-nonlinear model you will build, how to measure what it does to image statistics, and how noise changes the best filter.</p>
 
     <section class="brief">
-        <h2>The assignment</h2>
+        <h2 id="the-assignment">The assignment</h2>
         <div data-brief="A4"></div>
     </section>
 
     <section class="prose">
-        <h2>The idea</h2>
+        <h2 id="the-idea">The idea</h2>
         <p>A human retina has roughly 100 million photoreceptors and roughly 1 million ganglion cells, whose axons form the optic nerve. And the ganglion cells do not report the light at a point. Kuffler (1953) found in the cat that each has a <i>center-surround</i> receptive field: light on a small central spot excites it (an ON cell) or silences it (an OFF cell), and light on the ring around the spot does the opposite. Under uniform light the two largely cancel, so the smooth parts of the image are mostly thrown away and what gets sent is how each spot differs from its neighbors.</p>
         <p>Barlow (1961) proposed why. Natural images are redundant: neighboring points are nearly the same brightness, so a code that sends both wastes capacity. It should send only what could not have been predicted. Srinivasan, Laughlin and Dubs (1982) made this concrete: the surround averages the neighbors, which predicts the center, and the cell sends the center minus that prediction. Atick and Redlich (1990, 1992) put it in terms of spatial frequency: the best filter flattens, or <i>whitens</i>, the power spectrum of natural images, but only up to the frequencies where noise takes over.</p>
         <p>Here the course question, <i>how does a noisy, unreliable brain produce reliable behavior?</i>, meets a trade-off. In <a href="a3.html">A3</a> you made transmission reliable by adding synapses, that is, by adding redundancy. Efficient coding says the retina removes redundancy. Both can be right only if the best code depends on the noise, which the stretch goal tests.</p>
     </section>
 
     <section class="prose">
-        <h2>The model</h2>
-        <h3>What natural images look like to a statistician</h3>
+        <h2 id="the-model">The model</h2>
+        <h3 id="what-natural-images-look-like-to-a-statistician">What natural images look like to a statistician</h3>
         <p>Take a grayscale image, convert each pixel to <i>contrast</i>, <math><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mi>L</mi><mo>−</mo><mover><mi>L</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo>/</mo><mover><mi>L</mi><mo>¯</mo></mover></math>, where <math><mi>L</mi></math> is the luminance and <math><mover><mi>L</mi><mo>¯</mo></mover></math> its mean over the image, and compute the power at each spatial frequency. Field (1987) did this for six natural images and found that the amplitude falls as <math><mn>1</mn><mo>/</mo><mi>f</mi></math>, so the power falls as about <math><mn>1</mn><mo>/</mo><msup><mi>f</mi><mn>2</mn></msup></math>:</p>
         <div class="eq"><math display="block">
             <mi>S</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>≈</mo>
@@ -56,7 +56,7 @@
         </ul>
         <p>A power law has no preferred scale, so you can work in pixels without knowing how much visual field a pixel covers. And almost all the variance is at low frequencies. The correlation between pixels as a function of distance is the Fourier transform of the power spectrum, so a steep spectrum means strong correlations that fall off slowly. That is the redundancy.</p>
 
-        <h3>The linear-nonlinear model</h3>
+        <h3 id="the-linear-nonlinear-model">The linear-nonlinear model</h3>
         <p>A linear filter <math><mi>k</mi></math>, convolved with the contrast image, gives the drive <math><mi>g</mi></math> to a ganglion cell centered at each pixel position <math><mi>x</mi></math> (the sum runs over all pixels <math><msup><mi>x</mi><mo>′</mo></msup></math>); a static nonlinearity <math><mi>F</mi></math> turns drive into firing rate:</p>
         <div class="eq"><math display="block">
             <mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
@@ -101,7 +101,7 @@
             </tbody>
         </table></div>
 
-        <h3>The nonlinearity</h3>
+        <h3 id="the-nonlinearity">The nonlinearity</h3>
         <p>Firing rates cannot be negative, so the simplest nonlinearity is a rectifier. The retina splits the signal into ON and OFF cells; do the same with one filter and two rectifiers:</p>
         <div class="eq"><math display="block">
             <msub><mi>r</mi><mtext>ON</mtext></msub><mo>=</mo><msub><mrow><mo>[</mo><mi>g</mi><mo>−</mo><mi>θ</mi><mo>]</mo></mrow><mo>+</mo></msub><mo>,</mo>
@@ -116,7 +116,7 @@
     </section>
 
     <section class="demo">
-        <h2>Try it</h2>
+        <h2 id="try-it">Try it</h2>
         <div class="prose"><p>A natural-like image made in the page goes through the model above, with the values in its table: a difference-of-Gaussians filter, then a rectifier or a rank transform. Compare the input and output spectra on the log-log plot first, then move the surround weight from 0.9 to 1 and down to 0 and watch where the output stays flat.</p></div>
         <div class="figure" id="demo-a4">
             <div class="toolbar">
@@ -158,7 +158,7 @@
     </section>
 
     <section class="prose">
-        <h2>Whitening and noise</h2>
+        <h2 id="whitening-and-noise">Whitening and noise</h2>
         <p>Whitening boosts high frequencies, where natural images have little power. But images carry noise (photon noise in the eye, sensor noise in a camera), roughly white, with the same power <math><msup><mi>N</mi><mn>2</mn></msup></math> at every frequency. Where <math><mi>S</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo></math> drops below <math><msup><mi>N</mi><mn>2</mn></msup></math>, a whitening filter mostly amplifies noise. A good approximation to Atick and Redlich's answer is two filters in a row: a Wiener filter, <math><mi>S</mi><mo>/</mo><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>, which suppresses frequencies where noise beats signal, then a whitening filter for the signal, <math><mn>1</mn><mo>/</mo><msqrt><mi>S</mi></msqrt></math>. Their product is</p>
         <div class="eq"><math display="block">
             <mover><mi>K</mi><mo>~</mo></mover><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>∝</mo>
@@ -170,7 +170,7 @@
     </section>
 
     <section class="prose">
-        <h2>Building it</h2>
+        <h2 id="building-it">Building it</h2>
         <ol>
             <li><b>Images.</b> The starter code (under Materials, above) does this step for you. Download <code>IMAGES_RAW.mat</code> from Bruno Olshausen&rsquo;s sparse coding page, linked in the brief, and put it beside the starter. It is an ordinary MATLAB (version 5) file holding one variable, <code>IMAGESr</code>, ten 512 by 512 natural scenes, the raw versions of the images Olshausen and Field (1996) whitened and learned from; <code>IMAGES.mat</code> on the same page is already whitened, so do not use it. Python reads it with <code>scipy.io.loadmat('IMAGES_RAW.mat')['IMAGESr']</code>, MATLAB and Octave with <code>load</code>. Each image has had its mean taken away, so the light level is gone; the starter scales each to an RMS contrast of 0.35 and treats the result as <math><mi>s</mi></math>. Or take 5 to 10 phone photos of trees, grass or rocks, with few straight edges, and put them in a <code>photos</code> folder beside the starter, which converts them to grayscale. Phones store roughly luminance to the power 1/2.2, so the starter undoes that (<math><mi>L</mi><mo>≈</mo><msup><mrow><mo stretchy="false">(</mo><mi>v</mi><mo>/</mo><mn>255</mn><mo stretchy="false">)</mo></mrow><mn>2.2</mn></msup></math> for an 8-bit value <math><mi>v</mi></math>), shrinks by averaging blocks of pixels, crops a 512 by 512 square and converts to contrast. With neither, it falls back to a synthetic 1/<i>f</i> test image, labelled as such, so the code runs; do not report results from it.</li>
             <li><b>The input spectrum.</b> This is yours: the starter&rsquo;s <code>power_spectrum</code> is a stub marked TODO that returns nothing yet. Take away the image&rsquo;s mean, then multiply it by a window <math><mi>h</mi></math> that tapers to zero at the edges, a 2D Hann window: the outer product of two 1-D windows <math><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>x</mi><mo>/</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math> for <math><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></math>, one as long as the image&rsquo;s rows and one as long as its columns (<code>numpy.hanning</code> gives this; MATLAB&rsquo;s <code>hann</code> needs the Signal Processing Toolbox, so build it from the formula). Take the 2D FFT (<code>numpy.fft.fft2</code> or <code>fft2</code>) and compute <math><mi>P</mi><mo>=</mo><msup><mrow><mo>|</mo><mtext>FFT</mtext><mo stretchy="false">(</mo><mi>h</mi><mi>s</mi><mo stretchy="false">)</mo><mo>|</mo></mrow><mn>2</mn></msup><mo>/</mo><mo>∑</mo><msup><mi>h</mi><mn>2</mn></msup></math>, with the sum over all pixels. Each FFT point has a horizontal and a vertical frequency, <math><msub><mi>f</mi><mi>x</mi></msub></math> and <math><msub><mi>f</mi><mi>y</mi></msub></math>, and <math><mi>f</mi><mo>=</mo><msqrt><mrow><msubsup><mi>f</mi><mi>x</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>f</mi><mi>y</mi><mn>2</mn></msubsup></mrow></msqrt></math>. The FFT puts zero frequency first: along a side of <math><mi>n</mi></math> pixels (<math><mi>n</mi></math> even) the frequencies, in cycles per pixel, run <math><mn>0</mn><mo>,</mo><mn>1</mn><mo>/</mo><mi>n</mi><mo>,</mo><mo>…</mo><mo>,</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>/</mo><mi>n</mi></math>, then <math><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mo>−</mo><mn>1</mn><mo>/</mo><mi>n</mi></math>, which is what <code>numpy.fft.fftfreq(n)</code> returns; in MATLAB, make the same list yourself. If you would rather have zero in the middle, <code>fftshift</code> the power and put the frequencies in the same order, from <math><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></math> up to <math><mn>1</mn><mo>/</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>/</mo><mi>n</mi></math>. Either way works, as long as each power and its frequency stay paired. Average <math><mi>P</mi></math> in rings of equal <math><mi>f</mi></math>, with bins equally spaced in <math><mi>log</mi><mo>⁡</mo><mspace width="0.17em"/><mi>f</mi></math>, and plot on log-log axes. Fit a line over the middle of the range; its slope is <math><mo>−</mo><mi>α</mi></math>.</li>
@@ -182,7 +182,7 @@
     </section>
 
     <section class="prose">
-        <h2>What to watch for</h2>
+        <h2 id="what-to-watch-for">What to watch for</h2>
         <ul>
             <li><b>A cross in the spectrum.</b> The FFT treats the image as repeating, so the jump between opposite edges puts false power along the axes of the 2D spectrum. Window before every FFT. In IMAGES_RAW.mat leaving out the window moves the &alpha; fitted to the mean spectrum by only about 0.05, but the &alpha; of a single image by up to about 0.4, and the more opposite edges differ, as with a bright sky above dark ground, the more it matters.</li>
             <li><b>The camera has already filtered the image.</b> Phones sharpen, denoise and compress. At the highest frequencies the spectrum often flattens into sensor noise and JPEG artifacts, which can look like whitening you never did. Fit the middle of the range and say which.</li>
@@ -194,7 +194,7 @@
     </section>
 
     <section class="prose">
-        <h2>Questions for the report-out</h2>
+        <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
         <ul>
             <li>Over what range of frequencies does your filter make the spectrum flat, and what sets each end of that range?</li>
             <li>After the filter, how far apart must two pixels be to be uncorrelated, and what structure is left that a flat spectrum cannot see?</li>
@@ -204,9 +204,9 @@
     </section>
 
     <details class="deeper" id="deeper">
-        <summary><h2>Going deeper</h2> <span class="tag">Optional</span><span class="lead">Why a 1/<i>f</i><sup>2</sup> spectrum puts equal power in every octave and correlations that fall only as a logarithm, what a difference of Gaussians can and cannot whiten, why a flat output spectrum is the efficient one, and where the noise-matched filter comes from.</span></summary>
+        <summary><h2 id="going-deeper">Going deeper</h2> <span class="tag">Optional</span><span class="lead">Why a 1/<i>f</i><sup>2</sup> spectrum puts equal power in every octave and correlations that fall only as a logarithm, what a difference of Gaussians can and cannot whiten, why a flat output spectrum is the efficient one, and where the noise-matched filter comes from.</span></summary>
         <div class="prose">
-            <h3>Equal power in every octave</h3>
+            <h3 id="equal-power-in-every-octave">Equal power in every octave</h3>
             <p>For a spectrum that depends only on <math><mi>f</mi></math>, the variance carried by a ring of frequencies from <math><mi>f</mi></math> to <math><mn>2</mn><mi>f</mi></math> is the power density times the ring's area, <math><mn>2</mn><mi>π</mi><msup><mi>f</mi><mo>′</mo></msup><mspace width="0.1em"/><mi>d</mi><msup><mi>f</mi><mo>′</mo></msup></math>, summed over the ring. With <math><mi>α</mi><mo>=</mo><mn>2</mn></math>,</p>
             <div class="eq"><math display="block">
                 <msubsup><mo>∫</mo><mi>f</mi><mrow><mn>2</mn><mi>f</mi></mrow></msubsup>
@@ -228,7 +228,7 @@
             </math></div>
             <p>where <math><mi>u</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>r</mi></math>, <math><msub><mi>f</mi><mn>0</mn></msub></math> is the lowest frequency the image holds (about one cycle per image), <math><mi>γ</mi><mo>≈</mo><mn>0.577</mn></math> is Euler's constant, and the approximation holds for <math><mi>r</mi></math> well below <math><mn>1</mn><mo>/</mo><msub><mi>f</mi><mn>0</mn></msub></math>. Each doubling of the distance lowers the correlation by the same amount, <math><mn>2</mn><mi>π</mi><mi>A</mi><mspace width="0.1em"/><mi>ln</mi><mo>⁡</mo><mn>2</mn></math>, the power in one octave. So the correlation falls off only as the logarithm of distance and never reaches zero inside the image. That slow fall is the redundancy the retina can remove.</p>
 
-            <h3>What a difference of Gaussians can whiten</h3>
+            <h3 id="what-a-difference-of-gaussians-can-whiten">What a difference of Gaussians can whiten</h3>
             <p>Write the gain from the page as <math><mover><mi>K</mi><mo>~</mo></mover><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>w</mi><mi>c</mi></msub><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>a</mi><mi>c</mi></msub><msup><mi>f</mi><mn>2</mn></msup></mrow></msup><mo>−</mo><msub><mi>w</mi><mi>s</mi></msub><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>a</mi><mi>s</mi></msub><msup><mi>f</mi><mn>2</mn></msup></mrow></msup></math>, with <math><msub><mi>a</mi><mi>c</mi></msub><mo>=</mo><mn>2</mn><msup><mi>π</mi><mn>2</mn></msup><msubsup><mi>σ</mi><mi>c</mi><mn>2</mn></msubsup></math> and <math><msub><mi>a</mi><mi>s</mi></msub><mo>=</mo><mn>2</mn><msup><mi>π</mi><mn>2</mn></msup><msubsup><mi>σ</mi><mi>s</mi><mn>2</mn></msubsup></math> (19.7 and 315.8 for the table's widths). At low frequencies, <math><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup><mo>≈</mo><mn>1</mn><mo>−</mo><mi>x</mi></math> gives</p>
             <div class="eq"><math display="block">
                 <mover><mi>K</mi><mo>~</mo></mover><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>≈</mo>
@@ -251,7 +251,7 @@
             </math></div>
             <p>which gives 0.095 cycles per pixel for <math><msub><mi>w</mi><mi>s</mi></msub><mo>=</mo><mn>0.9</mn></math> and 0.097 for <math><msub><mi>w</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></math>. Above the peak both Gaussians die away and the filter smooths. So the surround weight sets the low end of the band, through <math><msub><mi>f</mi><mi>x</mi></msub></math>, and the two widths together set the peak that caps its high end. On the mean spectrum of IMAGES_RAW.mat the output is flat to within a log-log slope of 0.5 from about 0.016 to 0.067 cycles per pixel, close to these numbers. That is with the starter&rsquo;s 24 rings, the slope at each ring taken across its two neighbors and the band running to the outer edges of its end rings; slopes taken between neighboring rings, a stricter rule or finer rings all give a narrower band. A single image gives a narrower band still, from about half an octave to an octave wide and anywhere from about 0.009 to 0.08 cycles per pixel, because each image&rsquo;s spectrum has its own slope and its own bumps, which averaging smooths out; that is what gives the mean spectrum two octaves. The model leaves out the eye's optics, which blur the image before any receptor sees it, and it uses one filter size, where a real retina tiles the image with cells of many sizes.</p>
 
-            <h3>Why a flat output is the efficient one</h3>
+            <h3 id="why-a-flat-output-is-the-efficient-one">Why a flat output is the efficient one</h3>
             <p>Treat each frequency as its own channel, as the Fourier transform allows for a stationary Gaussian signal. Suppose the cell adds its own noise after the filter (spike-count noise, say), of power <math><msup><mi>σ</mi><mn>2</mn></msup></math> at every frequency, and that it can afford a fixed total output power <math><msub><mi>P</mi><mtext>out</mtext></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></math>, where <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo>|</mo><mover><mi>K</mi><mo>~</mo></mover><mo>|</mo></mrow><mn>2</mn></msup><mi>S</mi></math> at frequency <math><mi>i</mi></math>. The information sent is the sum of the Gaussian channel capacities, so maximize, with a Lagrange multiplier <math><mi>λ</mi></math> for the budget,</p>
             <div class="eq"><math display="block">
                 <mi>L</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ln</mi><mo>⁡</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>p</mi><mi>i</mi></msub><msup><mi>σ</mi><mn>2</mn></msup></mfrac><mo>)</mo></mrow><mo>−</mo><mi>λ</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>p</mi><mi>i</mi></msub>
@@ -261,7 +261,7 @@
             </math></div>
             <p>so <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>λ</mi><mo stretchy="false">)</mo><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup></math>, the same at every frequency. The best output spectrum is flat, and the filter that makes it flat is the whitening filter, <math><mrow><mo>|</mo><mover><mi>K</mi><mo>~</mo></mover><mo>|</mo></mrow><mo>∝</mo><mn>1</mn><mo>/</mo><msqrt><mi>S</mi></msqrt></math>. Spending output power on the strong low frequencies would buy little, because capacity grows only as the logarithm of power. The argument leaves out two things. It treats the image as Gaussian, where uncorrelated means independent; natural images are not, which is why a whitened image still has edges, and Olshausen and Field (1996) went after that leftover structure with a sparse code. And it puts all the noise after the filter. Dan, Atick and Reid (1996) tested the flat-output prediction in time rather than space, in the cat LGN.</p>
 
-            <h3>Where the noise-matched filter comes from</h3>
+            <h3 id="where-the-noise-matched-filter-comes-from">Where the noise-matched filter comes from</h3>
             <p>Now let the noise arrive before the filter, as photon noise does: the cell sees <math><mi>s</mi><mo>+</mo><mi>n</mi></math>, with powers <math><mi>S</mi></math> and <math><msup><mi>N</mi><mn>2</mn></msup></math> at a given frequency. First choose a gain <math><mi>W</mi></math> that makes <math><mi>W</mi><mo stretchy="false">(</mo><mi>s</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></math> as close to <math><mi>s</mi></math> as possible. Signal and noise are independent, so the cross terms average away and the error power is</p>
             <div class="eq"><math display="block">
                 <mi>E</mi><mo stretchy="false">(</mo><mi>W</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>W</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>S</mi><mo>+</mo><msup><mi>W</mi><mn>2</mn></msup><msup><mi>N</mi><mn>2</mn></msup>
@@ -284,13 +284,13 @@
     </details>
 
     <section class="prose" id="challenges">
-        <h2>Optional challenges</h2>
+        <h2 id="optional-challenges">Optional challenges</h2>
         <p class="muted">For anyone who wants more than the stretch goal. They are not required and not graded, and any of them would make a good report-out.</p>
         <ol class="challenges" data-challenges="A4"></ol>
     </section>
 
     <section class="prose">
-        <h2>Readings</h2>
+        <h2 id="readings">Readings</h2>
         <ol class="readings" data-readings="A4"></ol>
     </section>
 
@@ -298,9 +298,9 @@
 </main>
 
 <footer class="site-footer">
-    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
+    <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
-    <p class="footer-links"><a href="../tas.html">For TAs</a></p>
+    <p class="footer-links"><a href="../contents.html">Contents</a> &middot; <a href="../glossary.html">Glossary</a> &middot; <a href="../book-index.html">Index</a> &middot; <a href="../tas.html">For TAs</a></p>
 </footer>
 <script src="../course.js"></script>
 <script src="../site.js"></script>
