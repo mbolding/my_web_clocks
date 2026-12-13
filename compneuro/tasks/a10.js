@@ -580,7 +580,7 @@
         });
         g.textAlign = 'right';
         g.fillText('last 5 s', x1, h - 1);
-        els.trace.setAttribute('aria-label', `${label}: acceleration on the phone's three axes over 5 seconds, scale ±${ymax} m/s².`);
+        els.trace.setAttribute('aria-label', `${label}: acceleration on the phone’s three axes over 5 seconds, scale ±${ymax} m/s².`);
     }
     window.addEventListener('resize', () => { if (!S.run) drawTrace(); });
     darkMode.addEventListener && darkMode.addEventListener('change', () => drawTrace());

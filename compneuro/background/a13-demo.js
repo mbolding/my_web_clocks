@@ -551,7 +551,7 @@
             t += `The average of ${r.N.toLocaleString('en-US')} neuron${r.N > 1 ? 's' : ''} misjudges it by ${dg(r.sdPopSim)} (SD; formula ${dg(r.sdPop)}, correlation floor ${dg(r.floor)}). `;
             t += `Noise referred to the stimulus at the decision: ${dg(r.sdIn)}. `;
             t += `Wrong choices: ${(100 * r.nWrong / RUNS).toFixed(1)}% (formula ${(100 * r.pWrong).toFixed(1)}%), each 20 cm off. `;
-            t += `Slope of the decision's average curve at this stimulus (decision noise alone): ${r.decGain < 0.01 ? 'under 0.01' : r.decGain.toFixed(2)} cm per degree. `;
+            t += `Slope of the decision’s average curve at this stimulus (decision noise alone): ${r.decGain < 0.01 ? 'under 0.01' : r.decGain.toFixed(2)} cm per degree. `;
             t += `Endpoint error from the chosen target: SD ${mm(r.sdEndSim)} (formula ${mm(r.sdEnd)}). `;
             const bc = biggest(0), be = biggest(1);
             if (bc && r.nWrong >= 10) t += `Most choice variance: ${bc}. `;

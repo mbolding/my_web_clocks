@@ -427,7 +427,7 @@
             const tk = p.k / 100, tired = p.fatigue > 0 ? `, its force noise growing by up to ${p.fatigue}% as it tires` : '';
             text += hold
                 ? `Simulated hand: k = ${pct(tk)}, σ₀ = ${p.s0.toFixed(2)} N${tired}. Noise floor ${sig(s.floor)} m/s², subtracted in quadrature.`
-                : `Simulated hand: k = ${pct(tk)}, intercept ${sig(p.s0 / M_MOVE)} m/s² (σ₀ over the 0.6 kg hand and phone)${tired}. The sensor adds about 0.01 m/s² to each peak's spread, not subtracted.`;
+                : `Simulated hand: k = ${pct(tk)}, intercept ${sig(p.s0 / M_MOVE)} m/s² (σ₀ over the 0.6 kg hand and phone)${tired}. The sensor adds about 0.01 m/s² to each peak’s spread, not subtracted.`;
             return text.trim();
         }
 
