@@ -1,7 +1,7 @@
 /*
  * BME 450/550 Computational Neuroscience: renders every page part that comes
  * from course.js (the schedule, modules, next class, TA rotation, grading
- * weights, the question shortlist, the term and draft note), and checks
+ * weights, the overarching question, the term and draft note), and checks
  * course.js for slips.
  *
  * Nothing here needs editing when dates or assignments change: edit course.js.
@@ -139,8 +139,6 @@
         const sum = C.grading.reduce((t, g) => t + (+g.weight || 0), 0);
         if (sum !== 100) warn(`The grading weights add up to ${sum}%, not 100%.`);
     }
-    const nQ = (C.questions || []).length;
-    if (C.assumedQuestion && !(C.assumedQuestion >= 1 && C.assumedQuestion <= nQ)) warn(`assumedQuestion is ${C.assumedQuestion}, but there are ${nQ} questions.`);
     const demo = C.demoDay ? { ...C.demoDay, s: parse(C.demoDay.start, 'demoDay.start'), e: parse(C.demoDay.end, 'demoDay.end') } : null;
     if (demo && demo.s && demo.e && demo.e < demo.s) warn('demoDay ends before it starts.');
 
@@ -416,13 +414,6 @@
         if (a) el.innerHTML = assignmentHTML(a, 3);
     }
 
-    function renderQuestions(el) {
-        el.innerHTML = (C.questions || []).map((q, i) => {
-            const assumed = i + 1 === C.assumedQuestion;
-            return `<li${assumed ? ' class="assumed"' : ''}>${esc(q)}${assumed ? ' <span class="tag">draft assumes this</span>' : ''}</li>`;
-        }).join('');
-    }
-
     function renderRotation(el) {
         const rows = assignments.filter(a => a.L).sort((a, b) => a.L - b.L).map(a => {
             const wed = addDays(a.L, -1);
@@ -435,7 +426,7 @@
     function renderMentoring(el) {
         el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Module</th><th>Mentoring period</th><th>Mentor</th></tr></thead><tbody>${modules.map(m => {
             const span = moduleSpan(m);
-            return `<tr><td>${esc(m.number)}. ${esc(m.title)}</td><td>${span ? `${fmtShort(span.s)} to ${fmtShort(span.e)}` : '?'}</td><td class="muted">An IDNE 702 TA, paired in class</td></tr>`;
+            return `<tr><td>${esc(m.number)}. ${esc(m.title)}</td><td>${span ? `${fmtShort(span.s)} to ${fmtShort(span.e)}` : '?'}</td><td class="muted">A TA, paired in class</td></tr>`;
         }).join('')}</tbody></table></div>`;
     }
 
@@ -463,7 +454,7 @@
     function run() {
         const parts = {
             'next-up': renderNextUp, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
-            questions: renderQuestions, 'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
+            'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
         const safely = (name, f) => { try { f(); } catch (e) { console.error(e); warn(`The ${name} could not be drawn (${e.message}).`); } };
@@ -480,7 +471,7 @@
         safely('course details', () => {
             fill('[data-course="meeting"]', `${joinAnd(meetingDays.map(d => DAY_LONG[d]))}, ${C.meetingTime}, ${C.room}`);
             fill('[data-course="thread"]', C.thread);
-            fill('[data-course="assumed"]', C.assumedQuestion ? String(C.assumedQuestion) : '');
+            fill('[data-course="question"]', C.question);
             fill('[data-course="count"]', String(assignments.length));
             fill('[data-course="status"]', C.status);
             fill('[data-course="term"]', C.term);

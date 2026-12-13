@@ -113,9 +113,7 @@ table.kv th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color
 @media (max-width: 480px) { .layers li { grid-template-columns: 1fr; gap: 0; } }
 
 /* The question shortlist */
-ol.questions { padding-left: 1.4rem; max-width: 42rem; }
-ol.questions li::marker { color: var(--accent); font-weight: 650; }
-ol.questions li.assumed { font-weight: 600; }
+p.course-question { font-size: 1.3rem; font-style: italic; line-height: 1.4; max-width: 38rem; margin: 0.8rem 0 1rem; padding-left: 1rem; border-left: 3px solid var(--accent); }
 .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 0.45rem; margin-left: 0.35rem; vertical-align: 0.1em; }
 .tag.draft { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
 

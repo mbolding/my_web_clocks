@@ -36,7 +36,7 @@ window.COURSE = {
     meetingDays: [2, 4],
     meetingTime: '3:30 to 4:45 pm',
     room: 'Gorrie Hall 2215',
-    // When the IDNE 702 TAs meet to plan each week.
+    // When the TAs meet to plan each week.
     taMeeting: 'Wednesday, 2:00 to 4:30 pm',
     firstClass: '2027-01-12',
     lastClass: '2027-04-22',
@@ -61,9 +61,9 @@ window.COURSE = {
     // under it, and `noReport: true` says no one reports that day.
     sessions: [
         { date: '2027-01-12', title: 'Kickoff', noReport: true,
-          note: 'Charter, choose the overarching question, Cheaha accounts, the class repository, first mentor pairings. No report.' },
+          note: 'Charter, the overarching question, Cheaha accounts, the class repository, first mentor pairings. No report.' },
         { date: '2027-01-19', title: 'TA-led build session', noReport: true,
-          note: 'Cheaha setup, repository practice, debugging. Run by the IDNE 702 TAs; Mark is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the class repository invite (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
+          note: 'Cheaha setup, repository practice, debugging. Run by the TAs; Dr. Bolding is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the class repository invite (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
         { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README in the class repository by 3:30 pm; fixes are accepted without penalty until 3:30 pm on Tuesday, January 26. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
         { date: '2027-01-26', note: 'Normal rhythm from here: launch on Thursday, report on Tuesday. Fixes to A1 close at 3:30 pm today, and your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due.' },
         { date: '2027-04-22', title: 'Last class', note: 'Integration and demo rehearsal.' },
@@ -73,13 +73,8 @@ window.COURSE = {
     demoDay: { start: '2027-04-26', end: '2027-04-30', title: 'Demo day',
                note: 'In the final exam slot, date to be confirmed.' },
 
-    // The overarching question, chosen or rewritten by the class in week 1.
-    questions: [
-        'How does a noisy, unreliable brain produce reliable behavior?',
-        'Why spikes? Why all-or-none pulses rather than continuous signals?',
-        'Does the wiring diagram determine the computation?',
-        'Is the brain a prediction machine?',
-    ],
+    // The overarching question the whole course works on.
+    question: 'How does a noisy, unreliable brain produce reliable behavior?',
     // Books and reviews for the whole course, at the top of the reading list.
     // Each assignment's own readings are with the assignment below.
     generalReadings: [
@@ -97,8 +92,6 @@ window.COURSE = {
           note: 'Where noise comes from at every level, from ion channels to behavior, and how the nervous system copes with it. The course question in one review.' },
     ],
 
-    // Which question (1-based) the draft assignments assume, until the class chooses.
-    assumedQuestion: 1,
     thread: 'When is a model of the brain an explanation, and when is it only a prediction?',
 
     // The five modules, in order, each a layer of the one class system.
@@ -568,7 +561,7 @@ window.COURSE = {
                     title: 'Connect the class system and prepare for demo day',
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
                     start: 'Everyone’s code and explainers in the class repository, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in.',
-                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run, with one run of the whole system end to end through it. The IDNE 702 TAs assign each student a layer at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
+                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run, with one run of the whole system end to end through it. The TAs assign each student a layer at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
                     stretch: 'Find where noise is amplified or cancelled as it passes through the system.',
                     show: 'The whole system running, and your part in it.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers; put a neighbor’s beside yours as a13_neighbor_run.mat." },

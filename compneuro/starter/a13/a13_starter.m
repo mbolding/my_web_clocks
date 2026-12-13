@@ -2,7 +2,7 @@
 % BME 450/550 Computational Neuroscience, Spring 2027
 %
 % What it is for: A13 asks whether the parts, inputs, core and output, put
-% together, make a system that behaves reliably. The IDNE 702 TAs assign
+% together, make a system that behaves reliably. The TAs assign
 % each student one layer at the start of Module 5, built from the
 % student's own work in that module. This file is the frame they plug
 % into: one function per layer, each with a simple stand-in so the whole
@@ -139,7 +139,7 @@ LAYERS.plan = @plan_movement;
 LAYERS.move = @move_arm;
 
 %% TODO 1: your layer
-MY_LAYER = '';   % TODO 1: 'parts', 'inputs', 'core' or 'output', as the IDNE 702 TAs assigned
+MY_LAYER = '';   % TODO 1: 'parts', 'inputs', 'core' or 'output', as the TAs assigned
 
 %% TODO 2: put your layer in
 % Write your layer from your own Module work as functions, each in its own
