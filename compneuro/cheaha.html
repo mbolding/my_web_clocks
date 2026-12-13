@@ -59,12 +59,12 @@
             <li><strong>Off campus, set up the UAB VPN.</strong> Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Older Research Computing pages still say the VPN is not needed, so check this again at the session. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a> and test it once from home. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you. On campus you do not need it.</li>
         </ol>
         <p>Accounts must be certified again once a year to keep using Cheaha.</p>
-        <p>Monday, January 18 is the Martin Luther King Jr. holiday, so UAB help desks may be closed. Do these by Friday, January 15 as well, so there is time to fix anything that fails:</p>
+        <p>Monday, January 18 is the Martin Luther King Jr. holiday, so UAB help desks may be closed. Do these as well, by Friday, January 15, so there is time to fix anything that fails:</p>
         <ol start="5">
             <li><strong>Start one session and set up Python.</strong> Start one Jupyter or MATLAB session, as below. If you use Python, make the <code>bme450</code> environment while you are there: it takes a few minutes and is one less thing to wait for on Tuesday.</li>
             <li><strong>Get on GitHub.</strong> Make a GitHub account if you do not have one, and accept the invitation to the class repository.</li>
             <li><strong>Run the A1 starter once</strong>, on Cheaha or on your own computer, until it prints its &ldquo;Still to do&rdquo; line, and keep a copy on your own computer as well.</li>
-            <li><strong>Set up a fallback if you can:</strong> Python with NumPy and Matplotlib, or GNU Octave, on your own computer, as in <a href="#without">Working without Cheaha</a>. If Cheaha or the network fails on Tuesday, you can keep working.</li>
+            <li><strong>Set up a fallback if you can:</strong> Python with NumPy, SciPy and Matplotlib, or GNU Octave, on your own computer, as in <a href="#without">Working without Cheaha</a>. If Cheaha or the network fails on Tuesday, you can keep working.</li>
             <li><strong>If anything fails,</strong> take a screenshot of the error and come to the room at 3:15 pm on Tuesday. A TA will be there early <span class="tbc">To be confirmed</span>.</li>
         </ol>
         <p><b>Bring on Tuesday:</b> a charged laptop, your BlazerID password, your Duo device and your GitHub username. If you do not have a laptop that can run a web browser well, tell a TA through Canvas before Tuesday <span class="tbc">To be confirmed</span>. A1 is not due on Tuesday: bring your code, however far it got, and your questions.</p>
@@ -123,7 +123,7 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
 
     <section class="prose" id="matlab">
         <h2>Or MATLAB instead</h2>
-        <p>If you chose MATLAB, skip the Python setup. MATLAB runs as its own Open OnDemand app, and Research Computing recommends the app over loading MATLAB by hand in a terminal. The licence covers UAB-affiliated users, which includes students on Cheaha <span class="tbc">To be confirmed</span>.</p>
+        <p>If you chose MATLAB, skip the Python setup. MATLAB runs as its own Open OnDemand app, and Research Computing recommends the app over loading MATLAB by hand in a terminal. The license covers UAB-affiliated users, which includes students on Cheaha <span class="tbc">To be confirmed</span>.</p>
         <ol>
             <li>Under <b>Interactive Apps</b>, choose <b>MATLAB</b>.</li>
             <li>MATLAB needs more memory than Python: jobs with less than 20 GB in total tend to fail. Ask for 2 hours on <code>express</code>, 2 CPUs and 10 GB per CPU <span class="tbc">To be confirmed</span>.</li>
@@ -135,7 +135,7 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
 
     <section class="prose" id="a1">
         <h2>Get the A1 starter onto Cheaha and run it</h2>
-        <p>The first assignment&rsquo;s starter code is a leaky integrate-and-fire neuron with the neuron left for you to write. The goal today is only to see it run as it is.</p>
+        <p>The first assignment&rsquo;s starter code makes the inputs and draws the rasters for a leaky integrate-and-fire neuron that you write yourself. The goal today is only to see it run as it is.</p>
 
         <h3>Option 1: download it and upload it</h3>
         <ol>
@@ -185,7 +185,7 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
             <dd>It is waiting in the queue. There is no published wait time. Smaller requests start sooner: 1 CPU starts faster than 4, and 2 hours faster than 10. Stop it and launch it again with less. Jobs whose hours would run into a maintenance window are held until the maintenance ends, so check the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> for planned work. If you are stuck at the session, work on your laptop (<a href="#without">see below</a>) and move to Cheaha later.</dd>
 
             <dt>The session ended in the middle</dt>
-            <dd>It reached its hours. Saved files are safe in your home directory; start a new session and run the code again. Ask for more hours next time, staying within the partition&rsquo;s limit, or the job waits in the queue for ever. If a session fails to launch at all, click the <b>Session ID</b> link on its card, which opens the session&rsquo;s log folder, download the files there, and send them to Research Computing support with &ldquo;OOD&rdquo; in the subject (see <a href="#help">Where to get help</a>).</dd>
+            <dd>It reached its hours. Saved files are safe in your home directory; start a new session and run the code again. Ask for more hours next time, staying within the partition&rsquo;s limit, or the job waits in the queue indefinitely. If a session fails to launch at all, click the <b>Session ID</b> link on its card, which opens the session&rsquo;s log folder, download the files there, and send them to Research Computing support with &ldquo;OOD&rdquo; in the subject (see <a href="#help">Where to get help</a>).</dd>
 
             <dt>No module named numpy (or scipy, or matplotlib)</dt>
             <dd>The notebook is almost always on the wrong kernel. Check the kernel name in the top right corner and switch to <code>bme450</code>. If a package really is missing from the environment, add it from a terminal inside the session:
@@ -215,7 +215,7 @@ python3 a1_starter.py</code></pre>
         <h3>GNU Octave</h3>
         <p>The MATLAB starters are tested in <a href="https://octave.org">GNU Octave</a>, which is free. Install it, open it, change to the folder that holds <code>a1_starter.m</code> and its helper files, and type:</p>
 <pre><code>a1_starter</code></pre>
-        <p>MATLAB on your own laptop also works, if you have a licence for it. Whether UAB&rsquo;s campus licence covers students&rsquo; own computers is being checked <span class="tbc">To be confirmed</span>.</p>
+        <p>MATLAB on your own laptop also works, if you have a license for it. Whether UAB&rsquo;s campus licence covers students&rsquo; own computers is being checked <span class="tbc">To be confirmed</span>.</p>
     </section>
 
     <section class="prose" id="help">
@@ -223,7 +223,7 @@ python3 a1_starter.py</code></pre>
         <ul>
             <li><strong>At the build session:</strong> the TAs. Bring the error message, or a screenshot of it.</li>
             <li><strong>Afterwards, for the course:</strong> ask the TAs, or Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
-            <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 to 12:00 Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
+            <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 am to noon Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
             <li><strong>Is Cheaha down?</strong> Planned maintenance and outages are posted on the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> page.</li>
         </ul>
     </section>

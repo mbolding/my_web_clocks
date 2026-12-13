@@ -46,7 +46,8 @@
         return a.getMonth() === b.getMonth() ? `${fmtShort(a)} to ${b.getDate()}` : `${fmtShort(a)} to ${fmtShort(b)}`;
     }
     const joinAnd = list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Apostrophes and single quotes in course.js become typographic ones: an opening quote after a space or bracket, an apostrophe or closing quote anywhere else.
+const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '’').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
     // ?today= previews another date. A typo there is the reader's, not course.js's.
     let PREVIEW = null;
@@ -259,10 +260,12 @@
             if (py.length) groups.push(`Python ${py.map(ln).join(', ')}`);
             if (m.length) groups.push(`MATLAB ${m.map(ln).join(', ')}`);
             if (other.length) groups.push(`sample data ${other.map(ln).join(', ')}`);
-            bits.push(`<span class="mat">Starter code: ${groups.join('; ')}.${st.note ? ` ${esc(st.note)}` : ''}</span>`);
+            bits.push(`<span class="mat">Starter code: ${groups.join('; ')}.${st.note ? ` ${fileNames(esc(st.note))}` : ''}</span>`);
         }
         if (a.task) bits.push(`<span class="mat">Task: <a href="${ROOT}${esc(a.task.href)}">${esc(a.task.label)}</a>${a.task.note ? `. ${esc(a.task.note)}` : ''}</span>`);
-        if (a.data) bits.push(`<span class="mat">Data: <a href="${esc(a.data.href)}">${esc(a.data.label)}</a>${a.data.note ? `. ${esc(a.data.note)}` : ''}</span>`);
+        if (a.data) bits.push(`<span class="mat">Data: <a href="${esc(a.data.href)}">${esc(a.data.label)}</a>${a.data.note ? `. ${fileNames(esc(a.data.note))}` : ''}</span>`);
+        // File names in a note are set in monospace, like the linked ones.
+        function fileNames(t) { return t.replace(/\b[\w-]+\.(?:m|py|csv|wav|mat|md)\b/g, '<code>$&</code>'); }
         return bits.length ? `<dt>Materials</dt><dd class="materials">${bits.join('')}</dd>` : '';
     }
     // Optional challenges: harder, open-ended extensions for anyone who wants
@@ -507,6 +510,15 @@
         // Closed <details> do not print: open the optional sections for printing.
         window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges, details.late, details.notation-chapter').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
         window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
+        // Never break a line between a number and its unit, after "Dr." or inside a date such as January 12.
+        safely('line ties', () => {
+            const units = 'ms|s|µs|Hz|kHz|mV|µm²|µm|nA|pA|dB|cm|mm|m|kg|g|min|minutes|seconds|hours|degrees|percent|am|pm';
+            const months = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+            const re = new RegExp(`(\\d) (?=(?:${units})(?![\\w²]))|\\b(Dr\\.|${months}) (?=\\d|Bolding)`, 'g');
+            const skip = 'script, style, code, pre, math, textarea, title';
+            const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+            for (let n; (n = tw.nextNode());) { const t = n.data.replace(re, (m, a, b) => (a || b) + '\u00a0'); if (t !== n.data) n.data = t; }
+        });
         renderWarnings();
     }
 
