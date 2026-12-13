@@ -306,10 +306,16 @@
         return a;
     }
     // The contents page: one part per module, one chapter per assignment.
+    // "The parts: Biophysics of axon and synapse", but just "The whole system" where the title only repeats the layer.
+    function partName(m) {
+        if (!m.layer) return m.title;
+        const stem = String(m.title).toLowerCase().replace(/s$/, '');
+        return m.layer.toLowerCase().includes(stem) ? m.layer : `${m.layer}: ${m.title}`;
+    }
     function renderContents(el) {
         el.innerHTML = modules.map(m => {
             const as = assignments.filter(a => a.module === m);
-            return `<li class="toc-part"><p class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> ${esc(m.layer ? m.layer + ': ' : '')}${esc(m.title)}</a></p>
+            return `<li class="toc-part"><h3 class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> <span class="toc-part-name">${esc(partName(m))}</span></a></h3>
                 <ol class="toc-chapters">${as.map(a => `<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)} <span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
         }).join('');
     }
@@ -317,10 +323,10 @@
         const a = findAssignment(el, 'data-background');
         if (!a) return;
         const m = a.module;
-        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Part ${roman(m.number)} &middot; Module ${esc(m.number)} &middot; ${esc(m.title)}</a></p>
+        el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Part ${roman(m.number)} &middot; ${esc(m.title)}</a></p>
             <p class="chapter-no"><span>Chapter</span> ${chapterNo(a)}</p>
             <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
-            <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span></p>`;
+            <p class="when">Launch ${fmt(a.L)}, report ${fmt(a.D)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span> <a class="chapter-symbols" href="${ROOT}glossary.html#notation-${esc(a.id.toLowerCase())}">Symbols used in this chapter</a></p>`;
         document.title = `${a.id}: ${a.title} · BME 450/550 Computational Neuroscience (draft)`;
     }
     function renderBrief(el) {
@@ -495,7 +501,7 @@
         });
         safely('links', carryPreview);
         // A link to a folded box (such as #joined-late) opens it.
-        const openTarget = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; };
+        const openTarget = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; const d = t.closest('details:not([open])'); if (d) { d.open = true; t.scrollIntoView(); } };
         openTarget();
         window.addEventListener('hashchange', openTarget);
         // Closed <details> do not print: open the optional sections for printing.
