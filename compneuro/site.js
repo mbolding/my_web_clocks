@@ -499,7 +499,7 @@
         openTarget();
         window.addEventListener('hashchange', openTarget);
         // Closed <details> do not print: open the optional sections for printing.
-        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges, details.late').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
+        window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges, details.late, details.notation-chapter').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
         window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
         renderWarnings();
     }

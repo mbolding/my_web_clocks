@@ -569,7 +569,8 @@ details.callout.late > summary b { font-weight: 650; }
 details.callout.late[open] > summary { margin-bottom: 0.5rem; }
 
 /* ---------- Footer links ---------- */
-.site-footer .footer-links a { font-weight: 600; }
+.site-footer .footer-links { font-style: normal; word-spacing: 0.15em; }
+.site-footer .footer-links a { font-weight: 600; word-spacing: normal; }
 
 /* ---------- Readings: assignment, then group, then entries ---------- */
 #reading-list .reading-module > h3 {
@@ -637,7 +638,11 @@ details.callout.late[open] > summary { margin-bottom: 0.5rem; }
 /* ---------- Glossary, notation and index ---------- */
 .letter-nav { font-family: var(--serif); display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; margin: 0.6rem 0 1.4rem; font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-size: 1.1rem; }
 .letter-nav a { text-decoration: none; }
-h2.letter { font-size: 1.4rem; margin: 2rem 0 0.6rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--rule); }
+h3.letter { font-family: var(--serif); font-style: normal; font-weight: 600; font-size: 1.45rem; margin: 2rem 0 0.6rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--rule); }
+ul.book-index + h3.letter, dl.glossary + h3.letter { margin-top: 2.2rem; }
+details.notation-chapter { margin: 0.4rem 0; }
+details.notation-chapter > summary { cursor: pointer; font-family: var(--serif); font-size: 1.05rem; padding: 0.3rem 0; }
+details.notation-chapter .count { color: var(--muted); font-size: 0.9rem; }
 dl.glossary { margin: 0; max-width: 46rem; }
 dl.glossary dt { font-weight: 600; margin-top: 0.9rem; }
 dl.glossary dd { margin: 0.15rem 0 0 1.2rem; }
