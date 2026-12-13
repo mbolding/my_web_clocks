@@ -1,6 +1,6 @@
 /*
  * BME 450/550 Computational Neuroscience: renders every page part that comes
- * from course.js (the schedule, modules, next class, TA rotation, grading
+ * from course.js (the schedule, modules, TA rotation, grading
  * weights, the overarching question, the term and draft note), and checks
  * course.js for slips.
  *
@@ -200,25 +200,6 @@
         box.innerHTML = `<b>Check course.js.</b> Something in it does not line up:<ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
         const main = document.querySelector('main');
         if (main) main.prepend(box);
-    }
-
-    function renderNextUp(el) {
-        if (!classes.length) return;
-        const n = classes.find(c => !c.brk && c.d >= TODAY) || null;
-        let html;
-        if (first && TODAY < first) {
-            const s = specials.get(key(first));
-            html = `<p class="eyebrow">Before the term</p><p>The first class is <b>${fmtLong(first)}</b>, ${esc(C.meetingTime)}, ${esc(C.room)}${s && s.title ? `: ${esc(s.title)}` : ''}.</p>`;
-        } else if (n) {
-            const isToday = key(n.d) === key(TODAY);
-            html = `<p class="eyebrow">${isToday ? 'Today' : 'Next class'}</p><p><b>${fmtLong(n.d)}</b>, ${esc(C.meetingTime)}</p>${classHTML(n, { modules: false, date: false })}`;
-        } else if (demo && demo.e && TODAY <= demo.e) {
-            html = `<p class="eyebrow">${demo.s && TODAY >= demo.s ? 'This week' : 'Next'}</p><p><b>${esc(demo.title)}</b>, ${fmtRange(demo.s, demo.e)}. ${esc(demo.note || '')}</p>`;
-        } else {
-            html = `<p class="eyebrow">The term is over</p><p>Thank you, everyone.</p>`;
-        }
-        el.innerHTML = html;
-        el.hidden = false;
     }
 
     function renderSchedule(el) {
@@ -476,7 +457,7 @@
 
     function run() {
         const parts = {
-            'next-up': renderNextUp, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
+            schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
             'reading-list': renderReadingList, 'starter-list': renderStarterList, rotation: renderRotation, mentoring: renderMentoring, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.
@@ -501,6 +482,10 @@
             fill('[data-course="ta-meeting"]', C.taMeeting);
         });
         safely('links', carryPreview);
+        // A link to a folded box (such as #joined-late) opens it.
+        const openTarget = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.tagName === 'DETAILS') t.open = true; };
+        openTarget();
+        window.addEventListener('hashchange', openTarget);
         // Closed <details> do not print: open the optional sections for printing.
         window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
         window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));

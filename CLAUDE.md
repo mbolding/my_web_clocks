@@ -30,7 +30,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
-├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (eight pages + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
+├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft (six pages + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -138,10 +138,13 @@ under "Other Apps" and not counted as a clock. Don't apply the clock-file
 conventions to it.
 
 `compneuro/` is the course site for BME 450/550 Computational Neuroscience at
-UAB, Spring 2027, a first draft. It has eight top-level pages (`index.html`,
-`schedule.html`, `rhythm.html`, `modules.html`, `readings.html`, `grading.html`,
-`tools.html`, `tas.html`), a Cheaha setup guide (`cheaha.html`, linked from
-the tools page rather than the nav) and a background page for each assignment in
+UAB, Spring 2027, a first draft. It has six top-level pages: `index.html` (the
+home page, which also holds how a week works), `modules.html` (the schedule week
+by week, then the modules and assignment briefs), `readings.html`,
+`grading.html`, `tools.html` and `tas.html` (linked from the footer, not the
+nav). `schedule.html` and `rhythm.html` are forwarding stubs for old links. It
+also has a Cheaha setup guide (`cheaha.html`, linked from the tools page rather
+than the nav) and a background page for each assignment in
 `background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts
 set as a modest textbook, serif text on warm paper with small-caps labels and
 numbered equations, while the nav, tables and controls stay sans; one accent

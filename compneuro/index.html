@@ -17,13 +17,10 @@
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
     <li><a href="index.html" aria-current="page">Home</a></li>
-    <li><a href="schedule.html">Schedule</a></li>
-    <li><a href="rhythm.html">How a week works</a></li>
-    <li><a href="modules.html">Modules</a></li>
+    <li><a href="modules.html">Schedule and modules</a></li>
     <li><a href="readings.html">Readings</a></li>
     <li><a href="grading.html">Grading</a></li>
     <li><a href="tools.html">Computing and tools</a></li>
-    <li><a href="tas.html">For TAs</a></li>
 </ul></nav>
 
 <main>
@@ -31,9 +28,7 @@
     <h1>Computational Neuroscience</h1>
     <p class="lede">Learn how the nervous system computes by building and simulating the models yourself. Each week you build something, in code or with hardware or real data, and then show it and explain it to the class.</p>
     <noscript><p class="warning">The schedule parts of this site are built from one data file and need JavaScript.</p></noscript>
-    <div class="next-up" id="next-up" hidden aria-live="polite"></div>
-
-    <section class="prose">
+    <section class="catalog-box">
         <blockquote class="quote">This course examines the computational principles used by the nervous system. Topics include: biophysics of axon and synapse, sensory coding (with an emphasis on vision and audition), planning and decision-making, and synthesis of motor responses. There will be an emphasis on a systems approach throughout. Homework includes simulations.</blockquote>
     </section>
 
@@ -51,14 +46,75 @@
     </ol>
 
     <section class="prose">
-        <h2>How the course works</h2>
+        <h2>The overarching question</h2>
+        <p>The course is organized around a single question that the field has not yet answered:</p>
+        <p class="course-question" data-course="question"></p>
+        <p>Every assignment takes up one part of it, from the reliability of a single spike to the behavior of the whole class system on demo day. A second thread runs alongside: <em data-course="thread"></em></p>
+    </section>
+
+    <section class="prose">
+        <h2 id="rhythm">How a week works</h2>
+        <p>The same rhythm repeats every week: launch on Thursday, build over the weekend, report on Tuesday. You work in Python or MATLAB, your choice, on UAB&rsquo;s Cheaha cluster in the browser, so there is nothing to install.</p>
+    </section>
+    <ol class="rhythm">
+        <li class="card">
+            <span class="day">Thursday class</span>
+            <h3>Launch</h3>
+            <div class="timeline" aria-hidden="true">
+                <span style="flex:10">Context</span><span style="flex:10">Demo</span><span style="flex:5">Due</span><span style="flex:45">Build in class</span>
+            </div>
+            <p class="small muted">Context 10 min, demo 10 min, what is due 5 min, building about 45 min.</p>
+            <p>About 10 minutes of context: why the problem matters, a classic result, and the link to the overarching question. Then a 10-minute demo of the starter code or kit, and 5 minutes on what is due. The rest of the class, about 45 minutes, is for building, so everyone leaves with something already running.</p>
+            <p>One TA leads each launch, on rotation, with Dr. Bolding coaching.</p>
+        </li>
+        <li class="card">
+            <span class="day">Friday to Monday</span>
+            <h3>Build</h3>
+            <p>Students build, alone or in a pair. The TAs help unblock. Code and a short README go into the class repository before Tuesday&rsquo;s class.</p>
+        </li>
+        <li class="card">
+            <span class="day">Tuesday class</span>
+            <h3>Report-outs</h3>
+            <p>About 8 to 10 minutes for each student or pair, then open discussion. The TAs run the report-outs alongside Dr. Bolding.</p>
+        </li>
+    </ol>
+
+    <section class="prose">
+        <h2 id="tuesday">What to bring on Tuesday</h2>
+        <div class="callout">
+            <p><b>First cycle only.</b> A1 is reported on Thursday, January 21, not on a Tuesday, and in a shorter format: about 4 minutes to show your two rasters side by side and your reliability number for each, then a minute of questions. Have your A1 code and a short README in your folder in the class repository by 3:30 pm, and bring one choice you made and why, one thing that failed or surprised you, and one sentence on what your result says about the overarching question. The usual 8 to 10 minutes start with the A2 report on Tuesday, January 26. A report that says clearly what did not work still scores under Honest, so come with what you have, even if it is broken. You can keep fixing A1 without penalty until 3:30 pm on Tuesday, January 26: the version in the class repository then is the one that is graded.</p>
+        </div>
+        <p>Your code and a short README are in the class repository before class starts. In your 8 to 10 minutes, cover:</p>
+        <ol>
+            <li><b>The question</b> you were trying to answer.</li>
+            <li><b>What you built</b>, shown live.</li>
+            <li><b>How</b> you built it, and the key choices you made.</li>
+            <li><b>One figure</b> of what you found.</li>
+            <li><b>What failed</b> or surprised you.</li>
+            <li><b>What it says</b> about the overarching question.</li>
+        </ol>
+        <p>Then the floor is open. Expect questions from the class, the TAs and Dr. Bolding: they are how the course checks understanding, so it helps to know why your model is built the way it is.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="template">The assignment template</h2>
+        <p>Every assignment is written the same way:</p>
+        <dl class="template card">
+            <dt>The question</dt><dd>What the week is trying to find out, and how it links to the overarching question.</dd>
+            <dt>Starting point</dt><dd>The starter code, data or kit you begin from.</dd>
+            <dt>Minimum</dt><dd>The smallest deliverable that counts as success.</dd>
+            <dt>Stretch goal</dt><dd>Where to go if the minimum comes easily.</dd>
+            <dt>Show on Tuesday</dt><dd>What to put on the screen in your report-out.</dd>
+        </dl>
+        <p>Every assignment on the <a href="modules.html#modules">Schedule and modules</a> page is written this way; <a href="modules.html#A1">A1</a> is the first.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="mentoring">Mentoring and pairs</h2>
         <ul>
-            <li><b>Thursday is launch day.</b> A short bit of context, a demo of the starter code or kit, then about 45 minutes of building in class, so everyone leaves with something already running.</li>
-            <li><b>Tuesday is report day.</b> Each student or pair shows what they built, live, with one figure of what they found, what failed, and what it says about the course question. Then open discussion.</li>
-            <li><b>The TAs</b> plan each week with Dr. Bolding, lead the Thursday launches on rotation, and mentor every student.</li>
-            <li><b>Python or MATLAB</b>, your choice, on UAB&rsquo;s Cheaha cluster in the browser. Nothing to install.</li>
+            <li>Each student is mentored by one TA per module. Mentors rotate when the module changes, so over the five modules each student can work with every TA.</li>
+            <li>Students may also work in pairs. Pairs change at module boundaries, not weekly.</li>
         </ul>
-        <p><a href="rhythm.html">How a week works, day by day</a></p>
     </section>
 
     <section>
@@ -92,13 +148,6 @@
         </div>
     </section>
 
-    <section class="prose">
-        <h2>The overarching question</h2>
-        <p>The course is organized around a single question that the field has not yet answered:</p>
-        <p class="course-question" data-course="question"></p>
-        <p>Every assignment takes up one part of it, from the reliability of a single spike to the behavior of the whole class system on demo day. A second thread runs alongside: <em data-course="thread"></em></p>
-    </section>
-
     <section>
         <h2>Course details</h2>
         <div class="table-wrap"><table class="kv">
@@ -116,6 +165,7 @@
 <footer class="site-footer">
     <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uabmc.edu">mbolding@uabmc.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="tas.html">For TAs</a></p>
 </footer>
 <script src="course.js"></script>
 <script src="site.js"></script>

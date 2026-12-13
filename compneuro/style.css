@@ -145,9 +145,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 1.6r
 .caption { font-size: 0.88rem; color: var(--muted); margin: 0.4rem 0 0; }
 
 /* Schedule */
-.next-up { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 0.8rem 1rem; margin: 0 0 1.5rem; max-width: 42rem; }
-.next-up .eyebrow { margin: 0; }
-.next-up p { margin: 0.15rem 0 0; }
+.catalog-box { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 0 0 1.5rem; max-width: 42rem; }
+.catalog-box blockquote.quote { margin: 0; padding: 0; }
 .schedule { width: 100%; }
 .schedule th.week, .schedule td.week { width: 5.5rem; white-space: nowrap; }
 .schedule td.week b { display: block; }
@@ -228,7 +227,7 @@ footer.site-footer p { margin: 0 0 0.3rem; }
 @media print {
     :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --soft: #f2f2f2; --accent: #000; --accent-soft: #f2f2f2; color-scheme: light; }
     body { font-size: 10.5pt; line-height: 1.45; }
-    nav.site-nav, .home-link, .no-print, .figure, .next-up, .module-nav { display: none !important; }
+    nav.site-nav, .home-link, .no-print, .figure, .module-nav { display: none !important; }
     .site-header { border: 0; }
     .site-header .inner, main, footer.site-footer { max-width: none; padding-left: 0; padding-right: 0; }
     main { padding-top: 0.5rem; }
@@ -272,8 +271,6 @@ section.demo > .prose p:first-child { margin-top: 0; }
 label.free-only { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: 0.6rem; color: var(--ink); cursor: pointer; }
 #reading-list.only-free ol.readings li:not([data-free]) { display: none; }
 #reading-list.only-required .optional { display: none; }
-.reading-group-title { font-size: 1rem; margin: 1rem 0 0.4rem; color: var(--muted); }
-.reading-group.required .reading-group-title { color: var(--accent); }
 #reading-list h3 { font-size: 1.02rem; margin: 1.3rem 0 0.4rem; }
 #reading-list h3 a { text-decoration: none; }
 #reading-list h3 a:hover { text-decoration: underline; }
@@ -449,7 +446,7 @@ ul.where li::marker, .prose ul li::marker { color: var(--rule); }
 .card, .figure, nav.pager a, main.background .brief .template, .task-stage, .warning, .layers li { border-radius: 3px; }
 .card { border-color: var(--line); box-shadow: 0 1px 0 color-mix(in srgb, var(--rule) 30%, transparent); }
 .callout { border-left: 2px solid var(--accent); border-radius: 0; background: var(--accent-soft); }
-.next-up { border-radius: 3px; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.catalog-box { border-radius: 3px; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .tag {
     text-transform: none; font-variant-caps: all-small-caps;
     font-size: 0.95rem; letter-spacing: 0.07em; border-radius: 3px; padding: 0 0.35rem; line-height: 1.3;
@@ -567,3 +564,28 @@ ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter
 
 /* Keep the texting number on one line. */
 a[href^="sms:"] { white-space: nowrap; }
+
+/* ---------- Folded "Joined late?" box ---------- */
+details.callout.late > summary { cursor: pointer; }
+details.callout.late > summary b { font-weight: 650; }
+details.callout.late[open] > summary { margin-bottom: 0.5rem; }
+
+/* ---------- Footer links ---------- */
+.site-footer .footer-links a { font-weight: 600; }
+
+/* ---------- Readings: assignment, then group, then entries ---------- */
+#reading-list .reading-module > h3 {
+    font-style: normal; font-weight: 600; font-size: 1.15rem; color: var(--ink);
+    margin: 2rem 0 0.2rem; padding-top: 0.9rem; border-top: 1px solid var(--line);
+}
+#reading-list .reading-module > h2 + h3 { border-top: 0; padding-top: 0; margin-top: 0.8rem; }
+#reading-list .reading-module > h3 a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.reading-group-title {
+    font-family: var(--sans, system-ui, sans-serif); font-style: normal; font-weight: 600;
+    font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); margin: 0.9rem 0 0.35rem;
+}
+.reading-group.required .reading-group-title { color: var(--accent); }
+.reading-group ol.readings { counter-reset: none; padding-left: 0; }
+.reading-group ol.readings > li { padding-left: 0; }
+.reading-group ol.readings > li::before { content: none; }
