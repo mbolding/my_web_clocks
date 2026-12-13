@@ -13,5 +13,9 @@ function R = reliability_corr(spike_trains, t_max, width, dt)
 %   a Gaussian of standard deviation width, then average the cosine of the
 %   angle between every pair of trials. Decide what to do with a trial that
 %   has no spikes, and say so in your report.
+%   For A1 you may instead return a simpler number from here: the standard
+%   deviation (ms) of the first spike's time across the trials. Check on the
+%   raster that it is the same event on every trial, and say in your README
+%   which number you used.
 R = NaN;   % placeholder: not computed yet
 end

@@ -26,7 +26,10 @@
 %      intrinsic noise that is new on every trial. Until you write it, it
 %      returns no spikes, so the rasters are empty.
 %   2. reliability_corr.m: one number for how reliable the timing is. Until
-%      you write it, it returns NaN.
+%      you write it, it returns NaN. For A1 a simpler number is also accepted:
+%      the spread (standard deviation) of the first spike's time across the
+%      trials, which you can return from reliability_corr instead (a smaller
+%      number then means more reliable). The background page explains both.
 %   Every place you need to write code is marked TODO.
 %
 % How to run it
@@ -133,7 +136,7 @@ if sum(cellfun(@numel, [spikes_const, spikes_frozen])) == 0
     todo{end+1} = 'write simulate_lif.m (the rasters are empty)';
 end
 if isnan(R_const) || isnan(R_frozen)
-    todo{end+1} = 'write reliability_corr.m (no reliability number yet)';
+    todo{end+1} = 'write reliability_corr.m, or your own simpler number (no reliability number yet)';
 end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));

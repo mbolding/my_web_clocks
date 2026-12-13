@@ -563,3 +563,6 @@ ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter
     details.deeper { box-shadow: none; background: none; }
     a { text-decoration: none; }
 }
+
+/* Keep the texting number on one line. */
+a[href^="sms:"] { white-space: nowrap; }

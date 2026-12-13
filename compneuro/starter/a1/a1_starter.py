@@ -25,7 +25,10 @@
 #      intrinsic noise that is new on every trial. Until you write it, it
 #      returns no spikes, so the rasters are empty.
 #   2. reliability_corr: one number for how reliable the timing is. Until you
-#      write it, it returns NaN.
+#      write it, it returns NaN. For A1 a simpler number is also accepted:
+#      the spread (standard deviation) of the first spike's time across the
+#      trials, which you can return from reliability_corr instead (a smaller
+#      number then means more reliable). The background page explains both.
 #   Every place you need to write code is marked TODO.
 #
 # How to run it
@@ -168,6 +171,10 @@ def reliability_corr(spike_trains, t_max, width, dt=DT):
     #   with a Gaussian of standard deviation `width`, then average the cosine
     #   of the angle between every pair of trials. Decide what to do with a
     #   trial that has no spikes, and say so in your report.
+    #   For A1 you may instead return a simpler number from here: the standard
+    #   deviation (ms) of the first spike's time across the trials. Check on the
+    #   raster that it is the same event on every trial, and say in your README
+    #   which number you used.
     return np.nan   # placeholder: not computed yet
 
 
@@ -215,7 +222,7 @@ todo = []
 if sum(len(s) for s in spikes_const + spikes_frozen) == 0:
     todo.append('write simulate_lif (the rasters are empty)')
 if np.isnan(R_const) or np.isnan(R_frozen):
-    todo.append('write reliability_corr (no reliability number yet)')
+    todo.append('write reliability_corr, or your own simpler number (no reliability number yet)')
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:

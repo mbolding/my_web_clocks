@@ -25,8 +25,8 @@
  * Dates are written 'YYYY-MM-DD'. If a date lands on a day with no class, or
  * inside a break, the site shows a yellow warning bar naming it.
  *
- * The site is public: no student names, no rosters, no grades, no email
- * addresses other than the instructor's.
+ * The site is public: no student names, no rosters, no grades, and no
+ * contact details other than the instructor's email address and texting number.
  */
 window.COURSE = {
     term: 'Spring 2027',
@@ -64,8 +64,8 @@ window.COURSE = {
           note: 'Charter, choose the overarching question, Cheaha accounts, the class repository, first mentor pairings. No report.' },
         { date: '2027-01-19', title: 'TA-led build session', noReport: true,
           note: 'Cheaha setup, repository practice, debugging. Run by the IDNE 702 TAs; Mark is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the class repository invite (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
-        { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README in the class repository by 3:30 pm. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
-        { date: '2027-01-26', note: 'Normal rhythm from here: launch on Thursday, report on Tuesday.' },
+        { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README in the class repository by 3:30 pm; fixes are accepted without penalty until 3:30 pm on Tuesday, January 26. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
+        { date: '2027-01-26', note: 'Normal rhythm from here: launch on Thursday, report on Tuesday. Fixes to A1 close at 3:30 pm today, and your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due.' },
         { date: '2027-04-22', title: 'Last class', note: 'Integration and demo rehearsal.' },
     ],
 
@@ -119,8 +119,8 @@ window.COURSE = {
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
                     start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',
-                    minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus one number for how reliable the timing is.',
-                    stretch: 'Map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
+                    minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus one number for how reliable the timing is. For A1 a simple number is enough, such as the spread (standard deviation) of the first spike\'s time across the 20 trials; say in your README which number you used.',
+                    stretch: 'If your minimum used a simpler number, start by measuring reliability with the correlation measure on the A1 background page. Then map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
                     show: 'The two rasters side by side, and your reliability number for each.',
                     starter: { files: ["starter/a1/a1_starter.py", "starter/a1/a1_starter.m", "starter/a1/simulate_lif.m", "starter/a1/reliability_corr.m", "starter/a1/make_constant_input.m", "starter/a1/make_frozen_input.m", "starter/a1/run_trials.m", "starter/a1/rate_theory.m", "starter/a1/plot_raster.m"], note: "No sample data: both inputs are made in the code. The MATLAB version keeps its helper functions, including the two you fill in (simulate_lif.m and reliability_corr.m), in their own files beside a1_starter.m." },
                     challenges: [

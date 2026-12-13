@@ -190,7 +190,8 @@ and `data` (an open dataset, such as A4's natural images) appear under
 PubMed or the publisher; `readings.html` gathers them, with `generalReadings` for
 the course-wide books, and can show only the free ones. The site is public: no
 student names, rosters or grades, the TAs are only "the IDNE 702 TAs", and the
-only email address is the instructor's. It fetches nothing. It is listed under
+only contact details are the instructor's email address and texting
+number. It fetches nothing. It is listed under
 "Other Apps" and not counted as a clock. Don't apply the clock-file conventions
 to it.
 
