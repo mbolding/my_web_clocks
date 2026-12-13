@@ -37,8 +37,8 @@
     const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const monday = d => addDays(d, -((d.getDay() + 6) % 7));
-    const fmt = d => d ? `${DAY[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}` : 'date to be set';
-    const fmtShort = d => d ? `${MON[d.getMonth()]} ${d.getDate()}` : '?';
+    const fmt = d => d ? `${DAY[d.getDay()]} ${MON[d.getMonth()]}\u00a0${d.getDate()}` : 'date to be set';
+    const fmtShort = d => d ? `${MON[d.getMonth()]}\u00a0${d.getDate()}` : '?';
     const fmtLong = d => `${DAY_LONG[d.getDay()]}, ${MON_LONG[d.getMonth()]} ${d.getDate()}`;
     function fmtRange(a, b) {
         if (!a) return '?';
@@ -316,7 +316,7 @@
         el.innerHTML = modules.map(m => {
             const as = assignments.filter(a => a.module === m);
             return `<li class="toc-part"><h3 class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> <span class="toc-part-name">${esc(partName(m))}</span></a></h3>
-                <ol class="toc-chapters">${as.map(a => `<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)} <span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
+                <ol class="toc-chapters">${as.map(a => `<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)}&nbsp;<span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
         }).join('');
     }
     function renderBackgroundHead(el) {

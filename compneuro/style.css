@@ -58,10 +58,10 @@ nav.site-nav a {
 nav.site-nav a:hover { color: var(--ink); }
 nav.site-nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 /* On a phone every link stays in sight: the list wraps, and the bar scrolls away with the page. */
-@media (max-width: 600px) {
+@media (max-width: 44rem) {
     html { scroll-padding-top: 1rem; }
     nav.site-nav { position: static; }
-    nav.site-nav ul { flex-wrap: wrap; overflow: visible; padding: 0.2rem 0.5rem; }
+    nav.site-nav ul { flex-wrap: wrap; overflow: visible; padding: 0.2rem calc(var(--gutter) - 0.5rem); }
     nav.site-nav a { padding: 0.4rem 0.5rem; font-size: 0.86rem; }
 }
 
@@ -176,7 +176,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 1.6r
     .schedule td.week b { display: inline; margin-right: 0.5rem; }
 }
 .key-dates { list-style: none; padding: 0; display: grid; gap: 0.3rem; }
-.key-dates li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.6rem; margin: 0; }
+.key-dates li { display: grid; grid-template-columns: 11.5rem 1fr; gap: 0.6rem; margin: 0; }
 .key-dates .d { font-variant-numeric: tabular-nums; color: var(--muted); }
 @media (max-width: 420px) { .key-dates li { grid-template-columns: 1fr; gap: 0; } }
 .warning { background: var(--warn-soft); color: var(--ink); border: 1px solid var(--warn); border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0 0 1.25rem; font-size: 0.92rem; }
@@ -219,7 +219,7 @@ ol.rhythm .day { display: block; font-size: 0.78rem; font-weight: 600; letter-sp
 .timeline span:nth-child(3) { background: color-mix(in srgb, var(--accent) 27%, var(--surface)); color: var(--ink); }
 .timeline span:nth-child(4) { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--ink); }
 
-footer.site-footer { max-width: var(--column); margin: 0 auto; padding: 1.2rem var(--gutter) 2.5rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+footer.site-footer { max-width: var(--measure); width: calc(100% - 2 * var(--gutter)); margin: 0 auto; padding: 1.2rem 0 2.5rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
 footer.site-footer p { margin: 0 0 0.3rem; }
 
 /* Print: the schedule and the syllabus on paper */
@@ -266,7 +266,7 @@ nav.pager a[rel="next"] { text-align: right; grid-column: 2; }
 section.demo { margin-top: 2.2rem; }
 section.demo > .prose p:first-child { margin-top: 0; }
 /* Reading list */
-label.free-only { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: 0.6rem; color: var(--ink); cursor: pointer; }
+label.free-only { display: flex; gap: 0.4rem; align-items: center; margin: 0.25rem 0 0; color: var(--ink); cursor: pointer; width: fit-content; }
 #reading-list.only-free ol.readings li:not([data-free]) { display: none; }
 #reading-list.only-required .optional { display: none; }
 #reading-list h3 { font-size: 1.02rem; margin: 1.3rem 0 0.4rem; }
@@ -471,7 +471,8 @@ main { counter-reset: figure eq; }
     margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px solid var(--line);
     font-size: 0.94rem; line-height: 1.5; color: var(--muted);
 }
-.figure .caption::before {
+.figure .toolbar .caption, .figure .caption.note { border-top: 0; padding-top: 0; margin-top: 0; }
+.figure .caption:not(.toolbar .caption):not(.note)::before {
     content: "Figure " counter(figure) ".\2002"; font-variant-caps: all-small-caps; letter-spacing: 0.07em;
     font-size: 1.1em; font-weight: 700; color: var(--ink);
 }
@@ -522,6 +523,11 @@ details.deeper > summary h2 {
 details.deeper[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 0.4rem; }
 details.deeper > summary .lead { font-style: italic; font-size: 0.97rem; }
 details.deeper[open] { padding-bottom: 1.3rem; }
+/* Inside the narrower panel, equations are set the phone way: no balancing space on the left,
+   and the number drops under an equation too wide to share its line. */
+details.deeper .eq { flex-wrap: wrap; gap: 0 0.5rem; }
+details.deeper .eq::before { content: none; }
+details.deeper .eq::after { flex: none; margin-left: auto; }
 
 /* Optional challenges on the modules page */
 details.challenges { border-top-color: var(--rule); }
@@ -625,7 +631,7 @@ details.callout.late[open] > summary { margin-bottom: 0.5rem; }
 .toc-leader { flex: 1 1 auto; min-width: 1.5rem; border-bottom: 1px dotted var(--rule); transform: translateY(-0.3em); }
 .toc-date { font-variant-numeric: lining-nums tabular-nums; color: var(--muted); white-space: nowrap; font-size: 0.92rem; }
 .toc-num { flex: 0 0 1.8rem; text-align: right; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; font-weight: 600; }
-.toc-id { font-size: 0.82rem; color: var(--muted); margin-left: 0.25rem; }
+.toc-id { font-size: 0.82rem; color: var(--muted); margin-left: 0.25rem; white-space: nowrap; }
 .toc-part { margin: 1.1rem 0 0.4rem; }
 .toc-part-title { margin: 0 0 0.25rem; }
 .toc-part-title a { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; }
@@ -649,13 +655,15 @@ dl.glossary .refs, ul.book-index .refs, table.notation .refs { font-size: 0.86re
 dl.glossary .see { font-style: italic; font-size: 0.9rem; color: var(--muted); }
 table.notation { width: 100%; }
 table.notation td.sym { white-space: nowrap; font-size: 1.1rem; width: 4.5rem; }
-table.notation td.units { white-space: nowrap; color: var(--muted); }
+table.notation td.units { color: var(--muted); }
+table.notation th:nth-child(3) { width: 9rem; }
+table.notation th:last-child { width: 6.5rem; }
 ul.book-index { list-style: none; padding: 0; margin: 0; columns: 2 18rem; column-gap: 2.5rem; }
 ul.book-index > li { break-inside: avoid; margin: 0 0 0.35rem; padding-left: 1.2em; text-indent: -1.2em; }
 ul.book-index ul { list-style: none; padding: 0; margin: 0.1rem 0 0; }
 ul.book-index ul li { padding-left: 1.2em; }
 .colophon { margin-top: 3rem; padding-top: 1rem; border-top: 3px double var(--rule); font-size: 0.95rem; }
-@media print { .cover { outline: none; box-shadow: none; break-after: page; } .letter-nav { display: none; } }
+@media print { .cover { outline: none; box-shadow: none; break-after: page; margin-left: 0; margin-right: 0; } .letter-nav { display: none; } }
 
 /* Review fixes: contents, cover, footer, letter navs, notation */
 .toc-part-title { margin: 1.4rem 0 0.4rem; font-size: 1.02rem; }
@@ -674,7 +682,8 @@ ul.book-index ul li { padding-left: 1.2em; }
 }
 .site-footer .footer-links a[aria-current="page"] { color: var(--ink); text-decoration: none; cursor: default; }
 .letter-nav { gap: 0.1rem 0.15rem; }
-.letter-nav a { display: inline-block; min-width: 1.7rem; min-height: 1.7rem; line-height: 1.7rem; text-align: center; border-radius: 3px; }
+.letter-nav a { display: inline-block; min-width: 1.45rem; min-height: 1.7rem; line-height: 1.7rem; text-align: center; border-radius: 3px; }
+.letter-nav a:first-child { text-align: left; }
 .letter-nav a:hover, .letter-nav a:focus-visible { background: var(--soft); }
 table.notation .elsewhere { display: block; font-size: 0.88rem; color: var(--muted); margin-top: 0.15rem; }
 table.notation sub, table.notation sup, dl.glossary sub, dl.glossary sup, ul.book-index sub, ul.book-index sup { font-size: 0.72em; line-height: 0; }

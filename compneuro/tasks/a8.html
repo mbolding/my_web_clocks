@@ -7,7 +7,7 @@
 <meta name="description" content="The A8 browser task: a light flash and a sound at nearby places, through headphones, with vision alone, hearing alone and both with small conflicts, at up to three blur levels. You click where you perceived the event and download your trials as a CSV for the A8 starter code.">
 <link rel="stylesheet" href="../style.css">
 <style>
-    .task-form { display: grid; gap: 1rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+    .task-form { display: grid; gap: 1rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
     .task-form fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem 0.8rem; margin: 0; min-width: 0; }
     .task-form legend { font-weight: 600; padding: 0 0.3rem; }
     .task-form .f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; margin: 0.45rem 0; font-size: 0.92rem; }
@@ -32,6 +32,8 @@
     .field canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
     .field.hide-cursor, .field.hide-cursor * { cursor: none; }
     .field.respond { cursor: crosshair; }
+    /* Run in the page, the field is as wide as the window allows (up to 64rem), centred on the column, so the angles stay large. */
+    .field:not(:fullscreen) { width: min(100vw - 2rem, 64rem); margin-left: calc(50% - min(50vw - 1rem, 32rem)); }
     .field:fullscreen { height: 100vh; width: 100vw; border-radius: 0; }
     .field .msg { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: min(92%, 34rem); text-align: center; color: #d8dcdf; font-size: 0.95rem; line-height: 1.45; pointer-events: none; }
     .field .msg .btn { pointer-events: auto; margin: 0.6rem 0.3rem 0; background: #2c3135; color: #eef1f2; border-color: #4a5156; }

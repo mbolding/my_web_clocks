@@ -91,7 +91,7 @@
         const counts = { V: S.nSingle * S.blurs.length, A: S.nSingle, VA: S.nConf * S.conflicts.length * S.blurs.length };
         const total = counts.V + counts.A + counts.VA;
         const blocks = Math.max(1, Math.round(total / BLOCK));
-        const w = S.fullscreen && field.requestFullscreen ? screenPx() : $('task').clientWidth;
+        const w = S.fullscreen && field.requestFullscreen ? screenPx() : Math.min(window.innerWidth - 32, 1024);
         const h = halfDeg(w), R = rangeFor(h);
         const minutes = Math.round(total * 2.7 / 60);
         const rests = blocks === 1 ? 'no rests' : blocks === 2 ? 'one rest' : `${blocks - 1} rests`;
