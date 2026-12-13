@@ -662,11 +662,15 @@ ul.book-index ul li { padding-left: 1.2em; }
 .toc-part-title { margin: 1.4rem 0 0.4rem; font-size: 1.02rem; }
 .toc-part-title a { display: block; }
 .toc-part-title .toc-label { white-space: nowrap; margin-right: 0.45rem; }
-.cover-top { padding: 0 2.6rem; }
-.cover-top span { white-space: nowrap; }
-@media (max-width: 34rem) {
+.cover-top span:not(.sep) { white-space: nowrap; }
+@media (max-width: 50rem) {
+    .cover-top { padding: 0 2.6rem; }
     .cover-top .sep { display: none; }
-    .cover-top span { display: block; white-space: normal; }
+    .cover-top span:not(.sep) { display: block; white-space: normal; text-wrap: balance; line-height: 1.5; }
+    .cover-top span + span { margin-top: 0.45rem; }
+}
+@media (max-width: 34rem) {
+    .toc-part-title .toc-label { display: block; margin: 0 0 0.1rem; }
     details.notation-chapter table.notation th:last-child, details.notation-chapter table.notation td.refs { display: none; }
 }
 .site-footer .footer-links a[aria-current="page"] { color: var(--ink); text-decoration: none; cursor: default; }
@@ -678,3 +682,4 @@ table.notation sub, table.notation sup, dl.glossary sub, dl.glossary sup, ul.boo
 table.notation tr:target td { background: var(--soft); }
 .chapter-symbols { font-style: normal; font-size: 0.9rem; margin-left: 0.4rem; white-space: nowrap; }
 table.notation tr[id] { scroll-margin-top: 7rem; }
+p code, li code, dd code, td code { overflow-wrap: anywhere; }
