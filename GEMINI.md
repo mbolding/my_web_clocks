@@ -188,7 +188,11 @@ since a script's local functions are not portable between MATLAB and Octave),
 plus small sample data where the assignment uses a recording. A starter gives
 the brief's starting point and stops short of its minimum: it runs as it is,
 draws its plots and prints what is left, and the student's part is marked
-`TODO`. The MATLAB files are tested in GNU Octave. A5, A7, A8 and A10 have a
+`TODO`. The MATLAB files are tested in GNU Octave. Each assignment also has
+`aN_matlab.zip`, its MATLAB files and sample data in one folder `aN`, built by
+`compneuro/tools/make_matlab_zips.py` from the `files` and `zip` of its
+`starter` in `course.js`: rerun that script whenever a starter `.m` file or
+sample data file changes, or the zip goes stale. A5, A7, A8 and A10 have a
 browser task in `tasks/` (`aN.html` with `aN.js`) that the student runs on
 themselves: a voice recorder, a reaction-time task, a light-and-sound
 localization task and a phone motion logger with a metronome. Each saves its

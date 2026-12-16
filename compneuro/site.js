@@ -258,7 +258,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
             const ln = f => `<a href="${ROOT}${esc(f)}" download><code>${esc(f.split('/').pop())}</code></a>`;
             const groups = [];
             if (py.length) groups.push(`Python ${py.map(ln).join(', ')}`);
-            if (m.length) groups.push(`MATLAB ${m.map(ln).join(', ')}`);
+            if (m.length) groups.push(`MATLAB ${st.zip ? `${ln(st.zip)} (all ${m.length} MATLAB files${other.length ? ' and the sample data' : ''} in a folder named <code>${esc(a.id.toLowerCase())}</code>), or one at a time: ` : ''}${m.map(ln).join(', ')}`);
             if (other.length) groups.push(`sample data ${other.map(ln).join(', ')}`);
             bits.push(`<span class="mat">Starter code: ${groups.join('; ')}.${st.note ? ` ${fileNames(esc(st.note))}` : ''}</span>`);
         }
@@ -501,6 +501,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
             fill('[data-course="status"]', C.status);
             fill('[data-course="term"]', C.term);
             fill('[data-course="ta-meeting"]', C.taMeeting);
+            if (C.aimsDue) { const d = parse(C.aimsDue, 'aimsDue'); if (d) { if (!classByKey.has(key(d))) warn(`aimsDue (${fmt(d)}) is not a class day.`); fill('[data-course="aims-due"]', fmtLong(d)); } }
         });
         safely('links', carryPreview);
         // A link to a folded box (such as #joined-late) opens it.

@@ -128,7 +128,7 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
             <li>Under <b>Interactive Apps</b>, choose <b>MATLAB</b>.</li>
             <li>MATLAB needs more memory than Python: jobs with less than 20 GB in total tend to fail. Ask for 2 hours on <code>express</code>, 2 CPUs and 10 GB per CPU <span class="tbc">To be confirmed</span>.</li>
             <li>Launch it, wait for the card to turn green, and connect. MATLAB opens in a desktop in your browser <span class="tbc">To be confirmed</span>.</li>
-            <li>In MATLAB, set the current folder to the folder that holds the starter files (the next step puts them in <code>bme450/a1</code>).</li>
+            <li>In MATLAB, set the current folder to <code>bme450</code> in the Current Folder panel. The next step puts the A1 files in <code>bme450/a1</code>, and you run them from there.</li>
         </ol>
         <p>The MATLAB starters need no toolboxes.</p>
     </section>
@@ -139,8 +139,8 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
 
         <h3>Option 1: download it and upload it</h3>
         <ol>
-            <li>On your own computer, download the A1 files from <a href="tools.html#starter">Computing and tools</a>. For Python you need only <code>a1_starter.py</code>. For MATLAB you need <code>a1_starter.m</code> and all seven helper files beside it (<code>simulate_lif.m</code>, <code>reliability_corr.m</code>, <code>make_constant_input.m</code>, <code>make_frozen_input.m</code>, <code>run_trials.m</code>, <code>rate_theory.m</code> and <code>plot_raster.m</code>), since it calls them.</li>
-            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b>, go into <code>bme450</code>, make a folder <code>a1</code> and click <b>Upload</b>. Choose the files. Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</li>
+            <li>On your own computer, download the A1 files from <a href="tools.html#starter">Computing and tools</a>. For Python you need only <code>a1_starter.py</code>. For MATLAB you need <code>a1_starter.m</code> and all seven helper files beside it, since it calls them; the simplest way is <code>a1_matlab.zip</code>, which holds all eight in a folder named <code>a1</code>.</li>
+            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>. For the zip, click <b>Upload</b> and choose <code>a1_matlab.zip</code>; then in MATLAB, with the current folder set to <code>bme450</code>, type <code>unzip('a1_matlab.zip')</code>, which makes the <code>a1</code> folder inside <code>bme450</code>, then <code>cd a1</code>. Unzip it only once: unzipping again puts the original files back over any you have edited. If your browser unzipped the download for you (Safari does), you have an <code>a1</code> folder instead of the zip; upload the files inside it as for single files, below. For single files, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose the files. Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</li>
         </ol>
 
         <h3>Option 2: clone the class repository</h3>
@@ -222,7 +222,7 @@ python3 a1_starter.py</code></pre>
         <h2>Where to get help</h2>
         <ul>
             <li><strong>At the build session:</strong> the TAs. Bring the error message, or a screenshot of it.</li>
-            <li><strong>Afterwards, for the course:</strong> ask the TAs, or Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
+            <li><strong>Afterwards, for the course:</strong> ask the TAs first; they bring Dr. Bolding in when needed. You can also reach Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
             <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 am to noon Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
             <li><strong>Is Cheaha down?</strong> Planned maintenance and outages are posted on the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> page.</li>
         </ul>
