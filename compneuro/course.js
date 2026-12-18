@@ -70,10 +70,10 @@ window.COURSE = {
     // under it, and `noReport: true` says no one reports that day.
     sessions: [
         { date: '2027-01-12', title: 'Kickoff', noReport: true,
-          note: 'How the course runs, the overarching question, Cheaha accounts, the class repository, first mentor pairings. No report. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the class repository; if you have no GitHub account, make a free one at github.com first.' },
+          note: 'How the course runs, the overarching question, Cheaha accounts, the class repository, first mentor pairings, and how you and the TAs will reach each other. No report. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the class repository; if you have no GitHub account, make a free one at github.com first.' },
         { date: '2027-01-19', title: 'TA-led build session', noReport: true,
-          note: 'Cheaha setup, repository practice, debugging. Run by the TAs; Dr. Bolding is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the class repository invite (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
-        { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README in the class repository by 3:30 pm; fixes are accepted without penalty until 3:30 pm on Tuesday, January 26. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
+          note: 'Cheaha setup, cloning the class repository and handing in from your own folder, debugging. Run by the TAs; Dr. Bolding is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the class repository invite (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
+        { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README pushed to your folder in the class repository by 3:30 pm; fixes are accepted without penalty until 3:30 pm on Tuesday, January 26. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
         { date: '2027-01-26', note: 'Normal rhythm from here: launch on Thursday, report on Tuesday. Fixes to A1 close at 3:30 pm today, and your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due.' },
         { date: '2027-04-22', title: 'Last class', note: 'Integration and demo rehearsal. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
     ],
@@ -597,7 +597,7 @@ window.COURSE = {
 
     // Grading weights, in percent. They should add up to 100.
     grading: [
-        { component: 'Weekly builds', detail: 'Code and README in the class repository', weight: 40 },
+        { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 40 },
         { component: 'Tuesday report-outs', detail: 'The live demo, the figure and the explanation', weight: 20 },
         { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 20 },
         { component: 'Demo day and the final class system', detail: 'BME 550 students’ Specific Aims page, due at the last class, is graded here', weight: 20 },

@@ -67,7 +67,7 @@
             <li><strong>Set up a fallback if you can:</strong> Python with NumPy, SciPy and Matplotlib, or GNU Octave, on your own computer, as in <a href="#without">Working without Cheaha</a>. If Cheaha or the network fails on Tuesday, you can keep working.</li>
             <li><strong>If anything fails,</strong> take a screenshot of the error and come to the room at 3:15 pm on Tuesday. A TA will be there early <span class="tbc">To be confirmed</span>.</li>
         </ol>
-        <p><b>Bring on Tuesday:</b> a charged laptop, your BlazerID password, your Duo device and your GitHub username. If you do not have a laptop that can run a web browser well, tell a TA through Canvas before Tuesday <span class="tbc">To be confirmed</span>. A1 is not due on Tuesday: bring your code, however far it got, and your questions.</p>
+        <p><b>Bring on Tuesday:</b> a charged laptop, your BlazerID password, your Duo device and your GitHub username. If you do not have a laptop that can run a web browser well, tell Dr. Bolding through Canvas before Tuesday. A1 is not due on Tuesday: bring your code, however far it got, and your questions.</p>
     </section>
 
     <section class="prose" id="sign-in">
@@ -128,7 +128,7 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
             <li>Under <b>Interactive Apps</b>, choose <b>MATLAB</b>.</li>
             <li>MATLAB needs more memory than Python: jobs with less than 20 GB in total tend to fail. Ask for 2 hours on <code>express</code>, 2 CPUs and 10 GB per CPU <span class="tbc">To be confirmed</span>.</li>
             <li>Launch it, wait for the card to turn green, and connect. MATLAB opens in a desktop in your browser <span class="tbc">To be confirmed</span>.</li>
-            <li>In MATLAB, set the current folder to <code>bme450</code> in the Current Folder panel. The next step puts the A1 files in <code>bme450/a1</code>, and you run them from there.</li>
+            <li>In MATLAB, use the Current Folder panel to go to your folder in the class repository once the next section has made it.</li>
         </ol>
         <p>The MATLAB starters need no toolboxes.</p>
     </section>
@@ -137,20 +137,26 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
         <h2>Get the A1 starter onto Cheaha and run it</h2>
         <p>The first assignment&rsquo;s starter code makes the inputs and draws the rasters for a leaky integrate-and-fire neuron that you write yourself. The goal today is only to see it run as it is.</p>
 
-        <h3>Option 1: download it and upload it</h3>
+        <h3>Clone the class repository and make your folder</h3>
+        <p>You do this once. Your work lives in your own folder inside a copy (a clone) of the class repository, so handing it in later is one push (see <a href="tools.html#hand-in">Handing in your work</a>). The repository&rsquo;s link will be posted on <a href="tools.html">Computing and tools</a> before the first class. In JupyterLab open a terminal (<b>File</b>, <b>New</b>, <b>Terminal</b>); if you use MATLAB, open <b>Cheaha Shell Access</b> under Open OnDemand&rsquo;s <b>Clusters</b> menu, which is fine for git since it is light work. Then run:</p>
+<pre><code>cd ~/bme450
+git clone https://github.com/OWNER/REPOSITORY.git
+mkdir -p REPOSITORY/students/YOUR-GITHUB-USERNAME
+git config --global user.name "YOUR-GITHUB-USERNAME"
+git config --global user.email "YOUR-NOREPLY-ADDRESS"</code></pre>
+        <p>Replace the address with the one posted, and <code>REPOSITORY</code> and <code>YOUR-GITHUB-USERNAME</code> with the real names. The two <code>git config</code> lines say who made each commit. For <code>YOUR-NOREPLY-ADDRESS</code>, use the private address GitHub gives you under <b>Settings</b>, <b>Emails</b>, which ends in <code>users.noreply.github.com</code>, so that no personal email address goes into the class history. Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. The class repository is private, so accept its invitation on GitHub first. Cloning it, and later pushing your work back, then needs a GitHub personal access token or an SSH key; the TAs go through setting one up at the session. With a token, git asks for your GitHub username and then a password: paste the token there (Ctrl+Shift+V, or right-click, choosing Paste if a menu appears). Nothing appears as you paste, which is normal, so press Enter. Git asks again at each push unless the TAs help you save it, so keep the token somewhere safe, and never put it in the repository. If it is not working yet, do the next steps in <code>bme450</code> itself in place of your folder, which puts the A1 files in <code>~/bme450/a1</code>. Once the clone works, move them across in a terminal with <code>mv ~/bme450/a1 ~/bme450/REPOSITORY/students/YOUR-GITHUB-USERNAME/</code>.</p>
+
+        <h3>Put the A1 starter in your folder</h3>
         <ol>
             <li>On your own computer, download the A1 files from <a href="tools.html#starter">Computing and tools</a>. For Python you need only <code>a1_starter.py</code>. For MATLAB you need <code>a1_starter.m</code> and all seven helper files beside it, since it calls them; the simplest way is <code>a1_matlab.zip</code>, which holds all eight in a folder named <code>a1</code>.</li>
-            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>. For the zip, click <b>Upload</b> and choose <code>a1_matlab.zip</code>; then in MATLAB, with the current folder set to <code>bme450</code>, type <code>unzip('a1_matlab.zip')</code>, which makes the <code>a1</code> folder inside <code>bme450</code>, then <code>cd a1</code>. Unzip it only once: unzipping again puts the original files back over any you have edited. If your browser unzipped the download for you (Safari does), you have an <code>a1</code> folder instead of the zip; upload the files inside it as for single files, below. For single files, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose the files. Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</li>
+            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>, then your clone, then <code>students</code> and your folder.</li>
+            <li>For Python, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose <code>a1_starter.py</code>.</li>
+            <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to your folder, type <code>unzip('a1_matlab.zip')</code>, which makes the <code>a1</code> folder there, then <code>delete('a1_matlab.zip')</code>, so the zip is not handed in, and <code>cd a1</code>. Unzip it only once: unzipping again puts the original files back over any you have edited. If your browser unzipped the download for you (Safari does), you have an <code>a1</code> folder instead of the zip; make <code>a1</code> on Cheaha and upload the files inside it.</li>
         </ol>
-
-        <h3>Option 2: clone the class repository</h3>
-        <p>The class repository holds the starters as well as everyone&rsquo;s builds. Its link will be posted on <a href="tools.html">Computing and tools</a> before the first class. In a terminal inside your session:</p>
-<pre><code>cd ~/bme450
-git clone https://github.com/OWNER/REPOSITORY.git</code></pre>
-        <p>Replace the address with the one posted. Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. The class repository is private, so accept its invitation on GitHub first. Cloning it, and later pushing your work back, then needs a GitHub personal access token (pasted in place of your password, which GitHub no longer accepts here) or an SSH key; the TAs go through setting one up at the session.</p>
+        <p>Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</p>
 
         <h3>Run it in Python</h3>
-        <p>In JupyterLab, go into the <code>a1</code> folder in the file panel on the left, open a new notebook there with the <code>bme450</code> kernel, and run:</p>
+        <p>In JupyterLab, go into your <code>a1</code> folder in the file panel on the left (<code>bme450</code>, then your clone, <code>students</code>, your folder and <code>a1</code>), open a new notebook there with the <code>bme450</code> kernel, and run:</p>
 <pre><code>%run a1_starter.py</code></pre>
         <p>You can also open <code>a1_starter.py</code> and copy it into the notebook cell by cell (each cell begins <code># %%</code>). A working run draws the two inputs and two empty rasters, and prints:</p>
 <pre><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
@@ -173,7 +179,7 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
         <ul>
             <li><strong>Save as you go.</strong> In JupyterLab use <b>File</b>, <b>Save</b> (or Ctrl+S, Cmd+S on a Mac). In MATLAB save each file you change. Files saved in your home directory stay there after the session ends. Anything only in memory, such as variables and plots you have not saved, is lost.</li>
             <li><strong>Download a copy.</strong> In <b>Files</b>, select the files you want and click <b>Download</b>. In JupyterLab you can also right-click a file in the left panel and choose <b>Download</b> <span class="tbc">To be confirmed</span>.</li>
-            <li><strong>Put it in the class repository.</strong> Your weekly build goes in the class repository in any case, which is also the best backup.</li>
+            <li><strong>Hand it in.</strong> Commit and push your folder, as in <a href="tools.html#hand-in">Handing in your work</a>. Each push is also the best backup.</li>
             <li><strong>Get back a file you broke.</strong> Your home directory keeps read-only snapshots, daily for the last 14 days and weekly for the last four Saturdays, in a hidden folder called <code>.snapshots</code> inside it. Each snapshot is a folder named by the date and time it was taken. Copy the old version out of it with <code>cp</code>, or ask a TA. Snapshots are not a backup: keep your own copy too.</li>
         </ul>
     </section>
@@ -206,7 +212,7 @@ conda install -y -n bme450 scipy</code></pre>
 
     <section class="prose" id="without">
         <h2>Working without Cheaha</h2>
-        <p>Every starter also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster.</p>
+        <p>Every starter also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. To hand in work done on a laptop, upload it into your folder in the clone on Cheaha and push, or use GitHub&rsquo;s web upload, as in <a href="tools.html#hand-in">Handing in your work</a>.</p>
         <h3>Python</h3>
         <p>Install Python 3 (from <a href="https://www.python.org">python.org</a>, or Anaconda or Miniforge if you prefer conda), then in a terminal, in the folder with the starter:</p>
 <pre><code>python3 -m pip install numpy scipy matplotlib
@@ -222,7 +228,7 @@ python3 a1_starter.py</code></pre>
         <h2>Where to get help</h2>
         <ul>
             <li><strong>At the build session:</strong> the TAs. Bring the error message, or a screenshot of it.</li>
-            <li><strong>Afterwards, for the course:</strong> ask the TAs first; they bring Dr. Bolding in when needed. You can also reach Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
+            <li><strong>Afterwards, for the course:</strong> ask the TAs first, in whatever way you and they agree at the start of the term; they bring Dr. Bolding in when needed. You can reach Dr. Bolding through Canvas, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
             <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 am to noon Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
             <li><strong>Is Cheaha down?</strong> Planned maintenance and outages are posted on the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> page.</li>
         </ul>
