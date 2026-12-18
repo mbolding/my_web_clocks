@@ -65,6 +65,12 @@ enum Updater {
         }
     }
 
+    /// When the running update started: its pid file is made afresh by each one.
+    static var startedAt: Date? {
+        guard isRunning else { return nil }
+        return (try? FileManager.default.attributesOfItem(atPath: pidFile.path))?[.creationDate] as? Date
+    }
+
     static var isRunning: Bool {
         guard let text = try? String(contentsOf: pidFile, encoding: .utf8),
               let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) else { return false }
@@ -99,6 +105,7 @@ enum Updater {
         before=$(git rev-parse HEAD)
         (
           echo "Update from GitHub, $(date)"
+          echo "Checkout: $1, on branch ${$(git branch --show-current):-(none, detached HEAD)}"
           git pull --ff-only || exit 1
           if [[ $(git rev-parse HEAD) == $before ]]; then
             echo "Already up to date."
