@@ -1,0 +1,10 @@
+    <!-- An ordinary app with a window, a menu bar and a Dock icon, so it isn't LSUIElement,
+         nor one of the widgets for Widget Bar. -->
+    <key>LSUIElement</key><false/>
+    <key>DesktopWidget</key><false/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Airwaves lists the Bluetooth devices nearby from what they advertise. It only listens, never connects, and nothing leaves this Mac.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>macOS shows Wi-Fi network names and addresses only to apps with Location access. Airwaves never asks where the Mac is, and nothing leaves this Mac.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>macOS shows Wi-Fi network names and addresses only to apps with Location access. Airwaves never asks where the Mac is, and nothing leaves this Mac.</string>
