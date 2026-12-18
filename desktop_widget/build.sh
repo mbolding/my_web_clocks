@@ -41,12 +41,10 @@ COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
 CLOCKS=(
   Analog  ClockWidget  com.mbolding.clockwidget  "Clock Widget"
   Word    WordClock    com.mbolding.wordclock    "Word Clock"
-  Command CommandBar   com.mbolding.commandbar   "Command Bar"
   Soma    SomaPlayer   com.mbolding.somaplayer   "Soma Player"
   Timer   DialTimer    com.mbolding.dialtimer    "Dial Timer"
   Launcher WidgetBar   com.mbolding.widgetbar    "Widget Bar"
   Calendar MonthCalendar com.mbolding.monthcalendar "Month Calendar"
-  Scratch ScratchPad    com.mbolding.scratchpad   "Scratch Pad"
   Servers ServerList    com.mbolding.serverlist   "Server List"
   Dock    DockClock     com.mbolding.dockclock    "Dock Clock"
   Load    DockLoad      com.mbolding.dockload     "Dock Load"
@@ -232,9 +230,11 @@ for dir exe id name in $CLOCKS; do
   # Quit any running copy and wait for it to go, or open can race the exit and fail.
   running=
   if [[ -n $action ]]; then
-    pgrep -qx $exe && running=1
-    pkill -x $exe || true
-    while pgrep -qx $exe; do sleep 0.1; done
+    # -a, because pgrep and pkill otherwise skip their own ancestors: Widget Bar, when its
+    # Update from GitHub is what started this, would be replaced on disk but never restarted.
+    pgrep -aqx $exe && running=1
+    pkill -ax $exe || true
+    while pgrep -aqx $exe; do sleep 0.1; done
   fi
 
   [[ -n $running ]] && step "Reopening $name…" || step "Installing $name…"
