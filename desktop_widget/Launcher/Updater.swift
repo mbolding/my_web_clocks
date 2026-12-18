@@ -115,6 +115,8 @@ enum Updater {
           desktop_widget/build.sh --update --since=$before
         ) > "$2" 2>&1
         result=$?
+        # pgrep -a, since Widget Bar is this script's parent unless it was restarted, and
+        # pgrep skips its ancestors without it.
         case $result in
           0)
             added=(${(f)"$(sed -n 's/^New app: //p' "$2")"})
@@ -133,14 +135,14 @@ enum Updater {
             update_status done "Updated to $(git log -1 --format=%s)" "" $lines
             summary="Updated to $(git log -1 --format=%s)"
             (( ${#added} )) && summary+=". New: ${(j:, :)added}."
-            pgrep -qx WidgetBar || notify "$summary" ;;
+            pgrep -aqx WidgetBar || notify "$summary" ;;
           2)
             update_status uptodate "There was nothing new on GitHub, so nothing was rebuilt." ""
-            pgrep -qx WidgetBar || notify "Already up to date." ;;
+            pgrep -aqx WidgetBar || notify "Already up to date." ;;
           *)
             last=$(grep -v '^[[:space:]]*$' "$2" | tail -n 1)
             update_status failed "${last:-The update failed.}" "" "${(@f)$(grep -v '^[[:space:]]*$' "$2" | tail -n 8)}"
-            pgrep -qx WidgetBar || { notify "The update failed. The log has the details."; open -e "$2"; } ;;
+            pgrep -aqx WidgetBar || { notify "The update failed. The log has the details."; open -e "$2"; } ;;
         esac
         """#
 }
