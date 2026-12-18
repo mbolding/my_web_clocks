@@ -63,6 +63,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
+/// Makes this app the default for its schemes, for the ones another app (Finder, for ftp://)
+/// has. Already-default schemes are skipped, so the alert can say when there is nothing to do.
+enum DefaultHandler {
+    static let schemes = ["gopher", "gemini", "spartan", "finger", "ftp"]
+
+    @MainActor static func claim() {
+        let workspace = NSWorkspace.shared
+        let me = Bundle.main.bundleURL.resolvingSymlinksInPath()
+        let others = schemes.filter { scheme in
+            let current = URL(string: scheme + "://example.org/").flatMap { workspace.urlForApplication(toOpen: $0) }
+            return current?.resolvingSymlinksInPath() != me
+        }
+        guard !others.isEmpty else {
+            report("Gopher Browser already opens gopher://, gemini://, spartan://, finger:// and ftp:// links.")
+            return
+        }
+        Task { @MainActor in
+            var failed: [String] = []
+            for scheme in others {
+                do {
+                    try await workspace.setDefaultApplication(at: me, toOpenURLsWithScheme: scheme)
+                } catch {
+                    failed.append(scheme + "://")
+                }
+            }
+            if !failed.isEmpty {
+                report("Links weren't changed for " + failed.joined(separator: ", ") + ".")
+            }
+        }
+    }
+
+    @MainActor private static func report(_ text: String) {
+        let alert = NSAlert()
+        alert.messageText = text
+        alert.runModal()
+    }
+}
+
 struct GopherCommands: Commands {
     /// Goes there in the front window, or opens a window for it.
     private func go(_ url: String) {
@@ -78,6 +116,13 @@ struct GopherCommands: Commands {
 
     var body: some Commands {
         let _ = Inbox.shared.openWindow = openWindow
+
+        // Declaring the schemes makes this a handler but not the default one, and Finder
+        // already is for ftp://, so a link clicked elsewhere would go there. This asks Launch
+        // Services to make it the default for all of them.
+        CommandGroup(after: .appSettings) {
+            Button("Open Gopher, Gemini and FTP Links Here") { DefaultHandler.claim() }
+        }
 
         CommandGroup(after: .newItem) {
             Button("Open Location…") { model?.editAddress() }

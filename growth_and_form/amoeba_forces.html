@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Amoeba's Forces · On Growth and Form</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --blue: #2f5d8a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.5; }
+    a { color: var(--red); }
+    header, main, footer { max-width: 1200px; margin: 0 auto; padding-left: clamp(12px, 3vw, 32px); padding-right: clamp(12px, 3vw, 32px); }
+    header { padding-top: clamp(16px, 3vw, 32px); }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.04em; font-size: clamp(1.5rem, 3.4vw, 2.4rem); margin: 6px 0 2px; }
+    .sub { color: var(--muted); font-style: italic; margin: 0; }
+    blockquote { margin: 18px 0 6px; padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--paper-2); }
+    blockquote cite { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; font-style: normal; }
+    .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+    /* On a phone both drawings stay pinned at the top, shorter, while the controls scroll beneath */
+    @media (max-width: 820px) {
+        .stage { grid-template-columns: 1fr; gap: 4px; position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 6px 0 4px; margin-top: 10px; }
+        .stage figcaption { font-size: 0.75rem; margin-top: 1px; line-height: 1.3; }
+    }
+    figure { margin: 0; }
+    canvas { display: block; width: 100%; border: 1px solid var(--rule); background: var(--paper); touch-action: manipulation; }
+    figcaption { text-align: center; font-size: 0.88rem; color: var(--muted); font-style: italic; margin-top: 4px; }
+    .readout { margin-top: 10px; font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 22px; font-variant-numeric: tabular-nums; }
+    .readout b { color: var(--ink); font-weight: normal; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; margin-top: 14px; padding: 12px 16px; background: var(--paper-2); border: 1px solid var(--rule); }
+    .controls label { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+    .controls label span.lab { flex: 0 0 9.5em; }
+    .controls input[type=range] { flex: 1; min-width: 80px; accent-color: var(--red); }
+    .controls output { min-width: 5.6em; text-align: right; font-variant-numeric: tabular-nums; }
+    .controls select { flex: 1; }
+    @media (pointer: coarse) { .controls input[type=range] { height: 32px; } }
+    select { font-family: var(--serif); font-size: 0.92rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); padding: 3px 8px; border-radius: 2px; }
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 26px 0 36px; }
+    @media (max-width: 820px) { .notes { grid-template-columns: 1fr; } }
+    .notes h2 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 6px; font-size: 1.25rem; }
+    .notes p { margin: 0 0 10px; }
+    footer { padding-bottom: 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+    <a class="back" href="./">&larr; On Growth and Form, interactive figures</a>
+    <h1>The Amoeba&rsquo;s Forces</h1>
+    <p class="sub">Chapter I, pp. 12&ndash;13: which forces shape a small soft body, and which hardly matter</p>
+    <blockquote>
+        It is acted on by gravity, and this force tends (though slightly, owing to the Amoeba&rsquo;s small mass, and to the small difference between its density and that of the surrounding fluid), to flatten it down upon the solid substance on which it may be creeping.
+        <cite>D&rsquo;Arcy Thompson, On Growth and Form (1917), p. 12</cite>
+    </blockquote>
+</header>
+
+<main>
+    <div class="stage">
+        <figure>
+            <canvas id="cDrop" aria-label="Profile of a drop resting on a surface"></canvas>
+            <figcaption>A soft body resting on a surface, its shape solved from the balance of surface tension and weight. Dashed: the same volume with no gravity.</figcaption>
+        </figure>
+        <figure>
+            <canvas id="cForces" aria-label="How each force grows with size"></canvas>
+            <figcaption>How each force grows with size, at the chosen speed. The red line marks the body above.</figcaption>
+        </figure>
+    </div>
+
+    <div class="readout">
+        <span>Capillary length: <b id="rLc">–</b></span>
+        <span>Bond number (gravity &divide; surface tension): <b id="rBo">–</b></span>
+        <span>Height &divide; width: <b id="rHW">–</b> (without gravity <b id="rHW0">–</b>)</span>
+        <span>Reynolds number (inertia &divide; viscosity): <b id="rRe">–</b></span>
+    </div>
+
+    <div class="controls">
+        <label><span class="lab">Start from</span>
+            <select id="preset">
+                <option value="amoeba">An Amoeba in water</option>
+                <option value="dew">A dew drop on a waxy leaf</option>
+                <option value="glass">A drop of water on clean glass</option>
+                <option value="puddle">A puddle</option>
+                <option value="mercury">A bead of mercury</option>
+            </select>
+        </label>
+        <label><span class="lab">size (as a sphere&rsquo;s radius)</span><input type="range" id="R" min="-6" max="-1" step="0.01"><output id="oR"></output></label>
+        <label><span class="lab">surface tension</span><input type="range" id="gam" min="-5" max="-0.3" step="0.01"><output id="oGam"></output></label>
+        <label><span class="lab">density excess over surroundings</span><input type="range" id="drho" min="0" max="4.2" step="0.01"><output id="oDrho"></output></label>
+        <label><span class="lab">contact angle</span><input type="range" id="theta" min="15" max="175" step="1"><output id="oTheta"></output></label>
+        <label><span class="lab">speed (for the chart)</span><input type="range" id="v" min="-7" max="1" step="0.01"><output id="oV"></output></label>
+    </div>
+
+    <section class="notes">
+        <div>
+            <h2>A drop is a balance of two forces</h2>
+            <p>Surface tension pulls a soft body toward a sphere; its weight, less the buoyancy of whatever it sits in, pulls it flat. The two trade off at one length, the <i>capillary length</i> &#8467;<sub>c</sub> = &radic;(&gamma; / &Delta;&rho; g), about 2.7 mm for water in air. Much smaller than that and a body is round; much larger and it is a puddle whose depth stops growing. Their ratio for a given body is the <i>Bond number</i>, (size / &#8467;<sub>c</sub>)&sup2;.</p>
+            <p>The shape drawn here is the real solution, found by integrating the Young&ndash;Laplace equation from the top of the drop down to its edge and adjusting it until the volume comes out right. The dashed outline is the spherical cap the same volume would make without gravity.</p>
+            <p>Set it to the Amoeba and the two outlines lie on top of each other. That is Thompson&rsquo;s point exactly: gravity flattens it &ldquo;though slightly,&rdquo; for two reasons at once, its small size and its density being so close to the water&rsquo;s.</p>
+        </div>
+        <div>
+            <h2>Every force has its own power of size</h2>
+            <p>Surface tension acts along an edge, so it grows with length. Viscous drag at a given speed also grows with length. Inertia grows with area, and weight with volume. On the log&ndash;log chart these are straight lines of slope 1, 1, 2 and 3, and wherever two cross, the world changes character. Below the crossings, surface tension and viscosity rule, which is why an Amoeba&rsquo;s world is one of films and treacle rather than of weight and momentum.</p>
+            <p>That is the whole of Thompson&rsquo;s next chapter, <i>On Magnitude</i>, in one picture. Its modern companion is E.&nbsp;M. Purcell&rsquo;s lecture &ldquo;Life at Low Reynolds Number&rdquo; (1977), which takes Thompson&rsquo;s list for a swimming bacterium and finds inertia gone altogether.</p>
+            <p>A caution on the numbers. A cell has no true surface tension: what plays its part is the tension of the cortex, the layer of actin and myosin under the membrane, of order 0.1 to 1 mN/m. And an Amoeba is not a passive drop: it crawls by force its own cytoskeleton generates, which Thompson had to lump in with &ldquo;chemical forces.&rdquo;</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Part of a series of interactive figures for D&rsquo;Arcy Thompson&rsquo;s <i>On Growth and Form</i> (1917).
+</footer>
+
+<script>
+(() => {
+'use strict';
+const font = getComputedStyle(document.body).fontFamily;
+const G = 9.81, MU = 1.0e-3, RHO = 1000;   // the surrounding fluid, for the chart: water
+
+// ------------------------------------------------------------------ presets (SI units)
+const PRESETS = {
+    amoeba:  { R: 50e-6, gam: 0.5e-3, drho: 30, theta: 130, v: 2e-6 },
+    dew:     { R: 1.0e-3, gam: 0.072, drho: 1000, theta: 145, v: 1e-3 },
+    glass:   { R: 2.0e-3, gam: 0.072, drho: 1000, theta: 40, v: 1e-3 },
+    puddle:  { R: 2.5e-2, gam: 0.072, drho: 1000, theta: 40, v: 1e-3 },
+    mercury: { R: 5.0e-3, gam: 0.485, drho: 13530, theta: 140, v: 1e-3 },
+};
+
+// ------------------------------------------------------------------ the drop
+// Lengths in units of the capillary length. With z measured down from the apex and phi the
+// tangent angle, the Young-Laplace equation for an axisymmetric drop is
+//   dphi/ds = 2/b + z - sin(phi)/x,   dx/ds = cos phi,   dz/ds = sin phi,
+// where b is the radius of curvature at the apex. Integrate until phi reaches the contact
+// angle, and choose b so that the volume comes out right.
+function integrate(b, theta, keep) {
+    const f = (x, z, p) => {
+        const sx = x > 1e-12 ? Math.sin(p) / x : 1 / b;
+        return [Math.cos(p), Math.sin(p), 2 / b + z - sx];
+    };
+    let s0 = 1e-4 * Math.min(b, 1);
+    let x = s0, z = s0 * s0 / (2 * b), p = s0 / b, V = 0;
+    const pts = keep ? [[0, 0], [x, z]] : null;
+    for (let it = 0; it < 200000; it++) {
+        const k = Math.abs(2 / b + z - (x > 1e-12 ? Math.sin(p) / x : 1 / b));
+        let h = Math.min(0.04, 0.02 / Math.max(k, 1e-9));
+        // don't step past the contact angle
+        if (k > 0 && p + k * h > theta) h = Math.max((theta - p) / k, 1e-12);
+        const a = f(x, z, p);
+        const c = f(x + h / 2 * a[0], z + h / 2 * a[1], p + h / 2 * a[2]);
+        const d = f(x + h / 2 * c[0], z + h / 2 * c[1], p + h / 2 * c[2]);
+        const e = f(x + h * d[0], z + h * d[1], p + h * d[2]);
+        const nx = x + h / 6 * (a[0] + 2 * c[0] + 2 * d[0] + e[0]);
+        const nz = z + h / 6 * (a[1] + 2 * c[1] + 2 * d[1] + e[1]);
+        const np = p + h / 6 * (a[2] + 2 * c[2] + 2 * d[2] + e[2]);
+        V += Math.PI * 0.5 * (x * x + nx * nx) * (nz - z);
+        x = nx; z = nz; p = np;
+        if (keep) pts.push([x, z]);
+        if (p >= theta - 1e-9) break;
+    }
+    return { x, z, V, pts };
+}
+function solveDrop(Vt, theta) {
+    // log10 of b. A wide puddle's flat top grows only with the logarithm of b, so a big puddle
+    // needs an astronomically large apex radius; search far.
+    let lo = -7, hi = 80;
+    for (let i = 0; i < 70; i++) {
+        const mid = (lo + hi) / 2;
+        if (integrate(Math.pow(10, mid), theta, false).V < Vt) lo = mid; else hi = mid;
+    }
+    return integrate(Math.pow(10, (lo + hi) / 2), theta, true);
+}
+function capOf(V, theta) {
+    // spherical cap of volume V and contact angle theta
+    const c = Math.cos(theta);
+    const Rs = Math.cbrt(3 * V / (Math.PI * (1 - c) * (1 - c) * (2 + c)));
+    return { Rs, h: Rs * (1 - c), a: Rs * Math.sin(theta) };
+}
+
+// ------------------------------------------------------------------ formatting
+function fmtLen(m) {
+    const a = Math.abs(m);
+    if (a < 1e-3) return +(m * 1e6).toPrecision(2) + ' µm';
+    if (a < 1e-2) return +(m * 1e3).toPrecision(2) + ' mm';
+    if (a < 1) return +(m * 1e2).toPrecision(2) + ' cm';
+    return +m.toPrecision(2) + ' m';
+}
+function fmtNum(x) {
+    if (x === 0) return '0';
+    const e = Math.floor(Math.log10(Math.abs(x)));
+    if (e >= -2 && e <= 3) return +x.toPrecision(2) + '';
+    const m = x / Math.pow(10, e);
+    return m.toFixed(1) + ' × 10' + String(e).split('').map(ch => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)] || (ch === '-' ? '⁻' : ch)).join('');
+}
+function fmtSpeed(v) {
+    if (v < 1e-3) return +(v * 1e6).toPrecision(2) + ' µm/s';
+    if (v < 1) return +(v * 1e3).toPrecision(2) + ' mm/s';
+    return +v.toPrecision(2) + ' m/s';
+}
+
+// ------------------------------------------------------------------ canvases
+function mk(id, aspect) { const c = document.getElementById(id); return { c, g: c.getContext('2d'), w: 0, h: 0, aspect }; }
+const PD = mk('cDrop', 0.62), PC = mk('cForces', 0.62);
+function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    for (const P of [PD, PC]) {
+        P.w = P.c.clientWidth;
+        P.h = Math.round(P.w * (window.innerWidth <= 820 ? 0.42 : P.aspect));
+        P.c.style.height = P.h + 'px';
+        P.c.width = Math.round(P.w * dpr); P.c.height = Math.round(P.h * dpr);
+        P.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    render();
+}
+
+const el = id => document.getElementById(id);
+const inR = el('R'), inG = el('gam'), inD = el('drho'), inT = el('theta'), inV = el('v');
+const val = () => ({
+    R: Math.pow(10, +inR.value),
+    gam: Math.pow(10, +inG.value),
+    drho: Math.max(1e-9, Math.pow(10, +inD.value) - 1),
+    theta: +inT.value * Math.PI / 180,
+    v: Math.pow(10, +inV.value),
+});
+function setFrom(p) {
+    inR.value = Math.log10(p.R); inG.value = Math.log10(p.gam); inD.value = Math.log10(p.drho + 1);
+    inT.value = p.theta; inV.value = Math.log10(p.v);
+}
+
+function niceBar(len) {
+    // a round scale-bar length a little under len (metres)
+    const e = Math.floor(Math.log10(len));
+    for (const m of [5, 2, 1]) if (m * Math.pow(10, e) <= len) return m * Math.pow(10, e);
+    return Math.pow(10, e);
+}
+
+function render() {
+    if (!PD.w) return;
+    const p = val();
+    const lc = Math.sqrt(p.gam / (p.drho * G));
+    const Vt = 4 / 3 * Math.PI * Math.pow(p.R / lc, 3);      // volume in capillary units
+    const sol = solveDrop(Vt, p.theta);
+    const cap = capOf(Vt, p.theta);
+
+    el('oR').textContent = fmtLen(p.R);
+    el('oGam').textContent = +(p.gam * 1e3).toPrecision(2) + ' mN/m';
+    el('oDrho').textContent = fmtNum(p.drho) + ' kg/m³';
+    el('oTheta').textContent = Math.round(p.theta * 180 / Math.PI) + '°';
+    el('oV').textContent = fmtSpeed(p.v);
+
+    // ---------- the drop, drawn in metres
+    {
+        const { g, w, h } = PD;
+        const X = sol.pts.map(q => q[0] * lc), Z = sol.pts.map(q => q[1] * lc);
+        const H = sol.z * lc, Rc = cap.Rs * lc, capH = cap.h * lc;
+        const halfW = Math.max(...X, cap.a * lc, Rc * (p.theta > Math.PI / 2 ? 1 : 0));
+        const top = Math.max(H, capH);
+        const pad = 30;
+        const s = Math.min((w - 2 * pad) / (2 * halfW), (h - 2 * pad - 30) / top);
+        const cx = w / 2, base = h - pad - 22;
+        g.clearRect(0, 0, w, h);
+
+        // surface
+        g.fillStyle = '#cbbd9f'; g.fillRect(0, base, w, h - base);
+        g.strokeStyle = '#8a6f4e'; g.beginPath(); g.moveTo(0, base); g.lineTo(w, base); g.stroke();
+
+        // the solved drop: z is measured down from the apex, so height above the surface is H - z
+        g.beginPath();
+        for (let i = 0; i < X.length; i++) g.lineTo(cx + X[i] * s, base - (H - Z[i]) * s);
+        for (let i = X.length - 1; i >= 0; i--) g.lineTo(cx - X[i] * s, base - (H - Z[i]) * s);
+        g.closePath();
+        g.fillStyle = 'rgba(47,93,138,0.28)'; g.fill();
+        g.strokeStyle = '#2f5d8a'; g.lineWidth = 2; g.stroke();
+
+        // the gravity-free cap
+        g.setLineDash([5, 4]); g.strokeStyle = 'rgba(42,36,28,0.7)'; g.lineWidth = 1.3;
+        g.beginPath();
+        const cyc = base - (capH - Rc) * s;     // centre of the cap's sphere, in screen units
+        const a0 = Math.PI / 2 + p.theta, a1 = Math.PI / 2 - p.theta;
+        g.arc(cx, cyc, Rc * s, -a0, -a1, false);
+        g.stroke();
+        g.setLineDash([]);
+
+        // scale bar
+        const bar = niceBar(halfW * 0.8);
+        g.strokeStyle = '#2a241c'; g.lineWidth = 2;
+        const bx = 14, by = 18;
+        g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + bar * s, by); g.stroke();
+        g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by + 4); g.moveTo(bx + bar * s, by - 4); g.lineTo(bx + bar * s, by + 4); g.stroke();
+        g.fillStyle = '#2a241c'; g.font = `12px ${font}`; g.textAlign = 'left';
+        g.fillText(fmtLen(bar), bx + bar * s + 8, by + 4);
+
+        const hw = H / (2 * Math.max(...X)), hw0 = capH / (2 * (p.theta > Math.PI / 2 ? Rc : cap.a * lc));
+        el('rLc').textContent = fmtLen(lc);
+        el('rBo').textContent = fmtNum(Math.pow(p.R / lc, 2));
+        el('rHW').textContent = hw.toFixed(2);
+        el('rHW0').textContent = hw0.toFixed(2);
+        el('rRe').textContent = fmtNum(RHO * p.v * 2 * p.R / MU);
+    }
+
+    // ---------- forces against size, log-log
+    {
+        const { g, w, h } = PC;
+        const L0 = -6, L1 = 1, F0 = -16, F1 = 6;
+        const padL = 46, padB = 34, padT = 12, padR = 12;
+        const X = lx => padL + (lx - L0) / (L1 - L0) * (w - padL - padR);
+        const Y = lf => padT + (F1 - lf) / (F1 - F0) * (h - padT - padB);
+        g.clearRect(0, 0, w, h);
+        // grid
+        g.strokeStyle = 'rgba(138,111,78,0.25)'; g.lineWidth = 1;
+        g.fillStyle = '#6d5f4b'; g.font = `11px ${font}`;
+        const lab = ['1 µm', '10 µm', '100 µm', '1 mm', '1 cm', '10 cm', '1 m', '10 m'];
+        for (let e = L0; e <= L1; e++) {
+            g.beginPath(); g.moveTo(X(e), padT); g.lineTo(X(e), h - padB); g.stroke();
+            g.textAlign = 'center'; g.fillText(lab[e - L0], X(e), h - padB + 14);
+        }
+        for (let e = F0; e <= F1; e += 4) {
+            g.beginPath(); g.moveTo(padL, Y(e)); g.lineTo(w - padR, Y(e)); g.stroke();
+            g.textAlign = 'right'; g.fillText('10' + String(e).split('').map(ch => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)] || (ch === '-' ? '⁻' : ch)).join(''), padL - 4, Y(e) + 4);
+        }
+        g.textAlign = 'center'; g.fillText('size', (padL + w - padR) / 2, h - 6);
+        g.save(); g.translate(11, (padT + h - padB) / 2); g.rotate(-Math.PI / 2); g.fillText('force (newtons)', 0, 0); g.restore();
+
+        const lines = [
+            { name: 'surface tension', f: L => p.gam * L, col: '#2f5d8a' },
+            { name: 'weight (less buoyancy)', f: L => p.drho * G * Math.pow(L, 3), col: '#8a5a1e' },
+            { name: 'viscous drag', f: L => MU * p.v * L, col: '#3f7a3a' },
+            { name: 'inertia', f: L => RHO * p.v * p.v * L * L, col: '#6a3d8a' },
+        ];
+        g.save();
+        g.beginPath(); g.rect(padL, padT, w - padL - padR, h - padT - padB); g.clip();
+        for (const ln of lines) {
+            g.strokeStyle = ln.col; g.lineWidth = 2;
+            g.beginPath();
+            for (let i = 0; i <= 60; i++) {
+                const lx = L0 + (L1 - L0) * i / 60, lf = Math.log10(ln.f(Math.pow(10, lx)));
+                i ? g.lineTo(X(lx), Y(lf)) : g.moveTo(X(lx), Y(lf));
+            }
+            g.stroke();
+        }
+        // the current body
+        const lx = Math.log10(p.R);
+        g.strokeStyle = '#a33a2a'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+        g.beginPath(); g.moveTo(X(lx), padT); g.lineTo(X(lx), h - padB); g.stroke();
+        g.setLineDash([]);
+        for (const ln of lines) {
+            const lf = Math.log10(ln.f(p.R));
+            g.fillStyle = ln.col; g.beginPath(); g.arc(X(lx), Y(lf), 3.5, 0, 7); g.fill();
+        }
+        g.restore();
+        // legend, with the largest force at this size starred
+        const at = lines.map(ln => ln.f(p.R)), big = at.indexOf(Math.max(...at));
+        g.font = `12px ${font}`; g.textAlign = 'left';
+        const lw = Math.max(...lines.map((ln, i) => g.measureText(ln.name + (i === big ? '  ← largest here' : '')).width)) + 30;
+        g.fillStyle = 'rgba(243,236,220,0.85)';
+        g.fillRect(padL + 4, padT + 2, lw, lines.length * 16 + 8);
+        lines.forEach((ln, i) => {
+            g.fillStyle = ln.col;
+            g.fillRect(padL + 8, padT + 8 + i * 16, 14, 3);
+            g.fillText(ln.name + (i === big ? '  ← largest here' : ''), padL + 28, padT + 13 + i * 16);
+        });
+    }
+}
+
+// ------------------------------------------------------------------ wiring
+const presetSel = el('preset');
+presetSel.addEventListener('change', () => { setFrom(PRESETS[presetSel.value]); render(); });
+[inR, inG, inD, inT, inV].forEach(i => i.addEventListener('input', render));
+setFrom(PRESETS.amoeba);
+new ResizeObserver(resize).observe(PD.c);
+new ResizeObserver(resize).observe(PC.c);
+})();
+</script>
+</body>
+</html>

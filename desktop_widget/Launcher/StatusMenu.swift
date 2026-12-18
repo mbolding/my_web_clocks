@@ -35,6 +35,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private var bar: NSWindow? { NSApp.windows.first { $0 is DesktopPanel } }
 
+    /// Swaps the icon for arrows while Update from GitHub runs.
+    func setUpdating(_ updating: Bool) {
+        item?.button?.image = NSImage(systemSymbolName: updating ? "arrow.triangle.2.circlepath" : "square.grid.2x2",
+                                      accessibilityDescription: updating ? "Widget Bar, updating" : "Widget Bar")
+    }
+
     func setBarShown(_ shown: Bool) {
         UserDefaults.standard.set(shown, forKey: Self.showBarKey)
         if shown { bar?.orderFrontRegardless() } else { bar?.orderOut(nil) }
@@ -57,7 +63,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         showBar.target = self
         showBar.state = bar?.isVisible == true ? .on : .off
         menu.addItem(showBar)
-        let update = NSMenuItem(title: "Update from GitHub…", action: #selector(update), keyEquivalent: "")
+        let update = NSMenuItem(title: Updater.isRunning ? "Show Update Progress" : "Update from GitHub…",
+                                action: #selector(update), keyEquivalent: "")
         update.target = self
         menu.addItem(update)
         menu.addItem(.separator())

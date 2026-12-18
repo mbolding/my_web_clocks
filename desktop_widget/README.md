@@ -1,16 +1,14 @@
 # Desktop widgets for macOS
 
-Small native Mac apps that float on the desktop: frosted, borderless windows that sit just above the desktop icons (or above every window, with Float on Top), show on every Space, and stay out of the Dock and menu bar. Fourteen are different: Dock Clock and Dock Load live in their Dock icons, Server List lives in the menu bar, and Map Browser, Text Extractor, Markdown Editor, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite and Panorama are ordinary apps with windows and a menu bar. They're written in SwiftUI and built with a single script, so you don't need Xcode itself.
+Small native Mac apps that float on the desktop: frosted, borderless windows that sit just above the desktop icons (or above every window, with Float on Top), show on every Space, and stay out of the Dock and menu bar. Fifteen are different: Dock Clock and Dock Load live in their Dock icons, Server List lives in the menu bar, and Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama and Planner are ordinary apps with windows and a menu bar. They're written in SwiftUI and built with a single script, so you don't need Xcode itself.
 
 | App | What it is |
 | --- | --- |
 | **Clock Widget** (`Analog/`) | An analog clock with the weekday and date; second hand optional |
 | **Word Clock** (`Word/`) | The time spelled out on an 11×11 letter grid, a native port of [`clocks/art/word_clock.html`](../clocks/art/word_clock.html) |
-| **Command Bar** (`Command/`) | A floating zsh you can type into and drop folders onto, with history, Tab completion and the current git branch |
 | **Soma Player** (`Soma/`) | A small [SomaFM](https://somafm.com) radio with a channel menu and what's playing, and [tilderadio](https://tilderadio.org), the tildeverse's community station, as a floating window or a drawer at the screen edge |
 | **Dial Timer** (`Timer/`) | A round, up-to-an-hour timer: drag the face to set it, and a coloured wedge shows the time left. Also a stopwatch |
 | **Month Calendar** (`Calendar/`) | This month's calendar, with today picked out |
-| **Scratch Pad** (`Scratch/`) | A text pad that keeps what you type, with buttons to copy it all or save it to the Desktop |
 | **Text Drawer** (`Drawer/`) | A drawer at the edge of the screen for text you drop on it: a thin tab peeks in, and slides out to the last twenty drops as cards, to copy or drag back out |
 | **SDF Post** (`Post/`) | A drawer at the edge of the screen holding a pad that posts what's in it to your [SDF](https://sdf.org) site: a web blog, a gopher phlog and a Gemini gemlog at once, over ssh with your key |
 | **Server List** (`Servers/`) | A menu bar item listing your Macs and servers: choose one to open Screen Sharing (`vnc://`) or an SSH session in Terminal (`ssh://`), like Finder's Go → Connect to Server |
@@ -19,6 +17,8 @@ Small native Mac apps that float on the desktop: frosted, borderless windows tha
 | **Map Browser** (`Maps/`) | An [OpenStreetMap](https://www.openstreetmap.org) browser, and an ordinary Mac app with windows, a menu bar and a Dock icon: search for places, save them, switch between map styles, and turn on Alabama's county borders, your county pins, the long trails, state parks and Corps of Engineers campgrounds |
 | **Text Extractor** (`Extractor/`) | Another ordinary app: drop a PDF or Word document on it and it shows just the text, to select, copy or save as plain text |
 | **Markdown Editor** (`Markdown/`) | A plain text editor for Markdown files, with light syntax colouring and no preview; an ordinary document app with New, Open, Save and window tabs |
+| **Reveal Codes** (`Codes/`) | A Markdown editor that looks and works like WordPerfect 5.1 for DOS: the blue screen, F6 for bold, and Reveal Codes (Alt-F3), where the Markdown shows as codes like `[BOLD]` and `[Head 1]` |
+| **Pilcrow** (`Pilcrow/`) | The same Markdown editing in the dress of Word 5.1a for the Macintosh: black and white, Times on a white page under the Ribbon and Ruler, with Show ¶ (⌘J) to see the Markdown |
 | **DICOM Viewer** (`Dicom/`) | A viewer for DICOM medical images: open or drop files, folders or zip archives to see each series, scroll through its slices, change the window and level, and read the tags; it can also sort a flat folder of DICOM files into a folder per series, in place |
 | **Stipple** (`Stipple/`) | Drop a picture on it and it's redrawn in dots, gathered where the picture is dark, or as one continuous line through them, to save as SVG for a pen plotter or PNG; a native take on Evil Mad Scientist's [StippleGen](https://github.com/mbolding/stipplegen) |
 | **Polyhedra** (`Polyhedra/`) | The five Platonic solids to turn over and look at, each with a slider that morphs it into its dual through the truncations between, and the numbers for whatever is showing |
@@ -27,6 +27,7 @@ Small native Mac apps that float on the desktop: frosted, borderless windows tha
 | **Relay Chat** (`Relay/`) | An IRC client for SDF's network, tilde.chat and Libera.Chat, or any other: channels and private conversations, nick completion, SASL logins kept in the Keychain, and it stays connected with its window closed, counting mentions on its Dock icon |
 | **Offsite** (`Offsite/`) | A Finder-like window on an [rsync.net](https://rsync.net) account, or any SSH account with sftp: browse it, drop files on it to upload them, download, rename and delete, and look back through rsync.net's daily snapshots, over ssh with your key |
 | **Panorama** (`Panorama/`) | Drop overlapping photos taken from one spot and it stitches them into one panorama, on a cylinder, a sphere or flat, cropped and with the exposures evened, saved at full size as JPEG, HEIC, PNG or TIFF, or a burst saved as a GIF held steady on the background |
+| **Planner** (`Planner/`) | Your calendars as a week planner, a day's timeline beside its events written out, a month of busy days and a year shaded by hours booked, in ink on paper; a Mac take on PixelCal for Android |
 | **Widget Bar** (`Launcher/`) | A menu bar item, with an optional floating toolbar, listing the other widgets: open them, see which are running, and flip their Float on Top |
 
 ## Requirements
@@ -48,10 +49,10 @@ cd ~/repos/my_web_clocks
 desktop_widget/build.sh --install
 ```
 
-This builds every app, copies each to `~/Applications` and registers it with macOS (for Command Bar's Finder action). It reopens any that were already running but doesn't launch the rest, so open the ones you want from `~/Applications`. To install only some, name their folders, in any case; apps named this way are opened too:
+This builds every app, copies each to `~/Applications` and registers it with macOS (for any Finder action an app declares). It reopens any that were already running but doesn't launch the rest, so open the ones you want from `~/Applications`. To install only some, name their folders, in any case; apps named this way are opened too:
 
 ```bash
-desktop_widget/build.sh command soma --install
+desktop_widget/build.sh timer soma --install
 ```
 
 Other forms:
@@ -62,8 +63,8 @@ Other forms:
 | `desktop_widget/build.sh word --run` | Builds one and launches it from `build/` |
 | `desktop_widget/build.sh --install` | Builds and installs to `~/Applications`, reopening the apps that were running |
 | `desktop_widget/build.sh word --install` | Builds, installs and opens just the apps named |
-| `desktop_widget/build.sh --update` | Rebuilds only the apps already in `~/Applications`, and reopens only the ones that were running |
-| `desktop_widget/build.sh --update --since=REV` | The same, and installs the apps added since commit `REV` |
+| `desktop_widget/build.sh --update` | Installs every app not yet in `~/Applications`, rebuilds the installed ones whose code changed since they were built, and reopens only the ones that were running |
+| `desktop_widget/build.sh --update --since=REV` | The same, taking commit `REV` as the one an installed app was built from when its Info.plist doesn't record it |
 
 ### Update
 
@@ -84,28 +85,20 @@ The apps don't add themselves to login. Add the ones you want under **Open at Lo
 Building on each Mac is simplest. If you'd rather copy `~/Applications/<App>.app` across (AirDrop, iCloud Drive, a USB stick), macOS will first refuse to open it, because it's signed only for the Mac that built it. Either click **Open Anyway** in **System Settings → Privacy & Security**, or clear the download flag before opening it:
 
 ```bash
-xattr -dr com.apple.quarantine ~/Applications/CommandBar.app
+xattr -dr com.apple.quarantine ~/Applications/DialTimer.app
 ```
 
 ## Using them
 
 All of them:
 
-- **Drag** the window to move it (on Command Bar, by its folder bar; on Dial Timer, by its rim, or anywhere as a stopwatch); the position is remembered.
+- **Drag** the window to move it (on Dial Timer, by its rim, or anywhere as a stopwatch); the position is remembered.
 - **Right-click** for the app's options, **Accent Color**, **Float on Top**, and **Quit**. Clock Widget, Word Clock, Month Calendar and Soma Player also have **Behind Desktop Icons**, which tucks the widget under the icons with its frosted background faded almost away, so it sits on the desktop picture. Clicks there go to the desktop, so to bring it back, open the widget again (from Widget Bar or Finder): it comes to the front for a few seconds, long enough to right-click it. Widget Bar's float button brings it straight back too. Soma Player's media keys still work while it's behind the icons.
 - **Accent Color** sets the highlight colour (the second hand, the timer's wedge, the pins and so on) for all of them at once. It starts as orange; **Match System** follows the accent colour in System Settings → Appearance.
 - Widget Bar has a **pin** at its right end showing whether it floats on top; click it to switch.
 - **⌘-click**, or **force click** on a trackpad, anywhere on a widget to flip its Float on Top. A force click doesn't also press what it lands on. While a widget floats on top, a thin edge in the accent colour runs around it, however the setting was changed: the menu, a click, a pin or Widget Bar.
 - Opening a widget that's already running (from Widget Bar's Show, Finder, or `open -a`) brings its window up above everything for a few seconds, so you can find it.
 - They follow the system's light or dark appearance.
-
-**Command Bar**
-
-- Type a command and press Return. It runs in your login zsh, with `.zshrc` sourced, so `cd`, variables and aliases carry over between commands.
-- Send it a folder by dropping the folder (or a file inside it) on the window, by right-clicking it in Finder and choosing **Open in Command Bar**, or from a terminal with `open -a "Command Bar" .`
-- **↑ / ↓** history, **Tab** completes commands and file names, **⌃C** stops a command (twice replaces the shell), **⌘K** clears.
-- It isn't a full terminal: full-screen and interactive programs (`vim`, `top`, `less`, password prompts) won't work, and colours are stripped.
-- Floats on top by default; the window resizes from its edges.
 
 **Soma Player**
 
@@ -134,19 +127,12 @@ The floating bar, when it's shown:
 - The dot under an icon is grey while that widget runs on the desktop and in the accent colour while it floats on top; no dot means it isn't running.
 - Click a widget that isn't running to open it. Click a running one to flip its Float on Top, or, for a drawer, to slide it out.
 - Right-click an icon to float it or put it on the desktop, **Show** it for a few seconds, or quit it.
-- **Update from GitHub…** is in the menu bar item's menu, and in the bar's right-click menu. After you confirm, it pulls the latest code into the checkout the apps were built from (fast-forward only, so local commits stop it) and runs `build.sh --update`, which rebuilds the apps you have and installs any added since the last pull (the notification names them; they aren't opened). Running apps quit and reopen, Widget Bar included, so save your work in Markdown Editor first, and Command Bar starts a new shell. A notification says when it's done; if it fails, the log (`~/Library/Logs/Widget Bar Update.log`) opens in TextEdit. If there's nothing new, nothing is rebuilt.
+- **Update from GitHub…** is in the menu bar item's menu, and in the bar's right-click menu. After you confirm, it pulls the latest code into the checkout the apps were built from (fast-forward only, so local commits stop it) and runs `build.sh --update`, which rebuilds only the installed apps whose code changed and installs every app you don't have yet (the panel names them; they aren't opened). Each app records the commit it was built from (`SourceCommit` in its Info.plist), and an app is rebuilt when its own folder, a folder its `Sources.txt` names, `Shared/*.swift`, its row in build.sh's table or the rest of build.sh differ from that commit; an app built from uncommitted changes is always rebuilt. An app you delete from `~/Applications` comes back on the next update. Rebuilt apps that are running quit and reopen, Widget Bar too if it was rebuilt, so save your work in Markdown Editor first. While it runs, the menu bar icon turns into arrows and a small panel in the top right-hand corner shows each step: pulling, then which app is building with a bar for how many are done. It stays put through Widget Bar's own restart, and at the end says what was updated (the new commits, the apps rebuilt and any new ones), that there was nothing new, or why it failed, with **Show Log** for the full log (`~/Library/Logs/Widget Bar Update.log`). **Hide** tucks it away while the update runs (it comes back when it's done, and choosing the menu item again shows it), and **Close** dismisses the result. If Widget Bar isn't running at the end, a notification says how it went instead, and a failed log opens in TextEdit. If there's nothing new on GitHub, or nothing an installed app is built from changed, nothing is rebuilt.
 - The **›** at the right end folds the bar into a small square at its right edge, to get it out of the way; click the square to open the bar again. It stays folded or open across restarts.
 
 **Clock Widget** has a **Show Seconds** option in its right-click menu.
 
 **Month Calendar** shows the current month, its weeks starting on the first day of the week set in System Settings, with weekends greyed and today on a circle of the accent colour. It moves on to the next day, and month, by itself. Click a day to open that week in Google Calendar, in Chrome (or your default browser if Chrome isn't installed). It starts just left of Clock Widget.
-
-**Scratch Pad**
-
-- Type or paste anything; it's kept as you type, across quits and restarts. The header shows the word count.
-- The two buttons at the top right copy everything to the clipboard, and save it as a new Markdown file on the Desktop. The file is named after the first line, with its words joined by underscores and only letters, digits and underscores kept, so nothing in it means anything to the shell (`# Ideas for the weekend!` saves as `Ideas_for_the_weekend.md`, and `well-known` as `well_known`), or by the date and time (`Scratch_20261028_194512.md`) if the first line is empty. A number is added (`_2`, `_3`) rather than overwrite a file of the same name. **⌘S** saves too. The first save asks for access to the Desktop folder.
-- The right-click menu (on the header; the text has its own) also has **Show Saved File in Finder** and **Clear**.
-- Floats on top by default; the window resizes from its edges.
 
 **Text Drawer**
 
@@ -221,10 +207,33 @@ The floating bar, when it's shown:
 **Markdown Editor**
 
 - An ordinary document app: **⌘N** for a new document, **⌘O** to open one, **⌘S** to save, and **File → Revert To** to go back to the last save. Open Recent, window tabs and version history work as in TextEdit. Drop files on its Dock icon or use Finder's **Open With**. It opens Markdown (`.md`, `.markdown`) and plain text files.
-- There's no preview; the Markdown is coloured as you type. Headings are bold and larger, `*emphasis*`, `**strong**` and `~~strike~~` show as such, code spans and fenced code blocks are monospaced on a faint background, and link text, list markers, task boxes and quote markers take the accent colour. The markup itself stays visible, dimmed.
+- There's no preview; the Markdown is coloured as you type. Headings are bold and larger, `*emphasis*`, `**strong**` and `~~strike~~` show as such, code spans and fenced code blocks are monospaced on a faint background, and link text, list markers, task boxes and quote markers take the accent colour. The markup itself stays visible, dimmed. Pipe tables line up in columns, following the alignment colons in the rule under the header, with the header bold and the pipes dimmed; the lining up is only on screen, so the file is saved exactly as typed.
 - Smart quotes, smart dashes and text replacement are off, since they change Markdown's own punctuation (**Edit → Substitutions** turns them back on for a window). A file is saved back in the encoding it was opened in.
 - **View** has **Make Text Bigger** (**⌘=**), **Make Text Smaller** (**⌘−**) and **Make Text Normal Size** (**⌘0**). **Settings** (**⌘,**) picks a monospaced or system font, the size, and the accent colour the widgets share.
 - It never makes itself the default app for Markdown files. To have them open in it, select one in Finder, choose **Get Info → Open with**, pick Markdown Editor and click **Change All**.
+
+**Reveal Codes**
+
+- A Markdown editor dressed as WordPerfect 5.1 for DOS: 80 columns of grey on blue, scaled to fill the window, with nothing else on the screen but the status line, `Doc 1 Pg 1 Ln 1" Pos 1"`. Pos is in bold while bold is on at the cursor, as WordPerfect showed it. Files are plain Markdown, opened and saved like any document (**⌘N**, **⌘O**, **⌘S**, **File → Revert To**, recent files).
+- The Markdown is the formatting codes. Bold shows bright, italic underlined (as a text screen showed it), code in cyan and links in yellow. Headings are bright (a top-level one in capitals), list items get a bullet or their number, a quote a bar down its side, a rule a line across, and a code block a line above and below. Each line of the file is a paragraph: Enter ends it, and wrapping is only on screen, at 6.5" between 1" margins. A dashed line marks every 54th line, a page in WordPerfect's measure.
+- The cursor moves over the text only, skipping the hidden codes, and sits just before the character it's on: on a bold word's first letter it's inside the bold, and on the space after it, outside. **F6** turns bold on, you type, and **F6** again steps past the closing code, as in WordPerfect; inside bold text it turns bold off for what's typed next. **F8** does the same for italic, and **Ctrl-F8** offers strikeout and code. With a block on, they format the block.
+- **Alt-F3** or **F11** is Reveal Codes: the screen splits under a ruler of the margins and tab stops, and the lower half shows the text with its codes written out, `[BOLD]word[bold]`, `[ITALC]`, `[Head 1]`, `[Bullet]`, `[LINK]…[link:address]`, `[CODE BLOCK]`, `[HRt]` at each return and `[SRt]` where a line wraps. There the cursor stops on codes too, and Backspace or Delete on one takes it out with its partner, so deleting `[BOLD]` unbolds the word.
+- Markdown's pipe tables are drawn as WordPerfect 5.1 drew its tables, in box-drawing lines, with a double line under the header, each column as wide as its widest cell (narrowed to fit the page, long cells wrapping inside their column) and aligned left, centre or right as the rule under the header says (`:---`, `:---:`, `---:`). **Tab** and **Shift-Tab** go from cell to cell, Tab in the last cell adds a row, and Enter adds a row below. **Alt-F7** (or **Format → Insert Table**) puts in a new table of two columns. In Reveal Codes the rule under the header is `[Tbl Def:3 cols]` and each `|` is a `[Cell]`.
+- **Alt-F8** is Style, a menu on the status line in WordPerfect's way (`1 Head 1; 2 Head 2; … 8 Normal: 0`), which makes the line (or each line of the block) a heading, a bulleted or numbered list item, a quote, a code block or a plain paragraph. Enter carries a list or quote on to the next line, and Enter on an empty item ends it. Backspace at the start of a list item or heading takes that formatting off first.
+- **Alt-F4** or **F12** turns a block on, which the arrow keys then stretch; Shift and the arrows, or dragging, make one too. **F2** and **Shift-F2** search forward and back, **F10** saves, **Shift-F10** opens, **F7** closes the window, **F1** or **Esc** cancels and **F3** is the help screen. On a Mac laptop the F-keys need **fn** held down.
+- Nobody remembered WordPerfect's keys either: it came with a cardboard template for around the function keys, its labels in four colours, black for the key alone, green with Shift, blue with Alt and red with Ctrl. Here a template strip above the status line shows the keys (`F1 Cancel F2 Search F3 Help F6 Bold …`), and holding Shift, Alt or Ctrl swaps in that set's labels. Click one to use it. **View → Show or Hide Key Template** (**⌥⌘T**) turns it off once the keys stick.
+- The Touch Bar shows the same keys as buttons, in the template's colours, changing as Shift, Alt or Ctrl is held. Tapping one does its job, so there's no need for the F-keys at all. The Touch Bar only shows an app's buttons when it's set to (System Settings → Keyboard → **Touch Bar Settings…** → **Touch Bar shows: App Controls**); set to show Spaces or the Control Strip, it shows them while **fn** is held.
+- The Mac's keys work alongside: **⌘B**, **⌘I**, **⌥⌘R** for Reveal Codes, the **Format** menu (with **Style**, and **⌥⌘1** to **⌥⌘3** for headings), **⌘C**, **⌘X**, **⌘V** (copying the Markdown), **⌘Z** (a run of typing undoes in one), and Home, End, Page Up and Page Down.
+- The engine underneath (`Shared/Markup`) knows nothing about WordPerfect; Pilcrow, below, is the same editing in Word 5.1's dress.
+
+**Pilcrow**
+
+- The same Markdown editor as Reveal Codes, dressed as Microsoft Word 5.1a for the Macintosh (1992) instead: System 7's black and white, Times on a white page with 1" margins, and Word's Ribbon and Ruler across the top. Both apps open the same files the same way, so a document can go back and forth between them.
+- The Markdown is hidden and shown as formatting: bold, italic, strikethrough, code in Monaco, links underlined, headings in Helvetica Bold (heading 1 to 3, as Word named its styles), bullets, numbers, a quote indented with a bar beside it, a rule as a line and code blocks shaded. A dotted line marks where each 9" page would break, as in Word's Normal view, and the page box at the bottom left says which page the insertion point is on and the paragraph's style.
+- The cursor follows Reveal Codes' rules, since the editing goes through the same engine: left and right step over the hidden markup, **⌘B** (or **B** on the Ribbon) turns bold on for what's typed next and off again, and inside bold text it turns bold off. The Ribbon's buttons go black while their formatting is on at the insertion point, and its style menu (or **Format → Style**, **⌥⌘0** to **⌥⌘3**) sets the paragraph's style.
+- Tables are drawn as Word 5.1 drew them: a grid of cells in thin black lines, equal columns across the page, the header in bold over a thick line, the columns aligned as the Markdown says, and long cells wrapping inside their column. **Tab** and **Shift-Tab** move from cell to cell, Tab in the last cell adds a row, Enter adds one below, and **Insert → Table** puts in a new table.
+- **Show ¶** (**⌘J**, the ¶ on the Ribbon) is its Reveal Codes: the Markdown is drawn in grey where it is, with a dot in each space and ¶ at each return, and the cursor then stops on it like any text.
+- The Ruler shows inches from the left margin and the paragraph's indents. Markdown has no fonts or sizes, so the font and size boxes on the Ribbon only say what the page is set in.
 
 **DICOM Viewer**
 
@@ -270,7 +279,7 @@ The floating bar, when it's shown:
 - Gemini servers mostly sign their own certificates, so the first one a server shows is remembered, the way SSH remembers hosts. If it later shows a different one that the Mac doesn't itself trust, the page stops and says so, with **Trust the New Certificate** to accept it. Pages that ask for a client certificate aren't supported.
 - **⌘[** and **⌘]** go back and forward, **⌘R** reloads, **⌘.** stops, and **⇧⌘H** goes home, and **⌘↑** goes up a folder in FTP. **⌘D** bookmarks the page, the **Bookmarks** menu lists them, and **Edit Bookmarks…** (**⌥⌘B**) renames, reorders and deletes them. **Go** lists the pages you've visited lately. Right-click a link to open it in a new window, copy it or bookmark it.
 - **⌘+** and **⌘−** make the text bigger and smaller, and **⌘0** puts it back. **Save Page As…** (**⌘S**) saves the page as the server sent it, and **⌥⌘C** copies its address.
-- It's the Mac's handler for `gopher://`, `gemini://`, `spartan://`, `finger://` and `ftp://` links, so one clicked in any other app opens in a window of its own (for `ftp://`, once it's chosen as the app for them, which Finder may already be). Each request is one connection to the server with nothing else sent: plain TCP to port 70 for gopher, 300 for Spartan and 79 for finger, none of which are encrypted, and TLS to port 1965 for Gemini. FTP uses a command connection to port 21 and a second connection the server opens for each listing or file, also unencrypted.
+- It's the Mac's handler for `gopher://`, `gemini://`, `spartan://`, `finger://` and `ftp://` links, so one clicked in any other app opens in a window of its own (for `ftp://`, Finder is the Mac's default until you choose **Gopher Browser → Open Gopher, Gemini and FTP Links Here**, which makes it the default for all five). Each request is one connection to the server with nothing else sent: plain TCP to port 70 for gopher, 300 for Spartan and 79 for finger, none of which are encrypted, and TLS to port 1965 for Gemini. FTP uses a command connection to port 21 and a second connection the server opens for each listing or file, also unencrypted.
 
 **News Reader**
 
@@ -313,15 +322,27 @@ The floating bar, when it's shown:
 - **Save as Animation…** (**⌥⌘S**) saves the placed photos one after another as a looping GIF, up to 960 pixels across, each shown for as long as there was between the shots (up to a second). It's for a burst of something moving. When the photos share at least half their view, each is turned into the middle photo's view and cropped to what they all saw, so the background holds still. When the camera followed the subject, each frame is the whole panorama, dimmed, with one photo lit in its place.
 - Everything is worked out on the Mac and nothing is sent anywhere.
 
+**Planner**
+
+- An ordinary app with a window, a menu bar and a Dock icon, for looking at your calendars rather than editing them. It reads the calendars Calendar already syncs (iCloud, Google, Exchange and any others under Calendar's accounts) through EventKit, and never changes them. The first time it opens, macOS asks for access to your calendars; it needs full access to read events. Nothing leaves the Mac. It's a reinterpretation of PixelCal, the Android calendar viewer in `mbolding/android-apps`, in the same paper-and-ink look; unlike Month Calendar, the small floating widget, it shows your events.
+- **Day**, **Week**, **Month** and **Year** are in the toolbar and the View menu (**⌘1**–**⌘4**). **‹** and **›** move by a day, a week, a month or a year, as do the arrow keys, **⌘←** and **⌘→**, and a two-finger swipe sideways on the trackpad. **Today** (**⌘T**) comes back, and its label is red while you're elsewhere. The window's subtitle says how many events there are and how many hours are booked.
+- **Week**: seven columns in the window, like a printed week planner. The hours run 7 to 9 unless something is earlier or later, all-day events lie along the top across the days they cover, each day's header shows its booked hours, and today's column is faintly red with a line at the current time. Click a day's header or empty space for that day.
+- **Day**: a column of hours with events as blocks tinted in their calendar's colour, overlapping ones side by side, free stretches of half an hour or more between 8 and 6 marked *free 1 h 30 m*, and a red line at the current time; today it says what's on now, or how long until the next thing. Beside it, since a Mac window has the room, the day's events are written out with their places, calendars and notes.
+- **Month**: a grid of days, each with a strip of its busy hours (7 to 9, as ink on a hairline) and as many titles as fit. Click a day for its timeline.
+- **Year**: twelve small months, each day a square shaded by the hours booked, darker for busier, from one hour to eight or more, with a red tick under days with all-day events and a red box around today. Hover over a day for its count, click it for its timeline, or click a month's name for the month.
+- Click an event for a card with its time and length, place, calendar, link and notes; double-click it, or use the card's **Open in Calendar**, to change it in Calendar. **Back** (**⌘[** or Escape) returns to wherever a click came from. Declined events are struck through and left out of the booked hours.
+- The sidebar lists every calendar by account, including calendars shared with you that Calendar shows under an account's **Delegates** (EventKit keeps those apart, so Planner reads them separately). A Google calendar that doesn't appear in Calendar itself won't appear here either: tick it at [calendar.google.com/calendar/syncselect](https://calendar.google.com/calendar/syncselect), which chooses the Google calendars Apple devices sync; untick one to hide it in Planner (Calendar's own choices aren't touched). The view and the hidden calendars are remembered. **Refresh** (**⌘R**) asks the accounts to sync now; Planner also updates by itself when they do.
+- It follows the Mac's light or dark appearance. Because the apps here are signed ad hoc, macOS may ask for calendar access again after Planner is rebuilt.
+
 ## Uninstall
 
 Quit the app from its right-click menu, delete it from `~/Applications`, and if you like, remove its saved settings:
 
 ```bash
-defaults delete com.mbolding.commandbar
+defaults delete com.mbolding.dialtimer
 ```
 
-The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.commandbar`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.scratchpad`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
+The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
 
 ## How it's put together
 
@@ -329,13 +350,12 @@ The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `
 desktop_widget/
 ├── build.sh        the build script; lists every app in its CLOCKS table
 ├── Shared/         the floating window, right-click menu, FloatPin, the accent colour, the edge drawer window, and the icon renderer
+│   └── Markup/  The Markdown engine Reveal Codes and Pilcrow share: Markdown read as hidden codes, editing by WordPerfect's rules, and the file
 ├── Analog/         App.swift, Icon.swift, ClockFace.swift; Widget/ is a parked WidgetKit version
 ├── Word/           App.swift, Icon.swift, WordFace.swift
-├── Command/        App.swift, Icon.swift, the view and shell session, InfoPlistExtras.xml
 ├── Soma/           App.swift, Icon.swift, the view and player
 ├── Timer/          App.swift, Icon.swift, the dial, its view, the timer, the stopwatch and the chime
 ├── Calendar/       App.swift, Icon.swift, CalendarFace.swift
-├── Scratch/        App.swift, Icon.swift, the view and the pad
 ├── Drawer/         App.swift, Icon.swift, the cards and the drawer's view, run in Shared/'s edge drawer
 ├── Servers/        App.swift (the menu bar item), Icon.swift, the saved server list, InfoPlistExtras.xml
 ├── Dock/           App.swift, Icon.swift, DockTile.swift, InfoPlistExtras.xml; ClockFace.swift links to Analog's
@@ -343,6 +363,8 @@ desktop_widget/
 ├── Maps/           App.swift (with the menus and Settings), Icon.swift, the window, map view and model, tiles, search and places, the layers and state parks, background activity, AlabamaData.swift and CorpsData.swift and tools/ that builds them, InfoPlistExtras.xml
 ├── Extractor/      App.swift (with the menus), Icon.swift, the window, the model and the text extraction, InfoPlistExtras.xml (with its document types)
 ├── Markdown/       App.swift (with the menus and Settings), Icon.swift, the document, the editor and its highlighter, InfoPlistExtras.xml (with the document types)
+├── Codes/          App.swift (with the menus), Icon.swift, the 80-column layout and Reveal Codes rows, the screen, the key template and Touch Bar, Sources.txt (naming Shared/Markup), InfoPlistExtras.xml (with the document types)
+├── Pilcrow/        App.swift (with the menus), Icon.swift, the page (its text view, styling and Show ¶), the Ribbon, Ruler and page box, Sources.txt, InfoPlistExtras.xml (with the document types)
 ├── Dicom/          App.swift (with the menus), Icon.swift, the DICOM parser, pixel decoding, series and tag list, the window, image view and model, InfoPlistExtras.xml (with the document types)
 ├── Stipple/        App.swift (with the menus), Icon.swift, the stippler, the line, the drawing and saving, the window and model, InfoPlistExtras.xml (with the document types)
 ├── Polyhedra/      App.swift (with the menus), Icon.swift, the solids, the plane-intersection geometry, the stage, the window and model, InfoPlistExtras.xml
@@ -351,11 +373,11 @@ desktop_widget/
 ├── Relay/          App.swift (with the menus, and staying open with no window), Icon.swift, the IRC connection and messages, each network's session, formatting codes, the shared state with the Dock badge and notifications, the window, Settings, InfoPlistExtras.xml
 ├── Offsite/        App.swift (with the menus and Settings), Icon.swift, the sftp and ssh runner and listing parser, the window and model, InfoPlistExtras.xml
 ├── Panorama/       App.swift (with the menus), Icon.swift, photo reading, the corner features and matching, the aligner and bundle adjustment, the renderer, the GIF animation, the window and model, InfoPlistExtras.xml (with the document types)
-└── Launcher/       App.swift, Icon.swift, the menu bar item, the bar, the launcher that finds and drives the widgets, and the updater
+└── Launcher/       App.swift, Icon.swift, the menu bar item, the bar, the launcher that finds and drives the widgets, and the updater with its progress panel
 ```
 
-Each app is a folder: `App.swift` holds the `@main` entry (window size and any extra menu items), `Icon.swift` draws its app icon, and the rest is its face. App icons are drawn at build time from the app's own SwiftUI code, so no image files are checked in. Draw highlights with the `accent` environment value rather than a fixed colour, so they follow the shared Accent Color setting; it falls back to orange where no window sets it, as in the app icons. An app can add keys to its `Info.plist` with an `InfoPlistExtras.xml` file, as Command Bar does for its Finder action. Every app gets `LSUIElement` and the `DesktopWidget` key (which Widget Bar looks for) unless that file sets the key itself, as Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite and Panorama do to show their Dock icons and stay out of Widget Bar, and Server List does to stay out of it. Map Browser, Text Extractor, Markdown Editor, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama and Server List don't use `DesktopClock.run` at all: their `App.swift` is an ordinary SwiftUI `App`, with a `WindowGroup` for Map Browser (with `Settings`), Text Extractor, DICOM Viewer, Stipple, Polyhedra and Gopher Browser, a `WindowGroup` and `Settings` for News Reader and Offsite, a single `Window` and `Settings` for Relay Chat, a single `Window` for Panorama, a `DocumentGroup` and `Settings` for Markdown Editor, and a `MenuBarExtra` for Server List. Text Drawer and SDF Post run `EdgeDrawer.run` (in `Shared/EdgeDrawer.swift`) instead, and Soma Player runs it in drawer mode (its `drawerMode` setting, which Widget Bar also reads): a tab at the screen edge that slides out to the app's panel, with its own edge and place along it, and a tab that takes drops. A window can be round (`round: true`, as Dial Timer is); if its face has drags of its own, turn off dragging by the background (`movableByBackground: false`) and put `MovesWindow` on the parts that should move it.
+Each app is a folder: `App.swift` holds the `@main` entry (window size and any extra menu items), `Icon.swift` draws its app icon, and the rest is its face. App icons are drawn at build time from the app's own SwiftUI code, so no image files are checked in. Draw highlights with the `accent` environment value rather than a fixed colour, so they follow the shared Accent Color setting; it falls back to orange where no window sets it, as in the app icons. An app can add keys to its `Info.plist` with an `InfoPlistExtras.xml` file (a drawer adds `DesktopWidgetDrawer` there, and the Dock apps set `LSUIElement`). Every app gets `LSUIElement` and the `DesktopWidget` key (which Widget Bar looks for) unless that file sets the key itself, as Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama and Planner do to show their Dock icons and stay out of Widget Bar, and Server List does to stay out of it. Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner and Server List don't use `DesktopClock.run` at all: their `App.swift` is an ordinary SwiftUI `App`, with a `WindowGroup` for Map Browser (with `Settings`), Text Extractor, DICOM Viewer, Stipple, Polyhedra and Gopher Browser, a `WindowGroup` and `Settings` for News Reader and Offsite, a single `Window` and `Settings` for Relay Chat, a single `Window` for Panorama and Planner, a `DocumentGroup` and `Settings` for Markdown Editor, a `DocumentGroup` for Reveal Codes and Pilcrow, and a `MenuBarExtra` for Server List. Text Drawer and SDF Post run `EdgeDrawer.run` (in `Shared/EdgeDrawer.swift`) instead, and Soma Player runs it in drawer mode (its `drawerMode` setting, which Widget Bar also reads): a tab at the screen edge that slides out to the app's panel, with its own edge and place along it, and a tab that takes drops. A window can be round (`round: true`, as Dial Timer is); if its face has drags of its own, turn off dragging by the background (`movableByBackground: false`) and put `MovesWindow` on the parts that should move it.
 
-To add one: make a folder with those files, then add a line to the `CLOCKS` table in `build.sh` (folder, executable name, bundle id, display name). `build.sh` marks every app it builds with a `DesktopWidget` key in its `Info.plist`, which is how Widget Bar finds them, so a new widget appears on the bar once it's installed. A drawer's `InfoPlistExtras.xml` adds `DesktopWidgetDrawer`, so the bar leaves out its Float on Top. Each widget writes its `floatOnTop` setting to its own preferences domain and watches it, which is how the bar reads and flips it from outside.
+To add one: make a folder with those files, then add a line to the `CLOCKS` table in `build.sh` (folder, executable name, bundle id, display name). An app that shares source with another names the shared folders in a `Sources.txt`, one to a line, as Reveal Codes and Pilcrow do for `Shared/Markup`. `build.sh` marks every app it builds with a `DesktopWidget` key in its `Info.plist`, which is how Widget Bar finds them, so a new widget appears on the bar once it's installed. A drawer's `InfoPlistExtras.xml` adds `DesktopWidgetDrawer`, so the bar leaves out its Float on Top. Each widget writes its `floatOnTop` setting to its own preferences domain and watches it, which is how the bar reads and flips it from outside.
 
 The WidgetKit version of the analog clock in `Analog/Widget/` is only built when an Apple Development signing certificate is present, because macOS ignores widgets that aren't signed by one.

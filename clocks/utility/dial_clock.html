@@ -392,6 +392,7 @@ prefersDark.addEventListener('change', e => {
     if (!followSystem) return;
     dark = e.matches;
     applyTheme();
+    wake();
 });
 applyTheme();
 
@@ -430,7 +431,7 @@ function resize() {
     canvas.height = s * dpr;
 }
 resize();
-window.addEventListener('resize', function() { resize(); });
+window.addEventListener('resize', function() { resize(); wake(); });
 
 // ── State ─────────────────────────────────────────────────
 let mode = 'alarm';          // 'alarm' | 'timer'
@@ -569,7 +570,26 @@ function drawClock() {
 }
 
 // ── Main loop ─────────────────────────────────────────────
+// Redraw once a second, on the second, so the hands tick and the page sits idle
+// between draws (a frame-rate loop kept the GPU flipping frames all day on an
+// always-on screen). Run at frame rate only while the pointer is over the dial,
+// for the ghost hand. wake() asks for one prompt redraw after any change.
+let rafPending = false, idleTimer = null;
+function wake() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function() { rafPending = false; tick(); });
+}
+function scheduleNext() {
+    clearTimeout(idleTimer);
+    if (hover) { wake(); return; }
+    idleTimer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+}
+document.addEventListener('visibilitychange', function() { if (!document.hidden) wake(); });
+['click', 'keydown', 'input', 'change'].forEach(function(t) { document.addEventListener(t, wake, true); });
+
 function tick() {
+    clearTimeout(idleTimer);
     drawClock();
     const now = Date.now();
     if (now - lastRender > 400) {
@@ -581,11 +601,11 @@ function tick() {
             checkAlarms(d);
         }
     }
-    // Check timer finish every frame (low cost)
+    // Check timer finish on every draw (low cost)
     items.forEach(function(i) {
         if (i.type === 'timer' && i.running && !i.done && Date.now() >= i.endTime) finishTimer(i);
     });
-    requestAnimationFrame(tick);
+    scheduleNext();
 }
 tick();
 
@@ -655,6 +675,7 @@ canvas.addEventListener('mousemove', function(e) {
     }
     canvas.style.cursor = 'pointer';
     hover = snap(angleFromOffset(x, y));
+    wake();
     hoverLabel.textContent = mode === 'alarm' ? '⏰ ' + hover.label : '⏱ ' + hover.label;
     hoverLabel.style.display = 'block';
 
@@ -670,6 +691,7 @@ canvas.addEventListener('mousemove', function(e) {
 
 canvas.addEventListener('mouseleave', function() {
     hover = null;
+    wake();
     canvas.style.cursor = 'default';
     hoverLabel.style.display = 'none';
 });

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Diagram of Forces · On Growth and Form</title>
+<style>
+    :root {
+        --paper: #f3ecdc;
+        --paper-2: #ebe2cd;
+        --ink: #2a241c;
+        --muted: #6d5f4b;
+        --rule: #8a6f4e;
+        --red: #a33a2a;
+        --blue: #2f5d8a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.5; }
+    a { color: var(--red); }
+    header, main, footer { max-width: 1200px; margin: 0 auto; padding-left: clamp(12px, 3vw, 32px); padding-right: clamp(12px, 3vw, 32px); }
+    header { padding-top: clamp(16px, 3vw, 32px); }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    h1 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.04em; font-size: clamp(1.5rem, 3.4vw, 2.4rem); margin: 6px 0 2px; }
+    .sub { color: var(--muted); font-style: italic; margin: 0; }
+    blockquote { margin: 18px 0 6px; padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--paper-2); }
+    blockquote cite { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; font-style: normal; }
+    .stage { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-top: 18px; }
+    /* On a phone both drawings stay pinned at the top, shorter, while the controls scroll beneath */
+    @media (max-width: 820px) {
+        .stage { grid-template-columns: 1fr; gap: 4px; position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 6px 0 4px; margin-top: 10px; }
+        .stage figcaption { font-size: 0.75rem; margin-top: 1px; line-height: 1.3; }
+    }
+    figure { margin: 0; }
+    canvas { display: block; width: 100%; border: 1px solid var(--rule); background: var(--paper); touch-action: none; }
+    figcaption { text-align: center; font-size: 0.88rem; color: var(--muted); font-style: italic; margin-top: 4px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; margin-top: 14px; padding: 12px 16px; background: var(--paper-2); border: 1px solid var(--rule); }
+    .controls label, .controls .row { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; flex-wrap: wrap; }
+    .controls input[type=range] { flex: 1; min-width: 80px; accent-color: var(--red); }
+    .controls output { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (pointer: coarse) { .controls input[type=range] { height: 32px; } }
+    select, button { font-family: var(--serif); font-size: 0.92rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); padding: 3px 8px; border-radius: 2px; cursor: pointer; }
+    button.on { background: var(--ink); color: var(--paper); }
+    .readout { margin-top: 10px; font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 22px; font-variant-numeric: tabular-nums; }
+    .readout b { color: var(--ink); font-weight: normal; }
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 26px 0 36px; }
+    @media (max-width: 820px) { .notes { grid-template-columns: 1fr; } }
+    .notes h2 { font-weight: normal; font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 6px; font-size: 1.25rem; }
+    .notes p { margin: 0 0 10px; }
+    footer { padding-bottom: 32px; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+    <a class="back" href="./">&larr; On Growth and Form, interactive figures</a>
+    <h1>A Diagram of Forces</h1>
+    <p class="sub">Chapter I, p. 11, made literal with the engineers&rsquo; graphic statics</p>
+    <blockquote>
+        In short, the form of an object is a &ldquo;diagram of forces,&rdquo; in this sense, at least, that from it we can judge of or deduce the forces that are acting or have acted upon it.
+        <cite>D&rsquo;Arcy Thompson, On Growth and Form (1917), p. 11</cite>
+    </blockquote>
+</header>
+
+<main>
+    <div class="stage">
+        <figure>
+            <canvas id="cForm" aria-label="A cord hanging from two supports, carrying weights"></canvas>
+            <figcaption id="formCap">The form: drag an arrow&rsquo;s head down to add weight, or sideways to move it</figcaption>
+        </figure>
+        <figure>
+            <canvas id="cForce" aria-label="The force polygon for the hanging cord"></canvas>
+            <figcaption>The forces: each ray is parallel to one segment of the cord, and its length is that segment&rsquo;s tension</figcaption>
+        </figure>
+    </div>
+
+    <div class="readout">
+        <span>Horizontal pull everywhere: <b id="rH">–</b></span>
+        <span><span id="lTmax">Greatest tension</span>: <b id="rTmax">–</b></span>
+        <span>Supports carry: <b id="rReact">–</b></span>
+        <span id="rNeg"></span>
+    </div>
+
+    <div class="controls">
+        <label><span>Loads</span>
+            <select id="preset">
+                <option value="even">Equal weights, evenly spaced</option>
+                <option value="chain">A chain: equal weights along its length</option>
+                <option value="one">One heavy load</option>
+                <option value="two">Two loads, unequal</option>
+            </select>
+        </label>
+        <label><span>Horizontal pull, H</span>
+            <input type="range" id="H" min="0.2" max="3" step="0.01" value="0.5">
+            <output id="oH"></output>
+        </label>
+        <div class="row">
+            <span>Work</span>
+            <button id="mFwd" class="on" title="Set the loads and let the cord find its shape">loads &rarr; form</button>
+            <button id="mInv" title="Set the shape and read off the loads it needs">form &rarr; loads</button>
+        </div>
+        <div class="row">
+            <label><input type="checkbox" id="arch"> turn it over into an arch</label>
+        </div>
+    </div>
+
+    <section class="notes">
+        <div>
+            <h2>What the two drawings say</h2>
+            <p>A weightless cord carrying weights can only be in tension, and only along its own length. At each weight the pull of the segment on the left, the pull of the segment on the right and the weight itself must balance, so the cord bends there by exactly the amount the weight demands. The shape it hangs in, the <i>funicular polygon</i>, is therefore a record of the loads.</p>
+            <p>The right-hand drawing is that record read off. Stack the weights end to end as a vertical line; choose a point, the <i>pole</i>, as far to one side as the horizontal pull; and draw rays from it to the ends of each weight. Each ray runs parallel to one segment of the cord and is as long as the tension in it. Maxwell called the pair <i>reciprocal figures</i> (1864) and Culmann built bridge design on them in his <i>Graphische Statik</i> (1866). This is what &ldquo;diagram of forces&rdquo; meant to Thompson&rsquo;s readers: a drawing you can measure forces from.</p>
+            <p>Switch to <i>form &rarr; loads</i> and drag the corners of the cord: now the shape is given and the loads are deduced, Thompson&rsquo;s own direction of reasoning. A red arrow pointing up means that shape cannot hang under weights alone; something would have to hold it up there.</p>
+        </div>
+        <div>
+            <h2>Turning it over</h2>
+            <p>Reverse every force and tension becomes compression. The same polygon, upside down, is the line along which an arch made of loose stones can carry the same loads with no bending at all. Robert Hooke published the idea in 1676 as a Latin anagram, decoded after his death: <i>ut pendet continuum flexile, sic stabit contiguum rigidum inversum</i>, &ldquo;as hangs the flexible line, so but inverted will stand the rigid arch.&rdquo; Gaud&iacute; designed the crypt of the Col&ograve;nia G&uuml;ell by hanging weighted strings and photographing them upside down.</p>
+            <p>Thompson uses exactly these drawings in Chapter XVI, taken from the bridge engineer Claxton Fidler. There the same construction, drawn for a beam rather than a cord, gives the curve of bending moments along a quadruped&rsquo;s backbone, which he treats as a two-armed cantilever bridge resting on two piers, the legs. We will build that one when we reach it.</p>
+            <p>One caution, which is Thompson&rsquo;s inverse problem in miniature. Here the form fixes the loads only up to a single number, the horizontal pull: double <i>H</i> and every load doubles while the shape stays the same. For a cord that is a small ambiguity. For a living body, built of solids that also bend, twist and remember their history, the same form can hide very different forces.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Part of a series of interactive figures for D&rsquo;Arcy Thompson&rsquo;s <i>On Growth and Form</i> (1917).
+</footer>
+
+<script>
+(() => {
+'use strict';
+const font = getComputedStyle(document.body).fontFamily;
+
+// ------------------------------------------------------------------ state
+// Supports at x = 0 and x = 1, level. Loads (x, W), sorted by x, with W in units where the
+// preset's total is about 1. In inverse mode the cord's corner heights are the input.
+const S = { loads: [], H: 0.5, inverse: false, arch: false, heights: null };
+
+const PRESETS = {
+    even: () => Array.from({ length: 7 }, (_, i) => ({ x: (i + 1) / 8, W: 1 / 7 })),
+    one: () => [{ x: 0.22, W: 0.06 }, { x: 0.38, W: 0.06 }, { x: 0.55, W: 0.7 }, { x: 0.75, W: 0.06 }, { x: 0.88, W: 0.06 }],
+    two: () => [{ x: 0.3, W: 0.6 }, { x: 0.7, W: 0.25 }],
+    chain: null,     // built by chainLoads(), which depends on H
+};
+
+// A chain: equal weights at equal distances *along the cord*. Since the spacing depends on the
+// shape and the shape on the spacing, iterate a few times.
+function chainLoads(H) {
+    const n = 11, W = 1 / n;
+    let loads = Array.from({ length: n }, (_, i) => ({ x: (i + 1) / (n + 1), W }));
+    for (let it = 0; it < 60; it++) {
+        const sh = solve(loads, H);
+        const pts = [[0, 0], ...loads.map((l, i) => [l.x, sh.y[i]]), [1, 0]];
+        const seg = [];
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(d); total += d; }
+        // put the loads at equal arc-length steps along the current polygon
+        const step = total / (n + 1), nx = [];
+        let acc = 0, k = 0, target = step;
+        for (let i = 0; i < seg.length && nx.length < n; i++) {
+            while (acc + seg[i] >= target - 1e-12 && nx.length < n) {
+                const f = (target - acc) / seg[i];
+                nx.push(pts[i][0] + f * (pts[i + 1][0] - pts[i][0]));
+                target += step;
+            }
+            acc += seg[i];
+        }
+        let moved = 0;
+        loads = loads.map((l, i) => { const x = 0.5 * l.x + 0.5 * nx[i]; moved = Math.max(moved, Math.abs(x - l.x)); return { x, W }; });
+        if (moved < 1e-6) break;
+    }
+    return loads;
+}
+
+// Funicular polygon for loads under horizontal pull H, supports level at height 0.
+// Slopes rise by W/H at each load; the first slope is fixed by both ends being at height 0.
+function solve(loads, H) {
+    const xs = [0, ...loads.map(l => l.x), 1];
+    let c = 0, sum = 0;
+    const cum = [0];
+    loads.forEach(l => { c += l.W; cum.push(c); });
+    for (let k = 0; k < xs.length - 1; k++) sum += cum[k] * (xs[k + 1] - xs[k]);
+    const s0 = -sum / H;
+    const slopes = cum.map(ck => s0 + ck / H);
+    const y = [];
+    let yy = 0;
+    for (let k = 0; k < loads.length; k++) { yy += slopes[k] * (xs[k + 1] - xs[k]); y.push(yy); }
+    return { y, slopes, cum };
+}
+
+// Inverse: given the corner heights, the loads each corner needs.
+function loadsFromShape(xs, ys, H) {
+    const X = [0, ...xs, 1], Y = [0, ...ys, 0];
+    const slopes = [];
+    for (let k = 0; k < X.length - 1; k++) slopes.push((Y[k + 1] - Y[k]) / (X[k + 1] - X[k]));
+    const W = [];
+    for (let k = 1; k < X.length - 1; k++) W.push(H * (slopes[k] - slopes[k - 1]));
+    return { W, slopes };
+}
+
+// the current configuration, whichever way round we are working
+function current() {
+    if (S.inverse) {
+        const xs = S.loads.map(l => l.x);
+        const r = loadsFromShape(xs, S.heights, S.H);
+        let c = 0;
+        const cum = [0, ...r.W.map(w => (c += w))];
+        return { x: xs, y: S.heights.slice(), W: r.W, slopes: r.slopes, cum };
+    }
+    const r = solve(S.loads, S.H);
+    return { x: S.loads.map(l => l.x), y: r.y, W: S.loads.map(l => l.W), slopes: r.slopes, cum: r.cum };
+}
+
+// ------------------------------------------------------------------ canvases
+function mk(id, aspect) {
+    const c = document.getElementById(id), g = c.getContext('2d');
+    const P = { c, g, w: 0, h: 0, aspect };
+    return P;
+}
+const PF = mk('cForm', 0.62), PK = mk('cForce', 0.62);
+function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    for (const P of [PF, PK]) {
+        P.w = P.c.clientWidth;
+        const narrow = window.innerWidth <= 820;
+        P.h = Math.round(P.w * (narrow ? 0.42 : P.aspect));
+        if (P === PK && !narrow) P.h = PF.h;      // side by side: match heights
+        P.c.style.height = P.h + 'px';
+        P.c.width = Math.round(P.w * dpr);
+        P.c.height = Math.round(P.h * dpr);
+        P.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    render();
+}
+
+const HUES = ['#a33a2a', '#2f5d8a', '#3f7a3a', '#8a5a1e', '#6a3d8a', '#1f7a7a', '#a0386b', '#5a6a1e', '#b0602a', '#3a4f9a', '#7a2f2f', '#2f6f4f'];
+const hue = k => HUES[k % HUES.length];
+let viewF = null;            // world-to-screen for the form canvas
+const ARROW = 0.42;          // arrow length per unit of load, in world units
+
+function render() {
+    if (!PF.w) return;
+    const C = current(), n = C.x.length;
+    const flip = S.arch ? -1 : 1;           // arch: mirror the form vertically
+    const pts = [[0, 0], ...C.x.map((x, i) => [x, flip * C.y[i]]), [1, 0]];
+
+    // ---------- the form
+    {
+        const { g, w, h } = PF;
+        // fit: the cord, the supports and the arrows
+        let ymin = 0, ymax = 0;
+        pts.forEach(p => { ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]); });
+        C.x.forEach((x, i) => {
+            const base = flip * C.y[i];
+            const tip = S.arch ? base + 0.06 + Math.abs(C.W[i]) * ARROW : base - Math.abs(C.W[i]) * ARROW;
+            ymin = Math.min(ymin, tip, base); ymax = Math.max(ymax, tip, base);
+        });
+        ymin -= 0.08; ymax += 0.1;
+        const pad = 26, s = Math.min((w - 2 * pad) / 1.12, (h - 2 * pad) / (ymax - ymin));
+        const ox = w / 2 - s * 0.5, oy = pad + s * ymax + ((h - 2 * pad) - s * (ymax - ymin)) / 2;
+        viewF = { s, ox, oy };
+        const X = x => ox + s * x, Y = y => oy - s * y;
+        g.clearRect(0, 0, w, h);
+
+        // ground line for the arch, supports for the cord
+        g.fillStyle = '#8a6f4e';
+        if (S.arch) {
+            g.fillRect(X(-0.06), Y(0), X(1.06) - X(-0.06), 6);
+            for (let x = -0.06; x < 1.06; x += 0.02) { g.fillRect(X(x), Y(0) + 6, 1, 6); }
+        } else {
+            [0, 1].forEach(x0 => { g.fillRect(X(x0) - 5, Y(0) - 22, 10, 26); g.fillRect(X(x0) - 14, Y(0) - 26, 28, 6); });
+        }
+
+        // the cord or arch, segment by segment in the colours of the force polygon
+        for (let k = 0; k < pts.length - 1; k++) {
+            const a = pts[k], b = pts[k + 1];
+            g.strokeStyle = hue(k);
+            if (S.arch) {
+                // a masonry band: draw thick, then joints
+                g.lineWidth = 13; g.lineCap = 'butt';
+                g.globalAlpha = 0.85;
+                g.beginPath(); g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); g.stroke();
+                g.globalAlpha = 1;
+                g.strokeStyle = '#f3ecdc'; g.lineWidth = 1;
+                const L = Math.hypot(X(b[0]) - X(a[0]), Y(b[1]) - Y(a[1])), nj = Math.max(1, Math.round(L / 16));
+                const ux = (X(b[0]) - X(a[0])) / L, uy = (Y(b[1]) - Y(a[1])) / L;
+                for (let j = 1; j < nj; j++) {
+                    const px = X(a[0]) + ux * L * j / nj, py = Y(a[1]) + uy * L * j / nj;
+                    g.beginPath(); g.moveTo(px - uy * 6.5, py + ux * 6.5); g.lineTo(px + uy * 6.5, py - ux * 6.5); g.stroke();
+                }
+            } else {
+                g.lineWidth = 2.6; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); g.stroke();
+            }
+        }
+
+        // loads as arrows: down from the cord, or down onto the arch
+        C.x.forEach((x, i) => {
+            const W = C.W[i], neg = W < -1e-6;
+            const base = flip * C.y[i], len = Math.abs(W) * ARROW;
+            let y0, y1;      // tail and head, in world units
+            if (S.arch) { y0 = base + 0.06 + len; y1 = base + 0.06; }
+            else if (!neg) { y0 = base; y1 = base - len; }
+            else { y0 = base; y1 = base + len; }
+            g.strokeStyle = neg ? '#a33a2a' : '#2a241c';
+            g.fillStyle = g.strokeStyle;
+            g.lineWidth = 2;
+            g.beginPath(); g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); g.stroke();
+            const dir = Math.sign(y1 - y0) || -1;
+            g.beginPath(); g.moveTo(X(x), Y(y1)); g.lineTo(X(x) - 5, Y(y1) + 9 * dir); g.lineTo(X(x) + 5, Y(y1) + 9 * dir); g.closePath(); g.fill();
+            // drag handle
+            const hy = S.inverse ? base : y1;
+            g.beginPath(); g.arc(X(x), Y(hy), S.inverse ? 6 : 5, 0, 7);
+            g.fillStyle = S.inverse ? 'rgba(163,58,42,0.85)' : 'rgba(42,36,28,0.25)';
+            g.fill();
+            g.fillStyle = '#6d5f4b'; g.font = `11px ${font}`; g.textAlign = 'center';
+            g.fillText('W' + (i + 1), X(x) + 14, Y((y0 + y1) / 2) + 4);
+        });
+    }
+
+    // ---------- the force polygon
+    {
+        const { g, w, h } = PK;
+        const H = S.H, cum = C.cum, total = cum[cum.length - 1];
+        const s0 = C.slopes[0];
+        // The load line runs down from 0 to the total load (y grows downward here). The pole sits
+        // a distance H to the right for the hanging cord; for the arch, which is the cord
+        // mirrored, it sits to the left, so the rays stay parallel to the segments.
+        const pY = cum.slice();
+        const poleY = -H * s0;
+        const PX = S.arch ? -H : H;
+        let ymin = Math.min(0, ...pY, poleY), ymax = Math.max(0, ...pY, poleY);
+        const xmin = Math.min(0, PX) - 0.05, xmax = Math.max(0, PX) + 0.05;
+        const pad = 30;
+        const s = Math.min((w - 2 * pad - 30) / (xmax - xmin), (h - 2 * pad) / Math.max(0.2, ymax - ymin));
+        const ox = pad + 30 - s * xmin + ((w - 2 * pad - 30) - s * (xmax - xmin)) / 2;
+        const oy = pad - s * ymin + ((h - 2 * pad) - s * (ymax - ymin)) / 2;
+        const X = x => ox + s * x, Y = y => oy + s * y;
+        g.clearRect(0, 0, w, h);
+
+        // rays from the pole to each point of the load line, coloured to match the segments
+        for (let k = 0; k < pY.length; k++) {
+            g.strokeStyle = hue(k);
+            g.lineWidth = 2;
+            g.beginPath(); g.moveTo(X(PX), Y(poleY)); g.lineTo(X(0), Y(pY[k])); g.stroke();
+        }
+        // the load line
+        for (let k = 0; k < n; k++) {
+            const neg = C.W[k] < -1e-6;
+            g.strokeStyle = neg ? '#a33a2a' : '#2a241c';
+            g.lineWidth = 4;
+            g.beginPath(); g.moveTo(X(0), Y(pY[k])); g.lineTo(X(0), Y(pY[k + 1])); g.stroke();
+            g.fillStyle = '#6d5f4b'; g.font = `11px ${font}`; g.textAlign = S.arch ? 'left' : 'right';
+            g.fillText('W' + (k + 1), X(0) + (S.arch ? 7 : -7), Y((pY[k] + pY[k + 1]) / 2) + 4);
+        }
+        // tick marks between loads
+        g.fillStyle = '#2a241c';
+        pY.forEach(y => { g.beginPath(); g.arc(X(0), Y(y), 2.5, 0, 7); g.fill(); });
+        // pole
+        g.beginPath(); g.arc(X(PX), Y(poleY), 4, 0, 7); g.fill();
+        g.font = `12px ${font}`; g.textAlign = 'left';
+        g.fillText('pole', X(PX) + (S.arch ? -34 : 7), Y(poleY) - 6);
+        // H, the horizontal distance from load line to pole
+        g.strokeStyle = '#6d5f4b'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(X(0), Y(poleY)); g.lineTo(X(PX), Y(poleY)); g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = '#6d5f4b'; g.textAlign = 'center';
+        g.fillText('H', X(PX / 2), Y(poleY) - 5);
+        g.textAlign = 'left';
+        g.fillText(S.arch ? 'rays = compression in each segment' : 'rays = tension in each segment', 8, h - 10);
+
+        // readouts
+        const T = C.slopes.map(sl => H * Math.sqrt(1 + sl * sl));
+        const tot = C.W.reduce((a, b) => a + b, 0);
+        const RA = -H * C.slopes[0], RB = H * C.slopes[C.slopes.length - 1];
+        document.getElementById('rH').textContent = H.toFixed(2) + ' × total load';
+        document.getElementById('lTmax').textContent = S.arch ? 'Greatest compression' : 'Greatest tension';
+        document.getElementById('rTmax').textContent = (Math.max(...T) / Math.max(1e-9, Math.abs(tot))).toFixed(2) + ' × total load';
+        document.getElementById('rReact').textContent = `left ${(100 * RA / tot).toFixed(0)} %, right ${(100 * RB / tot).toFixed(0)} % of the weight`;
+        const nneg = C.W.filter(x => x < -1e-6).length;
+        document.getElementById('rNeg').innerHTML = nneg ? `<b style="color:#a33a2a">${nneg} corner${nneg > 1 ? 's' : ''} would need holding up</b>` : '';
+    }
+}
+
+// ------------------------------------------------------------------ controls
+const presetSel = document.getElementById('preset');
+const Hin = document.getElementById('H'), Hout = document.getElementById('oH');
+function loadPreset() {
+    const p = presetSel.value;
+    S.loads = p === 'chain' ? chainLoads(S.H) : PRESETS[p]();
+    if (S.inverse) S.heights = solve(S.loads, S.H).y;
+    render();
+}
+presetSel.addEventListener('change', loadPreset);
+Hin.addEventListener('input', () => {
+    S.H = +Hin.value;
+    Hout.textContent = S.H.toFixed(2);
+    // in inverse mode the shape stays and the loads rescale; otherwise the shape follows H
+    if (!S.inverse && presetSel.value === 'chain') S.loads = chainLoads(S.H);
+    render();
+});
+Hout.textContent = S.H.toFixed(2);
+
+const bF = document.getElementById('mFwd'), bI = document.getElementById('mInv');
+function setMode(inv) {
+    if (inv === S.inverse) return;
+    if (inv) S.heights = solve(S.loads, S.H).y;
+    else {
+        // carry the deduced loads back, dropping any that went negative
+        const C = current();
+        S.loads = S.loads.map((l, i) => ({ x: l.x, W: Math.max(0.01, C.W[i]) }));
+    }
+    S.inverse = inv;
+    bF.classList.toggle('on', !inv);
+    bI.classList.toggle('on', inv);
+    document.getElementById('formCap').textContent = inv
+        ? 'The form: drag a corner of the cord up or down, and read off the loads it needs'
+        : 'The form: drag an arrow’s head down to add weight, or sideways to move it';
+    render();
+}
+bF.addEventListener('click', () => setMode(false));
+bI.addEventListener('click', () => setMode(true));
+document.getElementById('arch').addEventListener('change', e => { S.arch = e.target.checked; render(); });
+
+// ------------------------------------------------------------------ dragging on the form
+let drag = null;
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+function pt(e) { const r = PF.c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+PF.c.addEventListener('pointerdown', e => {
+    const [px, py] = pt(e), v = viewF, C = current(), flip = S.arch ? -1 : 1;
+    let best = -1, bd = coarse ? 30 : 16;
+    C.x.forEach((x, i) => {
+        const base = flip * C.y[i], len = Math.abs(C.W[i]) * ARROW;
+        let hy;
+        if (S.inverse) hy = base;
+        else hy = S.arch ? base + 0.06 : base - len;
+        const d = Math.hypot(v.ox + v.s * x - px, v.oy - v.s * hy - py);
+        if (d < bd) { bd = d; best = i; }
+    });
+    if (best < 0) return;
+    drag = { i: best, px, py, x: C.x[best], W: C.W[best], y: C.y[best] };
+    PF.c.setPointerCapture(e.pointerId);
+});
+PF.c.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const [px, py] = pt(e), v = viewF, i = drag.i, flip = S.arch ? -1 : 1;
+    const dxw = (px - drag.px) / v.s, dyw = -(py - drag.py) / v.s;
+    if (S.inverse) {
+        S.heights[i] = drag.y + flip * dyw;
+    } else {
+        const lo = i > 0 ? S.loads[i - 1].x + 0.02 : 0.02, hi = i < S.loads.length - 1 ? S.loads[i + 1].x - 0.02 : 0.98;
+        S.loads[i].x = Math.min(hi, Math.max(lo, drag.x + dxw));
+        // arrow head down (cord) or tail up (arch) means more weight
+        const dW = (S.arch ? dyw : -dyw) / ARROW;
+        S.loads[i].W = Math.max(0.01, drag.W + dW);
+    }
+    render();
+});
+const end = () => { drag = null; };
+PF.c.addEventListener('pointerup', end);
+PF.c.addEventListener('pointercancel', end);
+
+loadPreset();
+const ro = new ResizeObserver(resize);
+ro.observe(PF.c); ro.observe(PK.c);
+})();
+</script>
+</body>
+</html>
