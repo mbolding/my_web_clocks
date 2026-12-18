@@ -25,7 +25,7 @@ struct UpdateHint: Equatable {
         let git = "git -C '\(folder.replacingOccurrences(of: "'", with: "'\\''"))'"
         // Updater writes "Checkout: <folder>, on branch <name>" at the top of the log.
         let branch = lines.first { $0.hasPrefix("Checkout: ") }
-            .flatMap { $0.range(of: ", on branch ").map { range in String($0[range.upperBound...]) } }
+            .flatMap { line in line.range(of: ", on branch ").map { String(line[$0.upperBound...]) } }
 
         func has(_ text: String) -> Bool { log.localizedCaseInsensitiveContains(text) }
 
