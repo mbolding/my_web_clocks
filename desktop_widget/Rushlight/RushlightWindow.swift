@@ -42,10 +42,10 @@ struct CellarView: View {
                     c.scaleBy(x: scale, y: scale)
                     Paint.scene(delve, accent: accent, in: c)
                 }
-                if delve.phase != .title { Readings(delve: delve, scale: scale) }
+                if delve.phase != .title { Readings(delve: delve, scale: scale, date: date) }
                 if delve.phase != .playing {
                     Color.black.opacity(0.35)
-                    Card(delve: delve, pads: delve.pads, scale: scale)
+                    Card(delve: delve, pads: delve.pads, scale: scale, date: date)
                 }
             }
             .frame(width: Paint.size.width * scale, height: Paint.size.height * scale)
@@ -59,6 +59,9 @@ struct CellarView: View {
 struct Readings: View {
     let delve: Delve
     let scale: Double
+    /// Delve is a plain reference here, so without a new date each frame SwiftUI would see
+    /// nothing changed and keep the first hearts, oil and score it drew.
+    let date: Date
     @Environment(\.accent) private var accent
 
     var body: some View {
@@ -133,6 +136,8 @@ struct Card: View {
     let delve: Delve
     @ObservedObject var pads: Pads
     let scale: Double
+    /// As in Readings: a new date each frame, so the score and such are never stale.
+    let date: Date
     @Environment(\.accent) private var accent
 
     private var pad: Bool { pads.name != nil }
