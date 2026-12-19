@@ -25,10 +25,16 @@ done
 # (a "## dish-sheet-01.png" heading, then top left, top right, bottom left, bottom right;
 # a last sheet may name fewer, filled in that order).
 manifest=$src/sheet-manifest.md
+cities=(london paris rome istanbul marrakech cairo mumbai bangkok tokyo kyoto sydney newyork mexicocity lima delhi seoul atlanta bordeaux mendoza)
 for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png "$src"/sticker-sheet-*.png "$src"/cat-sheet-*.png; do
     [[ -f $manifest ]] || break
     sheet=$(basename "$f")
     names=($(awk -v s="## $sheet" '$0 ~ /^## / { on = (index($0, s) == 1); next } on { if (match($0, /`[^`]+`/)) print substr($0, RSTART + 1, RLENGTH - 2) }' "$manifest"))
+    # Stickers and cats come in city order, so a sheet the manifest doesn't list yet still has its names.
+    if (( ${#names[@]} == 0 )) && [[ $sheet =~ ^(sticker|cat)-sheet-0*([0-9]+)\.png$ ]]; then
+        kind=${BASH_REMATCH[1]}; first=$(( (BASH_REMATCH[2] - 1) * 4 ))
+        names=(); for c in "${cities[@]:$first:4}"; do names+=("$kind-$c.png"); done
+    fi
     (( ${#names[@]} >= 1 && ${#names[@]} <= 4 )) || { echo "  $sheet: the manifest names ${#names[@]} pictures, not 1 to 4; skipped"; continue; }
     [[ -f $dest/${names[0]} && ! $f -nt $dest/${names[0]} ]] && continue
     W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ { print $2 }'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ { print $2 }')
@@ -39,7 +45,7 @@ for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png "$src"/sticker-sheet-*
         out=$dest/${names[$k]}
         sips -s format png -c $h2 $w2 --cropOffset $(( (k / 2) * h2 + 1 )) $(( (k % 2) * w2 + 1 )) "$f" --out "$out" >/dev/null
         sips --resampleWidth $w "$out" --out "$out" >/dev/null
-        swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
+        swift "$(dirname "$0")/tools/cutout.swift" "$out" $([[ $sheet == sticker-* ]] && echo 12) >/dev/null
         echo "  ${names[$k]} (from $sheet)"; n=$((n + 1))
     done
 done

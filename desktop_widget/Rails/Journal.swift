@@ -93,7 +93,7 @@ struct Journal: View {
                             if !(have && Art.sticker(city.id) != nil) { c.clip(to: clip) }
                             if have, let art = Art.sticker(city.id) {
                                 // A die-cut sticker brings its own white edge, so it sits on bare paper.
-                                c.draw(art, in: CGRect(origin: .zero, size: size).insetBy(dx: (size.width - size.height) / 2, dy: 0))
+                                c.draw(art, in: CGRect(origin: .zero, size: size).insetBy(dx: (size.width - size.height) / 2 - size.height * 0.12, dy: -size.height * 0.12))
                             } else if have, let (art, picture) = Art.city(city.id) {
                                 // The painted scene, cut down to the landmark, which sits left of centre.
                                 let w = picture.width * size.height / picture.height
