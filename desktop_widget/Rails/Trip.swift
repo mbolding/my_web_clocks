@@ -74,8 +74,6 @@ final class Trip: ObservableObject {
     }
 
     static let startingCoins = 60
-    /// A welcome present on first reaching a city, so exploring is never wasted.
-    static let firstVisitGift = 20
     static let satchelSize = 3
     static let packPrice = 4
 
@@ -313,8 +311,7 @@ final class Trip: ObservableObject {
         sounds.play(.arrive)
         let city = World.city(id)
         if new { postcard = id }
-        if new && id != "london" { saved.coins += Trip.firstVisitGift }
-        var line = new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())" + (id == "london" ? "." : ", and \(Trip.firstVisitGift) fish coins from the station café for a first visit.")
+        var line = new ? "Welcome to \(city.name)! A new sticker and a postcard for the journal: \(city.landmarkName.lowercased())."
                        : "Back in \(city.name)."
         if let wish = saved.wishes[id], saved.satchel.contains(wish) {
             line += " \(city.cat.name) can smell the \(World.dish(wish).name.lowercased()) in the satchel! Click \(city.cat.name) to give it."
@@ -408,7 +405,7 @@ final class Trip: ObservableObject {
 
     /// What a delivered treat is worth: more the further it came.
     static func reward(dish: Dish, to city: City) -> Int {
-        25 + Int((World.distance(World.home(of: dish.id), city) / 70).rounded())
+        29 + Int((World.distance(World.home(of: dish.id), city) / 58).rounded())
     }
 
     func pack(_ dish: Dish) {
