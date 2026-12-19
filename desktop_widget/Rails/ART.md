@@ -8,7 +8,7 @@ Optional pictures that replace the drawn ones. Save the PNGs with exactly these 
 
 ## City scenes (19), `city-<id>.png`, 1600 x 650, opaque
 
-The scene behind the café table: sky, the landmark in the middle distance, and a strip of street along the bottom edge. Leave the bottom fifth plain street (the table and cats are drawn over it) and keep the right quarter fairly open (the local cat sits there).
+The scene behind the café table: sky, the landmark in the middle distance, and a strip of street along the bottom edge. Make each one in a fresh chat: in one long chat the model copies the last picture's foreground (the London river wall turned up in Paris, Rome, Istanbul and Cairo), so name a foreground that belongs to the city, such as a market stall, a canal edge, a garden path or a tiled pavement. Leave the bottom fifth plain street (the table and cats are drawn over it) and keep the right quarter fairly open (the local cat sits there).
 
 - `city-london.png`: [style] A wide view of London, England: the clock tower by the river in the middle distance under a soft London sky, a quiet street along the bottom. 1600 x 650.
 - `city-paris.png`: [style] A wide view of Paris, France: the iron tower in the middle distance under a soft Paris sky, a quiet street along the bottom. 1600 x 650.
