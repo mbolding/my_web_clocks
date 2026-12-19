@@ -219,7 +219,7 @@ struct Journal: View {
 
     private var friends: some View {
         VStack(spacing: 16) {
-            heading("Cat Friends", trip.saved.friends.count, World.cities.count, "Every city has a cat. Say hello and touch noses.")
+            heading("Cat Friends", trip.saved.friends.count, World.cities.count, "Every city has a cat, and every cat wishes for a treat from somewhere else. \(trip.saved.granted.count) of \(World.cities.count) wishes granted.")
             LazyVGrid(columns: grid, spacing: 14) {
                 ForEach(World.cities) { city in
                     let have = trip.saved.friends.contains(city.id)
@@ -241,6 +241,13 @@ struct Journal: View {
                             Text("\(city.cat.coat.name), \(city.name)").font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent)
                             Text(city.cat.note).font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.65))
                                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            if let wish = trip.saved.wishes[city.id] {
+                                Text("Wishes for \(World.dish(wish).name.lowercased()) from \(World.home(of: wish).name)")
+                                    .font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundStyle(accent)
+                                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            } else if trip.saved.granted.contains(city.id) {
+                                Text("♥ Wish granted").font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundStyle(accent)
+                            }
                         }
                     }
                     .padding(8)
@@ -276,6 +283,12 @@ struct Journal: View {
                 stat("flame.fill", "\(trip.hotTasted) of \(Trip.hotTotal) hot dishes on the Spice Trail")
                 stat("wineglass.fill", "\(s.sipped.count) of \(World.allPours.count) glasses")
                 stat("pawprint.fill", "\(s.friends.count) of \(World.cities.count) cat friends")
+                stat("heart.fill", "\(s.granted.count) of \(World.cities.count) wishes granted")
+                stat("cup.and.saucer.fill", "\(s.shifts) café shift\(s.shifts == 1 ? "" : "s"), best \(s.bestShift) 🐟, longest run \(s.bestStreak)")
+                stat("bag.fill", "\(s.coins) fish coins in the purse")
+                if s.allGranted {
+                    Text("💛 Every cat's wish granted!").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(accent)
+                }
                 if s.celebrated {
                     Text("🎉 All the way round the world!").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(accent)
                 }

@@ -3,11 +3,11 @@
 
 import SwiftUI
 
-enum Screen: Equatable { case welcome, map, city }
+enum Screen: Equatable { case welcome, map, city, shift }
 
 /// What a city screen can point at, for the keyboard and the controller.
 enum CityItem: Hashable {
-    case dish(Int), pour, friend, back, journal
+    case dish(Int), pack(Int), pour, friend, shift, back, journal
 }
 
 final class Trip: ObservableObject {
@@ -23,7 +23,51 @@ final class Trip: ObservableObject {
         var km = 0.0
         var started = false
         var celebrated = false
+        /// Fish coins, for fares and for packing treats.
+        var coins = Trip.startingCoins
+        /// The treats being carried, as dish ids, at most `satchelSize`.
+        var satchel: [String] = []
+        /// What each befriended cat has asked for, by city, as a dish id.
+        var wishes: [String: String] = [:]
+        /// The cities whose cat has had its wish.
+        var granted: [String] = []
+        var shifts = 0
+        var bestShift = 0
+        var bestStreak = 0
+        var allGranted = false
+
+        init() {}
+
+        // Read field by field, so a trip saved by an older version still loads.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let d = Saved()
+            name = try c.decodeIfPresent(String.self, forKey: .name) ?? d.name
+            coat = try c.decodeIfPresent(Coat.self, forKey: .coat) ?? d.coat
+            here = try c.decodeIfPresent(String.self, forKey: .here) ?? d.here
+            visited = try c.decodeIfPresent([String].self, forKey: .visited) ?? []
+            tasted = try c.decodeIfPresent([String].self, forKey: .tasted) ?? []
+            sipped = try c.decodeIfPresent([String].self, forKey: .sipped) ?? []
+            friends = try c.decodeIfPresent([String].self, forKey: .friends) ?? []
+            trains = try c.decodeIfPresent(Int.self, forKey: .trains) ?? 0
+            flights = try c.decodeIfPresent(Int.self, forKey: .flights) ?? 0
+            km = try c.decodeIfPresent(Double.self, forKey: .km) ?? 0
+            started = try c.decodeIfPresent(Bool.self, forKey: .started) ?? false
+            celebrated = try c.decodeIfPresent(Bool.self, forKey: .celebrated) ?? false
+            coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? d.coins
+            satchel = try c.decodeIfPresent([String].self, forKey: .satchel) ?? []
+            wishes = try c.decodeIfPresent([String: String].self, forKey: .wishes) ?? [:]
+            granted = try c.decodeIfPresent([String].self, forKey: .granted) ?? []
+            shifts = try c.decodeIfPresent(Int.self, forKey: .shifts) ?? 0
+            bestShift = try c.decodeIfPresent(Int.self, forKey: .bestShift) ?? 0
+            bestStreak = try c.decodeIfPresent(Int.self, forKey: .bestStreak) ?? 0
+            allGranted = try c.decodeIfPresent(Bool.self, forKey: .allGranted) ?? false
+        }
     }
+
+    static let startingCoins = 60
+    static let satchelSize = 3
+    static let packPrice = 4
 
     struct Journey {
         var legs: [Link]
@@ -38,7 +82,7 @@ final class Trip: ObservableObject {
 
     /// Something happening at the table: the cat eating, or meeting the local cat.
     struct Moment {
-        enum Kind: Equatable { case dish(Dish), pour(Pour), friend }
+        enum Kind: Equatable { case dish(Dish), pour(Pour), friend, gift(Dish, Int) }
         var kind: Kind
         var start: Double
         var first: Bool
@@ -50,6 +94,7 @@ final class Trip: ObservableObject {
     @Published var journey: Journey?
     @Published var moment: Moment?
     @Published var showJournal = false
+    @Published var shift: Shift?
     /// The name and coat being chosen on the welcome screen.
     @Published var draftName = "Biscuit"
     @Published var draftCoat = Coat.orange
@@ -72,6 +117,9 @@ final class Trip: ObservableObject {
         if let data = UserDefaults.standard.data(forKey: "trip"),
            let old = try? JSONDecoder().decode(Saved.self, from: data) {
             saved = old
+        }
+        for id in saved.friends where saved.wishes[id] == nil && !saved.granted.contains(id) {
+            saved.wishes[id] = pickWish(for: id)
         }
         sounds.muted = muted
         draftName = saved.name
@@ -120,10 +168,11 @@ final class Trip: ObservableObject {
     // MARK: Ticking
 
     func tick(_ date: Date) {
-        let dt = lastDate.map { min(0.1, date.timeIntervalSince($0)) } ?? 0
+        let dt = lastDate.map { min(0.5, date.timeIntervalSince($0)) } ?? 0
         lastDate = date
         clock += dt
         pads.poll(self)
+        tickShift()
         if var j = journey, clock - j.legStart >= j.length {
             let link = j.link
             let km = World.distance(j.from, j.to)
@@ -144,7 +193,7 @@ final class Trip: ObservableObject {
         if let m = moment, clock - m.start > Moment.eat + Moment.react + 0.4 {
             moment = nil
         }
-        if let c = caption, clock - c.at > 7 { caption = nil }
+        if let c = caption, clock - c.at > 10 { caption = nil }
     }
 
     // MARK: Travel
@@ -175,6 +224,13 @@ final class Trip: ObservableObject {
         let stops = route(to: id)
         guard stops.count > 1 else { return }
         let legs = zip(stops, stops.dropFirst()).compactMap { World.link($0, $1) }
+        let cost = fare(stops)
+        guard saved.coins >= cost else {
+            sounds.play(.tap)
+            say("The fare to \(World.city(id).name) is \(cost) fish coins and \(saved.name) has \(saved.coins). Work a café shift, or deliver a treat, to earn more.")
+            return
+        }
+        saved.coins -= cost
         journey = Journey(legs: legs, stops: stops, legStart: clock)
         screen = .map
         moment = nil
@@ -184,6 +240,16 @@ final class Trip: ObservableObject {
         let names = stops.dropFirst().map { World.city($0).name }
         say(stops.count > 2 ? "Off to \(names.last!), by way of \(names.dropLast().joined(separator: " and "))."
             : legs[0].mode == .train ? "All aboard for \(names[0])!" : "Up, up and away to \(names[0])!")
+    }
+
+    /// Fish coins for one leg: trains are cheap, planes dear, and further costs more.
+    static func fare(_ link: Link) -> Int {
+        let km = World.distance(World.city(link.a), World.city(link.b))
+        return link.mode == .train ? 3 + Int((km / 200).rounded()) : 10 + Int((km / 100).rounded())
+    }
+
+    func fare(_ stops: [String]) -> Int {
+        zip(stops, stops.dropFirst()).compactMap { World.link($0, $1) }.reduce(0) { $0 + Trip.fare($1) }
     }
 
     private func visit(_ id: String, quietly: Bool) {
@@ -242,12 +308,78 @@ final class Trip: ObservableObject {
     func meet() {
         guard moment == nil else { return }
         let city = here
-        let first = !saved.friends.contains(city.id)
-        if first { saved.friends.append(city.id) }
-        moment = Moment(kind: .friend, start: clock, first: first)
+        let cat = city.cat.name
+        if !saved.friends.contains(city.id) {
+            saved.friends.append(city.id)
+            let wish = pickWish(for: city.id)
+            saved.wishes[city.id] = wish
+            moment = Moment(kind: .friend, start: clock, first: true)
+            sounds.play(.purr)
+            say("\(cat) says \"\(city.hello)\" and touches noses with \(saved.name). \(wishLine(city.id))", after: 0.5)
+            return
+        }
+        if let wish = saved.wishes[city.id], let slot = saved.satchel.firstIndex(of: wish) {
+            saved.satchel.remove(at: slot)
+            let dish = World.dish(wish)
+            let reward = Trip.reward(dish: dish, to: city)
+            saved.coins += reward
+            saved.wishes[city.id] = nil
+            saved.granted.append(city.id)
+            moment = Moment(kind: .gift(dish, reward), start: clock, first: true)
+            sounds.play(.arrive)
+            say("\(cat) is over the moon with the \(dish.name.lowercased())! \(reward) fish coins, and a best friend for life.", after: 0.3)
+            if saved.granted.count == World.cities.count && !saved.allGranted {
+                saved.allGranted = true
+                say("Every cat's wish is granted! \(saved.name) is the most beloved traveller in the world.", after: 3)
+            }
+            return
+        }
+        moment = Moment(kind: .friend, start: clock, first: false)
         sounds.play(.purr)
-        say(first ? "\(city.cat.name) says \"\(city.hello)\" and touches noses with \(saved.name). A new friend for the journal!"
-                  : "\(city.cat.name) is happy to see \(saved.name) again.", after: 0.5)
+        say(saved.granted.contains(city.id) ? "\(cat) purrs and rubs against \(saved.name). Best friends." : wishLine(city.id), after: 0.5)
+    }
+
+    /// A dish from somewhere else for a city's cat to wish for, preferring ones no other cat wants yet.
+    func pickWish(for id: String) -> String {
+        let wanted = Set(saved.wishes.values)
+        let choices = World.cities.filter { $0.id != id }.flatMap(\.dishes).map(\.id)
+        let fresh = choices.filter { !wanted.contains($0) }
+        return (fresh.isEmpty ? choices : fresh).randomElement() ?? choices[0]
+    }
+
+    func wishLine(_ id: String) -> String {
+        guard let wish = saved.wishes[id] else { return "" }
+        let dish = World.dish(wish)
+        return "\(World.city(id).cat.name) dreams of \(dish.name.lowercased()) from \(World.home(of: wish).name). Bring some back for \(Trip.reward(dish: dish, to: World.city(id))) fish coins."
+    }
+
+    /// What a delivered treat is worth: more the further it came.
+    static func reward(dish: Dish, to city: City) -> Int {
+        20 + Int((World.distance(World.home(of: dish.id), city) / 80).rounded())
+    }
+
+    func pack(_ dish: Dish) {
+        guard moment == nil else { return }
+        if saved.satchel.count >= Trip.satchelSize {
+            say("The satchel is full. Click a treat in it, up in the corner, to snack on it and make room.")
+            sounds.play(.tap)
+        } else if saved.coins < Trip.packPrice {
+            say("Packing a treat costs \(Trip.packPrice) fish coins. A café shift will earn some.")
+            sounds.play(.tap)
+        } else {
+            saved.coins -= Trip.packPrice
+            saved.satchel.append(dish.id)
+            sounds.play(.clink)
+            let who = saved.wishes.filter { $0.value == dish.id }.map { World.city($0.key).cat.name }
+            say("Packed some \(dish.name.lowercased()) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
+        }
+    }
+
+    func snack(_ slot: Int) {
+        guard slot < saved.satchel.count else { return }
+        let dish = World.dish(saved.satchel.remove(at: slot))
+        sounds.play(.nom)
+        say("\(saved.name) snacks on the \(dish.name.lowercased()) from the satchel. Room for another treat.")
     }
 
     func say(_ text: String, after delay: Double = 0) {
@@ -259,7 +391,9 @@ final class Trip: ObservableObject {
         switch item {
         case .dish(let i): if i < city.dishes.count { taste(city.dishes[i]) }
         case .pour: if let p = World.pour(city.id) { sip(p) }
+        case .pack(let i): if i < city.dishes.count { pack(city.dishes[i]) }
         case .friend: meet()
+        case .shift: startShift()
         case .back: screen = .map; focus = nil
         case .journal: showJournal = true
         }
@@ -269,6 +403,7 @@ final class Trip: ObservableObject {
 
     var stickers: Int { saved.visited.count }
     var tastedCount: Int { saved.tasted.count }
+    var wishesKnown: Int { saved.wishes.count + saved.granted.count }
     var hotTasted: Int { saved.tasted.filter { (World.spice[$0] ?? 0) > 0 }.count }
     static let hotTotal = World.allDishes.filter { $0.spice > 0 }.count
 }

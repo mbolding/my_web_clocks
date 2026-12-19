@@ -12,7 +12,17 @@ enum Stage {
         CGPoint(x: map.minX + (lon - World.west) / (World.east - World.west) * map.width,
                 y: map.minY + (World.north - lat) / (World.north - World.south) * map.height)
     }
-    static func point(_ city: City) -> CGPoint { point(city.lon, city.lat) }
+    static func point(_ city: City) -> CGPoint {
+        let p = point(city.lon, city.lat)
+        let n = nudge[city.id] ?? (0, 0)
+        return CGPoint(x: p.x + n.0, y: p.y + n.1)
+    }
+
+    /// Pushes apart the cities that sit almost on top of each other, so each is easy to click.
+    static let nudge: [String: (Double, Double)] = [
+        "london": (-7, -5), "paris": (6, 1), "bordeaux": (-5, 5),
+        "tokyo": (6, -2), "kyoto": (-3, 6), "seoul": (-4, -2),
+    ]
 }
 
 struct MapView: View {
@@ -57,6 +67,8 @@ enum MapArt {
     static let ocean = (RGB(hex: 0x9FD3DE), RGB(hex: 0x7FBFD2))
     static let land = RGB(hex: 0xEFE3BD)
     static let shore = RGB(hex: 0xCDB57F)
+    /// Cities whose wish bubble sits to the left, clear of a close neighbour.
+    static let bubbleLeft: Set<String> = ["london", "bordeaux", "seoul", "kyoto", "atlanta", "marrakech", "lima", "mexicocity"]
     static let rail = Color(red: 0.55, green: 0.36, blue: 0.24)
 
     static func draw(trip: Trip, accent: Color, in c: GraphicsContext) {
@@ -108,6 +120,24 @@ enum MapArt {
             c.draw(label, at: CGPoint(x: p.x + place.dx, y: p.y + place.dy), anchor: place.anchor)
         }
 
+        // Cats' wishes: a little bubble with the dish, ringed where it's in the satchel.
+        for (id, wish) in trip.saved.wishes {
+            let p = Stage.point(World.city(id))
+            let carrying = trip.saved.satchel.contains(wish)
+            let side = MapArt.bubbleLeft.contains(id) ? -1.0 : 1.0
+            let b = CGPoint(x: p.x + 20 * side, y: p.y - 26)
+            var tail = Path()
+            tail.move(to: CGPoint(x: b.x - 10 * side, y: b.y + 10)); tail.addLine(to: CGPoint(x: p.x + 4 * side, y: p.y - 6)); tail.addLine(to: CGPoint(x: b.x - 2 * side, y: b.y + 16))
+            c.fill(tail, with: .color(.white))
+            c.fill(Paint.disc(b.x, b.y, 19), with: .color(.white))
+            c.stroke(Paint.disc(b.x, b.y, 19), with: .color(carrying ? accent : Color.black.opacity(0.15)), lineWidth: carrying ? 3 : 1)
+            var d = c
+            d.translateBy(x: b.x, y: b.y + 2)
+            d.scaleBy(x: 0.32, y: 0.32)
+            Paint.dish(World.dish(wish), in: d)
+        }
+        // Where the treats in the satchel come from: faint, so you can see where to fetch more.
+
         // The cat: where it is, or on its way.
         if let j = trip.journey {
             let t = min(1, (clock - j.legStart) / j.length)
@@ -130,7 +160,9 @@ enum MapArt {
         } else {
             let p = Stage.point(trip.here)
             var h = c
-            h.translateBy(x: p.x, y: p.y - 26 + sin(clock * 2.5) * 2)
+            let wish = trip.saved.wishes[trip.saved.here] != nil
+            let away = MapArt.bubbleLeft.contains(trip.saved.here) ? 16.0 : -16.0
+            h.translateBy(x: p.x + (wish ? away : 0), y: p.y - 26 + sin(clock * 2.5) * 2)
             h.scaleBy(x: 0.36, y: 0.36)
             Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)
         }
@@ -221,14 +253,31 @@ enum MapArt {
             how = "\(stops.count - 1) hops, by way of \(stops.dropFirst().dropLast().map { World.city($0).name }.joined(separator: ", "))"
         }
         let tasted = city.dishes.filter { trip.saved.tasted.contains($0.id) }.count
-        let lines = [
+        let cost = trip.fare(stops)
+        var lines = [
             Text(city.name).font(.system(size: 15, weight: .bold, design: .rounded)),
-            Text(city.country).font(.system(size: 11, design: .rounded)).foregroundStyle(.secondary),
             Text(how).font(.system(size: 11, weight: .medium, design: .rounded)),
-            Text(trip.saved.visited.contains(id) ? "Sticker collected · \(tasted) of 3 dishes tasted" : "Not visited yet")
-                .font(.system(size: 10.5, design: .rounded)).foregroundStyle(accent),
         ]
-        let w = 250.0, h = 80.0
+        if id != trip.saved.here {
+            lines.append(Text("Fare \(cost) 🐟" + (cost > trip.saved.coins ? ", \(cost - trip.saved.coins) more than you have" : ""))
+                .font(.system(size: 11, weight: .bold, design: .rounded)).foregroundStyle(cost > trip.saved.coins ? Color.red : Paint.ink))
+        }
+        if let wish = trip.saved.wishes[id] {
+            let dish = World.dish(wish)
+            lines.append(Text("\(city.cat.name) wishes for \(dish.name.lowercased()) from \(World.home(of: wish).name)" + (trip.saved.satchel.contains(wish) ? " (packed!)" : ""))
+                .font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent))
+        } else if trip.saved.granted.contains(id) {
+            lines.append(Text("\(city.cat.name)'s wish granted ♥").font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent))
+        } else if !trip.saved.friends.contains(id) {
+            lines.append(Text(trip.saved.visited.contains(id) ? "A cat here you haven't met" : "Not visited yet").font(.system(size: 10.5, design: .rounded)).foregroundStyle(accent))
+        }
+        let wanted = city.dishes.filter { d in trip.saved.wishes.values.contains(d.id) }.map(\.name)
+        if !wanted.isEmpty {
+            lines.append(Text("Has the \(wanted.joined(separator: " and ").lowercased()) a cat wishes for").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.7)))
+        } else if trip.saved.visited.contains(id) {
+            lines.append(Text("\(tasted) of 3 dishes tasted").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.6)))
+        }
+        let w = 280.0, h = 18 + Double(lines.count) * 16
         var x = p.x + 18, y = p.y - h / 2
         if x + w > Stage.size.width - 8 { x = p.x - 18 - w }
         y = min(max(y, Stage.map.minY + 6), Stage.map.maxY - h - 6)
@@ -236,7 +285,7 @@ enum MapArt {
         c.fill(card.offsetBy(dx: 0, dy: 3), with: .color(.black.opacity(0.12)))
         c.fill(card, with: .color(Color(red: 1, green: 0.99, blue: 0.96)))
         for (i, line) in lines.enumerated() {
-            c.draw(line.foregroundColor(i == 0 ? Paint.ink : nil), at: CGPoint(x: x + 14, y: y + 16 + Double(i) * 16), anchor: .leading)
+            c.draw(i == 0 ? line.foregroundColor(Paint.ink) : line, at: CGPoint(x: x + 14, y: y + 16 + Double(i) * 16), anchor: .leading)
         }
     }
 

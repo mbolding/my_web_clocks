@@ -16,10 +16,11 @@ struct RailsWindow: View {
                     case .welcome: Welcome(trip: trip, scale: scale)
                     case .map: MapView(trip: trip, date: timeline.date, scale: scale)
                     case .city: CityView(trip: trip, date: timeline.date, scale: scale)
+                    case .shift: ShiftView(trip: trip, date: timeline.date, scale: scale)
                     }
                     if trip.screen != .welcome {
                         TopBar(trip: trip, scale: scale)
-                        CaptionBar(trip: trip, scale: scale)
+                        if trip.screen != .shift { CaptionBar(trip: trip, scale: scale, clock: trip.clock) }
                     }
                     if trip.showJournal {
                         Color.black.opacity(0.35).onTapGesture { trip.showJournal = false }
@@ -49,7 +50,12 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 14 * scale) {
-            if trip.screen == .city {
+            if trip.screen == .shift {
+                Button { trip.endShift() } label: { Label("Apron off", systemImage: "xmark") }
+                    .buttonStyle(Pill(scale: scale))
+                    .help("Stop the shift early, without the tips")
+                Text("A shift at the café").font(.system(size: 20 * scale, weight: .heavy, design: .rounded)).foregroundStyle(Paint.ink)
+            } else if trip.screen == .city {
                 Button { trip.screen = .map; trip.focus = nil } label: {
                     Label("Map", systemImage: "map.fill")
                 }
@@ -63,11 +69,19 @@ struct TopBar: View {
                 Text("Cat on the Rails").font(.system(size: 20 * scale, weight: .heavy, design: .rounded)).foregroundStyle(Paint.ink)
             }
             Spacer()
+            HStack(spacing: 4 * scale) {
+                Text("🐟")
+                Text("\(trip.saved.coins)").monospacedDigit()
+            }
+            .font(.system(size: 16 * scale, weight: .heavy, design: .rounded))
+            .foregroundStyle(Paint.ink)
+            .padding(.horizontal, 10 * scale).padding(.vertical, 4 * scale)
+            .background(Color.black.opacity(0.06), in: Capsule())
+            .help("Fish coins, for fares and for packing treats")
+            Satchel(trip: trip, scale: scale)
             count("seal.fill", trip.stickers, World.cities.count, "Stickers")
             count("fork.knife", trip.tastedCount, World.allDishes.count, "Dishes tasted")
-            count("flame.fill", trip.hotTasted, Trip.hotTotal, "Spice Trail")
-            count("wineglass.fill", trip.saved.sipped.count, World.allPours.count, "Glasses")
-            count("pawprint.fill", trip.saved.friends.count, World.cities.count, "Cat friends")
+            count("heart.fill", trip.saved.granted.count, World.cities.count, "Wishes granted")
             Button { trip.showJournal = true; trip.sounds.play(.page) } label: {
                 Label("Journal", systemImage: "book.closed.fill")
             }
@@ -86,6 +100,51 @@ struct TopBar: View {
         }
         .font(.system(size: 12.5 * scale, weight: .semibold, design: .rounded))
         .help(help)
+    }
+}
+
+/// The three treats being carried. Click one to snack on it and make room.
+struct Satchel: View {
+    @ObservedObject var trip: Trip
+    let scale: Double
+    @Environment(\.accent) private var accent
+
+    var body: some View {
+        HStack(spacing: 3 * scale) {
+            Image(systemName: "bag.fill").foregroundStyle(accent).font(.system(size: 13 * scale))
+            ForEach(0..<Trip.satchelSize, id: \.self) { i in
+                let id = i < trip.saved.satchel.count ? trip.saved.satchel[i] : nil
+                let wanted = id.map { w in trip.saved.wishes.values.contains(w) } ?? false
+                Button { trip.snack(i) } label: {
+                    Canvas { c, size in
+                        if let id {
+                            var d = c
+                            d.translateBy(x: size.width / 2, y: size.height / 2 + 2)
+                            d.scaleBy(x: size.width / 110, y: size.width / 110)
+                            Paint.dish(World.dish(id), in: d)
+                        }
+                    }
+                    .frame(width: 30 * scale, height: 30 * scale)
+                    .background(Circle().fill(Color.black.opacity(0.06)))
+                    .overlay(Circle().strokeBorder(wanted ? accent : .clear, lineWidth: 2))
+                }
+                .buttonStyle(.plain)
+                .disabled(id == nil)
+                .help(id.map { tip(for: $0) } ?? "An empty spot in the satchel")
+            }
+        }
+    }
+}
+
+extension Satchel {
+    func tip(for w: String) -> String {
+        let d = World.dish(w)
+        let who: [String] = trip.saved.wishes.filter { $0.value == w }.map { (pair: (key: String, value: String)) -> String in
+            let city = World.city(pair.key)
+            return "\(city.cat.name) in \(city.name)"
+        }
+        let forWhom = who.isEmpty ? "" : ", for \(who.joined(separator: " and "))"
+        return "\(d.name) from \(World.home(of: w).name)\(forWhom). Click to snack on it."
     }
 }
 
@@ -111,12 +170,14 @@ struct Pill: ButtonStyle {
 struct CaptionBar: View {
     @ObservedObject var trip: Trip
     let scale: Double
+    /// Passed in so the bar redraws as time passes, for captions that wait their turn.
+    let clock: Double
 
     private var text: String {
-        if let c = trip.caption, trip.clock >= c.at { return c.text }
+        if let c = trip.caption, clock >= c.at { return c.text }
         if trip.journey != nil { return "On the way…" }
-        if trip.screen == .map { return "Click any city to travel there. Hover over one to see the way." }
-        return "Click a dish for \(trip.saved.name) to taste, the glass for a drink, or say hello to the local cat."
+        if trip.screen == .map { return "Click any city to travel there. Hover over one to see the way and the fare. Bubbles show what each cat wishes for." }
+        return "Click a dish to taste it, Pack to carry some to a cat who wishes for it, or the sign to work a café shift."
     }
 
     var body: some View {
@@ -132,9 +193,11 @@ struct CaptionBar: View {
             .frame(maxWidth: 820 * s)
             .background(paper, in: RoundedRectangle(cornerRadius: 14 * s))
             .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+        let top = trip.screen == .city
         return card
             .padding(.bottom, 10 * s)
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.top, 56 * s)
+            .frame(maxHeight: .infinity, alignment: top ? .top : .bottom)
             .allowsHitTesting(false)
     }
 }
@@ -156,8 +219,12 @@ struct Welcome: View {
             .allowsHitTesting(false)
             VStack(spacing: 14 * scale) {
                 Text("Cat on the Rails").font(.system(size: 40 * scale, weight: .heavy, design: .rounded))
-                Text("A slow trip round the world by train and plane, tasting the food in every city.")
+                Text("A trip round the world by train and plane, tasting the food in every city.")
                     .font(.system(size: 14 * scale, design: .rounded)).opacity(0.75)
+                Text("Every cat you meet dreams of a treat from somewhere else. Earn fish coins in café shifts, pack treats, and plan a route that grants every wish.")
+                    .font(.system(size: 12.5 * scale, design: .rounded)).opacity(0.65)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 520 * scale)
                 Canvas { c, size in
                     var k = c
                     k.translateBy(x: size.width / 2, y: size.height - 6 * scale)

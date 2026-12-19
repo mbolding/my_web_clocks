@@ -30,7 +30,7 @@ Small native Mac apps that float on the desktop: frosted, borderless windows tha
 | **Planner** (`Planner/`) | Your calendars as a week planner, a day's timeline beside its events written out, a month of busy days and a year shaded by hours booked, in ink on paper; a Mac take on PixelCal for Android |
 | **Airwaves** (`Airwaves/`) | The radio around your Mac: every Wi-Fi network drawn on its channel like a Wi-Fi analyser, the network you're on with five minutes of signal and noise, and the Bluetooth devices nearby, named from what they advertise; a Mac take on PixelAir for Android |
 | **Magpie** (`Magpie/`) | A small game for a small game controller, such as an 8BitDo Zero 2, or the keyboard: steal shiny things from a garden at night and get them to your nest before dawn, with owls about |
-| **Cat on the Rails** (`Rails/`) | A cozy game, played with the mouse: take your cat round the world by train and plane, taste the food and drink in 19 cities, and fill a journal with stickers, dishes, a Spice Trail, glasses and cat friends |
+| **Cat on the Rails** (`Rails/`) | A cozy game, played with the mouse: take your cat round the world by train and plane, earning fish coins in café shifts to carry treats to the cats who wish for them, tasting the food and drink in 19 cities and filling a journal |
 | **Widget Bar** (`Launcher/`) | A menu bar item, with an optional floating toolbar, listing the other widgets: open them, see which are running, and flip their Float on Top |
 
 ## Requirements
@@ -359,6 +359,8 @@ The floating bar, when it's shown:
 **Cat on the Rails**
 
 - Name your cat and pick its coat, then click any city on the map to go there. Trains run where there's a railway (London, Paris, Bordeaux and Rome to Istanbul, Marrakech to Cairo, Mumbai to Delhi, Tokyo to Kyoto, New York to Atlanta) and planes fly the rest; a city further off takes a few hops, with the stops counted as visits. A little window in the corner shows the cat looking out at the view on the way.
+- **The goal**: every local cat, once you've said hello, dreams of a dish from another city (a bubble over it, and on the map). Pack that dish where it's made (**Pack**, 4 fish coins) and bring it back; the satchel holds three, so plan a loop that carries several at once. A treat that came a long way pays more. Grant all 19 wishes to finish.
+- **Fish coins** pay the fares: trains are cheap, planes dear, and further costs more (hover over a city for the fare). Delivering treats earns coins, and so does a **café shift**: click the **Help wanted** sign and for a minute cat customers sit down with an order and a patience ring; click the matching dish (or press 1 to 4) before the ring runs out. Faster service and runs of happy customers tip more. Nobody can lose: a customer who waits too long just leaves, and there's always another shift.
 - In each city you sit at a café table under its landmark. Click one of the three dishes and the cat eats it and reacts (hearts, sparkles, a sleepy moment, a tidy paw, or whiskers puffed out at the heat of the spicy ones). The glass is the city's wine, or its own drink where wine isn't the thing, and comes with a saucer of cream for the cat. Click the local cat to say hello and make a friend.
 - The **Journal** (**⌘J**) fills up with a sticker for every city, every dish tasted, the **Spice Trail** (the hot dishes, rated in chillies, from Mild Kitten to Spice Lion), every glass, the cat friends and the miles. There's no way to lose and no hurry. **⌘N** starts a new trip and **⇧⌘M** turns the sound off.
 - The keyboard and a game controller work as well: the arrows or D-pad move between things, Return or **A** picks, Escape or **B** goes back, and **J**, **Y** or **Start** opens the journal.
@@ -404,7 +406,7 @@ desktop_widget/
 ├── Relay/          App.swift (with the menus, and staying open with no window), Icon.swift, the IRC connection and messages, each network's session, formatting codes, the shared state with the Dock badge and notifications, the window, Settings, InfoPlistExtras.xml
 ├── Offsite/        App.swift (with the menus and Settings), Icon.swift, the sftp and ssh runner and listing parser, the window and model, InfoPlistExtras.xml
 ├── Panorama/       App.swift (with the menus), Icon.swift, photo reading, the corner features and matching, the aligner and bundle adjustment, the renderer, the GIF animation, the window and model, InfoPlistExtras.xml (with the document types)
-├── Rails/          App.swift (with the menus), Icon.swift, the cities and routes, the trip, the cats and dishes drawn, the map, the city, the journal, the keyboard and controller, the sounds, optional painted art, InfoPlistExtras.xml
+├── Rails/          App.swift (with the menus), Icon.swift, the cities and routes, the trip (coins, wishes, satchel), the café shift, the cats and dishes drawn, the map, the city, the journal, the keyboard and controller, the sounds, optional painted art, InfoPlistExtras.xml
 ├── Magpie/         App.swift (with the menus), Icon.swift, the rules, the controller and keyboard, the sounds, the drawing, the window and the game's state, InfoPlistExtras.xml
 └── Launcher/       App.swift, Icon.swift, the menu bar item, the bar, the launcher that finds and drives the widgets, and the updater with its progress panel
 ```

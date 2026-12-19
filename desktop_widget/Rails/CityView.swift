@@ -6,7 +6,7 @@ import SwiftUI
 enum Table {
     static let edge = 404.0
     static let catX = 500.0
-    static let dishY = 516.0
+    static let dishY = 494.0
     static let spots: [Double] = [150, 320, 680]
     static let pourX = 860.0
     static let friend = CGPoint(x: 830, y: 372)
@@ -16,6 +16,8 @@ enum Table {
         case .dish(let i): CGRect(x: spots[i] - 70, y: dishY - 70, width: 140, height: 120)
         case .pour: CGRect(x: pourX - 55, y: dishY - 70, width: 110, height: 120)
         case .friend: CGRect(x: friend.x - 70, y: friend.y - 130, width: 140, height: 140)
+        case .pack(let i): CGRect(x: spots[i] - 44, y: dishY + 106 - 13, width: 88, height: 26)
+        case .shift: CGRect(x: 40, y: 250, width: 130, height: 130)
         case .back, .journal: .zero
         }
     }
@@ -52,7 +54,7 @@ struct CityView: View {
 
     private func item(at p: CGPoint) -> CityItem? {
         let q = CGPoint(x: p.x / scale, y: p.y / scale)
-        let items: [CityItem] = [.dish(0), .dish(1), .dish(2), .pour, .friend]
+        let items: [CityItem] = [.pack(0), .pack(1), .pack(2), .dish(0), .dish(1), .dish(2), .pour, .friend, .shift]
         return items.first { Table.frame($0).contains(q) }
     }
 }
@@ -92,7 +94,8 @@ enum CityArt {
 
         // The local cat, sitting on the street.
         let met = trip.saved.friends.contains(city.id)
-        let greeting = moment?.kind == .friend
+        let gift: (Dish, Int)? = { if case .gift(let d, let r) = moment?.kind { return (d, r) } else { return nil } }()
+        let greeting = moment?.kind == .friend || gift != nil
         let friendHover = trip.hover == AnyHashable(CityItem.friend) || trip.focus == AnyHashable(CityItem.friend)
         var friend = c
         friend.translateBy(x: Table.friend.x, y: Table.friend.y - (friendHover ? 4 : 0) - (greeting ? abs(sin(since * 6)) * 6 : 0))
@@ -103,8 +106,34 @@ enum CityArt {
         let tagRect = CGRect(x: Table.friend.x - 50, y: Table.friend.y + 4, width: 100, height: 20)
         c.fill(Path(roundedRect: tagRect, cornerRadius: 10), with: .color(.white.opacity(0.85)))
         c.draw(tag, at: CGPoint(x: tagRect.midX, y: tagRect.midY))
+        if met && !greeting {
+            if let wish = trip.saved.wishes[city.id] {
+                // What this cat is dreaming of, in a thought bubble.
+                let b = CGPoint(x: Table.friend.x - 70, y: Table.friend.y - 150 + sin(clock * 1.5) * 3)
+                let carrying = trip.saved.satchel.contains(wish)
+                c.fill(Paint.disc(Table.friend.x - 32, Table.friend.y - 102, 5), with: .color(.white.opacity(0.9)))
+                c.fill(Paint.disc(Table.friend.x - 46, Table.friend.y - 116, 8), with: .color(.white.opacity(0.9)))
+                c.fill(Paint.oval(b.x, b.y, 96, 70), with: .color(.white.opacity(0.95)))
+                if carrying { c.stroke(Paint.oval(b.x, b.y, 96, 70), with: .color(accent), style: StrokeStyle(lineWidth: 3, dash: [6, 4])) }
+                var d = c
+                d.translateBy(x: b.x, y: b.y + 4)
+                d.scaleBy(x: 0.6, y: 0.6)
+                Paint.dish(World.dish(wish), in: d)
+            } else if trip.saved.granted.contains(city.id) {
+                Paint.heart(at: CGPoint(x: Table.friend.x + 40, y: Table.friend.y - 110), size: 18, color: Color(red: 0.92, green: 0.35, blue: 0.45), in: c)
+            }
+        }
+        chalkboard(lit: trip.hover == AnyHashable(CityItem.shift) || trip.focus == AnyHashable(CityItem.shift), accent: accent, in: c)
+        if trip.focus == AnyHashable(CityItem.shift) { focusRing(Table.frame(.shift), accent: accent, in: c) }
+        if let (dish, reward) = gift {
+            var d = c
+            d.translateBy(x: Table.friend.x - 60, y: Table.friend.y - 20)
+            d.scaleBy(x: 0.6, y: 0.6)
+            Paint.dish(dish, eaten: min(1, since / 2.5), in: d)
+            stamp("+\(reward) 🐟", t: since, accent: accent, in: c)
+        }
         if greeting {
-            bubble(city.hello, at: CGPoint(x: Table.friend.x - 30, y: Table.friend.y - 150), in: c)
+            bubble(gift != nil ? "Thank you!" : city.hello, at: CGPoint(x: Table.friend.x - 30, y: Table.friend.y - 150), in: c)
             for i in 0..<3 {
                 let t = fmod(since * 0.8 + Double(i) / 3, 1)
                 Paint.heart(at: CGPoint(x: Table.friend.x - 60 + Double(i) * 14, y: Table.friend.y - 110 - t * 50), size: 12,
@@ -170,6 +199,7 @@ enum CityArt {
             d.scaleBy(x: 1.2, y: 1.2)
             Paint.dish(dish, eaten: eaten, in: d)
             label(dish.name, spice: dish.spice, done: trip.saved.tasted.contains(dish.id), at: CGPoint(x: Table.spots[i], y: Table.dishY + 56), accent: accent, in: c)
+            packPill(i, dish: dish, trip: trip, accent: accent, in: c)
         }
         if let pour = World.pour(city.id) {
             let lit = trip.hover == AnyHashable(CityItem.pour) || trip.focus == AnyHashable(CityItem.pour)
@@ -202,7 +232,7 @@ enum CityArt {
             reaction(.cozy, t: since - 1.6, at: CGPoint(x: Table.catX, y: Table.edge - 140), in: c)
             if moment?.first == true { stamp("Cheers!", t: since - 1.6, accent: accent, in: c) }
         }
-        if greeting, moment?.first == true { stamp("New friend!", t: since, accent: accent, in: c) }
+        if greeting, gift == nil, moment?.first == true { stamp("New friend!", t: since, accent: accent, in: c) }
     }
 
     static func label(_ name: String, spice: Int, done: Bool, at p: CGPoint, accent: Color, glass: Bool = false, in c: GraphicsContext) {
@@ -217,6 +247,38 @@ enum CityArt {
         if spice > 0 {
             for i in 0..<3 { Paint.chilli(at: CGPoint(x: p.x - 14 + Double(i) * 14, y: p.y + 24), size: 13, lit: i < spice, in: c) }
         }
+    }
+
+    /// The "pack to go" button under a dish, marked when some cat wishes for it.
+    static func packPill(_ i: Int, dish: Dish, trip: Trip, accent: Color, in c: GraphicsContext) {
+        let item = CityItem.pack(i)
+        let f = Table.frame(item)
+        let lit = trip.hover == AnyHashable(item) || trip.focus == AnyHashable(item)
+        let wanted = trip.saved.wishes.values.contains(dish.id)
+        let full = trip.saved.satchel.count >= Trip.satchelSize
+        c.fill(Path(roundedRect: f, cornerRadius: 13), with: .color(wanted ? accent : Color(red: 0.55, green: 0.36, blue: 0.24).opacity(lit ? 1 : 0.8)))
+        if trip.focus == AnyHashable(item) { c.stroke(Path(roundedRect: f.insetBy(dx: -4, dy: -4), cornerRadius: 16), with: .color(accent), style: StrokeStyle(lineWidth: 2.5, dash: [5, 4])) }
+        let text = Text(full ? "Satchel full" : "Pack · \(Trip.packPrice) 🐟").font(.system(size: 11.5, weight: .bold, design: .rounded)).foregroundStyle(.white)
+        c.draw(text, at: CGPoint(x: f.midX, y: f.midY))
+        if wanted {
+            Paint.heart(at: CGPoint(x: f.maxX - 2, y: f.minY + 1), size: 13, color: Color(red: 0.93, green: 0.33, blue: 0.45), in: c)
+        }
+    }
+
+    /// The café's "help wanted" sign on the street, for a shift.
+    static func chalkboard(lit: Bool, accent: Color, in c: GraphicsContext) {
+        var b = c
+        b.translateBy(x: 105, y: 380 - (lit ? 4 : 0))
+        let wood = Color(red: 0.55, green: 0.36, blue: 0.24)
+        b.stroke(Path { p in
+            p.move(to: CGPoint(x: -40, y: 0)); p.addLine(to: CGPoint(x: -28, y: -110))
+            p.move(to: CGPoint(x: 40, y: 0)); p.addLine(to: CGPoint(x: 28, y: -110))
+        }, with: .color(wood), lineWidth: 6)
+        let board = CGRect(x: -44, y: -118, width: 88, height: 84)
+        b.fill(Path(roundedRect: board, cornerRadius: 6), with: .color(wood))
+        b.fill(Path(roundedRect: board.insetBy(dx: 5, dy: 5), cornerRadius: 3), with: .color(Color(red: 0.2, green: 0.26, blue: 0.24)))
+        b.draw(Text("Help\nwanted").font(.system(size: 15, weight: .bold, design: .serif)).foregroundStyle(.white.opacity(0.9)), at: CGPoint(x: 0, y: -90))
+        b.draw(Text("tips in 🐟").font(.system(size: 10, design: .rounded)).foregroundStyle(lit ? accent : .white.opacity(0.7)), at: CGPoint(x: 0, y: -55))
     }
 
     static func focusRing(_ rect: CGRect, accent: Color, in c: GraphicsContext) {

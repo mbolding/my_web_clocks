@@ -5,7 +5,7 @@
 import AppKit
 import GameController
 
-enum Press { case left, right, up, down, ok, back, journal }
+enum Press: Equatable { case left, right, up, down, ok, back, journal, serve(Int) }
 
 final class Pads {
     private var controller: GCController?
@@ -33,6 +33,10 @@ final class Pads {
             case 36, 76, 49: .ok
             case 53: .back
             case 38: .journal
+            case 18: .serve(0)
+            case 19: .serve(1)
+            case 20: .serve(2)
+            case 21: .serve(3)
             default: nil
             }
             guard let press else { return event }
@@ -92,6 +96,22 @@ extension Trip {
             return
         }
         switch screen {
+        case .shift:
+            guard let s = shift else { return }
+            if s.over {
+                if press == .ok || press == .back { endShift() }
+                return
+            }
+            let n = s.items(here)
+            let i = (focus?.base as? Int) ?? 0
+            switch press {
+            case .left, .up: focus = AnyHashable((i + n - 1) % n)
+            case .right, .down: focus = AnyHashable(focus == nil ? 0 : (i + 1) % n)
+            case .ok: if focus == nil { focus = AnyHashable(0) } else { serve(i) }
+            case .serve(let k): if k < n { serve(k) }
+            case .back: endShift()
+            default: break
+            }
         case .welcome:
             let coats = Coat.choices
             let i = coats.firstIndex(of: draftCoat) ?? 0
@@ -114,9 +134,10 @@ extension Trip {
             case .ok: travel(to: current)
             case .back: break
             case .journal: showJournal = true
+            default: break
             }
         case .city:
-            let items: [CityItem] = [.dish(0), .dish(1), .dish(2), .pour, .friend, .journal, .back]
+            let items: [CityItem] = [.dish(0), .pack(0), .dish(1), .pack(1), .dish(2), .pack(2), .pour, .friend, .shift, .journal, .back]
             let current = focus?.base as? CityItem
             let i = current.flatMap { items.firstIndex(of: $0) }
             switch press {
@@ -125,6 +146,7 @@ extension Trip {
             case .ok: if let current { activate(current) } else { focus = AnyHashable(items[0]) }
             case .back: screen = .map; focus = nil
             case .journal: showJournal = true
+            default: break
             }
         }
     }

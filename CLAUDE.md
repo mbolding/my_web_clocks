@@ -219,8 +219,10 @@ check the balance),
 Cat on the Rails (likewise: a cozy game, mouse first, with the keyboard or a
 controller as well, in `Rails/`; a cat travels the world by train and plane,
 tasting three dishes and a glass in each of 19 cities and filling a journal with
-stickers, dishes, a Spice Trail, glasses and cat friends; there is nothing to
-lose; the cities, dishes and routes are written out in `Rails/World.swift`, and
+stickers, dishes, a Spice Trail, glasses and cat friends; the challenge is
+paying fares in fish coins, earned in a one-minute café-serving shift
+(`Rails/Shift.swift`) and by carrying treats in a three-slot satchel to the
+cats who wish for them, but there is nothing to lose; the cities, dishes and routes are written out in `Rails/World.swift`, and
 everything is drawn in code, though PNGs in `Rails/Resources/Art`, which
 build.sh copies into the app as it does any app's `Resources` folder, stand in
 for dishes, glasses and city scenes, as `Rails/Art.swift` describes)

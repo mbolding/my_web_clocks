@@ -341,6 +341,10 @@ enum World {
     static let byID: [String: City] = Dictionary(uniqueKeysWithValues: cities.map { ($0.id, $0) })
     static func city(_ id: String) -> City { byID[id] ?? cities[0] }
     static let allDishes: [Dish] = cities.flatMap(\.dishes)
+    static let dishByID: [String: Dish] = Dictionary(uniqueKeysWithValues: allDishes.map { ($0.id, $0) })
+    static func dish(_ id: String) -> Dish { dishByID[id] ?? allDishes[0] }
+    /// The city a dish comes from.
+    static func home(of dish: String) -> City { cities.first { $0.dishes.contains { $0.id == dish } } ?? cities[0] }
 
     static func links(from id: String) -> [Link] { links.filter { $0.joins(id) } }
     static func link(_ a: String, _ b: String) -> Link? { links.first { $0.joins(a) && $0.joins(b) } }
