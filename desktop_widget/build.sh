@@ -65,6 +65,7 @@ CLOCKS=(
   Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
   Planner Planner       com.mbolding.planner       "Planner"
   Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
+  Magpie  Magpie        com.mbolding.magpie        "Magpie"
 )
 
 build_clock() {
