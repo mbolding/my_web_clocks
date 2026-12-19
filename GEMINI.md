@@ -31,7 +31,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -215,7 +215,11 @@ Magpie (likewise: a small game for a D-pad and two buttons, made for an 8BitDo
 Zero 2 and read through GameController, with the keyboard as well; a magpie
 carries shiny things to its nest at night while owls hunt it; the rules are in
 `Magpie/Garden.swift`, apart from drawing and input, so a bot can play it to
-check the balance)
+check the balance),
+Rushlight (likewise: a tiny dungeon made for an Xbox controller, with sticks,
+an analog trigger and rumble, that other pads and the keyboard play too; five
+laid-out-by-dice cellars whose stairs open once their braziers are lit; the
+rules are in `Rushlight/Cellar.swift`, kept apart the same way)
 and Widget Bar
 (a menu bar item, with an optional floating toolbar, that opens the others and
 flips their Float on Top; it finds them by
