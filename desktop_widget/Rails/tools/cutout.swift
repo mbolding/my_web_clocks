@@ -31,6 +31,29 @@ while let (x, y) = stack.popLast() {
     if x > 0 { stack.append((x - 1, y)) }; if x < w - 1 { stack.append((x + 1, y)) }
     if y > 0 { stack.append((x, y - 1)) }; if y < h - 1 { stack.append((x, y + 1)) }
 }
+// A sheet's quarters can catch a sliver of the next dish across the line: keep only the pieces
+// at least a twentieth the size of the biggest, and clear the rest into the background.
+var label = [Int](repeating: -1, count: w * h)
+var sizes: [Int] = []
+for start in 0..<(w * h) where !bg[start] && label[start] < 0 {
+    let id = sizes.count
+    var count = 0
+    var todo = [start]
+    label[start] = id
+    while let n = todo.popLast() {
+        count += 1
+        let x = n % w, y = n / w
+        for dy in -1...1 { for dx in -1...1 {
+            let xx = x + dx, yy = y + dy
+            guard xx >= 0, xx < w, yy >= 0, yy < h else { continue }
+            let m = yy * w + xx
+            if !bg[m] && label[m] < 0 { label[m] = id; todo.append(m) }
+        } }
+    }
+    sizes.append(count)
+}
+let biggest = sizes.max() ?? 0
+for n in 0..<(w * h) where label[n] >= 0 && sizes[label[n]] * 20 < biggest { bg[n] = true }
 // Distance (in pixels, up to 3) from the background, for a soft rim.
 let r = 3
 for y in 0..<h { for x in 0..<w {
