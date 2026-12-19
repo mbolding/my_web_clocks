@@ -15,6 +15,8 @@ for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png; do
     [[ $name == city-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
     if [[ ! -f $out || $f -nt $out ]]; then
         sips "${fmt[@]}" --resampleWidth $w "$f" --out "$out" >/dev/null
+        # Dishes and glasses should come with a transparent background; cut out paper white if not.
+        [[ $name != city-* ]] && swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
         echo "  $(basename "$out")"; n=$((n + 1))
     fi
 done
