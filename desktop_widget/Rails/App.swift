@@ -33,7 +33,7 @@ struct RailsApp: App {
                     if let card { Color.black.opacity(0.35); Postcard(trip: trip, city: World.city(card), scale: 1) }
                     if let tab = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_JOURNAL"].flatMap(Int.init) {
                         let _ = { trip.journalTab = tab; trip.checkBadges() }()
-                        Journal(trip: trip, clock: 0).badgesPage.padding(22).frame(width: 900).background(Journal.paper)
+                        Group { if tab == 0 { Journal(trip: trip, clock: 0).stickersPage } else { Journal(trip: trip, clock: 0).badgesPage } }.padding(22).frame(width: 900).background(Journal.paper)
                     }
                     BadgeToast(trip: trip, scale: 1)
                 }.frame(width: 1000, height: 640))

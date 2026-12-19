@@ -44,7 +44,7 @@ struct Journal: View {
             ScrollView {
                 Group {
                     switch trip.journalTab {
-                    case 0: stickers
+                    case 0: stickersPage
                     case 1: food
                     case 2: glasses
                     case 3: friends
@@ -72,7 +72,7 @@ struct Journal: View {
 
     // MARK: Pages
 
-    private var stickers: some View {
+    var stickersPage: some View {
         VStack(spacing: 16) {
             heading("Stickers", trip.stickers, World.cities.count, "One for every city you visit. Click one to read its postcard.")
             LazyVGrid(columns: grid, spacing: 14) {
@@ -90,8 +90,15 @@ struct Journal: View {
                     VStack(spacing: 4) {
                         Canvas { c, size in
                             let clip = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 14)
-                            c.clip(to: clip)
-                            if have {
+                            if !(have && Art.sticker(city.id) != nil) { c.clip(to: clip) }
+                            if have, let art = Art.sticker(city.id) {
+                                // A die-cut sticker brings its own white edge, so it sits on bare paper.
+                                c.draw(art, in: CGRect(origin: .zero, size: size).insetBy(dx: (size.width - size.height) / 2, dy: 0))
+                            } else if have, let (art, picture) = Art.city(city.id) {
+                                // The painted scene, cut down to the landmark, which sits left of centre.
+                                let w = picture.width * size.height / picture.height
+                                c.draw(art, in: CGRect(x: size.width / 2 - w * 0.4, y: 0, width: w, height: size.height))
+                            } else if have {
                                 c.fill(clip, with: .linearGradient(Gradient(colors: [city.sky.0.color, city.sky.1.color]),
                                                                    startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
                                 var m = c
@@ -105,7 +112,7 @@ struct Journal: View {
                             }
                         }
                         .frame(height: 100)
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.white, lineWidth: have ? 4 : 0))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.white, lineWidth: have && Art.sticker(city.id) == nil ? 4 : 0))
                         .shadow(color: .black.opacity(have ? 0.15 : 0), radius: 3, y: 2)
                         .rotationEffect(.degrees(have ? Double((city.id.count * 7) % 7) - 3 : 0))
                         Text(city.name).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Paint.ink.opacity(have ? 1 : 0.4))
