@@ -25,6 +25,47 @@ enum Art {
         return found
     }
 
+    private static var bounds: [String: CGRect] = [:]
+
+    /// The part of a cut-out picture that isn't transparent, from 0 to 1 across and down. The
+    /// pictures are quarters of a sheet, so what they show is rarely in the middle of them.
+    static func content(_ name: String) -> CGRect {
+        if let hit = bounds[name] { return hit }
+        var found = CGRect(x: 0, y: 0, width: 1, height: 1)
+        if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Art"),
+           let cg = NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            let n = 160
+            var px = [UInt8](repeating: 0, count: n * n * 4)
+            let drawn = px.withUnsafeMutableBytes { raw -> Bool in
+                guard let c = CGContext(data: raw.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+                c.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
+                return true
+            }
+            var x0 = n, x1 = -1, y0 = n, y1 = -1
+            for y in 0..<n { for x in 0..<n where px[(y * n + x) * 4 + 3] > 60 {
+                x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y)
+            } }
+            if drawn, x1 >= x0 {
+                let u = Double(n)
+                found = CGRect(x: Double(x0) / u, y: Double(y0) / u, width: Double(x1 - x0 + 1) / u, height: Double(y1 - y0 + 1) / u)
+            }
+        }
+        bounds[name] = found
+        return found
+    }
+
+    /// Where to draw the whole picture so that what it shows fits inside `box`, in the middle
+    /// and standing on the bottom edge (or centred both ways).
+    static func place(_ name: String, in box: CGRect, centred: Bool = false) -> CGRect {
+        guard let (_, size) = picture(name) else { return box }
+        let part = content(name)
+        let k = min(box.width / (size.width * part.width), box.height / (size.height * part.height))
+        let w = size.width * k, h = size.height * k
+        let y = centred ? box.midY - part.midY * h : box.maxY - part.maxY * h
+        return CGRect(x: box.midX - part.midX * w, y: y, width: w, height: h)
+    }
+
     static func image(_ name: String) -> Image? { picture(name)?.0 }
 
     static func dish(_ id: String) -> Image? { image("dish-" + id) }

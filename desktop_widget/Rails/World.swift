@@ -43,6 +43,13 @@ struct Dish: Identifiable, Hashable {
     let reaction: Reaction
     /// How hot it is, from 0 (not at all) to 3 chillies.
     var spice: Int { World.spice[id] ?? 0 }
+    /// The name inside a sentence.
+    var inWords: String { id == "oysters" ? name : name.lowercased() }
+    /// The name with "a" or "an" where it's one thing: "a bagel", but "pad thai".
+    var asWish: String {
+        let one: Set = ["scone", "croissant", "crepe", "simitbread", "bagel", "pizza", "tamal", "canele", "alfajor", "meatpie", "pavlova", "lamington"]
+        return one.contains(id) ? ("aeiou".contains(inWords.prefix(1)) ? "an " : "a ") + inWords : inWords
+    }
 }
 
 /// The glass that goes with a city's food: its wine where it has one, or its own drink.
@@ -250,7 +257,7 @@ enum World {
         City(id: "atlanta", name: "Atlanta", country: "United States", lon: -84.39, lat: 33.75,
              landmark: .porch, landmarkName: "A front porch under the peach trees",
              sky: (RGB(hex: 0xF7B48A), RGB(hex: 0xFCEBD2)),
-             cat: LocalCat(name: "Biscuit", coat: .ginger, note: "Sleeps on a porch swing outside a soul food kitchen and wakes for Sunday supper."),
+             cat: LocalCat(name: "Peaches", coat: .ginger, note: "Sleeps on a porch swing outside a soul food kitchen and wakes for Sunday supper."),
              dishes: [
                 d("hotchicken", "Hot fried chicken", "Crispy fried chicken brushed with cayenne oil, on white bread with pickles.", .plate, [0xB5402A, 0xF2D27A, 0x8DB654], .spicy),
                 d("greens", "Collard greens", "Greens slow-cooked with smoked turkey, a splash of vinegar and hot sauce.", .bowl, [0x3F6B2A, 0x6FA34A, 0xC9301E], .cozy),

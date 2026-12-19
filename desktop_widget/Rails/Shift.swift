@@ -108,11 +108,14 @@ extension Trip {
             let free = (0..<Shift.seats.count).filter { !taken.contains($0) }
             if let seat = free.randomElement() {
                 let n = s.items(city)
+                // Nobody who looks like your cat, or like someone already at the counter.
+                let seen = Set(s.customers.map(\.coat)).union([saved.coat])
+                let coat = Coat.allCases.filter { !seen.contains($0) }.randomElement() ?? .grey
                 var order = [Int.random(in: 0..<n)]
                 if Double.random(in: 0...1) < 0.2 + 0.6 * d { order.append(Int.random(in: 0..<n)) }
                 if Double.random(in: 0...1) < 0.7 * max(0, d - 0.4) { order.append(Int.random(in: 0..<n)) }
                 let patience = (7.5 - 3.8 * d) * (1 + 0.3 * Double(order.count - 1))
-                s.customers.append(.init(id: s.nextID, seat: seat, coat: Coat.allCases.randomElement()!, order: order,
+                s.customers.append(.init(id: s.nextID, seat: seat, coat: coat, order: order,
                                          arrived: clock, patience: patience))
                 s.nextID += 1
                 sounds.play(.meow)
@@ -258,17 +261,26 @@ enum ShiftArt {
         // The café: a warm wall, a window onto the city, a striped awning edge.
         c.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(red: 0.97, green: 0.9, blue: 0.8)))
         for i in 0..<26 { c.fill(Paint.rect(Double(i) * 40, 46, 20, size.height), with: .color(Color(red: 0.94, green: 0.85, blue: 0.74))) }
-        let window = CGRect(x: 330, y: 70, width: 340, height: 150)
+        let window = CGRect(x: 330, y: 74, width: 340, height: 122)
         c.fill(Path(roundedRect: window, cornerRadius: 70), with: .linearGradient(Gradient(colors: [city.sky.0.color, city.sky.1.color]),
                                                                              startPoint: CGPoint(x: 0, y: window.minY), endPoint: CGPoint(x: 0, y: window.maxY)))
         var view = c
         view.clip(to: Path(roundedRect: window, cornerRadius: 70))
-        view.translateBy(x: window.midX, y: window.maxY)
-        view.scaleBy(x: 0.55, y: 0.55)
-        Paint.landmark(city.landmark, tint: city.sky.0.mixed(city.sky.1, 0.3).darker(0.32), in: view)
+        if let (art, px) = Art.city(city.id) {
+            // The same painted view as from the table, with the landmark (left of centre) in the middle.
+            let w = 400.0, h = w * px.height / px.width
+            view.draw(art, in: CGRect(x: window.midX - w * 0.42, y: window.minY - max(0, h - window.height) * 0.3, width: w, height: max(h, window.height)))
+        } else {
+            view.translateBy(x: window.midX, y: window.maxY)
+            view.scaleBy(x: 0.45, y: 0.45)
+            Paint.landmark(city.landmark, tint: city.sky.0.mixed(city.sky.1, 0.3).darker(0.32), in: view)
+        }
         c.stroke(Path(roundedRect: window, cornerRadius: 70), with: .color(Color(red: 0.55, green: 0.36, blue: 0.24)), lineWidth: 8)
-        c.draw(Text("\(city.name) Café").font(.system(size: 20, weight: .heavy, design: .serif)).foregroundStyle(Color(red: 0.55, green: 0.36, blue: 0.24)),
-               at: CGPoint(x: 500, y: 245))
+        // The café's name on a board over the window, clear of the order bubbles.
+        let sign = c.resolve(Text("\(city.name) Café").font(.system(size: 17, weight: .heavy, design: .serif)).foregroundStyle(Color(red: 1, green: 0.96, blue: 0.88)))
+        let signW = sign.measure(in: CGSize(width: 400, height: 40)).width + 36
+        c.fill(Path(roundedRect: CGRect(x: 500 - signW / 2, y: 56, width: signW, height: 30), cornerRadius: 10), with: .color(Color(red: 0.55, green: 0.36, blue: 0.24)))
+        c.draw(sign, at: CGPoint(x: 500, y: 71))
 
         // The clock bar and the takings.
         let t = s.progress(clock)

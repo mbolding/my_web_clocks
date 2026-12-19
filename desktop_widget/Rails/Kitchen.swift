@@ -4,6 +4,32 @@
 import SwiftUI
 
 extension Paint {
+    /// A painted dish, standing on its own soft shadow. Bites leave clean china behind them.
+    private static func painted(_ dish: Dish, art: Image, eaten: Double, in c: GraphicsContext) {
+        let name = "dish-" + dish.id
+        let place = Art.place(name, in: CGRect(x: -49, y: -47, width: 98, height: 75))
+        let part = Art.content(name)
+        let seen = CGRect(x: place.minX + part.minX * place.width, y: place.minY + part.minY * place.height,
+                          width: part.width * place.width, height: part.height * place.height)
+        c.fill(oval(0, seen.maxY - 5, seen.width * 0.8, 12), with: .color(.black.opacity(0.1)))
+        guard eaten > 0 else { c.draw(art, in: place); return }
+        c.drawLayer { layer in
+            layer.draw(art, in: place)
+            layer.blendMode = .sourceAtop
+            // Round bites from right to left, kept inside the rim of the plate or bowl.
+            let well = CGRect(x: seen.midX - seen.width * 0.36, y: seen.minY + seen.height * 0.12, width: seen.width * 0.72, height: seen.height * 0.58)
+            layer.clip(to: Path(ellipseIn: well))
+            let bites = Int((min(1, eaten) * 9).rounded(.down))
+            for i in 0..<bites {
+                let x = well.maxX - 6 - Double(i) * well.width / 8.5
+                for j in 0..<3 {
+                    let y = well.minY + (Double(j) + 0.5) * well.height / 3 + sin(Double(i) * 1.7 + Double(j)) * 4
+                    layer.fill(oval(x, y, 22, 22), with: .color(Color(red: 0.95, green: 0.92, blue: 0.85)))
+                }
+            }
+        }
+    }
+
     /// A dish about 90 wide, centred at the origin. `eaten` from 0 to 1 takes it away bite by bite.
     static func dish(_ dish: Dish, eaten: Double = 0, in context: GraphicsContext) {
         let c0 = dish.colors[0], c1 = dish.colors.count > 1 ? dish.colors[1] : c0, c2 = dish.colors.count > 2 ? dish.colors[2] : c1
@@ -12,6 +38,10 @@ extension Paint {
         let rim = Color(red: 0.55, green: 0.72, blue: 0.85)
         let shadow = Color.black.opacity(0.12)
         var c = context
+        if let art = Art.dish(dish.id) {
+            painted(dish, art: art, eaten: eaten, in: c)
+            return
+        }
         c.fill(oval(0, 22, 92, 16), with: .color(shadow))
         // Food sits in its own layer so bites can be cut out of it.
         func food(_ draw: (GraphicsContext) -> Void) {
@@ -27,11 +57,6 @@ extension Paint {
                 f.clip(to: keep, style: FillStyle(eoFill: true))
             }
             if left > 0 { draw(f) }
-        }
-
-        if let art = Art.dish(dish.id) {
-            food { f in f.draw(art, in: CGRect(x: -58, y: -52, width: 116, height: 87)) }
-            return
         }
 
         switch dish.shape {

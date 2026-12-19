@@ -569,7 +569,11 @@ enum Paint {
         if let art = Art.glass(pour.id) {
             var g = c
             g.opacity = full > 0 ? 1 : 0.35
-            g.draw(art, in: CGRect(x: -32, y: -50, width: 64, height: 72))
+            // Every picture is drawn to one scale, so a sake cup stays smaller than a wine glass.
+            let part = Art.content("glass-" + pour.id)
+            let place = CGRect(x: -32 + (0.5 - part.midX) * 64, y: 24 - part.maxY * 85, width: 64, height: 85)
+            g.fill(oval(0, 23, part.width * 64 * 0.9, 7), with: .color(.black.opacity(0.1)))
+            g.draw(art, in: place)
             return
         }
         let glassLine = Color(red: 0.55, green: 0.6, blue: 0.68).opacity(0.8)

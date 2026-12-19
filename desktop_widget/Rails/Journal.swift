@@ -32,7 +32,7 @@ struct Journal: View {
                     .buttonStyle(.plain)
                 }
                 Button { trip.showJournal = false } label: {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(Paint.ink.opacity(0.5)).lineLimit(1).fixedSize()
+                    Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(Paint.ink.opacity(0.5))
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
@@ -68,7 +68,7 @@ struct Journal: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private let grid = [GridItem(.adaptive(minimum: 150, maximum: 220), spacing: 14)]
+    private let grid = [GridItem(.adaptive(minimum: 150, maximum: 220), spacing: 14, alignment: .top)]
 
     // MARK: Pages
 
@@ -93,7 +93,7 @@ struct Journal: View {
                             if !(have && Art.sticker(city.id) != nil) { c.clip(to: clip) }
                             if have, let art = Art.sticker(city.id) {
                                 // A die-cut sticker brings its own white edge, so it sits on bare paper.
-                                c.draw(art, in: CGRect(origin: .zero, size: size).insetBy(dx: (size.width - size.height) / 2 - size.height * 0.12, dy: -size.height * 0.12))
+                                c.draw(art, in: Art.place("sticker-" + city.id, in: CGRect(origin: .zero, size: size).insetBy(dx: 0, dy: -4), centred: true))
                             } else if have, let (art, picture) = Art.city(city.id) {
                                 // The painted scene, cut down to the landmark, which sits left of centre.
                                 let w = picture.width * size.height / picture.height
@@ -151,7 +151,7 @@ struct Journal: View {
         }
     }
 
-    private var food: some View {
+    var food: some View {
         VStack(spacing: 16) {
             heading("Dishes", trip.tastedCount, World.allDishes.count, "Every dish your cat has tasted, city by city.")
             spiceTrail
@@ -229,7 +229,7 @@ struct Journal: View {
         .background(Color.white.opacity(have ? 0.7 : 0.3), in: RoundedRectangle(cornerRadius: 12))
     }
 
-    private var glasses: some View {
+    var glasses: some View {
         let wines = World.allPours.filter(\.isWine)
         return VStack(spacing: 16) {
             heading("Glasses", trip.saved.sipped.count, World.allPours.count,
@@ -269,7 +269,10 @@ struct Journal: View {
                     let have = trip.saved.friends.contains(city.id)
                     VStack(spacing: 4) {
                         if have, let portrait = Art.cat(city.id) {
-                            portrait.resizable().interpolation(.high).scaledToFit().frame(height: 118)
+                            Canvas { c, size in
+                                c.draw(portrait, in: Art.place("cat-" + city.id, in: CGRect(origin: .zero, size: size), centred: true))
+                            }
+                            .frame(height: 118)
                         } else {
                         Canvas { c, size in
                             var k = c
@@ -290,7 +293,7 @@ struct Journal: View {
                             Text(city.cat.note).font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.65))
                                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             if let wish = trip.saved.wishes[city.id] {
-                                Text("Wishes for \(World.dish(wish).name.lowercased()) from \(World.home(of: wish).name)")
+                                Text("Wishes for \(World.dish(wish).asWish) from \(World.home(of: wish).name)")
                                     .font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundStyle(accent)
                                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             } else if trip.saved.granted.contains(city.id) {
@@ -306,7 +309,7 @@ struct Journal: View {
         }
     }
 
-    private var travels: some View {
+    var travels: some View {
         let s = trip.saved
         let km = Int(s.km.rounded())
         return HStack(alignment: .top, spacing: 28) {
@@ -325,7 +328,7 @@ struct Journal: View {
             VStack(alignment: .leading, spacing: 12) {
                 stat("tram.fill", "\(s.trains) train ride\(s.trains == 1 ? "" : "s")")
                 stat("airplane", "\(s.flights) flight\(s.flights == 1 ? "" : "s")" + (s.dinners > 0 ? ", \(s.dinners) dinner\(s.dinners == 1 ? "" : "s") in the air" : ""))
-                if s.longestTrip > 0 { stat("arrow.left.and.right", "Longest journey \(Int(s.longestTrip).formatted()) km, most legs in one \(s.mostLegs)") }
+                if s.longestTrip > 0 { stat("arrow.left.and.right", "Longest journey \(Int(s.longestTrip).formatted()) km" + (s.mostLegs > 1 ? ", up to \(s.mostLegs) legs at a time" : "")) }
                 stat("map.fill", "\(km.formatted()) km travelled, \(Int((Double(km) / 40075 * 100).rounded()))% of the way round the world")
                 stat("seal.fill", "\(trip.stickers) of \(World.cities.count) cities visited")
                 stat("fork.knife", "\(trip.tastedCount) of \(World.allDishes.count) dishes tasted")

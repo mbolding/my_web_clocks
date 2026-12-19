@@ -193,6 +193,7 @@ struct CaptionBar: View {
 
     private var text: String {
         if let c = trip.caption, clock >= c.at { return c.text }
+        if trip.caption != nil, let w = trip.waiting { return w }
         if trip.journey != nil { return "On the way…" }
         if trip.screen == .map { return "Click any city to travel there. Hover over one to see the way and the fare. Bubbles show what each cat wishes for." }
         return "Click a dish to taste it, Pack to carry some to a cat who wishes for it, or the sign to work a café shift."

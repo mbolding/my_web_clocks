@@ -148,6 +148,8 @@ final class Trip: ObservableObject {
     var toastAt: Double?
     /// A line at the foot of the screen, and when it went up.
     @Published var caption: (text: String, at: Double)?
+    /// What the caption shows until a line that has to wait comes due.
+    var waiting: String?
     @Published var hover: AnyHashable?
     /// What the keyboard or controller is pointing at, if it has been used.
     @Published var focus: AnyHashable?
@@ -236,7 +238,8 @@ final class Trip: ObservableObject {
     func tick(_ date: Date) {
         let dt = lastDate.map { min(0.5, date.timeIntervalSince($0)) } ?? 0
         lastDate = date
-        clock += dt
+        // Reading the journal in the middle of a shift stops the café's clock.
+        if !(shift != nil && showJournal) { clock += dt }
         pads.poll(self)
         tickShift()
         tickDinner(dt)
@@ -338,16 +341,16 @@ final class Trip: ObservableObject {
         sounds.play(.arrive)
         let city = World.city(id)
         if new || !saved.postcards.contains(id) { postcard = id } else { postcard = unreadPostcard }
-        var line = new ? "Welcome to \(city.name)! A new sticker and a postcard for the journal: \(city.landmarkName.lowercased())."
+        var line = new ? "Welcome to \(city.name)! A new sticker and a postcard for the journal: \(city.landmarkName.prefix(1).lowercased() + city.landmarkName.dropFirst())."
                        : "Back in \(city.name)."
         if let wish = saved.wishes[id], saved.satchel.contains(wish) {
-            line += " \(city.cat.name) can smell the \(World.dish(wish).name.lowercased()) in the satchel! Click \(city.cat.name) to give it."
+            line += " \(city.cat.name) can smell the \(World.dish(wish).inWords) in the satchel! Click \(city.cat.name) to give it."
         }
-        say(line)
         if saved.visited.count == World.cities.count && !saved.celebrated {
             saved.celebrated = true
-            say("Every city visited! \(saved.name) has been all the way round the world.")
+            line += " That's every city visited! \(saved.name) has been all the way round the world."
         }
+        say(line)
     }
 
     // MARK: At the table
@@ -368,13 +371,13 @@ final class Trip: ObservableObject {
         let name = saved.name
         let line: String
         switch dish.reaction {
-        case .love: line = "\(name) loves the \(dish.name.lowercased())!"
-        case .wow: line = "\(name) can't believe how good the \(dish.name.lowercased()) is!"
-        case .spicy: line = "Hot hot hot! \(name)'s whiskers puff right out, then back for more \(dish.name.lowercased())."
-        case .cozy: line = "\(name) has a warm, sleepy moment over the \(dish.name.lowercased())."
-        case .tidy: line = "\(name) finishes the \(dish.name.lowercased()) and licks every crumb off a paw."
+        case .love: line = "\(name) loves the \(dish.inWords)!"
+        case .wow: line = "\(name) can't get over the \(dish.inWords)!"
+        case .spicy: line = "Hot hot hot! \(name)'s whiskers puff right out, then back for more \(dish.inWords)."
+        case .cozy: line = "\(name) has a warm, sleepy moment over the \(dish.inWords)."
+        case .tidy: line = "\(name) finishes the \(dish.inWords) and licks every crumb off a paw."
         }
-        say(line + " " + dish.about, after: Moment.eat)
+        say(line + " " + dish.about, after: Moment.eat, meanwhile: "\(name) tucks into the \(dish.inWords)…")
     }
 
     func sip(_ pour: Pour) {
@@ -411,11 +414,12 @@ final class Trip: ObservableObject {
             saved.granted.append(city.id)
             moment = Moment(kind: .gift(dish, reward), start: clock, first: true)
             sounds.play(.arrive)
-            say("\(cat) is over the moon with the \(dish.name.lowercased())! \(reward) fish coins, and a best friend for life.", after: 0.3)
+            var line = "\(cat) is over the moon with the \(dish.inWords)! \(reward) fish coins, and a best friend for life."
             if saved.granted.count == World.cities.count && !saved.allGranted {
                 saved.allGranted = true
-                say("Every cat's wish is granted! \(saved.name) is the most beloved traveller in the world.", after: 3)
+                line += " Every cat's wish is granted! \(saved.name) is the most beloved traveller in the world."
             }
+            say(line, after: 0.3)
             return
         }
         moment = Moment(kind: .friend, start: clock, first: false)
@@ -434,7 +438,7 @@ final class Trip: ObservableObject {
     func wishLine(_ id: String) -> String {
         guard let wish = saved.wishes[id] else { return "" }
         let dish = World.dish(wish)
-        return "\(World.city(id).cat.name) dreams of \(dish.name.lowercased()) from \(World.home(of: wish).name). Bring some back for \(Trip.reward(dish: dish, to: World.city(id))) fish coins."
+        return "\(World.city(id).cat.name) dreams of \(dish.asWish) from \(World.home(of: wish).name). Bring some back for \(Trip.reward(dish: dish, to: World.city(id))) fish coins."
     }
 
     /// What a delivered treat is worth: more the further it came.
@@ -448,7 +452,7 @@ final class Trip: ObservableObject {
         // Full, but packing something a cat wants: eat a treat nobody wants to make room.
         if saved.satchel.count >= Trip.satchelSize, wanted.contains(dish.id), saved.coins >= Trip.packPrice,
            let spare = saved.satchel.firstIndex(where: { !wanted.contains($0) }) {
-            made = "\(saved.name) snacks on the \(World.dish(saved.satchel.remove(at: spare)).name.lowercased()) to make room. "
+            made = "\(saved.name) snacks on the \(World.dish(saved.satchel.remove(at: spare)).inWords) to make room. "
         }
         if saved.satchel.count >= Trip.satchelSize {
             say("The satchel is full. Click a treat in it, up in the corner, twice to snack on it and make room.")
@@ -461,7 +465,7 @@ final class Trip: ObservableObject {
             saved.satchel.append(dish.id)
             sounds.play(.clink)
             let who = saved.wishes.filter { $0.value == dish.id }.map { World.city($0.key).cat.name }
-            say(made + "Packed some \(dish.name.lowercased()) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
+            say(made + "Packed \(dish.asWish) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
         }
     }
 
@@ -485,9 +489,9 @@ final class Trip: ObservableObject {
         sounds.play(.tap)
         let who = saved.wishes.filter { $0.value == id }.map { World.city($0.key) }
         if let city = who.first {
-            say("\(city.cat.name) in \(city.name) is waiting for this \(dish.name.lowercased()): click \(city.cat.name) there to give it. Click the treat again if \(saved.name) would rather snack on it.")
+            say("\(city.cat.name) in \(city.name) is waiting for the \(dish.inWords): click \(city.cat.name) there to give it. Click the treat again if \(saved.name) would rather snack on it.")
         } else {
-            say("Nobody is wishing for this \(dish.name.lowercased()). Click it again to snack on it and make room.")
+            say("Nobody is wishing for the \(dish.inWords). Click it again to snack on it and make room.")
         }
     }
 
@@ -495,10 +499,12 @@ final class Trip: ObservableObject {
         guard slot < saved.satchel.count else { return }
         let dish = World.dish(saved.satchel.remove(at: slot))
         sounds.play(.nom)
-        say("\(saved.name) snacks on the \(dish.name.lowercased()) from the satchel. Room for another treat.")
+        say("\(saved.name) snacks on the \(dish.inWords) from the satchel. Room for another treat.")
     }
 
-    func say(_ text: String, after delay: Double = 0) {
+    /// Puts a line in the caption. One that has to wait leaves `meanwhile`, or what was there, showing.
+    func say(_ text: String, after delay: Double = 0, meanwhile: String? = nil) {
+        if delay > 0 { waiting = meanwhile ?? caption.flatMap { clock >= $0.at ? $0.text : waiting } } else { waiting = nil }
         caption = (text, clock + delay)
     }
 
@@ -555,7 +561,7 @@ extension Trip {
         focus = nil
         saved.dinners += 1
         sounds.play(.nom)
-        say("\(saved.name) picks the \(m.options[i].name.lowercased()), a taste of \(j.to.name) before landing, and eats every bite above the clouds.")
+        say("\(saved.name) picks the \(m.options[i].inWords), a taste of \(j.to.name) before landing, and eats every bite above the clouds.")
         save()
     }
 }

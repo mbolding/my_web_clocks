@@ -200,9 +200,12 @@ enum MapArt {
                 c.stroke(Paint.disc(p.x, p.y, 10 + t * 16), with: .color(accent.opacity(0.8 * (1 - t))), lineWidth: 3)
             }
             c.stroke(Paint.disc(p.x, p.y, 10), with: .color(accent), lineWidth: 3)
-            let b = CGPoint(x: p.x, y: p.y - 44 + sin(clock * 2.5) * 2)
+            // It hangs where this city's wish bubble would, which is clear of every name and neighbour.
+            let o = bubbleOffset(trip.here.id)
+            let b = CGPoint(x: p.x + o.dx, y: p.y + o.dy + sin(clock * 2.5) * 2)
+            let reach = hypot(o.dx, o.dy)
             var pin = Path()
-            pin.move(to: CGPoint(x: p.x, y: p.y - 9)); pin.addLine(to: b)
+            pin.move(to: CGPoint(x: p.x + o.dx / reach * 10, y: p.y + o.dy / reach * 10)); pin.addLine(to: b)
             c.stroke(pin, with: .color(accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             c.fill(Paint.disc(b.x, b.y + 1.5, 19), with: .color(Color.black.opacity(0.18)))
             c.fill(Paint.disc(b.x, b.y, 19), with: .color(.white))
@@ -310,16 +313,16 @@ enum MapArt {
         }
         if let wish = trip.saved.wishes[id] {
             let dish = World.dish(wish)
-            lines.append(Text("\(city.cat.name) wishes for \(dish.name.lowercased()) from \(World.home(of: wish).name)" + (trip.saved.satchel.contains(wish) ? " (packed!)" : ""))
+            lines.append(Text("\(city.cat.name) wishes for \(dish.asWish) from \(World.home(of: wish).name)" + (trip.saved.satchel.contains(wish) ? " (packed!)" : ""))
                 .font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent))
         } else if trip.saved.granted.contains(id) {
             lines.append(Text("\(city.cat.name)'s wish granted ♥").font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent))
         } else if !trip.saved.friends.contains(id) {
             lines.append(Text(trip.saved.visited.contains(id) ? "A cat here you haven't met" : "Not visited yet").font(.system(size: 10.5, design: .rounded)).foregroundStyle(accent))
         }
-        let wanted = city.dishes.filter { d in trip.saved.wishes.values.contains(d.id) }.map(\.name)
+        let wanted = city.dishes.filter { d in trip.saved.wishes.values.contains(d.id) }.map(\.inWords)
         if !wanted.isEmpty {
-            lines.append(Text("Has the \(wanted.joined(separator: " and ").lowercased()) a cat wishes for").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.7)))
+            lines.append(Text("Has the \(wanted.joined(separator: " and ")) a cat wishes for").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.7)))
         } else if trip.saved.visited.contains(id) {
             lines.append(Text("\(tasted) of 3 dishes tasted").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.6)))
         }

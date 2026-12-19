@@ -137,7 +137,7 @@ struct QuizView: View {
                     d.translateBy(x: size.width / 2, y: size.height / 2 + 14 * s)
                     d.scaleBy(x: 2.1 * s, y: 2.1 * s)
                     if let dish = item.dish { Paint.dish(dish, in: d) }
-                    if let pour = item.pour { d.scaleBy(x: 1.3, y: 1.3); Paint.pour(pour, full: 1, in: d) }
+                    if let pour = item.pour { d.scaleBy(x: 1.1, y: 1.1); Paint.pour(pour, full: 1, in: d) }
                 }
                 .frame(width: 280 * s, height: 220 * s)
                 .background(Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 24 * s))
@@ -223,6 +223,13 @@ struct QuizView: View {
         let s = scale
         let perfect = q.right == q.questions.count
         return VStack(spacing: 12 * s) {
+            Canvas { c, size in
+                var k = c
+                k.translateBy(x: size.width / 2, y: size.height - 4 * s)
+                k.scaleBy(x: 1.15 * s, y: 1.15 * s)
+                Paint.cat(trip.saved.coat, mood: perfect ? .love : .happy, clock: clock, in: k)
+            }
+            .frame(width: 180 * s, height: 160 * s)
             Text(perfect ? "A perfect round!" : "Round over").font(.system(size: 30 * s, weight: .heavy, design: .rounded))
             Text("\(q.right) of \(q.questions.count) right").font(.system(size: 18 * s, weight: .semibold, design: .rounded))
             if perfect { Text("+\(Quiz.perfectBonus) bonus for getting them all").font(.system(size: 14 * s, weight: .bold, design: .rounded)).foregroundStyle(accent) }

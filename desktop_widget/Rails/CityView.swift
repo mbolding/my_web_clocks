@@ -108,7 +108,7 @@ enum CityArt {
         Paint.cat(city.cat.coat, mood: greeting ? .love : (friendHover ? .happy : .calm), clock: clock + 1.7, in: friend)
         // When the treat this cat wishes for is in the satchel, the tag says so, in the accent colour.
         let giving = met && trip.saved.wishes[city.id].map { trip.saved.satchel.contains($0) } == true
-        let tag = Text(giving ? "Give the \(World.dish(trip.saved.wishes[city.id]!).name.lowercased())!" : met ? city.cat.name : "Say hello?")
+        let tag = Text(giving ? "Give the \(World.dish(trip.saved.wishes[city.id]!).inWords)!" : met ? city.cat.name : "Say hello?")
             .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(giving ? Color.white : Paint.ink)
         let tagW = giving ? 170.0 : 100.0
         let tagRect = CGRect(x: Table.friend.x - tagW / 2, y: Table.friend.y + 4, width: tagW, height: 20)
@@ -285,7 +285,9 @@ enum CityArt {
         let board = CGRect(x: -44, y: -118, width: 88, height: 84)
         b.fill(Path(roundedRect: board, cornerRadius: 6), with: .color(wood))
         b.fill(Path(roundedRect: board.insetBy(dx: 5, dy: 5), cornerRadius: 3), with: .color(Color(red: 0.2, green: 0.26, blue: 0.24)))
-        b.draw(Text("Help\nwanted").font(.system(size: 15, weight: .bold, design: .serif)).foregroundStyle(.white.opacity(0.9)), at: CGPoint(x: 0, y: -90))
+        for (word, y) in [("Help", -99.0), ("wanted", -80.0)] {
+            b.draw(Text(word).font(.system(size: 15, weight: .bold, design: .serif)).foregroundStyle(.white.opacity(0.9)), at: CGPoint(x: 0, y: y))
+        }
         b.draw(Text("tips in 🐟").font(.system(size: 10, design: .rounded)).foregroundStyle(lit ? accent : .white.opacity(0.7)), at: CGPoint(x: 0, y: -55))
     }
 

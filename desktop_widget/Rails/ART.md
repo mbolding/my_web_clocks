@@ -180,7 +180,7 @@ Sheets for the manifest:
 - bottom right: `cat-seoul.png`, Kimchi, a brown tabby cat in Seoul. Holds court at a night market stall and gets the first fish cake of the evening.
 
 ### cat-sheet-05.png
-- top left: `cat-atlanta.png`, Biscuit, a ginger cat in Atlanta. Sleeps on a porch swing outside a soul food kitchen and wakes for Sunday supper.
+- top left: `cat-atlanta.png`, Peaches, a ginger cat in Atlanta. Sleeps on a porch swing outside a soul food kitchen and wakes for Sunday supper.
 - top right: `cat-bordeaux.png`, Merlot, a black cat in Bordeaux. Keeps the mice out of a wine cellar and naps on the oak barrels.
 - bottom left: `cat-mendoza.png`, Malbec, a tortoiseshell cat in Mendoza. Walks the vine rows every evening and gets fussed over at the harvest.
 
