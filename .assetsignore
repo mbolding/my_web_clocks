@@ -1,0 +1,8 @@
+# Not part of the website. Cloudflare refuses any single file over 25 MiB, which the
+# git history passes, and the Mac apps are built from source rather than served.
+.git
+.gitignore
+.assetsignore
+.wrangler
+.DS_Store
+desktop_widget
