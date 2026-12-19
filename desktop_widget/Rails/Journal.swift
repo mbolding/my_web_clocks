@@ -293,6 +293,15 @@ struct Journal: View {
                 if s.celebrated {
                     Text("🎉 All the way round the world!").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(accent)
                 }
+                Button { trip.confirmNewTrip() } label: {
+                    Label("Start a new trip…", systemImage: "arrow.counterclockwise")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .padding(.horizontal, 14).padding(.vertical, 6)
+                        .background(Color.black.opacity(0.07), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+                .help("Clear everything and start again (File ▸ New Trip, ⌘N)")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

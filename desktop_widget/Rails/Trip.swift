@@ -2,6 +2,7 @@
 // the app's defaults after every change, so the trip carries on next time.
 
 import SwiftUI
+import AppKit
 
 enum Screen: Equatable { case welcome, map, city, shift, quiz }
 
@@ -155,12 +156,27 @@ final class Trip: ObservableObject {
         sounds.play(.meow)
     }
 
+    /// Asks first, since the whole journal goes.
+    func confirmNewTrip() {
+        let alert = NSAlert()
+        alert.messageText = "Start a new trip?"
+        alert.informativeText = "The journal, coins, satchel and cat friends will all be cleared, and you can pick a cat and a name again."
+        alert.addButton(withTitle: "New Trip")
+        alert.addButton(withTitle: "Cancel")
+        if alert.runModal() == .alertFirstButtonReturn { newTrip() }
+    }
+
     func newTrip() {
         let keep = (saved.name, saved.coat)
         saved = Saved()
         (saved.name, saved.coat) = keep
+        draftName = keep.0
+        draftCoat = keep.1
         journey = nil
         moment = nil
+        shift = nil
+        quiz = nil
+        caption = nil
         showJournal = false
         screen = .welcome
     }

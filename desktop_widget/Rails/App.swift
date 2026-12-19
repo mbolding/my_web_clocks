@@ -18,7 +18,7 @@ struct RailsApp: App {
         .defaultSize(width: 1100, height: 704)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Trip…") { confirmNewTrip() }
+                Button("New Trip…") { trip.confirmNewTrip() }
                     .keyboardShortcut("n", modifiers: .command)
             }
             CommandMenu("Trip") {
@@ -36,14 +36,6 @@ struct RailsApp: App {
         }
     }
 
-    private func confirmNewTrip() {
-        let alert = NSAlert()
-        alert.messageText = "Start a new trip?"
-        alert.informativeText = "The journal will be emptied and your cat will start again in London."
-        alert.addButton(withTitle: "New Trip")
-        alert.addButton(withTitle: "Cancel")
-        if alert.runModal() == .alertFirstButtonReturn { trip.newTrip() }
-    }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
