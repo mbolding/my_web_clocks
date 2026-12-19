@@ -95,6 +95,18 @@ enum MapArt {
 
     static func draw(trip: Trip, accent: Color, in c: GraphicsContext) {
         let clock = trip.clock
+        if let painted = Art.image("map-world") {
+            // The painted map covers the whole stage, painted over the land shapes drawn below
+            // (rendered by tools/map_reference.py), so the cities still sit where they belong.
+            c.draw(painted, in: CGRect(origin: .zero, size: Stage.size))
+        } else {
+            drawLand(clock: clock, in: c)
+        }
+        drawRest(trip: trip, accent: accent, in: c)
+    }
+
+    /// The sea and the land drawn in code, for when there is no painted map.
+    static func drawLand(clock: Double, in c: GraphicsContext) {
         let r = Stage.map
         c.fill(Path(CGRect(origin: .zero, size: Stage.size)),
                with: .linearGradient(Gradient(colors: [ocean.0.color, ocean.1.color]), startPoint: .zero, endPoint: CGPoint(x: 0, y: Stage.size.height)))
@@ -117,7 +129,10 @@ enum MapArt {
             c.fill(path, with: .color(land.color))
             c.stroke(path, with: .color(shore.color), lineWidth: 1.6)
         }
+    }
 
+    static func drawRest(trip: Trip, accent: Color, in c: GraphicsContext) {
+        let clock = trip.clock
         // The routes.
         let hovered = trip.journey == nil ? ((trip.hover?.base as? String) ?? (trip.focus?.base as? String)) : nil
         let planned = hovered.map { trip.route(to: $0) } ?? []
@@ -184,10 +199,14 @@ enum MapArt {
             if j.link.mode == .train {
                 // Keep the train upright whichever way it runs.
                 if cos(angle) < 0 { v.scaleBy(x: 1, y: -1) }
-                v.translateBy(x: 0, y: 2)
-                v.scaleBy(x: 0.9, y: 0.9)
-                Paint.train(clock: clock, in: v)
-            } else {
+                if !sprite("vehicle-train", length: 50, in: v, lift: 6) {
+                    v.translateBy(x: 0, y: 2)
+                    v.scaleBy(x: 0.9, y: 0.9)
+                    Paint.train(clock: clock, in: v)
+                } else {
+                    Paint.steam(at: CGPoint(x: 13, y: -16), clock: clock, in: v)
+                }
+            } else if !sprite("vehicle-plane", length: 40, in: v, shadow: true) {
                 v.scaleBy(x: 1.2, y: 1.2)
                 Paint.plane(in: v)
             }
@@ -217,6 +236,23 @@ enum MapArt {
         }
 
         if let id = hovered { tooltip(trip: trip, id: id, accent: accent, in: c) }
+    }
+
+    /// Draws a painted vehicle, pointing right and centred on the origin, `length` long. `lift`
+    /// raises it so the wheels, not the middle, run along the line. False if there's no picture.
+    static func sprite(_ name: String, length: Double, in c: GraphicsContext, lift: Double = 0, shadow: Bool = false) -> Bool {
+        guard let (image, _) = Art.picture(name) else { return false }
+        let box = CGRect(x: -length / 2, y: -length / 2 - lift, width: length, height: length)
+        let at = Art.place(name, in: box, centred: true)
+        if shadow {
+            // A plane flies over the map, so its shadow falls a little way off.
+            var s = c
+            s.opacity = 0.18
+            s.addFilter(.colorMultiply(.black))
+            s.draw(image, in: at.offsetBy(dx: 5, dy: 7))
+        }
+        c.draw(image, in: at)
+        return true
     }
 
     /// Where a city's name goes, so the crowded ones (Europe, Japan, the US east coast) don't overlap.
