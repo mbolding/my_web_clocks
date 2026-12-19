@@ -66,6 +66,7 @@ CLOCKS=(
   Planner Planner       com.mbolding.planner       "Planner"
   Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
   Magpie  Magpie        com.mbolding.magpie        "Magpie"
+  Rushlight Rushlight   com.mbolding.rushlight     "Rushlight"
   Rails   CatOnTheRails com.mbolding.catontherails "Cat on the Rails"
 )
 

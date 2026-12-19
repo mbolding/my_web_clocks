@@ -31,7 +31,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Cat on the Rails, Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails, Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -216,6 +216,10 @@ Zero 2 and read through GameController, with the keyboard as well; a magpie
 carries shiny things to its nest at night while owls hunt it; the rules are in
 `Magpie/Garden.swift`, apart from drawing and input, so a bot can play it to
 check the balance),
+Rushlight (likewise: a tiny dungeon made for an Xbox controller, with sticks,
+an analog trigger and rumble, that other pads and the keyboard play too; five
+laid-out-by-dice cellars whose stairs open once their braziers are lit; the
+rules are in `Rushlight/Cellar.swift`, kept apart the same way),
 Cat on the Rails (likewise: a cozy game, mouse first, with the keyboard or a
 controller as well, in `Rails/`; a cat travels the world by train and plane,
 tasting three dishes and a glass in each of 19 cities and filling a journal with
