@@ -81,8 +81,13 @@ enum CityArt {
             }
             c.fill(cloud, with: .color(.white.opacity(0.6)))
         }
-        if let art = Art.city(city.id) {
-            c.draw(art, in: CGRect(x: 0, y: 0, width: size.width, height: Table.edge))
+        if let (art, px) = Art.city(city.id) {
+            // Fill the width; crop a little off the top so the street sits behind the table.
+            let h = size.width * px.height / px.width
+            let top = -max(0, h - Table.edge) * 0.35
+            var a = c
+            a.clip(to: Path(CGRect(x: 0, y: 0, width: size.width, height: Table.edge)))
+            a.draw(art, in: CGRect(x: 0, y: top, width: size.width, height: max(h, Table.edge)))
         } else {
             var mark = c
             mark.translateBy(x: 470, y: 372)

@@ -1,6 +1,6 @@
 # Painted art for Cat on the Rails
 
-Optional pictures that replace the drawn ones. Drop the PNGs in `Rails/Resources/Art/` with exactly these file names and rebuild (`./build.sh rails --install`). Any that are missing stay drawn in code, so they can come a few at a time. If the model can't give a transparent background, ask for plain flat white and they can be cut out.
+Optional pictures that replace the drawn ones. Save the PNGs with exactly these file names (in `~/Downloads` is fine), then run `Rails/import_art.sh` (it takes a folder, `~/Downloads` by default), which shrinks them into `Rails/Resources/Art/`, scenes as JPEG, and rebuild (`./build.sh rails --install`). Any that are missing stay drawn in code, so they can come a few at a time. If the model can't give a transparent background, ask for plain flat white and they can be cut out.
 
 ## Shared style (paste at the start of every prompt)
 
