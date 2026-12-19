@@ -64,6 +64,8 @@ CLOCKS=(
   Codes   RevealCodes   com.mbolding.revealcodes   "Reveal Codes"
   Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
   Planner Planner       com.mbolding.planner       "Planner"
+  Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
+  Magpie  Magpie        com.mbolding.magpie        "Magpie"
 )
 
 build_clock() {
@@ -229,9 +231,11 @@ for dir exe id name in $CLOCKS; do
   # Quit any running copy and wait for it to go, or open can race the exit and fail.
   running=
   if [[ -n $action ]]; then
-    pgrep -qx $exe && running=1
-    pkill -x $exe || true
-    while pgrep -qx $exe; do sleep 0.1; done
+    # -a, because pgrep and pkill otherwise skip their own ancestors: Widget Bar, when its
+    # Update from GitHub is what started this, would be replaced on disk but never restarted.
+    pgrep -aqx $exe && running=1
+    pkill -ax $exe || true
+    while pgrep -aqx $exe; do sleep 0.1; done
   fi
 
   [[ -n $running ]] && step "Reopening $name…" || step "Installing $name…"

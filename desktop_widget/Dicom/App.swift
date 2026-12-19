@@ -20,6 +20,13 @@ struct DicomViewerApp: App {
             InspectorCommands()
             ViewerCommands()
         }
+
+        // File → Sort into Series Folders…: one window, for moving a folder's loose DICOM
+        // files into a folder per series (Sorter.swift).
+        Window("Sort into Series Folders", id: "sorter") {
+            SorterView(sorter: Sorter.shared)
+        }
+        .defaultSize(width: 640, height: 560)
     }
 }
 
@@ -67,6 +74,8 @@ struct ViewerCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Open…") { Inbox.shared.choose() }
                 .keyboardShortcut("o", modifiers: .command)
+            Divider()
+            Button("Sort into Series Folders…") { openWindow(id: "sorter") }
         }
 
         CommandGroup(after: .pasteboard) {

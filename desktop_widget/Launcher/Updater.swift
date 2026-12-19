@@ -65,6 +65,12 @@ enum Updater {
         }
     }
 
+    /// When the running update started: its pid file is made afresh by each one.
+    static var startedAt: Date? {
+        guard isRunning else { return nil }
+        return (try? FileManager.default.attributesOfItem(atPath: pidFile.path))?[.creationDate] as? Date
+    }
+
     static var isRunning: Bool {
         guard let text = try? String(contentsOf: pidFile, encoding: .utf8),
               let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) else { return false }
@@ -99,6 +105,7 @@ enum Updater {
         before=$(git rev-parse HEAD)
         (
           echo "Update from GitHub, $(date)"
+          echo "Checkout: $1, on branch ${$(git branch --show-current):-(none, detached HEAD)}"
           git pull --ff-only || exit 1
           if [[ $(git rev-parse HEAD) == $before ]]; then
             echo "Already up to date."
@@ -108,6 +115,8 @@ enum Updater {
           desktop_widget/build.sh --update --since=$before
         ) > "$2" 2>&1
         result=$?
+        # pgrep -a, since Widget Bar is this script's parent unless it was restarted, and
+        # pgrep skips its ancestors without it.
         case $result in
           0)
             added=(${(f)"$(sed -n 's/^New app: //p' "$2")"})
@@ -126,14 +135,14 @@ enum Updater {
             update_status done "Updated to $(git log -1 --format=%s)" "" $lines
             summary="Updated to $(git log -1 --format=%s)"
             (( ${#added} )) && summary+=". New: ${(j:, :)added}."
-            pgrep -qx WidgetBar || notify "$summary" ;;
+            pgrep -aqx WidgetBar || notify "$summary" ;;
           2)
             update_status uptodate "There was nothing new on GitHub, so nothing was rebuilt." ""
-            pgrep -qx WidgetBar || notify "Already up to date." ;;
+            pgrep -aqx WidgetBar || notify "Already up to date." ;;
           *)
             last=$(grep -v '^[[:space:]]*$' "$2" | tail -n 1)
             update_status failed "${last:-The update failed.}" "" "${(@f)$(grep -v '^[[:space:]]*$' "$2" | tail -n 8)}"
-            pgrep -qx WidgetBar || { notify "The update failed. The log has the details."; open -e "$2"; } ;;
+            pgrep -aqx WidgetBar || { notify "The update failed. The log has the details."; open -e "$2"; } ;;
         esac
         """#
 }
