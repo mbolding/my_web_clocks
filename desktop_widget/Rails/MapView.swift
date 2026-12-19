@@ -161,7 +161,7 @@ enum MapArt {
             let p = Stage.point(trip.here)
             var h = c
             let wish = trip.saved.wishes[trip.saved.here] != nil
-            let away = MapArt.bubbleLeft.contains(trip.saved.here) ? 16.0 : -16.0
+            let away = MapArt.bubbleLeft.contains(trip.saved.here) ? 22.0 : -22.0
             h.translateBy(x: p.x + (wish ? away : 0), y: p.y - 26 + sin(clock * 2.5) * 2)
             h.scaleBy(x: 0.36, y: 0.36)
             Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)

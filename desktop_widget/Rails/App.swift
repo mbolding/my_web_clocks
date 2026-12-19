@@ -26,6 +26,8 @@ struct RailsApp: App {
                     .keyboardShortcut("j", modifiers: .command)
                 Button("World Map") { trip.showJournal = false; if trip.journey == nil, trip.saved.started { trip.screen = .map } }
                     .keyboardShortcut("m", modifiers: .command)
+                Button("Where's It From? Quiz") { trip.startQuiz() }
+                    .keyboardShortcut("k", modifiers: .command)
                 Button("Change Cat…") { trip.changeCat() }
                 Divider()
                 Toggle("Sound", isOn: Binding(get: { !trip.muted }, set: { trip.muted = !$0 }))

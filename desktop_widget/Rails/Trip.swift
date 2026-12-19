@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-enum Screen: Equatable { case welcome, map, city, shift }
+enum Screen: Equatable { case welcome, map, city, shift, quiz }
 
 /// What a city screen can point at, for the keyboard and the controller.
 enum CityItem: Hashable {
@@ -35,6 +35,8 @@ final class Trip: ObservableObject {
         var bestShift = 0
         var bestStreak = 0
         var allGranted = false
+        var quizzes = 0
+        var bestQuiz = 0
 
         init() {}
 
@@ -62,6 +64,8 @@ final class Trip: ObservableObject {
             bestShift = try c.decodeIfPresent(Int.self, forKey: .bestShift) ?? 0
             bestStreak = try c.decodeIfPresent(Int.self, forKey: .bestStreak) ?? 0
             allGranted = try c.decodeIfPresent(Bool.self, forKey: .allGranted) ?? false
+            quizzes = try c.decodeIfPresent(Int.self, forKey: .quizzes) ?? 0
+            bestQuiz = try c.decodeIfPresent(Int.self, forKey: .bestQuiz) ?? 0
         }
     }
 
@@ -95,6 +99,9 @@ final class Trip: ObservableObject {
     @Published var moment: Moment?
     @Published var showJournal = false
     @Published var shift: Shift?
+    @Published var quiz: Quiz?
+    /// Where to go back to when the quiz is done.
+    var quizFrom: Screen = .map
     /// The name and coat being chosen on the welcome screen.
     @Published var draftName = "Biscuit"
     @Published var draftCoat = Coat.orange

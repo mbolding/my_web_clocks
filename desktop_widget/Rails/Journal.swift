@@ -285,6 +285,7 @@ struct Journal: View {
                 stat("pawprint.fill", "\(s.friends.count) of \(World.cities.count) cat friends")
                 stat("heart.fill", "\(s.granted.count) of \(World.cities.count) wishes granted")
                 stat("cup.and.saucer.fill", "\(s.shifts) café shift\(s.shifts == 1 ? "" : "s"), best \(s.bestShift) 🐟, longest run \(s.bestStreak)")
+                stat("questionmark.bubble.fill", "\(s.quizzes) quiz round\(s.quizzes == 1 ? "" : "s"), best \(s.bestQuiz) of \(Quiz.length)")
                 stat("bag.fill", "\(s.coins) fish coins in the purse")
                 if s.allGranted {
                     Text("💛 Every cat's wish granted!").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(accent)

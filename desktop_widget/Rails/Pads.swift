@@ -96,6 +96,25 @@ extension Trip {
             return
         }
         switch screen {
+        case .quiz:
+            guard let q = quiz else { return }
+            if q.over {
+                if press == .ok || press == .back { endQuiz() }
+                return
+            }
+            let n = q.current.options.count
+            let i = (focus?.base as? Int) ?? 0
+            switch press {
+            case .serve(let k): if k < n { answer(q.current.options[k]) }
+            case .left, .up: if q.picked == nil { focus = AnyHashable((i + n - 1) % n) }
+            case .right, .down: if q.picked == nil { focus = AnyHashable(focus == nil ? 0 : (i + 1) % n) }
+            case .ok:
+                if q.picked != nil { nextQuestion(); focus = nil }
+                else if focus == nil { focus = AnyHashable(0) }
+                else { answer(q.current.options[i]) }
+            case .back: endQuiz()
+            default: break
+            }
         case .shift:
             guard let s = shift else { return }
             if s.over {

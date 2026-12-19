@@ -17,10 +17,11 @@ struct RailsWindow: View {
                     case .map: MapView(trip: trip, date: timeline.date, scale: scale)
                     case .city: CityView(trip: trip, date: timeline.date, scale: scale)
                     case .shift: ShiftView(trip: trip, date: timeline.date, scale: scale)
+                    case .quiz: QuizView(trip: trip, scale: scale, clock: trip.clock)
                     }
                     if trip.screen != .welcome {
                         TopBar(trip: trip, scale: scale)
-                        if trip.screen != .shift { CaptionBar(trip: trip, scale: scale, clock: trip.clock) }
+                        if trip.screen != .shift && trip.screen != .quiz { CaptionBar(trip: trip, scale: scale, clock: trip.clock) }
                     }
                     if trip.showJournal {
                         Color.black.opacity(0.35).onTapGesture { trip.showJournal = false }
@@ -50,7 +51,11 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 14 * scale) {
-            if trip.screen == .shift {
+            if trip.screen == .quiz {
+                Button { trip.endQuiz() } label: { Label(trip.quiz?.over == true ? "Collect" : "Leave the quiz", systemImage: "xmark") }
+                    .buttonStyle(Pill(scale: scale))
+                    .help("Back to the trip")
+            } else if trip.screen == .shift {
                 Button { trip.endShift() } label: { Label("Apron off", systemImage: "xmark") }
                     .buttonStyle(Pill(scale: scale))
                     .help("Stop the shift early, without the tips")
@@ -79,6 +84,12 @@ struct TopBar: View {
             .background(Color.black.opacity(0.06), in: Capsule())
             .help("Fish coins, for fares and for packing treats")
             Satchel(trip: trip, scale: scale)
+            if trip.screen == .map || trip.screen == .city {
+                Button { trip.startQuiz() } label: { Label("Quiz", systemImage: "questionmark.bubble.fill") }
+                    .buttonStyle(Pill(scale: scale))
+                    .help("Where's it from? Guess the city for ten dishes and drinks, for fish coins")
+                    .disabled(trip.journey != nil)
+            }
             count("seal.fill", trip.stickers, World.cities.count, "Stickers")
             count("fork.knife", trip.tastedCount, World.allDishes.count, "Dishes tasted")
             count("heart.fill", trip.saved.granted.count, World.cities.count, "Wishes granted")
