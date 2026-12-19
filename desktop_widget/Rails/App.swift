@@ -26,9 +26,11 @@ struct RailsApp: App {
                     for _ in 0..<(Int(env["CATRAILS_PREVIEW_TICKS"] ?? "") ?? 25) { d += 0.1; trip.tick(d) }
                     if env["CATRAILS_PREVIEW_DINE"] != nil { trip.chooseDinner(0); for _ in 0..<12 { d += 0.1; trip.tick(d) } }
                 }
+                let card = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_CARD"]
                 let r = ImageRenderer(content: ZStack {
                     MapView(trip: trip, date: Date(), scale: 1)
                     DinnerCart(trip: trip, scale: 1)
+                    if let card { Color.black.opacity(0.35); Postcard(trip: trip, city: World.city(card), scale: 1) }
                 }.frame(width: 1000, height: 640))
                 r.scale = 2
                 if let cg = r.cgImage { try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out)) }

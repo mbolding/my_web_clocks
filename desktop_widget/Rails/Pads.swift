@@ -86,6 +86,10 @@ final class Pads {
 
 extension Trip {
     func press(_ press: Press) {
+        if postcard != nil {
+            if [.ok, .back, .journal].contains(press) { postcard = nil; sounds.play(.page) }
+            return
+        }
         if showJournal {
             switch press {
             case .left: journalTab = (journalTab + Journal.tabs.count - 1) % Journal.tabs.count; sounds.play(.page)

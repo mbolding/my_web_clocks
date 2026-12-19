@@ -73,10 +73,19 @@ struct Journal: View {
 
     private var stickers: some View {
         VStack(spacing: 16) {
-            heading("Stickers", trip.stickers, World.cities.count, "One for every city you visit.")
+            heading("Stickers", trip.stickers, World.cities.count, "One for every city you visit. Click one to read its postcard.")
             LazyVGrid(columns: grid, spacing: 14) {
                 ForEach(World.cities) { city in
                     let have = trip.saved.visited.contains(city.id)
+                    Button { if have { trip.postcard = city.id; trip.sounds.play(.page) } } label: { sticker(city, have) }
+                        .buttonStyle(.plain)
+                        .help(have ? "Read the postcard from \(city.name)" : "Visit \(city.name) for this sticker and its story")
+                }
+            }
+        }
+    }
+
+    private func sticker(_ city: City, _ have: Bool) -> some View {
                     VStack(spacing: 4) {
                         Canvas { c, size in
                             let clip = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 14)
@@ -102,9 +111,6 @@ struct Journal: View {
                         Text(have ? city.landmarkName : city.country).font(.system(size: 10.5, design: .rounded))
                             .foregroundStyle(Paint.ink.opacity(0.6)).multilineTextAlignment(.center).lineLimit(2)
                     }
-                }
-            }
-        }
     }
 
     private var food: some View {

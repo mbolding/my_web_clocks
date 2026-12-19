@@ -30,6 +30,10 @@ struct RailsWindow: View {
                         Journal(trip: trip, clock: trip.clock)
                             .frame(width: 900 * scale, height: 590 * scale)
                     }
+                    if let id = trip.postcard, trip.screen != .welcome {
+                        Color.black.opacity(0.35).onTapGesture { trip.postcard = nil }
+                        Postcard(trip: trip, city: World.city(id), scale: scale)
+                    }
                 }
                 .frame(width: Stage.size.width * scale, height: Stage.size.height * scale)
                 .clipped()
@@ -348,5 +352,79 @@ struct DinnerChoice: View {
         }
         .buttonStyle(.plain)
         .help(dish.about)
+    }
+}
+
+/// A city's food story, on a postcard with its landmark: a reward for the first visit.
+struct Postcard: View {
+    @ObservedObject var trip: Trip
+    let city: City
+    let scale: Double
+    @Environment(\.accent) private var accent
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 10 * scale) {
+                Text("Greetings from \(city.name)!")
+                    .font(.system(size: 24 * scale, weight: .heavy, design: .serif))
+                Text(World.story(city.id))
+                    .font(.system(size: 14 * scale, design: .serif))
+                    .lineSpacing(3 * scale)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button { trip.postcard = nil; trip.sounds.play(.page) } label: { Text("Into the journal") }
+                    .buttonStyle(Pill(scale: scale, filled: true))
+                    .keyboardShortcut(.defaultAction)
+            }
+            .foregroundStyle(Paint.ink)
+            .padding(24 * scale)
+            .frame(width: 470 * scale, alignment: .leading)
+            Rectangle().fill(Paint.ink.opacity(0.15)).frame(width: 1.5 * scale).padding(.vertical, 24 * scale)
+            VStack(spacing: 10 * scale) {
+                // The stamp: the landmark under the city's own sky, with a scalloped white edge.
+                Canvas { c, size in
+                    let r = CGRect(origin: .zero, size: size).insetBy(dx: 6, dy: 6)
+                    var edge = Path(r.insetBy(dx: -6, dy: -6))
+                    let step = 12.0
+                    for x in stride(from: r.minX, through: r.maxX, by: step) {
+                        edge.addEllipse(in: CGRect(x: x - 3.5, y: r.minY - 9.5, width: 7, height: 7))
+                        edge.addEllipse(in: CGRect(x: x - 3.5, y: r.maxY + 2.5, width: 7, height: 7))
+                    }
+                    for y in stride(from: r.minY, through: r.maxY, by: step) {
+                        edge.addEllipse(in: CGRect(x: r.minX - 9.5, y: y - 3.5, width: 7, height: 7))
+                        edge.addEllipse(in: CGRect(x: r.maxX + 2.5, y: y - 3.5, width: 7, height: 7))
+                    }
+                    c.fill(edge, with: .color(.white), style: FillStyle(eoFill: true))
+                    c.fill(Path(r), with: .linearGradient(Gradient(colors: [city.sky.0.color, city.sky.1.color]),
+                                                         startPoint: CGPoint(x: 0, y: r.minY), endPoint: CGPoint(x: 0, y: r.maxY)))
+                    var m = c
+                    m.clip(to: Path(r))
+                    if let (art, size) = Art.city(city.id) {
+                        // The painted scene, cut down to the landmark, which sits left of centre.
+                        let h = r.height, w = size.width * h / size.height
+                        m.draw(art, in: CGRect(x: r.midX - w * 0.4, y: r.minY, width: w, height: h))
+                    } else {
+                        m.translateBy(x: r.midX, y: r.maxY - 6)
+                        m.scaleBy(x: r.width / 300, y: r.width / 300)
+                        Paint.landmark(city.landmark, tint: city.sky.0.mixed(city.sky.1, 0.3).darker(0.32), in: m)
+                    }
+                }
+                .frame(width: 150 * scale, height: 170 * scale)
+                .rotationEffect(.degrees(3))
+                .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+                Text(city.landmarkName).font(.system(size: 11 * scale, design: .serif)).italic()
+                    .multilineTextAlignment(.center).foregroundStyle(Paint.ink.opacity(0.7))
+                Spacer(minLength: 0)
+                Text("\(city.cat.name) says \(city.hello)").font(.system(size: 12 * scale, weight: .semibold, design: .rounded))
+                    .foregroundStyle(accent)
+            }
+            .padding(24 * scale)
+            .frame(width: 230 * scale)
+        }
+        .frame(height: 370 * scale)
+        .background(Color(red: 1, green: 0.98, blue: 0.93), in: RoundedRectangle(cornerRadius: 10 * scale))
+        .overlay(RoundedRectangle(cornerRadius: 10 * scale).strokeBorder(Color(red: 0.8, green: 0.7, blue: 0.55), lineWidth: 2))
+        .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
+        .rotationEffect(.degrees(-1))
     }
 }

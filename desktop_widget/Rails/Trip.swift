@@ -126,6 +126,8 @@ final class Trip: ObservableObject {
     @Published var draftName = "Biscuit"
     @Published var draftCoat = Coat.orange
     @Published var journalTab = 0
+    /// A city's food story, shown as a postcard: on the first visit, or from its journal sticker.
+    @Published var postcard: String?
     /// A line at the foot of the screen, and when it went up.
     @Published var caption: (text: String, at: Double)?
     @Published var hover: AnyHashable?
@@ -187,6 +189,7 @@ final class Trip: ObservableObject {
     }
 
     func newTrip() {
+        postcard = nil
         let keep = (saved.name, saved.coat)
         saved = Saved()
         (saved.name, saved.coat) = keep
@@ -309,6 +312,7 @@ final class Trip: ObservableObject {
         hover = nil
         sounds.play(.arrive)
         let city = World.city(id)
+        if new { postcard = id }
         if new && id != "london" { saved.coins += Trip.firstVisitGift }
         var line = new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())" + (id == "london" ? "." : ", and \(Trip.firstVisitGift) fish coins from the station café for a first visit.")
                        : "Back in \(city.name)."

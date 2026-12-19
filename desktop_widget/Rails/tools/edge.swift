@@ -109,6 +109,9 @@ func runEdge() {
         _ = b.press(.right, until: { t.draftCoat == .tuxedo }, limit: 12)
         t.press(.ok); b.run(1)
         check(t.screen == .city && t.saved.coat == .tuxedo, "pick a coat and start with the arrow keys and Return")
+        check(t.postcard == "london", "London's postcard opens on arrival")
+        t.press(.right); t.press(.ok)
+        check(t.postcard == nil, "arrows do nothing behind it, and Return puts it in the journal")
         var reached: [String] = []
         for item in [CityItem.dish(0), .pack(0), .dish(1), .pack(1), .dish(2), .pack(2), .pour, .friend, .shift, .quiz, .journal, .back] {
             if b.press(.right, until: { b.focused(item) }) { reached.append("\(item)") }
@@ -146,6 +149,8 @@ func runEdge() {
         check(t.journey != nil, "pick Paris on the map with the arrows and go")
         while t.journey != nil { b.run(0.5) }
         check(t.saved.here == "paris" && t.screen == .city, "arrive at the table in Paris")
+        check(t.postcard == "paris" && !World.story("paris").isEmpty, "a postcard with its story comes with the first visit to Paris")
+        t.press(.back)
         t.saved.coins += 500
         t.press(.back); b.run(0.3)
         _ = b.press(.right, until: { (t.focus?.base as? String) == "newyork" }); t.press(.ok)
@@ -157,6 +162,7 @@ func runEdge() {
         check(t.saved.dinners == 1, "choose dinner with the arrows and Return")
         while t.journey != nil { b.run(0.5) }
         check(t.saved.here == "newyork", "and the plane lands after dinner")
+        t.press(.ok)
         t.press(.journal); b.run(0.2)
         check(t.showJournal, "open the journal")
         t.press(.right); t.press(.right)
