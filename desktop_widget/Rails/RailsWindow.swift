@@ -30,6 +30,7 @@ struct RailsWindow: View {
                         Journal(trip: trip, clock: trip.clock)
                             .frame(width: 900 * scale, height: 590 * scale)
                     }
+                    BadgeToast(trip: trip, scale: scale)
                     if let id = trip.postcard, trip.screen != .welcome {
                         Color.black.opacity(0.35).onTapGesture { trip.postcard = nil }
                         Postcard(trip: trip, city: World.city(id), scale: scale)

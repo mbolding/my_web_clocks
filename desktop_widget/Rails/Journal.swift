@@ -8,7 +8,7 @@ struct Journal: View {
     let clock: Double
     @Environment(\.accent) private var accent
 
-    static let tabs = ["Stickers", "Food", "Glasses", "Cat Friends", "Travels"]
+    static let tabs = ["Stickers", "Food", "Glasses", "Cat Friends", "Badges", "Travels"]
     static let paper = Color(red: 0.99, green: 0.96, blue: 0.89)
 
     var body: some View {
@@ -32,7 +32,7 @@ struct Journal: View {
                     .buttonStyle(.plain)
                 }
                 Button { trip.showJournal = false } label: {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(Paint.ink.opacity(0.5))
+                    Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(Paint.ink.opacity(0.5)).lineLimit(1).fixedSize()
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
@@ -48,6 +48,7 @@ struct Journal: View {
                     case 1: food
                     case 2: glasses
                     case 3: friends
+                    case 4: badgesPage
                     default: travels
                     }
                 }
@@ -111,6 +112,36 @@ struct Journal: View {
                         Text(have ? city.landmarkName : city.country).font(.system(size: 10.5, design: .rounded))
                             .foregroundStyle(Paint.ink.opacity(0.6)).multilineTextAlignment(.center).lineLimit(2)
                     }
+    }
+
+    var badgesPage: some View {
+        VStack(spacing: 16) {
+            heading("Badges", trip.saved.badges.count, Badge.all.count, "Milestones along the way: how far, how long, and every collection finished.")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 190, maximum: 260), spacing: 14)], spacing: 14) {
+                ForEach(Badge.all) { b in
+                    let have = trip.earned(b)
+                    let p = b.progress(trip)
+                    HStack(spacing: 10) {
+                        BadgeMedal(badge: b, earned: have, size: 52)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(b.name).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Paint.ink.opacity(have ? 1 : 0.55))
+                            Text(b.how).font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.6)).lineLimit(2)
+                            if !have {
+                                HStack(spacing: 6) {
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Color.black.opacity(0.08))
+                                        Capsule().fill(accent.opacity(0.8)).frame(width: 64 * min(1, p.0 / p.1))
+                                    }
+                                    .frame(width: 64, height: 6)
+                                    Text("\(Int(p.0).formatted()) of \(Int(p.1).formatted())").font(.system(size: 9.5, weight: .medium, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.5)).lineLimit(1).fixedSize()
+                                }
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
     }
 
     private var food: some View {
@@ -283,6 +314,7 @@ struct Journal: View {
             VStack(alignment: .leading, spacing: 12) {
                 stat("tram.fill", "\(s.trains) train ride\(s.trains == 1 ? "" : "s")")
                 stat("airplane", "\(s.flights) flight\(s.flights == 1 ? "" : "s")" + (s.dinners > 0 ? ", \(s.dinners) dinner\(s.dinners == 1 ? "" : "s") in the air" : ""))
+                if s.longestTrip > 0 { stat("arrow.left.and.right", "Longest journey \(Int(s.longestTrip).formatted()) km, most legs in one \(s.mostLegs)") }
                 stat("map.fill", "\(km.formatted()) km travelled, \(Int((Double(km) / 40075 * 100).rounded()))% of the way round the world")
                 stat("seal.fill", "\(trip.stickers) of \(World.cities.count) cities visited")
                 stat("fork.knife", "\(trip.tastedCount) of \(World.allDishes.count) dishes tasted")

@@ -31,6 +31,11 @@ struct RailsApp: App {
                     MapView(trip: trip, date: Date(), scale: 1)
                     DinnerCart(trip: trip, scale: 1)
                     if let card { Color.black.opacity(0.35); Postcard(trip: trip, city: World.city(card), scale: 1) }
+                    if let tab = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_JOURNAL"].flatMap(Int.init) {
+                        let _ = { trip.journalTab = tab; trip.checkBadges() }()
+                        Journal(trip: trip, clock: 0).badgesPage.padding(22).frame(width: 900).background(Journal.paper)
+                    }
+                    BadgeToast(trip: trip, scale: 1)
                 }.frame(width: 1000, height: 640))
                 r.scale = 2
                 if let cg = r.cgImage { try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out)) }

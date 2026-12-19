@@ -162,6 +162,9 @@ func runEdge() {
         check(t.saved.dinners == 1, "choose dinner with the arrows and Return")
         while t.journey != nil { b.run(0.5) }
         check(t.saved.here == "newyork", "and the plane lands after dinner")
+        b.run(0.2)
+        check(t.saved.badges.contains("longhaul") && t.saved.badges.contains("km1000"), "a long flight earns the Long haul and First thousand badges")
+        check(!t.toasts.isEmpty, "with a toast to say so")
         t.press(.ok)
         t.press(.journal); b.run(0.2)
         check(t.showJournal, "open the journal")

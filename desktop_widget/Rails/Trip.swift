@@ -40,6 +40,11 @@ final class Trip: ObservableObject {
         var bestQuiz = 0
         /// Meals chosen from the cart on long flights.
         var dinners = 0
+        /// For the badges: the longest single journey in km, and the most legs in one.
+        var longestTrip = 0.0
+        var mostLegs = 0
+        var badges: [String] = []
+        var badgesSeeded = false
 
         init() {}
 
@@ -70,6 +75,10 @@ final class Trip: ObservableObject {
             quizzes = try c.decodeIfPresent(Int.self, forKey: .quizzes) ?? 0
             bestQuiz = try c.decodeIfPresent(Int.self, forKey: .bestQuiz) ?? 0
             dinners = try c.decodeIfPresent(Int.self, forKey: .dinners) ?? 0
+            longestTrip = try c.decodeIfPresent(Double.self, forKey: .longestTrip) ?? 0
+            mostLegs = try c.decodeIfPresent(Int.self, forKey: .mostLegs) ?? 0
+            badges = try c.decodeIfPresent([String].self, forKey: .badges) ?? []
+            badgesSeeded = try c.decodeIfPresent(Bool.self, forKey: .badgesSeeded) ?? false
         }
     }
 
@@ -126,6 +135,9 @@ final class Trip: ObservableObject {
     @Published var journalTab = 0
     /// A city's food story, shown as a postcard: on the first visit, or from its journal sticker.
     @Published var postcard: String?
+    /// Badges just earned, shown one at a time.
+    @Published var toasts: [String] = []
+    var toastAt: Double?
     /// A line at the foot of the screen, and when it went up.
     @Published var caption: (text: String, at: Double)?
     @Published var hover: AnyHashable?
@@ -188,6 +200,8 @@ final class Trip: ObservableObject {
 
     func newTrip() {
         postcard = nil
+        toasts = []
+        toastAt = nil
         let keep = (saved.name, saved.coat)
         saved = Saved()
         (saved.name, saved.coat) = keep
@@ -218,6 +232,8 @@ final class Trip: ObservableObject {
         pads.poll(self)
         tickShift()
         tickDinner(dt)
+        checkBadges()
+        tickToasts()
         if var j = journey, clock - j.legStart >= j.length {
             let link = j.link
             let km = World.distance(j.from, j.to)
@@ -232,6 +248,9 @@ final class Trip: ObservableObject {
                 sounds.play(j.link.mode == .train ? .chuff : .whoosh)
             } else {
                 journey = nil
+                let total = zip(j.stops, j.stops.dropFirst()).reduce(0.0) { $0 + World.distance(World.city($1.0), World.city($1.1)) }
+                saved.longestTrip = max(saved.longestTrip, total)
+                saved.mostLegs = max(saved.mostLegs, j.legs.count)
                 arrive(at: j.to.id)
             }
         }
