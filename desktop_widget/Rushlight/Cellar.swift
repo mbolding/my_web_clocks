@@ -43,6 +43,8 @@ struct Foe: Identifiable {
     var swing = -1
     /// Held still by raised light. Only shades are.
     var held = false
+    /// Recent hits, wearing off. Too many and the Snuffer lashes back.
+    var stung = 0.0
 }
 
 struct Shot {
@@ -489,7 +491,16 @@ struct Cellar {
         foes[i].health -= amount
         foes[i].hurt = 0.15
         let big = foes[i].kind == .snuffer
-        foes[i].push = (foes[i].at - p).unit * (big ? 40 : 190)
+        // The Snuffer stands its ground, so it can't be pinned against a wall and beaten.
+        if !big { foes[i].push = (foes[i].at - p).unit * 190 }
+        if big && foes[i].health > 0 {
+            // Three hits close together and it throws a ring of water at once.
+            foes[i].stung += 1
+            if foes[i].stung >= 3 && foes[i].mood != .charging {
+                (foes[i].mood, foes[i].wait, foes[i].stung) = (.spitting, 0.2, 0)
+                events.append(.roared(foes[i].at))
+            }
+        }
         if foes[i].health > 0 { return events.append(.struck(foes[i].at)) }
         score += foes[i].kind.worth
         events.append(.killed(foes[i].at, foes[i].kind))
@@ -530,6 +541,7 @@ struct Cellar {
         guard foes[i].health > 0 else { return }
         var foe = foes[i]
         foe.hurt = max(0, foe.hurt - dt)
+        foe.stung = max(0, foe.stung - dt * 0.6)
         foe.wait -= dt
         let gap = foe.at.distance(to: hero)
         let sees = gap < 190 && grid.clear(from: foe.at, to: hero)
@@ -605,7 +617,7 @@ struct Cellar {
             if hit && foe.mood == .charging { foe.wait = min(foe.wait, 0) }
             if hit && foe.kind == .moth { foe.heading = foe.heading * -1 }
         }
-        if foe.at.distance(to: hero) < foe.kind.radius + Cellar.heroRadius - 1 && !foe.held && foe.hurt == 0 {
+        if foe.at.distance(to: hero) < foe.kind.radius + Cellar.heroRadius - 1 && !foe.held && (foe.hurt == 0 || foe.kind == .snuffer) {
             hurt(&events)
             if foe.kind != .snuffer { foe.push = (foe.at - hero).unit * 130 }
         }
