@@ -20,7 +20,7 @@ enum Stage {
 
     /// Pushes apart the cities that sit almost on top of each other, so each is easy to click.
     static let nudge: [String: (Double, Double)] = [
-        "london": (-7, -5), "paris": (6, 1), "bordeaux": (-5, 5),
+        "london": (-16, -10), "paris": (10, -2), "bordeaux": (-12, 10), "rome": (8, 6),
         "tokyo": (6, -2), "kyoto": (-3, 6), "seoul": (-4, -2),
     ]
 }
@@ -67,8 +67,30 @@ enum MapArt {
     static let ocean = (RGB(hex: 0x9FD3DE), RGB(hex: 0x7FBFD2))
     static let land = RGB(hex: 0xEFE3BD)
     static let shore = RGB(hex: 0xCDB57F)
-    /// Cities whose wish bubble sits to the left, clear of a close neighbour.
-    static let bubbleLeft: Set<String> = ["london", "bordeaux", "seoul", "kyoto", "atlanta", "marrakech", "lima", "mexicocity"]
+    /// Set CATRAILS_PREVIEW=1 to show a wish at every city, for checking the layout; nothing is saved.
+    static let preview = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW"] != nil
+
+    /// Where a city's wish bubble sits, from its dot: clear of its label and its neighbours.
+    static func bubbleOffset(_ id: String) -> (dx: Double, dy: Double) {
+        switch id {
+        case "london": (-30, -34)
+        case "paris": (32, -30)
+        case "bordeaux": (-50, -4)
+        case "rome": (0, 44)
+        case "istanbul": (24, -30)
+        case "tokyo": (30, 26)
+        case "kyoto": (-34, 22)
+        case "seoul": (-26, -30)
+        case "newyork": (26, -28)
+        case "atlanta": (-30, -26)
+        case "delhi": (28, -26)
+        case "mumbai": (-30, -8)
+        case "cairo": (34, 34)
+        case "marrakech": (-44, -2)
+        case "lima", "mexicocity", "mendoza": (-34, -14)
+        default: (24, -28)
+        }
+    }
     static let rail = Color(red: 0.55, green: 0.36, blue: 0.24)
 
     static func draw(trip: Trip, accent: Color, in c: GraphicsContext) {
@@ -113,28 +135,39 @@ enum MapArt {
             c.fill(Paint.disc(p.x, p.y, size + 1.5), with: .color(.white))
             c.fill(Paint.disc(p.x, p.y, size - 1), with: .color(visited ? accent : Color(red: 0.6, green: 0.7, blue: 0.75)))
             if visited { Paint.sparkle(at: p, size: 4, color: .white, in: c) }
-            let label = Text(city.name)
-                .font(.system(size: lit ? 13 : 11, weight: visited || lit ? .bold : .medium, design: .rounded))
-                .foregroundStyle(Paint.ink.opacity(visited || lit ? 1 : 0.7))
-            let place = labelPlace(city.id)
-            c.draw(label, at: CGPoint(x: p.x + place.dx, y: p.y + place.dy), anchor: place.anchor)
         }
 
         // Cats' wishes: a little bubble with the dish, ringed where it's in the satchel.
-        for (id, wish) in trip.saved.wishes {
+        for (id, wish) in MapArt.preview ? Dictionary(uniqueKeysWithValues: World.cities.map { ($0.id, $0.dishes[0].id) }) : trip.saved.wishes {
             let p = Stage.point(World.city(id))
             let carrying = trip.saved.satchel.contains(wish)
-            let side = MapArt.bubbleLeft.contains(id) ? -1.0 : 1.0
-            let b = CGPoint(x: p.x + 20 * side, y: p.y - 26)
+            let o = MapArt.bubbleOffset(id)
+            let b = CGPoint(x: p.x + o.dx, y: p.y + o.dy)
             var tail = Path()
-            tail.move(to: CGPoint(x: b.x - 10 * side, y: b.y + 10)); tail.addLine(to: CGPoint(x: p.x + 4 * side, y: p.y - 6)); tail.addLine(to: CGPoint(x: b.x - 2 * side, y: b.y + 16))
-            c.fill(tail, with: .color(.white))
+            tail.move(to: p); tail.addLine(to: b)
+            c.stroke(tail, with: .color(Color.black.opacity(0.12)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            c.stroke(tail, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             c.fill(Paint.disc(b.x, b.y, 19), with: .color(.white))
             c.stroke(Paint.disc(b.x, b.y, 19), with: .color(carrying ? accent : Color.black.opacity(0.15)), lineWidth: carrying ? 3 : 1)
             var d = c
             d.translateBy(x: b.x, y: b.y + 2)
             d.scaleBy(x: 0.32, y: 0.32)
             Paint.dish(World.dish(wish), in: d)
+        }
+        // The names, last, on a soft pill so a line or a bubble never runs through one.
+        for city in World.cities {
+            let p = Stage.point(city)
+            let visited = trip.saved.visited.contains(city.id)
+            let lit = city.id == hovered
+            let label = c.resolve(Text(city.name)
+                .font(.system(size: lit ? 13 : 11, weight: visited || lit ? .bold : .medium, design: .rounded))
+                .foregroundStyle(Paint.ink.opacity(visited || lit ? 1 : 0.7)))
+            let place = labelPlace(city.id)
+            let at = CGPoint(x: p.x + place.dx, y: p.y + place.dy)
+            let m = label.measure(in: CGSize(width: 300, height: 40))
+            let box = CGRect(x: at.x - m.width * place.anchor.x - 4, y: at.y - m.height * place.anchor.y - 1, width: m.width + 8, height: m.height + 2)
+            c.fill(Path(roundedRect: box, cornerRadius: box.height / 2), with: .color(Color(red: 0.97, green: 0.94, blue: 0.86).opacity(0.75)))
+            c.draw(label, at: at, anchor: place.anchor)
         }
         // Where the treats in the satchel come from: faint, so you can see where to fetch more.
 
@@ -161,8 +194,9 @@ enum MapArt {
             let p = Stage.point(trip.here)
             var h = c
             let wish = trip.saved.wishes[trip.saved.here] != nil
-            let away = MapArt.bubbleLeft.contains(trip.saved.here) ? 22.0 : -22.0
-            h.translateBy(x: p.x + (wish ? away : 0), y: p.y - 26 + sin(clock * 2.5) * 2)
+            // Beside the dot, on the other side from the wish bubble.
+            let away = MapArt.bubbleOffset(trip.saved.here).dx > 0 ? -24.0 : 24.0
+            h.translateBy(x: p.x + (wish ? away : 0), y: p.y - (wish ? 10 : 26) + sin(clock * 2.5) * 2)
             h.scaleBy(x: 0.36, y: 0.36)
             Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)
         }
@@ -174,15 +208,15 @@ enum MapArt {
     static func labelPlace(_ id: String) -> (dx: Double, dy: Double, anchor: UnitPoint) {
         switch id {
         case "london": (-11, -6, .trailing)
-        case "paris": (11, -4, .leading)
-        case "bordeaux": (-11, 6, .trailing)
-        case "rome": (4, 16, .center)
+        case "paris": (11, 6, .leading)
+        case "bordeaux": (0, 17, .center)
+        case "rome": (0, 16, .center)
         case "atlanta": (-11, 2, .trailing)
         case "newyork": (11, -4, .leading)
         case "seoul": (-11, 0, .trailing)
         case "kyoto": (0, 16, .center)
         case "tokyo": (11, -6, .leading)
-        case "delhi": (0, -16, .center)
+        case "delhi": (-11, 0, .trailing)
         case "istanbul": (11, -2, .leading)
         default: (0, 16, .center)
         }

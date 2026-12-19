@@ -136,6 +136,7 @@ final class Trip: ObservableObject {
     }
 
     private func save() {
+        guard !MapArt.preview else { return }
         if let data = try? JSONEncoder().encode(saved) { UserDefaults.standard.set(data, forKey: "trip") }
     }
 
