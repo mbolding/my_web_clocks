@@ -32,12 +32,18 @@ struct Shift {
     struct Popup { let text: String; let x: Double; let y: Double; let at: Double; let good: Bool }
 
     static let length = 60.0
+    /// Paid for the shift whatever the tips, so a slower minute still helps.
+    static let wage = 15
     static let seats: [Double] = [170, 390, 610, 830]
 
     let city: String
     let start: Double
     var customers: [Customer] = []
     var nextID = 0
+    /// How busy the café is, 0 to 1. It warms up through the shift and with every happy
+    /// customer, and cools when one leaves hungry, so it settles at what the player can manage.
+    var heat = 0.1
+    var lastTick: Double
     var nextArrival: Double
     var earned = 0
     var served = 0
@@ -50,6 +56,7 @@ struct Shift {
     init(city: String, start: Double) {
         self.city = city
         self.start = start
+        lastTick = start
         nextArrival = start + 0.8
     }
 
@@ -73,12 +80,16 @@ extension Trip {
     func tickShift() {
         guard var s = shift, !s.over, clock >= s.start else { return }
         let t = s.progress(clock)
+        s.heat = min(1, s.heat + (clock - s.lastTick) * 0.012)
+        s.lastTick = clock
+        let d = s.heat
         let city = World.city(s.city)
         // Customers who ran out of patience get up and go.
         for i in s.customers.indices where s.customers[i].left == nil && s.customers[i].patienceLeft(clock) <= 0 {
             s.customers[i].left = clock
             s.missed += 1
             s.streak = 0
+            s.heat = max(0, s.heat - 0.15)
             s.popups.append(.init(text: "Hmph!", x: Shift.seats[s.customers[i].seat], y: 250, at: clock, good: false))
             sounds.play(.tap)
         }
@@ -86,6 +97,7 @@ extension Trip {
         s.popups.removeAll { clock - $0.at > 1.2 }
         if t >= 1 {
             s.over = true
+            s.earned += Shift.wage
             for i in s.customers.indices where s.customers[i].left == nil { s.customers[i].left = clock; s.customers[i].happy = true }
             saved.shifts += 1
             saved.bestShift = max(saved.bestShift, s.earned)
@@ -97,15 +109,15 @@ extension Trip {
             if let seat = free.randomElement() {
                 let n = s.items(city)
                 var order = [Int.random(in: 0..<n)]
-                if Double.random(in: 0...1) < 0.3 + 0.5 * t { order.append(Int.random(in: 0..<n)) }
-                if Double.random(in: 0...1) < 0.6 * max(0, t - 0.35) { order.append(Int.random(in: 0..<n)) }
-                let patience = (7 - 3.2 * t) * (1 + 0.3 * Double(order.count - 1))
+                if Double.random(in: 0...1) < 0.2 + 0.6 * d { order.append(Int.random(in: 0..<n)) }
+                if Double.random(in: 0...1) < 0.7 * max(0, d - 0.4) { order.append(Int.random(in: 0..<n)) }
+                let patience = (7.5 - 3.8 * d) * (1 + 0.3 * Double(order.count - 1))
                 s.customers.append(.init(id: s.nextID, seat: seat, coat: Coat.allCases.randomElement()!, order: order,
                                          arrived: clock, patience: patience))
                 s.nextID += 1
                 sounds.play(.meow)
             }
-            s.nextArrival = clock + (2.1 - 1.2 * t) * Double.random(in: 0.7...1.2)
+            s.nextArrival = clock + (2.3 - 1.5 * d) * Double.random(in: 0.7...1.2)
         }
         shift = s
     }
@@ -118,6 +130,7 @@ extension Trip {
             s.streak = 0
             // A wrong dish costs everyone waiting a little patience.
             for j in s.customers.indices where s.customers[j].left == nil { s.customers[j].lost += 1.5 }
+            s.heat = max(0, s.heat - 0.04)
             s.popups.append(.init(text: "Nobody ordered that!", x: 500, y: 420, at: clock, good: false))
             sounds.play(.tap)
             shift = s
@@ -130,7 +143,8 @@ extension Trip {
             let quick = c.patienceLeft(clock)
             s.streak += 1
             s.best = max(s.best, s.streak)
-            let tip = c.order.count + 1 + Int((quick * 3).rounded()) + min(3, s.streak / 4)
+            let tip = c.order.count + Int((quick * 2).rounded()) + (s.streak >= 5 ? 1 : 0)
+            s.heat = min(1, s.heat + 0.02)
             s.earned += tip
             s.served += 1
             s.customers[i].left = clock
@@ -208,11 +222,12 @@ struct ShiftSummary: View {
             Text("\(shift.served) happy customers · best run \(shift.best) in a row" + (shift.missed > 0 ? " · \(shift.missed) wandered off" : ""))
                 .font(.system(size: 14 * scale, design: .rounded)).opacity(0.75)
             Text("\(shift.earned) 🐟").font(.system(size: 40 * scale, weight: .heavy, design: .rounded)).foregroundStyle(accent)
+            Text("\(shift.earned - Shift.wage) in tips and \(Shift.wage) wages").font(.system(size: 13 * scale, design: .rounded)).opacity(0.6)
             if shift.earned >= trip.saved.bestShift && trip.saved.shifts > 1 {
                 Text("Your best shift yet!").font(.system(size: 13 * scale, weight: .bold, design: .rounded)).foregroundStyle(accent)
             }
             Button { trip.endShift() } label: {
-                Text("Collect the tips")
+                Text("Collect")
                     .font(.system(size: 17 * scale, weight: .heavy, design: .rounded))
                     .padding(.horizontal, 24 * scale).padding(.vertical, 9 * scale)
                     .background(accent, in: Capsule()).foregroundStyle(.white)

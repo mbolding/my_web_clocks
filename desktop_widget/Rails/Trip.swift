@@ -269,7 +269,7 @@ final class Trip: ObservableObject {
     /// Fish coins for one leg: trains are cheap, planes dear, and further costs more.
     static func fare(_ link: Link) -> Int {
         let km = World.distance(World.city(link.a), World.city(link.b))
-        return link.mode == .train ? 3 + Int((km / 200).rounded()) : 10 + Int((km / 100).rounded())
+        return link.mode == .train ? 3 + Int((km / 200).rounded()) : 9 + Int((km / 100).rounded())
     }
 
     func fare(_ stops: [String]) -> Int {
@@ -379,11 +379,10 @@ final class Trip: ObservableObject {
 
     /// What a delivered treat is worth: more the further it came.
     static func reward(dish: Dish, to city: City) -> Int {
-        20 + Int((World.distance(World.home(of: dish.id), city) / 80).rounded())
+        25 + Int((World.distance(World.home(of: dish.id), city) / 70).rounded())
     }
 
     func pack(_ dish: Dish) {
-        guard moment == nil else { return }
         if saved.satchel.count >= Trip.satchelSize {
             say("The satchel is full. Click a treat in it, up in the corner, to snack on it and make room.")
             sounds.play(.tap)

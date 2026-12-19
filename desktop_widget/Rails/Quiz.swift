@@ -15,7 +15,7 @@ struct Quiz {
     }
 
     static let length = 10
-    static let perRight = 3, runBonus = 2, perfectBonus = 15
+    static let perRight = 6, runBonus = 3, perfectBonus = 25
 
     var questions: [Question]
     var index = 0
