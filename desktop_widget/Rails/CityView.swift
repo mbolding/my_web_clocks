@@ -106,10 +106,13 @@ enum CityArt {
         friend.translateBy(x: Table.friend.x, y: Table.friend.y - (friendHover ? 4 : 0) - (greeting ? abs(sin(since * 6)) * 6 : 0))
         friend.scaleBy(x: -0.85, y: 0.85)
         Paint.cat(city.cat.coat, mood: greeting ? .love : (friendHover ? .happy : .calm), clock: clock + 1.7, in: friend)
-        let tag = Text(met ? city.cat.name : "Say hello?")
-            .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(Paint.ink)
-        let tagRect = CGRect(x: Table.friend.x - 50, y: Table.friend.y + 4, width: 100, height: 20)
-        c.fill(Path(roundedRect: tagRect, cornerRadius: 10), with: .color(.white.opacity(0.85)))
+        // When the treat this cat wishes for is in the satchel, the tag says so, in the accent colour.
+        let giving = met && trip.saved.wishes[city.id].map { trip.saved.satchel.contains($0) } == true
+        let tag = Text(giving ? "Give the \(World.dish(trip.saved.wishes[city.id]!).name.lowercased())!" : met ? city.cat.name : "Say hello?")
+            .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(giving ? Color.white : Paint.ink)
+        let tagW = giving ? 170.0 : 100.0
+        let tagRect = CGRect(x: Table.friend.x - tagW / 2, y: Table.friend.y + 4, width: tagW, height: 20)
+        c.fill(Path(roundedRect: tagRect, cornerRadius: 10), with: giving ? .color(accent) : .color(.white.opacity(0.85)))
         c.draw(tag, at: CGPoint(x: tagRect.midX, y: tagRect.midY))
         if met && !greeting {
             if let wish = trip.saved.wishes[city.id] {

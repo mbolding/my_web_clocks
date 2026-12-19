@@ -114,7 +114,7 @@ struct TopBar: View {
     }
 }
 
-/// The three treats being carried. Click one to snack on it and make room.
+/// The three treats being carried. Click one to give it to the cat here, or twice to snack on it.
 struct Satchel: View {
     @ObservedObject var trip: Trip
     let scale: Double
@@ -126,7 +126,7 @@ struct Satchel: View {
             ForEach(0..<Trip.satchelSize, id: \.self) { i in
                 let id = i < trip.saved.satchel.count ? trip.saved.satchel[i] : nil
                 let wanted = id.map { w in trip.saved.wishes.values.contains(w) } ?? false
-                Button { trip.snack(i) } label: {
+                Button { trip.useSatchel(i) } label: {
                     Canvas { c, size in
                         if let id {
                             var d = c
@@ -155,7 +155,7 @@ extension Satchel {
             return "\(city.cat.name) in \(city.name)"
         }
         let forWhom = who.isEmpty ? "" : ", for \(who.joined(separator: " and "))"
-        return "\(d.name) from \(World.home(of: w).name)\(forWhom). Click to snack on it."
+        return "\(d.name) from \(World.home(of: w).name)\(forWhom). Click the cat who wants it to give it; click here twice to snack on it."
     }
 }
 

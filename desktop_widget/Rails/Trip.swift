@@ -101,6 +101,8 @@ final class Trip: ObservableObject {
     @Published var showJournal = false
     @Published var shift: Shift?
     @Published var quiz: Quiz?
+    /// A treat clicked once in the satchel, waiting for a second click to be eaten.
+    var snackArmed: (slot: Int, at: Double)?
     /// Where to go back to when the quiz is done.
     var quizFrom: Screen = .map
     /// The name and coat being chosen on the welcome screen.
@@ -289,8 +291,12 @@ final class Trip: ObservableObject {
         hover = nil
         sounds.play(.arrive)
         let city = World.city(id)
-        say(new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())."
-                : "Back in \(city.name).")
+        var line = new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())."
+                       : "Back in \(city.name)."
+        if let wish = saved.wishes[id], saved.satchel.contains(wish) {
+            line += " \(city.cat.name) can smell the \(World.dish(wish).name.lowercased()) in the satchel! Click \(city.cat.name) to give it."
+        }
+        say(line)
         if saved.visited.count == World.cities.count && !saved.celebrated {
             saved.celebrated = true
             say("Every city visited! \(saved.name) has been all the way round the world.")
@@ -395,6 +401,32 @@ final class Trip: ObservableObject {
             sounds.play(.clink)
             let who = saved.wishes.filter { $0.value == dish.id }.map { World.city($0.key).cat.name }
             say("Packed some \(dish.name.lowercased()) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
+        }
+    }
+
+    /// A click on a treat in the satchel: give it to the cat here if it's the one they wish for,
+    /// otherwise snack on it, but only on a second click, so a treat isn't eaten by mistake.
+    func useSatchel(_ slot: Int) {
+        guard slot < saved.satchel.count else { return }
+        let id = saved.satchel[slot]
+        let dish = World.dish(id)
+        if screen == .city, journey == nil, saved.friends.contains(saved.here), saved.wishes[saved.here] == id {
+            moment = nil
+            meet()
+            return
+        }
+        if let armed = snackArmed, armed.slot == slot, clock - armed.at < 5 {
+            snackArmed = nil
+            snack(slot)
+            return
+        }
+        snackArmed = (slot, clock)
+        sounds.play(.tap)
+        let who = saved.wishes.filter { $0.value == id }.map { World.city($0.key) }
+        if let city = who.first {
+            say("\(city.cat.name) in \(city.name) is waiting for this \(dish.name.lowercased()): click \(city.cat.name) there to give it. Click the treat again if \(saved.name) would rather snack on it.")
+        } else {
+            say("Nobody is wishing for this \(dish.name.lowercased()). Click it again to snack on it and make room.")
         }
     }
 
