@@ -141,6 +141,8 @@ enum MapArt {
         for (id, wish) in MapArt.preview ? Dictionary(uniqueKeysWithValues: World.cities.map { ($0.id, $0.dishes[0].id) }) : trip.saved.wishes {
             let p = Stage.point(World.city(id))
             let carrying = trip.saved.satchel.contains(wish)
+            // Where the cat is, its badge stands in for the bubble (the wish shows at the table).
+            if trip.journey == nil && id == trip.saved.here { continue }
             let o = MapArt.bubbleOffset(id)
             let b = CGPoint(x: p.x + o.dx, y: p.y + o.dy)
             var tail = Path()
@@ -191,12 +193,22 @@ enum MapArt {
             }
             vignette(trip: trip, journey: j, in: c)
         } else {
+            // You are here: a pulsing ring on the dot, and the cat in a badge on a pin.
             let p = Stage.point(trip.here)
+            for k in 0..<2 {
+                let t = (clock * 0.7 + Double(k) * 0.5).truncatingRemainder(dividingBy: 1)
+                c.stroke(Paint.disc(p.x, p.y, 10 + t * 16), with: .color(accent.opacity(0.8 * (1 - t))), lineWidth: 3)
+            }
+            c.stroke(Paint.disc(p.x, p.y, 10), with: .color(accent), lineWidth: 3)
+            let b = CGPoint(x: p.x, y: p.y - 44 + sin(clock * 2.5) * 2)
+            var pin = Path()
+            pin.move(to: CGPoint(x: p.x, y: p.y - 9)); pin.addLine(to: b)
+            c.stroke(pin, with: .color(accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            c.fill(Paint.disc(b.x, b.y + 1.5, 19), with: .color(Color.black.opacity(0.18)))
+            c.fill(Paint.disc(b.x, b.y, 19), with: .color(.white))
+            c.stroke(Paint.disc(b.x, b.y, 19), with: .color(accent), lineWidth: 3)
             var h = c
-            let wish = trip.saved.wishes[trip.saved.here] != nil
-            // Beside the dot, on the other side from the wish bubble.
-            let away = MapArt.bubbleOffset(trip.saved.here).dx > 0 ? -24.0 : 24.0
-            h.translateBy(x: p.x + (wish ? away : 0), y: p.y - (wish ? 10 : 26) + sin(clock * 2.5) * 2)
+            h.translateBy(x: b.x, y: b.y + 4)
             h.scaleBy(x: 0.36, y: 0.36)
             Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)
         }
