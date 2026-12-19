@@ -7,3 +7,6 @@
 
 # Map Browser data tool downloads
 desktop_widget/Maps/tools/.cache/
+
+# macOS
+.DS_Store
