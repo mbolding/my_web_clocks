@@ -22,19 +22,20 @@ for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png "$src"/map-world
     fi
 done
 # Sheets: four dishes or glasses to a picture, in a 2 by 2 grid, named in sheet-manifest.md
-# (a "## dish-sheet-01.png" heading, then top left, top right, bottom left, bottom right).
+# (a "## dish-sheet-01.png" heading, then top left, top right, bottom left, bottom right;
+# a last sheet may name fewer, filled in that order).
 manifest=$src/sheet-manifest.md
 for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png "$src"/sticker-sheet-*.png "$src"/cat-sheet-*.png; do
     [[ -f $manifest ]] || break
     sheet=$(basename "$f")
     names=($(awk -v s="## $sheet" '$0 ~ /^## / { on = (index($0, s) == 1); next } on { if (match($0, /`[^`]+`/)) print substr($0, RSTART + 1, RLENGTH - 2) }' "$manifest"))
-    (( ${#names[@]} == 4 )) || { echo "  $sheet: the manifest names ${#names[@]} pictures, not 4; skipped"; continue; }
+    (( ${#names[@]} >= 1 && ${#names[@]} <= 4 )) || { echo "  $sheet: the manifest names ${#names[@]} pictures, not 1 to 4; skipped"; continue; }
     [[ -f $dest/${names[0]} && ! $f -nt $dest/${names[0]} ]] && continue
     W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ { print $2 }'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ { print $2 }')
     # (sips takes an offset of 0 0 as none and crops from the middle, so the offsets start at 1.)
     w2=$((W / 2 - 1)); h2=$((H / 2 - 1))
     case $sheet in dish-*) w=640 ;; glass-*) w=360 ;; *) w=400 ;; esac
-    for k in 0 1 2 3; do
+    for (( k = 0; k < ${#names[@]}; k++ )); do
         out=$dest/${names[$k]}
         sips -s format png -c $h2 $w2 --cropOffset $(( (k / 2) * h2 + 1 )) $(( (k % 2) * w2 + 1 )) "$f" --out "$out" >/dev/null
         sips --resampleWidth $w "$out" --out "$out" >/dev/null
