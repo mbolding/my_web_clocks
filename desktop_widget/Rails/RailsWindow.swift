@@ -32,7 +32,7 @@ struct RailsWindow: View {
                     }
                     BadgeToast(trip: trip, scale: scale)
                     if let id = trip.postcard, trip.screen != .welcome {
-                        Color.black.opacity(0.35).onTapGesture { trip.postcard = nil }
+                        Color.black.opacity(0.35).onTapGesture { trip.closePostcard() }
                         Postcard(trip: trip, city: World.city(id), scale: scale)
                     }
                 }
@@ -373,7 +373,7 @@ struct Postcard: View {
                     .lineSpacing(3 * scale)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Button { trip.postcard = nil; trip.sounds.play(.page) } label: { Text("Into the journal") }
+                Button { trip.closePostcard(); trip.sounds.play(.page) } label: { Text("Into the journal") }
                     .buttonStyle(Pill(scale: scale, filled: true))
                     .keyboardShortcut(.defaultAction)
             }

@@ -45,6 +45,10 @@ final class Trip: ObservableObject {
         var mostLegs = 0
         var badges: [String] = []
         var badgesSeeded = false
+        /// The cities whose postcard has been read. A city first reached as a stop on the way
+        /// somewhere still gets its postcard, after the destination's.
+        var postcards: [String] = []
+        var postcardsSeeded = true
 
         init() {}
 
@@ -79,6 +83,10 @@ final class Trip: ObservableObject {
             mostLegs = try c.decodeIfPresent(Int.self, forKey: .mostLegs) ?? 0
             badges = try c.decodeIfPresent([String].self, forKey: .badges) ?? []
             badgesSeeded = try c.decodeIfPresent(Bool.self, forKey: .badgesSeeded) ?? false
+            postcards = try c.decodeIfPresent([String].self, forKey: .postcards) ?? []
+            // A save from before postcards: count the cities already visited as read.
+            postcardsSeeded = try c.decodeIfPresent(Bool.self, forKey: .postcardsSeeded) ?? false
+            if !postcardsSeeded { postcards = visited; postcardsSeeded = true }
         }
     }
 
@@ -329,7 +337,7 @@ final class Trip: ObservableObject {
         hover = nil
         sounds.play(.arrive)
         let city = World.city(id)
-        if new { postcard = id }
+        if new || !saved.postcards.contains(id) { postcard = id } else { postcard = unreadPostcard }
         var line = new ? "Welcome to \(city.name)! A new sticker and a postcard for the journal: \(city.landmarkName.lowercased())."
                        : "Back in \(city.name)."
         if let wish = saved.wishes[id], saved.satchel.contains(wish) {
@@ -344,8 +352,15 @@ final class Trip: ObservableObject {
 
     // MARK: At the table
 
+    /// Tasting or sipping can cut into another taste or sip (the cat happily switches plates),
+    /// but not into meeting a cat or giving a treat.
+    var canEat: Bool {
+        guard let m = moment else { return true }
+        switch m.kind { case .dish, .pour: return true; default: return false }
+    }
+
     func taste(_ dish: Dish) {
-        guard moment == nil else { return }
+        guard canEat else { return }
         let first = !saved.tasted.contains(dish.id)
         if first { saved.tasted.append(dish.id) }
         moment = Moment(kind: .dish(dish), start: clock, first: first)
@@ -363,7 +378,7 @@ final class Trip: ObservableObject {
     }
 
     func sip(_ pour: Pour) {
-        guard moment == nil else { return }
+        guard canEat else { return }
         let first = !saved.sipped.contains(pour.id)
         if first { saved.sipped.append(pour.id) }
         moment = Moment(kind: .pour(pour), start: clock, first: first)
@@ -542,5 +557,17 @@ extension Trip {
         sounds.play(.nom)
         say("\(saved.name) picks the \(m.options[i].name.lowercased()), a taste of \(j.to.name) before landing, and eats every bite above the clouds.")
         save()
+    }
+}
+
+// MARK: Postcards
+
+extension Trip {
+    var unreadPostcard: String? { saved.visited.first { !saved.postcards.contains($0) } }
+
+    /// Puts the postcard in the journal, and brings out the next for a city passed through.
+    func closePostcard() {
+        if let id = postcard, !saved.postcards.contains(id) { saved.postcards.append(id) }
+        postcard = screen == .city ? unreadPostcard : nil
     }
 }

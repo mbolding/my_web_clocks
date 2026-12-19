@@ -25,6 +25,7 @@ struct Result {
     var shifts = 0, shiftCoins = 0, quizzes = 0, quizCoins = 0, deliveries = 0, deliveryCoins = 0
     var trips = 0, served = 0, missed = 0, fares = 0, packs = 0, peakCoins = 0, stuck = 0, finished = false
     var shiftEarnings: [Int] = []
+    var badges: [String] = [], postcards: [String] = [], dinners = 0, toasts = 0
 }
 
 final class Bot {
@@ -40,7 +41,8 @@ final class Bot {
         trip.start(name: "Bot", coat: .orange)
     }
 
-    var dinnerWait = 0.0
+    var dinnerWait = 0.0, postcardWait = 0.0
+    var lastToast: String?
     func run(_ seconds: Double) {
         var left = seconds
         while left > 0 {
@@ -52,6 +54,12 @@ final class Bot {
                 dinnerWait += dt
                 if dinnerWait > style.react * 2 { trip.chooseDinner(Int.random(in: 0..<m.options.count)); dinnerWait = 0 }
             }
+            // Read each postcard for a few seconds, then put it in the journal.
+            if let id = trip.postcard {
+                postcardWait += dt
+                if postcardWait > style.react * 4 { r.postcards.append(id); trip.press(.ok); postcardWait = 0 }
+            }
+            if let first = trip.toasts.first, first != lastToast { r.toasts += 1; lastToast = first }
             left -= dt
         }
         r.minutes += seconds / 60
@@ -172,6 +180,7 @@ final class Bot {
             // Deliveries counted from the journal.
             r.deliveries = trip.saved.granted.count
         }
+        run(8); r.badges = trip.saved.badges; r.dinners = trip.saved.dinners
         return r
     }
 }
@@ -195,5 +204,10 @@ for style in styles {
     print("  shifts \(avg { Double($0.shifts) }) paying \(shiftPay.isEmpty ? "-" : "\(shiftPay.min()!)–\(shiftPay.max()!), mean \(shiftPay.reduce(0, +) / shiftPay.count)")")
     print("  quizzes \(avg { Double($0.quizzes) }) paying \(avg { Double($0.quizCoins) }) in all")
     print("  trips \(avg { Double($0.trips) }), delivery coins \(avg { Double($0.deliveryCoins) }), customers served \(avg { Double($0.served) / Double(max(1, $0.shifts)) }) / missed \(avg { Double($0.missed) / Double(max(1, $0.shifts)) }) a shift")
+    let earnedAll = all.flatMap(\.badges)
+    let never = Badge.all.filter { b in !earnedAll.contains(b.id) }.map(\.name)
+    let sometimes = Badge.all.filter { b in let n = all.filter { $0.badges.contains(b.id) }.count; return n > 0 && n < all.count }.map(\.name)
+    print("  badges \(avg { Double($0.badges.count) }) of \(Badge.all.count), toasts \(avg { Double($0.toasts) }); never: \(never.isEmpty ? "none" : never.joined(separator: ", ")); only sometimes: \(sometimes.isEmpty ? "none" : sometimes.joined(separator: ", "))")
+    print("  postcards \(avg { Double(Set($0.postcards).count) }) (repeats \(all.map { $0.postcards.count - Set($0.postcards).count }.reduce(0, +))), dinners \(avg { Double($0.dinners) })")
     print("  fares \(avg { Double($0.fares) }), packs \(avg { Double($0.packs) }), peak coins \(avg { Double($0.peakCoins) }), wishes granted \(avg { Double($0.deliveries) })")
 }

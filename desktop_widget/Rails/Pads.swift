@@ -87,7 +87,7 @@ final class Pads {
 extension Trip {
     func press(_ press: Press) {
         if postcard != nil {
-            if [.ok, .back, .journal].contains(press) { postcard = nil; sounds.play(.page) }
+            if [.ok, .back, .journal].contains(press) { closePostcard(); sounds.play(.page) }
             return
         }
         if showJournal {
