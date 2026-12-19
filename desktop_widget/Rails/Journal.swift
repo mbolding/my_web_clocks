@@ -276,7 +276,7 @@ struct Journal: View {
             }
             VStack(alignment: .leading, spacing: 12) {
                 stat("tram.fill", "\(s.trains) train ride\(s.trains == 1 ? "" : "s")")
-                stat("airplane", "\(s.flights) flight\(s.flights == 1 ? "" : "s")")
+                stat("airplane", "\(s.flights) flight\(s.flights == 1 ? "" : "s")" + (s.dinners > 0 ? ", \(s.dinners) dinner\(s.dinners == 1 ? "" : "s") in the air" : ""))
                 stat("map.fill", "\(km.formatted()) km travelled, \(Int((Double(km) / 40075 * 100).rounded()))% of the way round the world")
                 stat("seal.fill", "\(trip.stickers) of \(World.cities.count) cities visited")
                 stat("fork.knife", "\(trip.tastedCount) of \(World.allDishes.count) dishes tasted")

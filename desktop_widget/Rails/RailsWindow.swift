@@ -14,7 +14,9 @@ struct RailsWindow: View {
                 ZStack {
                     switch trip.screen {
                     case .welcome: Welcome(trip: trip, scale: scale)
-                    case .map: MapView(trip: trip, date: timeline.date, scale: scale)
+                    case .map:
+                        MapView(trip: trip, date: timeline.date, scale: scale)
+                        DinnerCart(trip: trip, scale: scale)
                     case .city: CityView(trip: trip, date: timeline.date, scale: scale)
                     case .shift: ShiftView(trip: trip, date: timeline.date, scale: scale)
                     case .quiz: QuizView(trip: trip, scale: scale, clock: trip.clock)
@@ -288,5 +290,63 @@ struct Welcome: View {
             .background(Color(red: 1, green: 0.98, blue: 0.94).opacity(0.95), in: RoundedRectangle(cornerRadius: 26 * scale))
             .shadow(color: .black.opacity(0.2), radius: 16, y: 6)
         }
+    }
+}
+
+/// The cart on a long flight: two dishes from where the plane is going, to choose between.
+struct DinnerCart: View {
+    @ObservedObject var trip: Trip
+    let scale: Double
+    @Environment(\.accent) private var accent
+
+    var body: some View {
+        if let j = trip.journey, let m = j.meal, m.chosen == nil {
+            VStack(alignment: .leading, spacing: 8 * scale) {
+                Text("Dinner service").font(.system(size: 15 * scale, weight: .heavy, design: .rounded))
+                Text("A taste of \(j.to.name) before landing.").font(.system(size: 11.5 * scale, weight: .medium, design: .rounded)).opacity(0.75)
+                HStack(spacing: 10 * scale) {
+                    ForEach(Array(m.options.enumerated()), id: \.offset) { i, dish in
+                        DinnerChoice(dish: dish, lit: trip.focus == AnyHashable(i), scale: scale) { trip.chooseDinner(i) }
+                    }
+                }
+            }
+            .foregroundStyle(Paint.ink)
+            .padding(12 * scale)
+            .background(Color(red: 1, green: 0.98, blue: 0.94), in: RoundedRectangle(cornerRadius: 16 * scale))
+            .shadow(color: .black.opacity(0.18), radius: 6 * scale, y: 3 * scale)
+            .position(x: 420 * scale, y: (Stage.map.maxY - 105) * scale)
+            .transition(.scale.combined(with: .opacity))
+        }
+    }
+}
+
+struct DinnerChoice: View {
+    let dish: Dish
+    let lit: Bool
+    let scale: Double
+    let pick: () -> Void
+    @Environment(\.accent) private var accent
+
+    var body: some View {
+        Button(action: pick) {
+            VStack(spacing: 2 * scale) {
+                Canvas { c, size in
+                    var d = c
+                    d.translateBy(x: size.width / 2, y: size.height / 2 + 4)
+                    d.scaleBy(x: size.width / 120, y: size.width / 120)
+                    Paint.dish(dish, in: d)
+                }
+                .frame(width: 84 * scale, height: 64 * scale)
+                Text(dish.name)
+                    .font(.system(size: 11.5 * scale, weight: .bold, design: .rounded))
+                    .lineLimit(2).multilineTextAlignment(.center)
+                    .frame(width: 100 * scale)
+            }
+            .padding(6 * scale)
+            .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 12 * scale))
+            .overlay(RoundedRectangle(cornerRadius: 12 * scale).strokeBorder(accent, style: StrokeStyle(lineWidth: lit ? 3 : 0, dash: [5, 4])))
+        }
+        .buttonStyle(.plain)
+        .help(dish.about)
     }
 }

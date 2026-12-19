@@ -141,6 +141,16 @@ extension Trip {
             default: break
             }
         case .map:
+            if let m = journey?.meal, m.chosen == nil {
+                let i = (focus?.base as? Int) ?? 0
+                switch press {
+                case .left, .right, .up, .down: focus = AnyHashable(1 - i); sounds.play(.tap)
+                case .ok: chooseDinner(i)
+                case .serve(let k): chooseDinner(k)
+                default: break
+                }
+                return
+            }
             guard journey == nil else { return }
             let current = (focus?.base as? String) ?? saved.here
             switch press {

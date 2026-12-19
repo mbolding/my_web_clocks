@@ -40,12 +40,18 @@ final class Bot {
         trip.start(name: "Bot", coat: .orange)
     }
 
+    var dinnerWait = 0.0
     func run(_ seconds: Double) {
         var left = seconds
         while left > 0 {
             let dt = min(0.1, left)
             date += dt
             trip.tick(date)
+            // Dinner on a long flight: a moment to read the menu, then pick one.
+            if let m = trip.journey?.meal, m.chosen == nil {
+                dinnerWait += dt
+                if dinnerWait > style.react * 2 { trip.chooseDinner(Int.random(in: 0..<m.options.count)); dinnerWait = 0 }
+            }
             left -= dt
         }
         r.minutes += seconds / 60

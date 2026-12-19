@@ -146,6 +146,17 @@ func runEdge() {
         check(t.journey != nil, "pick Paris on the map with the arrows and go")
         while t.journey != nil { b.run(0.5) }
         check(t.saved.here == "paris" && t.screen == .city, "arrive at the table in Paris")
+        t.saved.coins += 500
+        t.press(.back); b.run(0.3)
+        _ = b.press(.right, until: { (t.focus?.base as? String) == "newyork" }); t.press(.ok)
+        var waited = 0.0
+        while t.journey?.meal == nil && t.journey != nil { b.run(0.1) }
+        while waited < 20 && t.journey?.meal?.chosen == nil { for _ in 0..<5 { b.date += 0.1; t.tick(b.date) }; waited += 0.5 }
+        check(t.journey?.meal != nil && t.journey?.meal?.chosen == nil, "the dinner cart waits as long as it takes")
+        t.press(.right); t.press(.ok)
+        check(t.saved.dinners == 1, "choose dinner with the arrows and Return")
+        while t.journey != nil { b.run(0.5) }
+        check(t.saved.here == "newyork", "and the plane lands after dinner")
         t.press(.journal); b.run(0.2)
         check(t.showJournal, "open the journal")
         t.press(.right); t.press(.right)

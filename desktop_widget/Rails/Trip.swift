@@ -38,6 +38,8 @@ final class Trip: ObservableObject {
         var allGranted = false
         var quizzes = 0
         var bestQuiz = 0
+        /// Meals chosen from the cart on long flights.
+        var dinners = 0
 
         init() {}
 
@@ -67,6 +69,7 @@ final class Trip: ObservableObject {
             allGranted = try c.decodeIfPresent(Bool.self, forKey: .allGranted) ?? false
             quizzes = try c.decodeIfPresent(Int.self, forKey: .quizzes) ?? 0
             bestQuiz = try c.decodeIfPresent(Int.self, forKey: .bestQuiz) ?? 0
+            dinners = try c.decodeIfPresent(Int.self, forKey: .dinners) ?? 0
         }
     }
 
@@ -85,6 +88,18 @@ final class Trip: ObservableObject {
         var to: City { World.city(stops[leg + 1]) }
         var link: Link { legs[leg] }
         var length: Double { link.mode == .train ? 4.2 : 5.2 }
+        /// Dinner service on a long flight: offered, then chosen and eaten.
+        var meal: Meal?
+        var dined = false
+    }
+
+    /// The cart comes round on flights at least this long, with two dishes from where the plane is going.
+    static let dinnerKm = 4500.0
+    static let dinnerEat = 2.6
+    struct Meal {
+        var options: [Dish]
+        var chosen: Int?
+        var at = 0.0
     }
 
     /// Something happening at the table: the cat eating, or meeting the local cat.
@@ -201,6 +216,7 @@ final class Trip: ObservableObject {
         clock += dt
         pads.poll(self)
         tickShift()
+        tickDinner(dt)
         if var j = journey, clock - j.legStart >= j.length {
             let link = j.link
             let km = World.distance(j.from, j.to)
@@ -472,4 +488,39 @@ final class Trip: ObservableObject {
     var wishesKnown: Int { saved.wishes.count + saved.granted.count }
     var hotTasted: Int { saved.tasted.filter { (World.spice[$0] ?? 0) > 0 }.count }
     static let hotTotal = World.allDishes.filter { $0.spice > 0 }.count
+}
+
+// MARK: Dinner in the air
+
+extension Trip {
+    func tickDinner(_ dt: Double) {
+        guard var j = journey, j.link.mode == .plane else { return }
+        if j.meal == nil, !j.dined, World.distance(j.from, j.to) >= Trip.dinnerKm, clock - j.legStart >= j.length * 0.4 {
+            j.meal = Meal(options: Array(j.to.dishes.shuffled().prefix(2)))
+            focus = AnyHashable(0)
+            sounds.play(.clink)
+        }
+        if let m = j.meal {
+            if m.chosen == nil {
+                j.legStart += dt        // the plane waits in the clouds while the cat makes up its mind
+            } else if clock - m.at > Trip.dinnerEat {
+                j.meal = nil
+                j.dined = true
+            }
+        }
+        journey = j
+    }
+
+    func chooseDinner(_ i: Int) {
+        guard var j = journey, var m = j.meal, m.chosen == nil, m.options.indices.contains(i) else { return }
+        m.chosen = i
+        m.at = clock
+        j.meal = m
+        journey = j
+        focus = nil
+        saved.dinners += 1
+        sounds.play(.nom)
+        say("\(saved.name) picks the \(m.options[i].name.lowercased()), a taste of \(j.to.name) before landing, and eats every bite above the clouds.")
+        save()
+    }
 }

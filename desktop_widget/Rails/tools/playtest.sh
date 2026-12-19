@@ -5,5 +5,5 @@ cd "$(dirname "$0")/../.."
 mkdir -p build
 srcs=(Rails/*.swift)
 swiftc -O -target arm64-apple-macos14 Shared/DesktopClock.swift Shared/Accent.swift Shared/EdgeDrawer.swift \
-    ${srcs:#*/App.swift} Rails/tools/*.swift -o build/rails-playtest 2>&1 | grep -v warning || true
+    ${srcs:#*/App.swift} Rails/tools/main.swift Rails/tools/edge.swift -o build/rails-playtest 2>&1 | grep -v warning || true
 build/rails-playtest "$@"

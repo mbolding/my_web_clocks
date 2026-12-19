@@ -406,7 +406,20 @@ enum MapArt {
         cat.scaleBy(x: 0.95, y: 0.95)
         Paint.cat(trip.saved.coat, mood: .calm, clock: clock, in: cat)
         c.fill(Paint.rect(frame.minX, frame.maxY - 28, frame.width, 4), with: .color(.black.opacity(0.1)))
-        let words = train ? "\(trip.saved.name) watches the countryside go by" : "\(trip.saved.name) gazes at the clouds"
+        var words = train ? "\(trip.saved.name) watches the countryside go by" : "\(trip.saved.name) gazes at the clouds"
+        if let m = j.meal {
+            // The tray table, with the meal on it, or the two to choose from.
+            c.fill(Path(roundedRect: CGRect(x: frame.minX + 118, y: frame.maxY - 44, width: 132, height: 14), cornerRadius: 4), with: .color(Color(red: 0.55, green: 0.57, blue: 0.62)))
+            if let k = m.chosen {
+                var d = c
+                d.translateBy(x: frame.minX + 184, y: frame.maxY - 58)
+                d.scaleBy(x: 0.55, y: 0.55)
+                Paint.dish(m.options[k], eaten: min(1, (clock - m.at) / (Trip.dinnerEat * 0.85)), in: d)
+                words = "\(trip.saved.name) enjoys dinner in the air"
+            } else {
+                words = "Dinner is served! What will \(trip.saved.name) have?"
+            }
+        }
         let label = c.resolve(Text(words).font(.system(size: 11.5, weight: .semibold, design: .rounded)).foregroundStyle(Paint.ink))
         let w = label.measure(in: CGSize(width: 400, height: 30)).width + 24
         let pill = CGRect(x: frame.midX - w / 2, y: frame.minY - 30, width: w, height: 22)
