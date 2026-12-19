@@ -264,7 +264,7 @@ python3 -m http.server 8000
 There is no build, lint, or test command for the web pages — verify changes by loading the HTML file in a browser and checking the console for errors. The one build step in the repo is `desktop_widget/build.sh` for the native macOS apps, described above. The language clocks load their interpreters from jsDelivr, so they need a network connection; `glsl_clock`, `mos6502_clock` and `befunge_clock` are the exceptions.
 
 ### Deployment
-The site deploys as static assets via Cloudflare Workers (see `wrangler.jsonc`: `assets.directory` is `.`, `nodejs_compat` flag enabled). `wrangler deploy` serves the repo root as-is; there's no build step to run first.
+The site deploys as static assets via Cloudflare Workers (see `wrangler.jsonc`: `assets.directory` is `.`, `nodejs_compat` flag enabled). `wrangler deploy` serves the repo root as-is; there's no build step to run first. `.assetsignore` keeps the git history and `desktop_widget/` off the site: Cloudflare rejects a deploy with any file over 25 MiB, and the history's pack file is bigger than that.
 
 ## Development Conventions
 
