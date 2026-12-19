@@ -7,24 +7,24 @@ dest=$(cd "$(dirname "$0")" && pwd)/Resources/Art
 mkdir -p "$dest"
 shopt -s nullglob
 n=0
-for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png; do
+for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png "$src"/map-world*.png; do
     name=$(basename "$f")
     [[ $name == *-sheet-* ]] && continue
-    case $name in city-*) w=1800 ;; dish-*) w=640 ;; glass-*) w=360 ;; esac
+    case $name in map-*) w=2000 ;; city-*) w=1800 ;; dish-*) w=640 ;; glass-*) w=360 ;; esac
     # Scenes have no transparency, so they go in as JPEG, a tenth of the size.
     out=$dest/$name; fmt=(-s format png)
-    [[ $name == city-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
+    [[ $name == city-* || $name == map-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
     if [[ ! -f $out || $f -nt $out ]]; then
         sips "${fmt[@]}" --resampleWidth $w "$f" --out "$out" >/dev/null
         # Dishes and glasses should come with a transparent background; cut out paper white if not.
-        [[ $name != city-* ]] && swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
+        [[ $name == dish-* || $name == glass-* ]] && swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
         echo "  $(basename "$out")"; n=$((n + 1))
     fi
 done
 # Sheets: four dishes or glasses to a picture, in a 2 by 2 grid, named in sheet-manifest.md
 # (a "## dish-sheet-01.png" heading, then top left, top right, bottom left, bottom right).
 manifest=$src/sheet-manifest.md
-for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png; do
+for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png "$src"/sticker-sheet-*.png "$src"/cat-sheet-*.png; do
     [[ -f $manifest ]] || break
     sheet=$(basename "$f")
     names=($(awk -v s="## $sheet" '$0 ~ /^## / { on = (index($0, s) == 1); next } on { if (match($0, /`[^`]+`/)) print substr($0, RSTART + 1, RLENGTH - 2) }' "$manifest"))
@@ -33,7 +33,7 @@ for f in "$src"/dish-sheet-*.png "$src"/glass-sheet-*.png; do
     W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ { print $2 }'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ { print $2 }')
     # (sips takes an offset of 0 0 as none and crops from the middle, so the offsets start at 1.)
     w2=$((W / 2 - 1)); h2=$((H / 2 - 1))
-    case $sheet in dish-*) w=640 ;; *) w=360 ;; esac
+    case $sheet in dish-*) w=640 ;; glass-*) w=360 ;; *) w=400 ;; esac
     for k in 0 1 2 3; do
         out=$dest/${names[$k]}
         sips -s format png -c $h2 $w2 --cropOffset $(( (k / 2) * h2 + 1 )) $(( (k % 2) * w2 + 1 )) "$f" --out "$out" >/dev/null

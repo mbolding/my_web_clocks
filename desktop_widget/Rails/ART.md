@@ -115,3 +115,75 @@ One glass or cup, upright, centred, nothing else.
 - `glass-guadalupe.png`: [style] A glass of Valle de Guadalupe red: a sunny red from Baja California's wine valley. Upright, centred, isolated on a transparent background.
 - `glass-piscosour.png`: [style] A glass of Pisco sour: grape brandy shaken with lime and egg white, with a drop of bitters on the foam. Upright, centred, isolated on a transparent background.
 - `glass-malbec.png`: [style] A glass of Malbec: inky, plummy red, the pride of the vineyards at the foot of the Andes. Upright, centred, isolated on a transparent background.
+
+## Journal stickers (19), `sticker-<city id>.png`, 512 x 512 each, transparent
+Four to a sheet, a 2 by 2 grid on plain flat white, as `sticker-sheet-NN.png` (square). Each is a die-cut travel sticker of the city's landmark: a small rounded vignette with a thick white border all round and a faint drop shadow, like a sticker peeled for a scrapbook. No words on them.
+> [style] A sheet of four die-cut travel stickers in a 2 by 2 grid on a plain flat white background, each a small rounded vignette with a thick white sticker border and a faint shadow, evenly spaced with clear white space between them: top left, LANDMARK1; top right, LANDMARK2; bottom left, LANDMARK3; bottom right, LANDMARK4. Square.
+Sheets for the manifest:
+
+### sticker-sheet-01.png
+- top left: `sticker-london.png`, the clock tower by the river in London
+- top right: `sticker-paris.png`, the iron tower in Paris
+- bottom left: `sticker-rome.png`, the old arena in Rome
+- bottom right: `sticker-istanbul.png`, the great domes and minarets in Istanbul
+
+### sticker-sheet-02.png
+- top left: `sticker-marrakech.png`, the tall minaret over the square in Marrakech
+- top right: `sticker-cairo.png`, the pyramids at the edge of the city in Cairo
+- bottom left: `sticker-mumbai.png`, the great gateway by the sea in Mumbai
+- bottom right: `sticker-bangkok.png`, the temple spires by the river in Bangkok
+
+### sticker-sheet-03.png
+- top left: `sticker-tokyo.png`, the red and white tower in Tokyo
+- top right: `sticker-kyoto.png`, the five-storey pagoda in Kyoto
+- bottom left: `sticker-sydney.png`, the opera house sails on the harbour in Sydney
+- bottom right: `sticker-newyork.png`, the skyline from the harbour in New York
+
+### sticker-sheet-04.png
+- top left: `sticker-mexicocity.png`, the golden angel on her column in Mexico City
+- top right: `sticker-lima.png`, the cathedral on the main square in Lima
+- bottom left: `sticker-delhi.png`, the arch at the end of the long avenue in Delhi
+- bottom right: `sticker-seoul.png`, the palace gate under the mountains in Seoul
+
+### sticker-sheet-05.png
+- top left: `sticker-atlanta.png`, a front porch under the peach trees in Atlanta
+- top right: `sticker-bordeaux.png`, a château among the vines in Bordeaux
+- bottom left: `sticker-mendoza.png`, vineyards under the snowy Andes in Mendoza
+
+## Local cats (19), `cat-<city id>.png`, 512 x 512 each, transparent
+Portraits for the journal's cat friends page and for meeting each cat. Four to a sheet, 2 by 2 on plain flat white, as `cat-sheet-NN.png` (square). Each cat sits in a little scene of its own (a small rounded patch of ground with one or two props), friendly, round-faced, sitting or lounging, looking at the viewer. No people.
+> [style] A sheet of four cat portraits in a 2 by 2 grid on a plain flat white background, each cat on its own small rounded patch of scene with clear white space between them, friendly round-faced cats looking at the viewer: top left, CAT1; top right, CAT2; bottom left, CAT3; bottom right, CAT4. Square.
+Sheets for the manifest:
+
+### cat-sheet-01.png
+- top left: `cat-london.png`, Earl Grey, a grey cat in London. Naps on a warm bus stop bench and knows every bakery by smell.
+- top right: `cat-paris.png`, Brioche, a cream cat in Paris. Sits in a bookshop window on the Left Bank and judges the passers-by.
+- bottom left: `cat-rome.png`, Pecorino, a orange cat in Rome. Guards the old ruins and accepts payment in head scratches.
+- bottom right: `cat-istanbul.png`, Simit, a brown tabby cat in Istanbul. One of the city's many street cats, fed by everyone on the ferry pier.
+
+### cat-sheet-02.png
+- top left: `cat-marrakech.png`, Saffron, a ginger cat in Marrakech. Lounges among the spice stalls and smells faintly of cumin.
+- top right: `cat-cairo.png`, Mau, a spotted silver cat in Cairo. Spotted and quick, with the air of someone whose ancestors were famous.
+- bottom left: `cat-mumbai.png`, Chai, a chocolate brown cat in Mumbai. Waits by the tea stall at the station for the evening rush and a saucer of milk.
+- bottom right: `cat-bangkok.png`, Mali, a Siamese, with blue eyes cat in Bangkok. Blue-eyed and chatty, rides the river ferry like she owns it.
+
+### cat-sheet-03.png
+- top left: `cat-tokyo.png`, Mochi, a white cat in Tokyo. Lives at a tiny ramen counter and sleeps on the warm noodle boxes.
+- top right: `cat-kyoto.png`, Yuzu, a calico cat in Kyoto. Naps under the maple trees by a temple gate, and only wakes for snacks.
+- bottom left: `cat-sydney.png`, Lamington, a tortoiseshell cat in Sydney. Watches the ferries come in from a sunny step on the harbour.
+- bottom right: `cat-newyork.png`, Bodega, a black and white tuxedo cat in New York. Runs the corner shop, sleeps on the bread shelf, knows all the regulars.
+
+### cat-sheet-04.png
+- top left: `cat-mexicocity.png`, Churro, a orange cat in Mexico City. Basks on the warm tiles of a courtyard full of flowers.
+- top right: `cat-lima.png`, Quinoa, a black cat in Lima. Lives in the park by the sea cliffs, where the city's cats are famous.
+- bottom left: `cat-delhi.png`, Jalebi, a ginger cat in Delhi. Patrols the spice market in Old Delhi and sneezes at the chilli stalls.
+- bottom right: `cat-seoul.png`, Kimchi, a brown tabby cat in Seoul. Holds court at a night market stall and gets the first fish cake of the evening.
+
+### cat-sheet-05.png
+- top left: `cat-atlanta.png`, Biscuit, a ginger cat in Atlanta. Sleeps on a porch swing outside a soul food kitchen and wakes for Sunday supper.
+- top right: `cat-bordeaux.png`, Merlot, a black cat in Bordeaux. Keeps the mice out of a wine cellar and naps on the oak barrels.
+- bottom left: `cat-mendoza.png`, Malbec, a tortoiseshell cat in Mendoza. Walks the vine rows every evening and gets fussed over at the harvest.
+
+## World map, `map-world.png`, 2000 x 1280, opaque
+> [style] A soft watercolour world map in an equirectangular projection (longitude straight across, latitude straight up, the whole world from 180° west to 180° east and from about 60° south to 75° north), pale cream land with a thin warm-brown coastline, calm pale blue sea with a few tiny wave marks, no labels, no borders, no grid, no compass, no decorations. 2000 x 1280.
+The game puts the cities on it by latitude and longitude, so the projection matters more than the detail; if the coasts land in the wrong place I'll fit or warp it.
