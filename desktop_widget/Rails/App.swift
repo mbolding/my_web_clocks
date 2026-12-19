@@ -16,7 +16,14 @@ struct RailsApp: App {
         // quit, for checking the layout of crowded places. Nothing is saved.
         if let out = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW"], out.hasSuffix(".png") {
             MainActor.assumeIsolated {
-                let r = ImageRenderer(content: MapView(trip: Trip(), date: Date(), scale: 1).frame(width: 1000, height: 640))
+                let trip = Trip()
+                if let to = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_FLY"] {
+                    trip.saved.coins += 9999
+                    trip.travel(to: to)
+                    var d = Date()
+                    for _ in 0..<25 { d += 0.1; trip.tick(d) }
+                }
+                let r = ImageRenderer(content: MapView(trip: trip, date: Date(), scale: 1).frame(width: 1000, height: 640))
                 r.scale = 2
                 if let cg = r.cgImage { try? NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out)) }
             }

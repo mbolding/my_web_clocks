@@ -371,15 +371,33 @@ enum MapArt {
         } else {
             view.fill(Path(b), with: .linearGradient(Gradient(colors: [Color(red: 0.45, green: 0.7, blue: 0.95), Color(red: 0.8, green: 0.9, blue: 1)]),
                                                      startPoint: CGPoint(x: 0, y: b.minY), endPoint: CGPoint(x: 0, y: b.maxY)))
-            for i in 0..<5 {
-                let x = b.minX + fmod(Double(i) * 50 - clock * 30 + 500, 250) - 60
-                let y = b.minY + 30 + Double((i * 37) % 70)
+            // Clouds drifting past, and a soft deck of them below, so it looks like flying over them.
+            // (A positive modulo: the clock keeps growing, and fmod alone goes negative.)
+            func wrap(_ v: Double, _ m: Double) -> Double { let r = v.truncatingRemainder(dividingBy: m); return r < 0 ? r + m : r }
+            func puff(_ x: Double, _ y: Double, _ k: Double, _ alpha: Double) {
                 var cloud = Path()
-                for (dx, dy, rr) in [(0.0, 0.0, 14.0), (14, -6, 12), (26, 2, 11), (12, 6, 12)] {
-                    cloud.addEllipse(in: CGRect(x: x + dx - rr, y: y + dy - rr, width: 2 * rr, height: 2 * rr))
+                for (dx, dy, rr) in [(0.0, 0.0, 14.0), (14, -6, 12), (26, 2, 11), (12, 6, 12), (-12, 4, 9)] {
+                    cloud.addEllipse(in: CGRect(x: x + (dx - rr) * k, y: y + (dy - rr) * k, width: 2 * rr * k, height: 2 * rr * k))
                 }
-                view.fill(cloud, with: .color(.white.opacity(0.92)))
+                view.fill(cloud, with: .color(.white.opacity(alpha)))
             }
+            for i in 0..<6 {
+                let k = 0.6 + Double((i * 29) % 5) * 0.15
+                let x = b.minX - 50 + wrap(Double(i) * 47 - clock * (18 + k * 14), b.width + 100)
+                let y = b.minY + 18 + Double((i * 37) % 60)
+                puff(x, y, k, 0.9)
+            }
+            for i in 0..<8 {
+                let x = b.minX - 40 + wrap(Double(i) * 30 - clock * 50, b.width + 80)
+                puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, 1)
+            }
+            // The tip of the wing.
+            var wing = Path()
+            wing.move(to: CGPoint(x: b.maxX + 4, y: b.maxY - 40)); wing.addLine(to: CGPoint(x: b.maxX - 52, y: b.maxY - 50))
+            wing.addLine(to: CGPoint(x: b.maxX - 58, y: b.maxY - 46)); wing.addLine(to: CGPoint(x: b.maxX + 4, y: b.maxY - 26)); wing.closeSubpath()
+            view.fill(wing, with: .color(Color(red: 0.86, green: 0.87, blue: 0.91)))
+            view.stroke(wing, with: .color(Color(red: 0.6, green: 0.62, blue: 0.7)), lineWidth: 1)
+            view.fill(Paint.disc(b.maxX - 54, b.maxY - 48, 2.2), with: .color(Color(red: 0.9, green: 0.3, blue: 0.3)))
         }
         // The cat, from behind the sill, with its head turned to the view.
         var cat = c
