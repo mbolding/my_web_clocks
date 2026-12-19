@@ -67,6 +67,7 @@ CLOCKS=(
   Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
   Magpie  Magpie        com.mbolding.magpie        "Magpie"
   Rushlight Rushlight   com.mbolding.rushlight     "Rushlight"
+  Rails   CatOnTheRails com.mbolding.catontherails "Cat on the Rails"
 )
 
 build_clock() {
@@ -93,6 +94,8 @@ build_clock() {
   rm -rf build/$exe.iconset
   build/MakeIcon-$exe build/$exe.iconset
   iconutil -c icns build/$exe.iconset -o $app/Contents/Resources/AppIcon.icns
+  # Pictures and other files an app keeps in its own Resources folder.
+  [[ -d $dir/Resources ]] && cp -R $dir/Resources/ $app/Contents/Resources/
 
   cat > $app/Contents/Info.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

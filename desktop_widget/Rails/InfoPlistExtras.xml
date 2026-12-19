@@ -1,0 +1,6 @@
+    <!-- An ordinary app with a window, a menu bar and a Dock icon, so it isn't LSUIElement,
+         nor one of the widgets for Widget Bar. -->
+    <key>LSUIElement</key><false/>
+    <key>DesktopWidget</key><false/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.casual-games</string>
+    <key>GCSupportsControllerUserInteraction</key><true/>
