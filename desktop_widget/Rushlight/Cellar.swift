@@ -21,7 +21,7 @@ struct Foe: Identifiable {
         /// The big one at the bottom.
         case snuffer
 
-        var health: Int { [.moth: 1, .rat: 2, .shade: 2, .damp: 3, .snuffer: 24][self]! }
+        var health: Int { [.moth: 1, .rat: 2, .shade: 2, .damp: 3, .snuffer: 34][self]! }
         var radius: Double { [.moth: 5, .rat: 6, .shade: 6, .damp: 7, .snuffer: 13][self]! }
         var worth: Int { [.moth: 10, .rat: 20, .shade: 30, .damp: 25, .snuffer: 300][self]! }
     }
@@ -548,15 +548,15 @@ struct Cellar {
         case .rat:
             switch foe.mood {
             case .aiming:
-                if foe.wait <= 0 { (foe.mood, foe.wait, foe.heading) = (.charging, 0.55, (hero - foe.at).unit) }
+                if foe.wait <= 0 { (foe.mood, foe.wait, foe.heading) = (.charging, 0.65, (hero - foe.at).unit) }
             case .charging:
-                go = foe.heading * 185
+                go = foe.heading * 145
                 if foe.wait <= 0 { (foe.mood, foe.wait) = (.resting, 0.7) }
             case .resting:
                 if foe.wait <= 0 { (foe.mood, foe.wait) = (.idle, 0.3) }
             default:
                 if sees && gap < 115 && foe.wait <= 0 {
-                    (foe.mood, foe.wait, foe.heading) = (.aiming, 0.45, (hero - foe.at).unit)
+                    (foe.mood, foe.wait, foe.heading) = (.aiming, 0.55, (hero - foe.at).unit)
                     events.append(.noticed(foe.at))
                 } else if sees && gap < 150 {
                     go = way(from: foe.at) * 45
@@ -638,16 +638,16 @@ struct Cellar {
                     (foe.mood, foe.wait) = (.spitting, 0.6)
                 }
             }
-            return way(from: foe.at) * (angry ? 44 : 34)
+            return way(from: foe.at) * (angry ? 52 : 40)
         case .aiming:
             foe.heading = (hero - foe.at).unit
             if foe.wait <= 0 { (foe.mood, foe.wait) = (.charging, 0.65) }
         case .charging:
             if foe.wait <= 0 { (foe.mood, foe.wait) = (.resting, 0.9) }
-            return foe.heading * 195
+            return foe.heading * 215
         case .spitting:
             if foe.wait <= 0 {
-                let drops = angry ? 12 : 9, first = Double.random(in: 0..<1, using: &random)
+                let drops = angry ? 14 : 11, first = Double.random(in: 0..<1, using: &random)
                 for n in 0..<drops {
                     let way = Point.heading(2 * .pi * (Double(n) + first) / Double(drops))
                     shots.append(Shot(at: foe.at + way * 10, going: way * 90, fire: false))
@@ -655,7 +655,7 @@ struct Cellar {
                 (foe.mood, foe.wait) = (.resting, 0.5)
             }
         case .resting:
-            if foe.wait <= 0 { (foe.mood, foe.wait) = (.idle, angry ? 1.3 : 2) }
+            if foe.wait <= 0 { (foe.mood, foe.wait) = (.idle, angry ? 0.9 : 1.5) }
         }
         return Point()
     }

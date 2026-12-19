@@ -3,27 +3,50 @@
 
 import CoreHaptics
 import GameController
+import os
 
 final class Rumble {
-    var off = false
+    var off = false {
+        // A nudge when it is switched on, so you know whether the pad can feel it at all.
+        didSet { if oldValue && !off { hello() } }
+    }
     private var body: CHHapticEngine?
     private var trigger: CHHapticEngine?
+    /// Players still going: one let go of too soon can be cut off before it starts.
+    private var playing: [(player: CHHapticPatternPlayer, ends: Date)] = []
+    private let log = Logger(subsystem: "com.mbolding.rushlight", category: "rumble")
     var works: Bool { body != nil }
 
     func attach(_ controller: GCController?) {
         body?.stop()
         trigger?.stop()
-        (body, trigger) = (nil, nil)
-        guard let haptics = controller?.haptics else { return }
-        body = engine(haptics, .default)
+        (body, trigger, playing) = (nil, nil, [])
+        guard let controller else { return }
+        guard let haptics = controller.haptics else {
+            log.notice("\(controller.vendorName ?? "pad", privacy: .public) has no haptics")
+            return
+        }
+        // The handles, not .default: on some pads .default picks a motor that barely moves.
+        let grips: GCHapticsLocality = haptics.supportedLocalities.contains(.handles) ? .handles : .default
+        body = engine(haptics, grips)
         if haptics.supportedLocalities.contains(.rightTrigger) { trigger = engine(haptics, .rightTrigger) }
+        log.notice("rumble on \(controller.vendorName ?? "pad", privacy: .public): \(self.body != nil ? "ready" : "no engine", privacy: .public)")
+        hello()
     }
+
+    /// The short buzz a console gives when a pad joins.
+    private func hello() { shake(0.7, 0.3, 0.25) }
 
     private func engine(_ haptics: GCDeviceHaptics, _ place: GCHapticsLocality) -> CHHapticEngine? {
         guard let engine = haptics.createEngine(withLocality: place) else { return nil }
         engine.playsHapticsOnly = true
+        engine.isAutoShutdownEnabled = false
         engine.resetHandler = { [weak engine] in try? engine?.start() }
-        do { try engine.start() } catch { return nil }
+        engine.stoppedHandler = { [log] reason in log.notice("engine stopped: \(reason.rawValue)") }
+        do { try engine.start() } catch {
+            log.error("engine would not start: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
         return engine
     }
 
@@ -56,8 +79,14 @@ final class Rumble {
         ], relativeTime: 0, duration: length)
         // Starting one that is already going does nothing, and one that went idle needs it.
         try? engine.start()
-        if let pattern = try? CHHapticPattern(events: [event], parameters: []) {
-            try? engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
+        let now = Date()
+        playing.removeAll { $0.ends < now }
+        do {
+            let player = try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: []))
+            try player.start(atTime: CHHapticTimeImmediate)
+            playing.append((player, now + length + 0.5))
+        } catch {
+            log.error("could not play: \(error.localizedDescription, privacy: .public)")
         }
     }
 }
