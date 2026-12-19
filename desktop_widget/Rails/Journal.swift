@@ -47,7 +47,7 @@ struct Journal: View {
                     case 0: stickersPage
                     case 1: food
                     case 2: glasses
-                    case 3: friends
+                    case 3: friendsPage
                     case 4: badgesPage
                     default: travels
                     }
@@ -261,13 +261,16 @@ struct Journal: View {
         }
     }
 
-    private var friends: some View {
+    var friendsPage: some View {
         VStack(spacing: 16) {
             heading("Cat Friends", trip.saved.friends.count, World.cities.count, "Every city has a cat, and every cat wishes for a treat from somewhere else. \(trip.saved.granted.count) of \(World.cities.count) wishes granted.")
             LazyVGrid(columns: grid, spacing: 14) {
                 ForEach(World.cities) { city in
                     let have = trip.saved.friends.contains(city.id)
                     VStack(spacing: 4) {
+                        if have, let portrait = Art.cat(city.id) {
+                            portrait.resizable().interpolation(.high).scaledToFit().frame(height: 118)
+                        } else {
                         Canvas { c, size in
                             var k = c
                             k.translateBy(x: size.width / 2, y: size.height - 4)
@@ -279,7 +282,8 @@ struct Journal: View {
                                 Paint.cat(.black, mood: .calm, clock: 0, in: k)
                             }
                         }
-                        .frame(height: 90)
+                        .frame(height: Art.cat(city.id) == nil ? 90 : 118)
+                        }
                         Text(have ? city.cat.name : "Someone in \(city.name)").font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Paint.ink.opacity(have ? 1 : 0.4))
                         if have {
                             Text("\(city.cat.coat.name), \(city.name)").font(.system(size: 10.5, weight: .semibold, design: .rounded)).foregroundStyle(accent)

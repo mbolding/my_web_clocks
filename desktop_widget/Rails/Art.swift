@@ -31,4 +31,5 @@ enum Art {
     static func glass(_ id: String) -> Image? { image("glass-" + id) }
     static func city(_ id: String) -> (Image, CGSize)? { picture("city-" + id) }
     static func sticker(_ id: String) -> Image? { image("sticker-" + id) }
+    static func cat(_ id: String) -> Image? { image("cat-" + id) }
 }
