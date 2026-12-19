@@ -15,6 +15,8 @@ struct Shift {
         var served: [Int] = []
         let arrived: Double
         let patience: Double
+        /// Seconds of patience lost to wrong dishes.
+        var lost = 0.0
         /// When they got up to go, and whether they went happy.
         var left: Double?
         var happy = false
@@ -24,7 +26,7 @@ struct Shift {
             for s in served { if let i = rest.firstIndex(of: s) { rest.remove(at: i) } }
             return rest
         }
-        func patienceLeft(_ clock: Double) -> Double { max(0, 1 - (clock - arrived) / patience) }
+        func patienceLeft(_ clock: Double) -> Double { max(0, 1 - (clock - arrived + lost) / patience) }
     }
 
     struct Popup { let text: String; let x: Double; let y: Double; let at: Double; let good: Bool }
@@ -95,15 +97,15 @@ extension Trip {
             if let seat = free.randomElement() {
                 let n = s.items(city)
                 var order = [Int.random(in: 0..<n)]
-                if Double.random(in: 0...1) < 0.1 + 0.45 * t { order.append(Int.random(in: 0..<n)) }
-                if Double.random(in: 0...1) < 0.25 * max(0, t - 0.5) * 2 { order.append(Int.random(in: 0..<n)) }
-                let patience = (9.5 - 4 * t) * (1 + 0.35 * Double(order.count - 1))
+                if Double.random(in: 0...1) < 0.3 + 0.5 * t { order.append(Int.random(in: 0..<n)) }
+                if Double.random(in: 0...1) < 0.6 * max(0, t - 0.35) { order.append(Int.random(in: 0..<n)) }
+                let patience = (7 - 3.2 * t) * (1 + 0.3 * Double(order.count - 1))
                 s.customers.append(.init(id: s.nextID, seat: seat, coat: Coat.allCases.randomElement()!, order: order,
                                          arrived: clock, patience: patience))
                 s.nextID += 1
                 sounds.play(.meow)
             }
-            s.nextArrival = clock + (2.8 - 1.5 * t) * Double.random(in: 0.75...1.25)
+            s.nextArrival = clock + (2.1 - 1.2 * t) * Double.random(in: 0.7...1.2)
         }
         shift = s
     }
@@ -114,7 +116,9 @@ extension Trip {
         let wanting = s.customers.indices.filter { s.customers[$0].left == nil && s.customers[$0].waiting.contains(item) }
         guard let i = wanting.min(by: { s.customers[$0].patienceLeft(clock) < s.customers[$1].patienceLeft(clock) }) else {
             s.streak = 0
-            s.popups.append(.init(text: "Nobody ordered that", x: 500, y: 420, at: clock, good: false))
+            // A wrong dish costs everyone waiting a little patience.
+            for j in s.customers.indices where s.customers[j].left == nil { s.customers[j].lost += 1.5 }
+            s.popups.append(.init(text: "Nobody ordered that!", x: 500, y: 420, at: clock, good: false))
             sounds.play(.tap)
             shift = s
             return
