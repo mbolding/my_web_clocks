@@ -86,7 +86,7 @@ struct TopBar: View {
             Satchel(trip: trip, scale: scale)
             if trip.screen == .map || trip.screen == .city {
                 Button { trip.startQuiz() } label: { Label("Quiz", systemImage: "questionmark.bubble.fill") }
-                    .buttonStyle(Pill(scale: scale))
+                    .buttonStyle(Pill(scale: scale, lit: trip.focus == AnyHashable(CityItem.quiz)))
                     .help("Where's it from? Guess the city for ten dishes and drinks, for fish coins")
                     .disabled(trip.journey != nil)
             }

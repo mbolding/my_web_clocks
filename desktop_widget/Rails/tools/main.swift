@@ -5,6 +5,7 @@
 import Foundation
 
 setenv("CATRAILS_PREVIEW", "1", 1)
+if CommandLine.arguments.contains("edge") { runEdge(); exit(failures == 0 ? 0 : 1) }
 
 struct Style {
     let name: String

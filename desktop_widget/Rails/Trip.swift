@@ -8,7 +8,7 @@ enum Screen: Equatable { case welcome, map, city, shift, quiz }
 
 /// What a city screen can point at, for the keyboard and the controller.
 enum CityItem: Hashable {
-    case dish(Int), pack(Int), pour, friend, shift, back, journal
+    case dish(Int), pack(Int), pour, friend, shift, quiz, back, journal
 }
 
 final class Trip: ObservableObject {
@@ -71,6 +71,8 @@ final class Trip: ObservableObject {
     }
 
     static let startingCoins = 60
+    /// A welcome present on first reaching a city, so exploring is never wasted.
+    static let firstVisitGift = 20
     static let satchelSize = 3
     static let packPrice = 4
 
@@ -291,7 +293,8 @@ final class Trip: ObservableObject {
         hover = nil
         sounds.play(.arrive)
         let city = World.city(id)
-        var line = new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())."
+        if new && id != "london" { saved.coins += Trip.firstVisitGift }
+        var line = new ? "Welcome to \(city.name)! A new sticker for the journal: \(city.landmarkName.lowercased())" + (id == "london" ? "." : ", and \(Trip.firstVisitGift) fish coins from the station café for a first visit.")
                        : "Back in \(city.name)."
         if let wish = saved.wishes[id], saved.satchel.contains(wish) {
             line += " \(city.cat.name) can smell the \(World.dish(wish).name.lowercased()) in the satchel! Click \(city.cat.name) to give it."
@@ -389,8 +392,15 @@ final class Trip: ObservableObject {
     }
 
     func pack(_ dish: Dish) {
+        let wanted = Set(saved.wishes.values)
+        var made = ""
+        // Full, but packing something a cat wants: eat a treat nobody wants to make room.
+        if saved.satchel.count >= Trip.satchelSize, wanted.contains(dish.id), saved.coins >= Trip.packPrice,
+           let spare = saved.satchel.firstIndex(where: { !wanted.contains($0) }) {
+            made = "\(saved.name) snacks on the \(World.dish(saved.satchel.remove(at: spare)).name.lowercased()) to make room. "
+        }
         if saved.satchel.count >= Trip.satchelSize {
-            say("The satchel is full. Click a treat in it, up in the corner, to snack on it and make room.")
+            say("The satchel is full. Click a treat in it, up in the corner, twice to snack on it and make room.")
             sounds.play(.tap)
         } else if saved.coins < Trip.packPrice {
             say("Packing a treat costs \(Trip.packPrice) fish coins. A café shift will earn some.")
@@ -400,7 +410,7 @@ final class Trip: ObservableObject {
             saved.satchel.append(dish.id)
             sounds.play(.clink)
             let who = saved.wishes.filter { $0.value == dish.id }.map { World.city($0.key).cat.name }
-            say("Packed some \(dish.name.lowercased()) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
+            say(made + "Packed some \(dish.name.lowercased()) to go." + (who.isEmpty ? "" : " \(who.joined(separator: " and ")) will be thrilled!"))
         }
     }
 
@@ -449,6 +459,7 @@ final class Trip: ObservableObject {
         case .pack(let i): if i < city.dishes.count { pack(city.dishes[i]) }
         case .friend: meet()
         case .shift: startShift()
+        case .quiz: startQuiz()
         case .back: screen = .map; focus = nil
         case .journal: showJournal = true
         }

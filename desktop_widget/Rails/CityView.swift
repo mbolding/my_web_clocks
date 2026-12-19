@@ -18,7 +18,7 @@ enum Table {
         case .friend: CGRect(x: friend.x - 70, y: friend.y - 130, width: 140, height: 140)
         case .pack(let i): CGRect(x: spots[i] - 44, y: dishY + 106 - 13, width: 88, height: 26)
         case .shift: CGRect(x: 40, y: 250, width: 130, height: 130)
-        case .back, .journal: .zero
+        case .back, .journal, .quiz: .zero
         }
     }
 }
