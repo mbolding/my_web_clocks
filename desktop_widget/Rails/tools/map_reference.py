@@ -1,6 +1,9 @@
-import re,sys
+# map_reference.py: draws the game's land shapes (World.land) on the sea, the whole 1000 x 640
+# map stage at twice the size, for a model to paint over, or as a mask to check a painting against.
+# Usage: python3 tools/map_reference.py ref|mask out.png
+import os,re,sys
 from PIL import Image, ImageDraw
-src=open('/home/user/my_web_clocks/desktop_widget/Rails/World.swift').read()
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'World.swift')).read()
 i=src.index('static let land'); j=src.index('\n    ]\n',i)
 body=src[i:j]
 shapes=[]
