@@ -28,6 +28,7 @@ struct Badge: Identifiable {
         Badge(id: "gourmet", name: "Gourmet", icon: "fork.knife", how: "Taste every dish") { (Double($0.tastedCount), Double(World.allDishes.count)) },
         Badge(id: "stickers", name: "Full sticker book", icon: "seal.fill", how: "Visit every city") { (Double($0.stickers), Double(World.cities.count)) },
         Badge(id: "friends", name: "Cat whisperer", icon: "pawprint.fill", how: "Make friends with every local cat") { (Double($0.saved.friends.count), Double(World.cities.count)) },
+        Badge(id: "keepsakes", name: "Souvenir hunter", icon: "gift.fill", how: "Buy the keepsake from every city's stall") { (Double($0.saved.keepsakes.count), Double(Keepsake.all.count)) },
         Badge(id: "wishes", name: "Wish granter", icon: "heart.fill", how: "Grant every cat's wish") { (Double($0.saved.granted.count), Double(World.cities.count)) },
     ]
 }

@@ -8,7 +8,7 @@ enum Screen: Equatable { case welcome, map, city, shift, quiz }
 
 /// What a city screen can point at, for the keyboard and the controller.
 enum CityItem: Hashable {
-    case dish(Int), pack(Int), pour, friend, shift, quiz, back, journal
+    case dish(Int), pack(Int), pour, friend, shift, shop, quiz, back, journal
 }
 
 final class Trip: ObservableObject {
@@ -49,6 +49,9 @@ final class Trip: ObservableObject {
         /// somewhere keeps its postcard until the cat comes back and sits down there.
         var postcards: [String] = []
         var postcardsSeeded = true
+        /// Keepsakes bought at the cities' stalls, and the ones being worn, one per place at most.
+        var keepsakes: [String] = []
+        var wearing: [String] = []
 
         init() {}
 
@@ -87,6 +90,8 @@ final class Trip: ObservableObject {
             // A save from before postcards: count the cities already visited as read.
             postcardsSeeded = try c.decodeIfPresent(Bool.self, forKey: .postcardsSeeded) ?? false
             if !postcardsSeeded { postcards = visited; postcardsSeeded = true }
+            keepsakes = try c.decodeIfPresent([String].self, forKey: .keepsakes) ?? []
+            wearing = try c.decodeIfPresent([String].self, forKey: .wearing) ?? []
         }
     }
 
@@ -119,7 +124,7 @@ final class Trip: ObservableObject {
 
     /// Something happening at the table: the cat eating, or meeting the local cat.
     struct Moment {
-        enum Kind: Equatable { case dish(Dish), pour(Pour), friend, gift(Dish, Int) }
+        enum Kind: Equatable { case dish(Dish), pour(Pour), friend, gift(Dish, Int), keepsake(String) }
         var kind: Kind
         var start: Double
         var first: Bool
@@ -523,6 +528,7 @@ final class Trip: ObservableObject {
         case .pack(let i): if i < city.dishes.count { pack(city.dishes[i]) }
         case .friend: meet()
         case .shift: startShift()
+        case .shop: shop()
         case .quiz: startQuiz()
         case .back: screen = .map; focus = nil
         case .journal: showJournal = true

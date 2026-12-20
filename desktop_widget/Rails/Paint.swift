@@ -111,7 +111,7 @@ enum Paint {
     /// A sitting cat, facing you, about 100 wide and 110 tall with its feet at the origin.
     /// `clock` runs in seconds and moves the tail and the blinks; `lean` tips the head
     /// forward, for eating.
-    static func cat(_ coat: Coat, mood: Mood, clock: Double, lean: Double = 0, in context: GraphicsContext) {
+    static func cat(_ coat: Coat, mood: Mood, clock: Double, lean: Double = 0, wearing: [Keepsake] = [], in context: GraphicsContext) {
         let (fur, mark, belly) = coat.fur
         let outline = fur.darker(0.55).color
         var c = context
@@ -172,15 +172,17 @@ enum Paint {
             c.fill(oval(-8, -66, 11.5, 9.5), with: .color(belly.mixed(fur, 0.3).color))
         }
 
+        wear(wearing, .neck, in: c)
+
         // The head.
         var h = c
         h.translateBy(x: 0, y: -74 + lean * 10)
         h.rotate(by: .degrees(lean * 8 + (mood == .cozy ? sin(clock * 1.3) * 3 : 0)))
-        head(coat, mood: mood, clock: clock, in: h)
+        head(coat, mood: mood, clock: clock, wearing: wearing, in: h)
     }
 
     /// A cat's head centred at the origin, about 64 wide.
-    static func head(_ coat: Coat, mood: Mood, clock: Double, in c: GraphicsContext) {
+    static func head(_ coat: Coat, mood: Mood, clock: Double, wearing: [Keepsake] = [], in c: GraphicsContext) {
         let (fur, mark, belly) = coat.fur
         let outline = fur.darker(0.55).color
         let pink = Color(red: 0.96, green: 0.65, blue: 0.7)
@@ -291,6 +293,7 @@ enum Paint {
                 }, with: .color(whisker), lineWidth: 1.1)
             }
         }
+        wear(wearing, .head, in: c)
     }
 
     static func heart(at p: CGPoint, size s: Double, color: Color, in c: GraphicsContext) {

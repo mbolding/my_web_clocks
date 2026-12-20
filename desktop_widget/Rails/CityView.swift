@@ -18,6 +18,7 @@ enum Table {
         case .friend: CGRect(x: friend.x - 70, y: friend.y - 130, width: 140, height: 140)
         case .pack(let i): CGRect(x: spots[i] - 44, y: dishY + 106 - 13, width: 88, height: 26)
         case .shift: CGRect(x: 40, y: 250, width: 130, height: 130)
+        case .shop: CGRect(x: CityArt.stall.x - 64, y: CityArt.stall.y - 146, width: 128, height: 146)
         case .back, .journal, .quiz: .zero
         }
     }
@@ -54,7 +55,7 @@ struct CityView: View {
 
     private func item(at p: CGPoint) -> CityItem? {
         let q = CGPoint(x: p.x / scale, y: p.y / scale)
-        let items: [CityItem] = [.pack(0), .pack(1), .pack(2), .dish(0), .dish(1), .dish(2), .pour, .friend, .shift]
+        let items: [CityItem] = [.pack(0), .pack(1), .pack(2), .dish(0), .dish(1), .dish(2), .pour, .friend, .shop, .shift]
         return items.first { Table.frame($0).contains(q) }
     }
 }
@@ -133,6 +134,7 @@ enum CityArt {
         }
         chalkboard(lit: trip.hover == AnyHashable(CityItem.shift) || trip.focus == AnyHashable(CityItem.shift), accent: accent, in: c)
         if trip.focus == AnyHashable(CityItem.shift) { focusRing(Table.frame(.shift), accent: accent, in: c) }
+        drawStall(trip: trip, accent: accent, in: c)
         if let (dish, reward) = gift {
             var d = c
             d.translateBy(x: Table.friend.x - 60, y: Table.friend.y - 20)
@@ -152,6 +154,7 @@ enum CityArt {
         // Your cat, behind the table.
         let eating: Dish? = { if case .dish(let d) = moment?.kind { return d } else { return nil } }()
         let sipping: Pour? = { if case .pour(let p) = moment?.kind { return p } else { return nil } }()
+        let bought: Keepsake? = { if case .keepsake(let id) = moment?.kind { return Keepsake.of(id) } else { return nil } }()
         var mood: Mood = .calm
         var lean = 0.0
         if eating != nil {
@@ -164,6 +167,8 @@ enum CityArt {
         } else if sipping != nil {
             mood = since < 1.6 ? .eating : .cozy
             lean = since < 1.6 ? min(1, since * 3) * 0.7 : 0
+        } else if bought != nil {
+            mood = since < 2 ? .wow : .happy
         } else if greeting {
             mood = .happy
         } else if trip.hover != nil || trip.focus != nil {
@@ -172,7 +177,7 @@ enum CityArt {
         var cat = c
         cat.translateBy(x: Table.catX, y: Table.edge + 14)
         cat.scaleBy(x: 1.35, y: 1.35)
-        Paint.cat(trip.saved.coat, mood: mood, clock: clock, lean: lean, in: cat)
+        Paint.cat(trip.saved.coat, mood: mood, clock: clock, lean: lean, wearing: trip.wearing, in: cat)
 
         // The table: a gingham cloth.
         let cloth = CGRect(x: 0, y: Table.edge, width: size.width, height: size.height - Table.edge)
@@ -241,6 +246,14 @@ enum CityArt {
             if moment?.first == true { stamp("Cheers!", t: since - 1.6, accent: accent, in: c) }
         }
         if greeting, gift == nil, moment?.first == true { stamp("New friend!", t: since, accent: accent, in: c) }
+        if bought != nil {
+            stamp("New keepsake!", t: since, accent: accent, in: c)
+            for i in 0..<6 {
+                let a = Double(i) / 6 * 2 * .pi + since * 2
+                Paint.sparkle(at: CGPoint(x: Table.catX + cos(a) * 70, y: Table.edge - 110 + sin(a) * 40), size: 8,
+                              color: Color(red: 1, green: 0.8, blue: 0.25), in: c)
+            }
+        }
     }
 
     static func label(_ name: String, spice: Int, done: Bool, at p: CGPoint, accent: Color, glass: Bool = false, in c: GraphicsContext) {

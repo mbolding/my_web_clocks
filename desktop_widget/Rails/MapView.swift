@@ -233,7 +233,7 @@ enum MapArt {
             var h = c
             h.translateBy(x: b.x, y: b.y + 4)
             h.scaleBy(x: 0.36, y: 0.36)
-            Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)
+            Paint.head(trip.saved.coat, mood: .happy, clock: clock, wearing: trip.wearing, in: h)
         }
 
         if let id = hovered { tooltip(trip: trip, id: id, accent: accent, in: c) }
@@ -477,7 +477,7 @@ enum MapArt {
         cat.clip(to: card)
         cat.translateBy(x: frame.minX + (train ? 70 : 64), y: frame.maxY + 30)
         cat.scaleBy(x: 0.95, y: 0.95)
-        Paint.cat(trip.saved.coat, mood: .calm, clock: clock, in: cat)
+        Paint.cat(trip.saved.coat, mood: .calm, clock: clock, wearing: trip.wearing, in: cat)
         c.fill(Paint.rect(frame.minX, frame.maxY - 28, frame.width, 4), with: .color(.black.opacity(0.1)))
         var words = train ? "\(trip.saved.name) watches the countryside go by" : "\(trip.saved.name) gazes at the clouds"
         if let m = j.meal {
