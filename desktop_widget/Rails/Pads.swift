@@ -170,7 +170,7 @@ extension Trip {
             default: break
             }
         case .city:
-            let items: [CityItem] = [.dish(0), .pack(0), .dish(1), .pack(1), .dish(2), .pack(2), .pour, .friend, .shift, .quiz, .journal, .back]
+            let items: [CityItem] = [.dish(0), .pack(0), .dish(1), .pack(1), .dish(2), .pack(2), .pour, .friend, .shop, .shift, .quiz, .journal, .back]
             let current = focus?.base as? CityItem
             let i = current.flatMap { items.firstIndex(of: $0) }
             switch press {

@@ -8,7 +8,7 @@ struct Journal: View {
     let clock: Double
     @Environment(\.accent) private var accent
 
-    static let tabs = ["Stickers", "Food", "Glasses", "Cat Friends", "Badges", "Travels"]
+    static let tabs = ["Stickers", "Food", "Glasses", "Cat Friends", "Keepsakes", "Badges", "Travels"]
     static let paper = Color(red: 0.99, green: 0.96, blue: 0.89)
 
     var body: some View {
@@ -48,7 +48,8 @@ struct Journal: View {
                     case 1: food
                     case 2: glasses
                     case 3: friendsPage
-                    case 4: badgesPage
+                    case 4: keepsakesPage
+                    case 5: badgesPage
                     default: travels
                     }
                 }
@@ -119,6 +120,50 @@ struct Journal: View {
                         Text(have ? city.landmarkName : city.country).font(.system(size: 10.5, design: .rounded))
                             .foregroundStyle(Paint.ink.opacity(0.6)).multilineTextAlignment(.center).lineLimit(2)
                     }
+    }
+
+    var keepsakesPage: some View {
+        VStack(spacing: 16) {
+            heading("Keepsakes", trip.saved.keepsakes.count, Keepsake.all.count, "One from the little stall in every city. Click one to put it on or take it off: a hat and something round the neck can go together.")
+            LazyVGrid(columns: grid, spacing: 14) {
+                ForEach(Keepsake.all) { k in
+                    let have = trip.owns(k), worn = trip.wears(k)
+                    let city = World.city(k.city)
+                    Button {
+                        if have { trip.toggleWear(k); trip.sounds.play(.tap) }
+                    } label: {
+                        VStack(spacing: 4) {
+                            Canvas { c, size in
+                                if have {
+                                    var w = c
+                                    w.translateBy(x: size.width / 2, y: size.height - 2)
+                                    w.scaleBy(x: 0.62, y: 0.62)
+                                    Paint.cat(trip.saved.coat, mood: worn ? .happy : .calm, clock: clock + Double(k.id.count), wearing: [k], in: w)
+                                } else {
+                                    var w = c
+                                    w.translateBy(x: size.width / 2, y: size.height / 2)
+                                    w.scaleBy(x: 1.1, y: 1.1)
+                                    w.opacity = 0.15
+                                    Paint.keepsakeAlone(k, in: w)
+                                }
+                            }
+                            .frame(height: 90)
+                            Text(have ? k.name : "From \(city.name)").font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Paint.ink.opacity(have ? 1 : 0.4))
+                            Text(have ? city.name : "\(k.price) 🐟 at the stall").font(.system(size: 10.5, design: .rounded)).foregroundStyle(Paint.ink.opacity(0.6))
+                            if worn {
+                                Text("✓ Wearing").font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundStyle(accent)
+                            }
+                        }
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.white.opacity(have ? 0.7 : 0.3), in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(accent, lineWidth: worn ? 2.5 : 0))
+                    }
+                    .buttonStyle(.plain)
+                    .help(have ? (worn ? "Take off the \(k.name.lowercased())" : "Wear the \(k.name.lowercased())") : "Sold at the stall in \(city.name)")
+                }
+            }
+        }
     }
 
     var badgesPage: some View {
@@ -318,7 +363,7 @@ struct Journal: View {
                     var k = c
                     k.translateBy(x: size.width / 2, y: size.height - 6)
                     k.scaleBy(x: 1.3, y: 1.3)
-                    Paint.cat(s.coat, mood: .happy, clock: clock, in: k)
+                    Paint.cat(s.coat, mood: .happy, clock: clock, wearing: trip.wearing, in: k)
                 }
                 .frame(width: 180, height: 170)
                 Text(s.name).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(Paint.ink)
@@ -338,6 +383,7 @@ struct Journal: View {
                 stat("heart.fill", "\(s.granted.count) of \(World.cities.count) wishes granted")
                 stat("cup.and.saucer.fill", "\(s.shifts) café shift\(s.shifts == 1 ? "" : "s"), best \(s.bestShift) 🐟, longest run \(s.bestStreak)")
                 stat("questionmark.bubble.fill", "\(s.quizzes) quiz round\(s.quizzes == 1 ? "" : "s"), best \(s.bestQuiz) of \(Quiz.length)")
+                stat("gift.fill", "\(s.keepsakes.count) of \(Keepsake.all.count) keepsakes")
                 stat("bag.fill", "\(s.coins) fish coins in the purse")
                 if s.allGranted {
                     Text("💛 Every cat's wish granted!").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(accent)

@@ -227,7 +227,8 @@ stickers, dishes, a Spice Trail, glasses and cat friends; the challenge is
 paying fares in fish coins, earned in a one-minute café-serving shift
 (`Rails/Shift.swift`), in a "Where's it from?" quiz on the dishes and drinks
 (`Rails/Quiz.swift`), and by carrying treats in a three-slot satchel to the
-cats who wish for them, but there is nothing to lose; the cities, dishes and routes are written out in `Rails/World.swift`, and
+cats who wish for them, but there is nothing to lose; spare coins buy keepsakes
+for the cat to wear from a little stall in each city (`Rails/Shop.swift`); the cities, dishes and routes are written out in `Rails/World.swift`, and
 everything is drawn in code, though PNGs in `Rails/Resources/Art`, which
 build.sh copies into the app as it does any app's `Resources` folder, stand in
 for dishes, glasses and city scenes, as `Rails/Art.swift` describes)
