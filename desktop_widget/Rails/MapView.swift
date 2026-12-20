@@ -257,6 +257,30 @@ enum MapArt {
         return true
     }
 
+    /// Draws a painted view filling `b`'s height and sliding left at `speed` points a second,
+    /// repeated with every other copy mirrored, so the edges meet even if the picture doesn't tile.
+    /// False if there's no picture.
+    static func scroll(_ name: String, in c: GraphicsContext, _ b: CGRect, speed: Double, clock: Double) -> Bool {
+        guard let (image, size) = Art.picture(name), size.height > 0 else { return false }
+        let w = size.width * b.height / size.height
+        let shift = (clock * speed).truncatingRemainder(dividingBy: 2 * w)
+        var x = b.minX - shift
+        var flip = false
+        while x < b.maxX {
+            if x + w > b.minX {
+                var d = c
+                if flip {
+                    d.translateBy(x: 2 * x + w, y: 0)
+                    d.scaleBy(x: -1, y: 1)
+                }
+                d.draw(image, in: CGRect(x: x, y: b.minY, width: w, height: b.height))
+            }
+            x += w
+            flip.toggle()
+        }
+        return true
+    }
+
     /// Where a city's name goes, so the crowded ones (Europe, Japan, the US east coast) don't overlap.
     static func labelPlace(_ id: String) -> (dx: Double, dy: Double, anchor: UnitPoint) {
         switch id {
@@ -393,8 +417,9 @@ enum MapArt {
         if train {
             view.fill(Path(b), with: .linearGradient(Gradient(colors: [Color(red: 0.7, green: 0.86, blue: 0.95), Color(red: 0.95, green: 0.93, blue: 0.85)]),
                                                      startPoint: CGPoint(x: 0, y: b.minY), endPoint: CGPoint(x: 0, y: b.maxY)))
-            // Far hills, near hills, then fence posts rushing by.
-            for (speed, height, shade) in [(20.0, 40.0, 0.55), (60, 26, 0.45)] {
+            // The painted countryside sliding by, or far hills and near hills drawn in code; then fence posts rushing by.
+            let painted = scroll("view-countryside", in: view, b, speed: 45, clock: clock)
+            for (speed, height, shade) in painted ? [] : [(20.0, 40.0, 0.55), (60, 26, 0.45)] {
                 var hills = Path()
                 hills.move(to: CGPoint(x: b.minX, y: b.maxY))
                 for x in stride(from: b.minX, through: b.maxX + 4, by: 4) {
@@ -422,13 +447,15 @@ enum MapArt {
                 }
                 view.fill(cloud, with: .color(.white.opacity(alpha)))
             }
-            for i in 0..<6 {
+            // The painted sky drifts slowly behind the clouds drawn in code, which stand in for it without a picture.
+            let painted = scroll("view-clouds", in: view, b, speed: 12, clock: clock)
+            for i in 0..<(painted ? 3 : 6) {
                 let k = 0.6 + Double((i * 29) % 5) * 0.15
                 let x = b.minX - 50 + wrap(Double(i) * 47 - clock * (18 + k * 14), b.width + 100)
                 let y = b.minY + 18 + Double((i * 37) % 60)
                 puff(x, y, k, 0.9)
             }
-            for i in 0..<8 {
+            for i in 0..<(painted ? 0 : 8) {
                 let x = b.minX - 40 + wrap(Double(i) * 30 - clock * 50, b.width + 80)
                 puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, 1)
             }
