@@ -16,7 +16,14 @@ for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png "$src"/vehicle-*
     out=$dest/$name; fmt=(-s format png)
     [[ $name == city-* || $name == map-* || $name == view-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
     if [[ ! -f $out || $f -nt $out ]]; then
-        sips "${fmt[@]}" --resampleWidth $w "$f" --out "$out" >/dev/null
+        in=$f
+        if [[ $name == view-* ]]; then
+            # The paint fades to paper at the sides, which shows as a pale line where the mirrored copies meet.
+            in=$(mktemp -d)/$name
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ { print $2 }'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ { print $2 }')
+            sips -c $H $((W * 92 / 100)) "$f" --out "$in" >/dev/null
+        fi
+        sips "${fmt[@]}" --resampleWidth $w "$in" --out "$out" >/dev/null
         # Dishes and glasses should come with a transparent background; cut out paper white if not.
         [[ $name == dish-* || $name == glass-* || $name == vehicle-* ]] && swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
         echo "  $(basename "$out")"; n=$((n + 1))

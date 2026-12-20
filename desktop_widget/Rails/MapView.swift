@@ -273,7 +273,8 @@ enum MapArt {
                     d.translateBy(x: 2 * x + w, y: 0)
                     d.scaleBy(x: -1, y: 1)
                 }
-                d.draw(image, in: CGRect(x: x, y: b.minY, width: w, height: b.height))
+                // A little wider than its place, so no hairline shows where two copies meet.
+                d.draw(image, in: CGRect(x: x, y: b.minY, width: w, height: b.height).insetBy(dx: -0.5, dy: 0))
             }
             x += w
             flip.toggle()
