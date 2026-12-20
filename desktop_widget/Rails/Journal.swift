@@ -74,13 +74,15 @@ struct Journal: View {
 
     var stickersPage: some View {
         VStack(spacing: 16) {
-            heading("Stickers", trip.stickers, World.cities.count, "One for every city you visit. Click one to read its postcard.")
+            heading("Stickers", trip.stickers, World.cities.count, "One for every city you visit. Click one to read its postcard again.")
             LazyVGrid(columns: grid, spacing: 14) {
                 ForEach(World.cities) { city in
                     let have = trip.saved.visited.contains(city.id)
-                    Button { if have { trip.postcard = city.id; trip.sounds.play(.page) } } label: { sticker(city, have) }
+                    // A city only passed through has its sticker, but its postcard waits for a stop there.
+                    let read = trip.saved.postcards.contains(city.id)
+                    Button { if read { trip.postcard = city.id; trip.sounds.play(.page) } } label: { sticker(city, have) }
                         .buttonStyle(.plain)
-                        .help(have ? "Read the postcard from \(city.name)" : "Visit \(city.name) for this sticker and its story")
+                        .help(read ? "Read the postcard from \(city.name)" : have ? "Stop in \(city.name) for its postcard" : "Visit \(city.name) for this sticker and its story")
                 }
             }
         }
