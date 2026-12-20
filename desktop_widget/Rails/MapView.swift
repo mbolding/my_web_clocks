@@ -199,14 +199,15 @@ enum MapArt {
             if j.link.mode == .train {
                 // Keep the train upright whichever way it runs.
                 if cos(angle) < 0 { v.scaleBy(x: 1, y: -1) }
-                if !sprite("vehicle-train", length: 50, in: v, lift: 6) {
+                if !sprite("vehicle-train", length: 50, in: v, lift: 10) {
                     v.translateBy(x: 0, y: 2)
                     v.scaleBy(x: 0.9, y: 0.9)
                     Paint.train(clock: clock, in: v)
                 } else {
-                    Paint.steam(at: CGPoint(x: 13, y: -16), clock: clock, in: v)
+                    // From the top of the painted chimney.
+                    Paint.steam(at: CGPoint(x: 19.5, y: -17), clock: clock, in: v)
                 }
-            } else if !sprite("vehicle-plane", length: 40, in: v, shadow: true) {
+            } else if !sprite("vehicle-plane", length: 40, in: v, shadow: true, heading: angle) {
                 v.scaleBy(x: 1.2, y: 1.2)
                 Paint.plane(in: v)
             }
@@ -239,8 +240,9 @@ enum MapArt {
     }
 
     /// Draws a painted vehicle, pointing right and centred on the origin, `length` long. `lift`
-    /// raises it so the wheels, not the middle, run along the line. False if there's no picture.
-    static func sprite(_ name: String, length: Double, in c: GraphicsContext, lift: Double = 0, shadow: Bool = false) -> Bool {
+    /// raises it so the wheels, not the middle, run along the line. `heading` is how far `c` is already
+    /// turned, so the shadow falls the same way whichever way the plane flies. False if there's no picture.
+    static func sprite(_ name: String, length: Double, in c: GraphicsContext, lift: Double = 0, shadow: Bool = false, heading: Double = 0) -> Bool {
         guard let (image, _) = Art.picture(name) else { return false }
         let box = CGRect(x: -length / 2, y: -length / 2 - lift, width: length, height: length)
         let at = Art.place(name, in: box, centred: true)
@@ -249,7 +251,7 @@ enum MapArt {
             var s = c
             s.opacity = 0.18
             s.addFilter(.colorMultiply(.black))
-            s.draw(image, in: at.offsetBy(dx: 5, dy: 7))
+            s.draw(image, in: at.offsetBy(dx: 5 * cos(heading) + 7 * sin(heading), dy: 7 * cos(heading) - 5 * sin(heading)))
         }
         c.draw(image, in: at)
         return true
