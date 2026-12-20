@@ -627,10 +627,14 @@ enum Paint {
         c.fill(rect(-0.5, -14.5, 4, 3), with: .color(cream))
         c.fill(rect(10, -16, 3, 5), with: .color(dark))
         for x in [-20.0, -9, 2, 11] { c.fill(disc(x, -1.5, 2.2), with: .color(dark)) }
-        // Puffs of steam, drifting back.
+        steam(at: CGPoint(x: 11.5, y: -17), clock: clock, in: c)
+    }
+
+    /// Puffs of steam from a chimney at `p`, drifting back.
+    static func steam(at p: CGPoint, clock: Double, in c: GraphicsContext) {
         for i in 0..<3 {
             let t = fmod(clock * 1.4 + Double(i) / 3, 1)
-            c.fill(disc(11.5 - t * 18, -19 - t * 8, 1.5 + t * 3), with: .color(.white.opacity(0.85 * (1 - t))))
+            c.fill(disc(p.x - t * 18, p.y - 2 - t * 8, 1.5 + t * 3), with: .color(.white.opacity(0.85 * (1 - t))))
         }
     }
 

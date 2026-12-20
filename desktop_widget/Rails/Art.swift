@@ -4,6 +4,10 @@
 //   glass-<pour id>.png   a glass or cup of the city's drink, transparent background
 //   city-<city id>.jpg    the scene behind the table: sky, landmark and street, any wide shape
 //                         (it fills the width and is cropped a little top and bottom)
+//   map-world.jpg         the whole map stage, 1000 x 640 points, painted over the land shapes
+//                         that tools/map_reference.py draws, so the cities land in the right place
+//   vehicle-train.png     the little train on the map, side view facing right, transparent
+//   vehicle-plane.png     the plane on the map, seen from above pointing right, transparent
 // import_art.sh copies them in from ~/Downloads, shrunk to the size they are drawn at.
 // Anything without a picture is drawn in code as before, so they can come a few at a time.
 
