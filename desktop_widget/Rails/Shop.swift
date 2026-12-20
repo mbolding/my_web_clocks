@@ -338,6 +338,8 @@ extension CityArt {
         } else {
             Paint.keepsakeAlone(k, in: item)
         }
+        // The focus ring goes under the price tag, which can be wider than the stall.
+        if trip.focus == AnyHashable(CityItem.shop) { focusRing(Table.frame(.shop), accent: accent, in: c) }
         // The price tag.
         let owned = trip.owns(k), worn = trip.wears(k)
         let text = owned ? (worn ? "✓ Wearing" : "Wear it") : "\(k.name) · \(k.price) 🐟"
@@ -346,6 +348,5 @@ extension CityArt {
         let tag = CGRect(x: -w / 2, y: -34, width: w, height: 22)
         s.fill(Path(roundedRect: tag, cornerRadius: 11), with: .color(owned ? Color.white.opacity(0.92) : Color(red: 0.36, green: 0.24, blue: 0.16)))
         s.draw(label, at: CGPoint(x: tag.midX, y: tag.midY))
-        if trip.focus == AnyHashable(CityItem.shop) { focusRing(Table.frame(.shop), accent: accent, in: c) }
     }
 }
