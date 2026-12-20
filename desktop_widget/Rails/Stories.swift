@@ -1,4 +1,4 @@
-// Stories — a postcard about each city and how it eats, given on the first visit and kept in
+// Stories — a postcard about each city and how it eats, given on the first stop there and kept in
 // the journal behind the city's sticker.
 
 extension World {

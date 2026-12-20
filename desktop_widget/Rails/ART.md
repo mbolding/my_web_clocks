@@ -198,3 +198,10 @@ The little train and the plane that carry the cat across the map. They are drawn
 
 - `vehicle-train.png`: [style] A tiny cheerful steam train seen from the side, facing right: a small rounded red engine with a cream trim, a little chimney and a round front, pulling one short cream carriage with two windows, chunky dark wheels. Simple toy-like shapes, isolated on plain flat white. Wide.
 - `vehicle-plane.png`: [style] A tiny cheerful passenger plane seen straight from above, nose pointing right, white body with soft blue wings and tail, a round friendly shape, isolated on plain flat white. Square.
+
+## Travel window, `view-countryside.png` and `view-clouds.png`, wide, opaque
+
+The view beside the cat in the corner window while travelling. It slides sideways, repeated with every other copy mirrored, so the edges needn't match exactly. Make each in a fresh chat.
+
+- `view-countryside.png`: [style] A long panoramic strip of gentle countryside as seen sideways from a train window: soft rolling green hills in two or three layers, patchwork fields, a few round trees and hedgerows, a distant red-roofed farmhouse, a little stone bridge over a stream, sheep as tiny white dots, a pale warm sky with soft clouds in the top third. Flat side-on view with the horizon a little above the middle. No foreground fence, no train, no window frame, no rails, no road signs. The left and right edges should match in colour and height so it can repeat seamlessly. Wide 16:9.
+- `view-clouds.png`: [style] The view above the clouds from an airplane window, seen straight out sideways: a soft blue sky that fades warmer and paler toward the horizon, a gentle sea of fluffy rounded white clouds filling the bottom third, a few small puffy clouds floating higher up, a hint of warm afternoon sunlight on the cloud tops. No wing, no plane, no window frame, no birds, no sun disc. The left and right edges should match in colour and cloud height so it can repeat seamlessly. Wide 16:9.

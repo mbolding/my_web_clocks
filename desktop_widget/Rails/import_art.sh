@@ -1,22 +1,29 @@
 #!/bin/bash
 # Copies painted art from a folder (default ~/Downloads) into Resources/Art, shrunk to the size
 # the game draws it at. Only files named as ART.md lists them are taken: city-*, dish-*, glass-*,
-# vehicle-*, map-world.
+# vehicle-*, view-*, map-world.
 set -euo pipefail
 src=${1:-$HOME/Downloads}
 dest=$(cd "$(dirname "$0")" && pwd)/Resources/Art
 mkdir -p "$dest"
 shopt -s nullglob
 n=0
-for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png "$src"/vehicle-*.png "$src"/map-world*.png; do
+for f in "$src"/city-*.png "$src"/dish-*.png "$src"/glass-*.png "$src"/vehicle-*.png "$src"/view-*.png "$src"/map-world*.png; do
     name=$(basename "$f")
     [[ $name == *-sheet-* ]] && continue
-    case $name in map-*) w=2000 ;; city-*) w=1800 ;; dish-*) w=640 ;; glass-*) w=360 ;; vehicle-*) w=400 ;; esac
+    case $name in map-*) w=2000 ;; city-*) w=1800 ;; dish-*) w=640 ;; glass-*) w=360 ;; vehicle-*) w=400 ;; view-*) w=1200 ;; esac
     # Scenes have no transparency, so they go in as JPEG, a tenth of the size.
     out=$dest/$name; fmt=(-s format png)
-    [[ $name == city-* || $name == map-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
+    [[ $name == city-* || $name == map-* || $name == view-* ]] && out=$dest/${name%.png}.jpg && fmt=(-s format jpeg -s formatOptions 82)
     if [[ ! -f $out || $f -nt $out ]]; then
-        sips "${fmt[@]}" --resampleWidth $w "$f" --out "$out" >/dev/null
+        in=$f
+        if [[ $name == view-* ]]; then
+            # The paint fades to paper at the sides, which shows as a pale line where the mirrored copies meet.
+            in=$(mktemp -d)/$name
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ { print $2 }'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ { print $2 }')
+            sips -c $H $((W * 92 / 100)) "$f" --out "$in" >/dev/null
+        fi
+        sips "${fmt[@]}" --resampleWidth $w "$in" --out "$out" >/dev/null
         # Dishes and glasses should come with a transparent background; cut out paper white if not.
         [[ $name == dish-* || $name == glass-* || $name == vehicle-* ]] && swift "$(dirname "$0")/tools/cutout.swift" "$out" >/dev/null
         echo "  $(basename "$out")"; n=$((n + 1))
