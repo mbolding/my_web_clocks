@@ -8,6 +8,8 @@
 //                         that tools/map_reference.py draws, so the cities land in the right place
 //   vehicle-train.png     the little train on the map, side view facing right, transparent
 //   vehicle-plane.png     the plane on the map, seen from above pointing right, transparent
+//   view-countryside.jpg  the travel window's view on a train, scrolled sideways, any wide shape
+//   view-clouds.jpg       the travel window's view on a plane, above the clouds, likewise
 // import_art.sh copies them in from ~/Downloads, shrunk to the size they are drawn at.
 // Anything without a picture is drawn in code as before, so they can come a few at a time.
 
