@@ -441,24 +441,28 @@ enum MapArt {
             // Clouds drifting past, and a soft deck of them below, so it looks like flying over them.
             // (A positive modulo: the clock keeps growing, and fmod alone goes negative.)
             func wrap(_ v: Double, _ m: Double) -> Double { let r = v.truncatingRemainder(dividingBy: m); return r < 0 ? r + m : r }
-            func puff(_ x: Double, _ y: Double, _ k: Double, _ alpha: Double) {
+            func puff(_ x: Double, _ y: Double, _ k: Double, _ color: Color, in c: GraphicsContext) {
                 var cloud = Path()
                 for (dx, dy, rr) in [(0.0, 0.0, 14.0), (14, -6, 12), (26, 2, 11), (12, 6, 12), (-12, 4, 9)] {
                     cloud.addEllipse(in: CGRect(x: x + (dx - rr) * k, y: y + (dy - rr) * k, width: 2 * rr * k, height: 2 * rr * k))
                 }
-                view.fill(cloud, with: .color(.white.opacity(alpha)))
+                c.fill(cloud, with: .color(color))
             }
             // The painted sky drifts slowly behind the clouds drawn in code, which stand in for it without a picture.
             let painted = scroll("view-clouds", in: view, b, speed: 12, clock: clock)
+            // In front of the painting they are blurred, creamy and see-through, so they sit with it.
+            var near = view
+            if painted { near.addFilter(.blur(radius: 3)) }
+            let cloud = painted ? Color(red: 1, green: 0.97, blue: 0.91).opacity(0.62) : .white.opacity(0.9)
             for i in 0..<(painted ? 3 : 6) {
                 let k = 0.6 + Double((i * 29) % 5) * 0.15
                 let x = b.minX - 50 + wrap(Double(i) * 47 - clock * (18 + k * 14), b.width + 100)
                 let y = b.minY + 18 + Double((i * 37) % 60)
-                puff(x, y, k, 0.9)
+                puff(x, y, painted ? k * 1.15 : k, cloud, in: near)
             }
             for i in 0..<(painted ? 0 : 8) {
                 let x = b.minX - 40 + wrap(Double(i) * 30 - clock * 50, b.width + 80)
-                puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, 1)
+                puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, .white, in: view)
             }
             // The tip of the wing.
             var wing = Path()
