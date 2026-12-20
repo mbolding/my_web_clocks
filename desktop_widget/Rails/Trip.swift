@@ -293,7 +293,11 @@ final class Trip: ObservableObject {
 
     func travel(to id: String) {
         guard journey == nil, id != saved.here else {
-            if id == saved.here { screen = .city }
+            if id == saved.here {
+                screen = .city
+                // Left unread, say by quitting with it open: bring it out again.
+                if !saved.postcards.contains(id) { postcard = id }
+            }
             return
         }
         let stops = route(to: id)

@@ -100,6 +100,29 @@ func runEdge() {
         check(t.saved.granted == ["london"], "meeting a granted cat again gives nothing twice")
     }
 
+    print("== Postcards")
+    do {
+        let b = Bot(style: style)
+        let t = b.trip
+        t.closePostcard()
+        t.saved.coins += 5000
+        func go(_ id: String) { t.travel(to: id); while t.journey != nil { b.date += 0.1; t.tick(b.date); if t.journey?.meal?.chosen == nil { t.chooseDinner(0) } } }
+        go("mumbai"); t.closePostcard()
+        t.saved.visited.removeAll { $0 == "bangkok" }
+        check(t.route(to: "sydney") == ["mumbai", "bangkok", "sydney"], "Mumbai to Sydney goes by way of Bangkok")
+        go("sydney")
+        check(t.postcard == "sydney", "Sydney's postcard opens in Sydney")
+        t.closePostcard()
+        check(t.postcard == nil, "and Bangkok's doesn't follow it there")
+        check(t.saved.visited.contains("bangkok") && !t.saved.postcards.contains("bangkok"), "passing through Bangkok gives its sticker, not its postcard")
+        go("bangkok")
+        check(t.postcard == "bangkok", "a stop in Bangkok brings its postcard")
+        t.postcard = nil; t.screen = .map; t.travel(to: "bangkok")
+        check(t.postcard == "bangkok", "one left unread comes back at the table in the same city")
+        t.closePostcard(); t.screen = .map; t.travel(to: "bangkok")
+        check(t.postcard == nil, "and a read one doesn't")
+    }
+
     print("== Keyboard and controller only")
     do {
         let b = Bot(style: style)
