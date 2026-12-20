@@ -100,7 +100,9 @@ extension Paint {
     /// The keepsake on its own, centred at the origin and about 60 wide, for the stall and the journal.
     static func keepsakeAlone(_ k: Keepsake, in context: GraphicsContext) {
         var c = context
-        c.translateBy(x: 0, y: k.slot == .head ? 24 : 44)
+        // The flowers are worn to one side, so they're brought back to the middle.
+        let side = k.id == "orchid" ? -19.0 : k.id == "sakura" ? 21 : 0
+        c.translateBy(x: side, y: k.slot == .head ? 24 : 44)
         keepsake(k, in: c)
     }
 
@@ -171,14 +173,14 @@ extension Paint {
             }
         case "surfcap":
             var cap = Path()
-            cap.addArc(center: CGPoint(x: 0, y: -16), radius: 27, startAngle: .degrees(195), endAngle: .degrees(345), clockwise: false)
+            cap.addArc(center: CGPoint(x: 0, y: -11), radius: 30, startAngle: .degrees(195), endAngle: .degrees(345), clockwise: false)
             cap.closeSubpath()
             var q = c
             q.clip(to: cap)
             q.fill(rect(-30, -46, 30, 40), with: .color(hex(0xD8352E)))
             q.fill(rect(0, -46, 30, 40), with: .color(hex(0xF2C63A)))
-            q.fill(rect(-30, -30, 30, 20), with: .color(hex(0xF2C63A)))
-            q.fill(rect(0, -30, 30, 20), with: .color(hex(0xD8352E)))
+            q.fill(rect(-30, -29, 30, 20), with: .color(hex(0xF2C63A)))
+            q.fill(rect(0, -29, 30, 20), with: .color(hex(0xD8352E)))
             c.stroke(cap, with: .color(line), lineWidth: 1.5)
         case "beanie":
             var hat = Path()
@@ -189,7 +191,8 @@ extension Paint {
                 c.stroke(Path { p in p.move(to: CGPoint(x: x * 0.8, y: -40)); p.addLine(to: CGPoint(x: x, y: -18)) }, with: .color(hex(0xC98F22)), lineWidth: 1.5)
             }
             c.fill(round(-31, -20, 62, 10, 5), with: .color(hex(0xD39A26)))
-            c.fill(disc(0, -45, 7.5), with: .color(.white))
+            c.fill(disc(0, -45, 7.5), with: .color(hex(0xFFF6E4)))
+            c.stroke(disc(0, -45, 7.5), with: .color(hex(0xC98F22)), lineWidth: 1)
         case "flowers":
             for (i, x) in [-24.0, -15, -5, 5, 15, 24].enumerated() {
                 let y = -20 - (1 - pow(x / 26, 2)) * 8
@@ -307,15 +310,30 @@ extension CityArt {
             }
             s.fill(Paint.round(-62, -142, 124, 6, 3), with: .color(wood))
             // The counter.
-            s.fill(Paint.round(-56, -52, 112, 52, 4), with: .color(wood.opacity(0.9)))
+            s.fill(Paint.round(-56, -52, 112, 52, 4), with: .color(Color(red: 0.6, green: 0.41, blue: 0.28)))
             s.fill(Paint.round(-60, -56, 120, 8, 3), with: .color(Color(red: 0.68, green: 0.47, blue: 0.32)))
         }
         // The keepsake on a little stand.
         s.fill(Paint.oval(0, -58, 40, 8), with: .color(.black.opacity(0.12)))
+        let painted = Art.image("keepsake-" + k.id)
+        if k.slot == .neck, painted == nil {
+            // Neck things hang on a little cream display bust.
+            let bust = Path { p in
+                p.move(to: CGPoint(x: -22, y: -92))
+                p.addQuadCurve(to: CGPoint(x: -29, y: -57), control: CGPoint(x: -23, y: -70))
+                p.addLine(to: CGPoint(x: 29, y: -57))
+                p.addQuadCurve(to: CGPoint(x: 22, y: -92), control: CGPoint(x: 23, y: -70))
+                p.closeSubpath()
+            }
+            s.fill(bust, with: .color(Color(red: 0.96, green: 0.91, blue: 0.82)))
+            s.fill(Paint.oval(0, -92, 44, 9), with: .color(Color(red: 0.88, green: 0.8, blue: 0.69)))
+        }
+        // Hats sit on the counter, the flat-brimmed ones a little lower to reach it.
+        let rest = k.slot == .neck ? -80.0 : ["bowler", "surfcap", "boater"].contains(k.id) ? -63 : -68
         var item = s
-        item.translateBy(x: 0, y: -80 + (lit ? -2 : 0))
+        item.translateBy(x: 0, y: rest + (lit && k.slot == .head ? -2 : 0))
         item.scaleBy(x: 1.05, y: 1.05)
-        if let art = Art.image("keepsake-" + k.id) {
+        if let art = painted {
             item.draw(art, in: Art.place("keepsake-" + k.id, in: CGRect(x: -32, y: -28, width: 64, height: 50), centred: true))
         } else {
             Paint.keepsakeAlone(k, in: item)
