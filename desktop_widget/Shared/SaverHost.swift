@@ -1,6 +1,6 @@
 // SaverHost — loads a built .saver the way macOS does, to try it without installing it.
 // build.sh compiles this on its own and uses it to draw a saver's thumbnail and for --run.
-//   SaverHost <x.saver>                        run it in a window; ⌃⌘F for full screen
+//   SaverHost <x.saver>                        run it in a window; ⌃⌘F for full screen, ⌘, for its settings
 //   SaverHost <x.saver> --thumbnails <dir>     write thumbnail.png and thumbnail@2x.png
 //   SaverHost <x.saver> --still <file.png> <part> <seconds> [width height]
 //                                              write a picture of one part
@@ -76,8 +76,16 @@ struct SaverHost {
         item.submenu = NSMenu()
         item.submenu?.addItem(withTitle: "Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
             .keyEquivalentModifierMask = [.command, .control]
+        item.submenu?.addItem(withTitle: "Settings…", action: #selector(HostDelegate.showSettings), keyEquivalent: ",")
         item.submenu?.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(item)
+        let editItem = NSMenuItem(), edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = edit
+        menu.addItem(editItem)
         app.mainMenu = menu
         withExtendedLifetime(delegate) { app.run() }
     }
@@ -106,6 +114,16 @@ final class HostDelegate: NSObject, NSApplicationDelegate {
         self.window = window
         view.startAnimation()
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// Shows the saver's settings as a sheet, as System Settings does.
+    @objc func showSettings() {
+        guard let window, window.attachedSheet == nil, let view = window.contentView as? ScreenSaverView,
+              view.hasConfigureSheet, let sheet = view.configureSheet else { return NSSound.beep() }
+        window.beginSheet(sheet) { _ in
+            view.stopAnimation()
+            view.startAnimation()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

@@ -32,7 +32,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (six main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -253,6 +253,11 @@ black and white with the Ribbon and Ruler, tables as real text-table grids, and
 Show ¶ to show the Markdown;
 it and Reveal Codes share their engine and file type in `Shared/Markup`, named
 in each app's `Sources.txt`, which build.sh reads),
+Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
+with tiled windows under editable tags, where the middle button runs text and the
+right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
+`Files` and `Shell`, uses only Foundation, so it can be tested without a Mac;
+keep it that way, and keep shell commands to what the user explicitly runs),
 DICOM Viewer (another ordinary windowed app: open or drop DICOM files or folders
 for their series, window and level, and tags, with a Swift port of the parser in
 `dicom/index.html`),
