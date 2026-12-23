@@ -250,6 +250,11 @@ final class Terminal: @unchecked Sendable {
         // the end of any output without a newline, so it's told not to.
         let known = ["zsh": ["+Z", "-o", "nopromptcr", "-o", "nopromptsp", "-l", "-i"], "bash": ["--noediting", "-l", "-i"],
                      "sh": ["+o", "emacs", "-i"], "dash": ["-i"], "ksh": ["-l", "-i"]]
+        #if canImport(Darwin)
+        // Apple's old bash, which is its sh too, can run stray memory as commands when
+        // Control-C is pressed at a prompt it isn't editing. A newer one of your own is fine.
+        let wanted = ["/bin/bash", "/bin/sh"].contains(wanted) ? "/bin/zsh" : wanted
+        #endif
         for path in [wanted, "/bin/zsh", "/bin/sh"] {
             if let arguments = known[(path as NSString).lastPathComponent], FileManager.default.isExecutableFile(atPath: path) {
                 return (path, arguments)
