@@ -23,7 +23,10 @@
 # Each app's Info.plist records the commit it was built from as SourceCommit, with -dirty
 # on the end if desktop_widget had uncommitted changes. --update rebuilds an installed app
 # when anything it's built from differs from that commit: its folder, the folders its
-# Sources.txt names, Shared/*.swift, its row in the table, or the rest of this script.
+# Sources.txt names, the Shared/*.swift files its builder function compiles, its row in the
+# table, TARGET, or that builder function itself (build_clock, or build_saver for a screen
+# saver). Changes elsewhere in this script, such as how apps are installed or reopened, or
+# to a Shared file only the other kind uses, rebuild nothing.
 # An app with no commit to compare against, or a dirty one, is always rebuilt.
 #
 # WidgetKit widget (parked): Analog/Widget is only built and embedded when an Apple
@@ -223,8 +226,10 @@ for arg in "$@"; do
   esac
 done
 
-# The script without its table of apps, so adding an app to the table doesn't rebuild the rest.
-recipe() { sed '/^CLOCKS=(/,/^)/d' }
+# The part of this script that decides what an app is built into: TARGET and its builder
+# function ($1, build_clock or build_saver). The table and the install steps can change
+# without rebuilding anything.
+recipe() { sed -n -e '/^TARGET=/p' -e "/^$1() {/,/^}/p" }
 
 # Whether an installed app ($1 folder, $2 bundle id) was built from code that differs from
 # what's here now, with $3 the commit it was built from. Compares against the working tree,
@@ -233,14 +238,17 @@ changed() {
   local dir=$1 id=$2 base=$3 extra
   [[ -n $base && $base != *-dirty ]] || return 0
   git cat-file -e "$base^{commit}" 2>/dev/null || return 0
-  local paths=($dir ':(glob)Shared/*.swift')
+  local builder=build_clock
+  is_saver $dir && builder=build_saver
+  # The Shared files that builder compiles, read from its swiftc lines.
+  local paths=($dir ${(u)${(f)"$(recipe $builder < build.sh | grep -o 'Shared/[A-Za-z0-9_]*\.swift')"}})
   if [[ -f $dir/Sources.txt ]]; then
     for extra in ${(f)"$(<$dir/Sources.txt)"}; do paths+=($extra); done
   fi
   if git diff --quiet $base -- $paths 2>/dev/null; then :; else return 0; fi
   local old
   old=$(git show "$base:desktop_widget/build.sh" 2>/dev/null) || return 0
-  [[ $(print -r -- $old | recipe) == $(recipe < build.sh) ]] || return 0
+  [[ $(print -r -- $old | recipe $builder) == $(recipe $builder < build.sh) ]] || return 0
   [[ $(print -r -- $old | grep -m1 " $id " || true) == $(grep -m1 " $id " build.sh || true) ]] || return 0
   return 1
 }
