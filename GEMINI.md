@@ -31,7 +31,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails, Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -231,7 +231,12 @@ cats who wish for them, but there is nothing to lose; spare coins buy keepsakes
 for the cat to wear from a little stall in each city (`Rails/Shop.swift`); the cities, dishes and routes are written out in `Rails/World.swift`, and
 everything is drawn in code, though PNGs in `Rails/Resources/Art`, which
 build.sh copies into the app as it does any app's `Resources` folder, stand in
-for dishes, glasses and city scenes, as `Rails/Art.swift` describes)
+for dishes, glasses and city scenes, as `Rails/Art.swift` describes),
+Raster Time (a screen saver, not an app, in `Raster/`: nine demoscene effects in
+one Metal shader, `Raster/Resources/Parts.metal`, compiled from source at run time,
+each a function of pixel and time alone; `Saver.swift` in place of `App.swift` is
+what makes build.sh build a `.saver`, and it works round macOS not telling savers
+to stop)
 and Widget Bar
 (a menu bar item, with an optional floating toolbar, that opens the others and
 flips their Float on Top; it finds them by

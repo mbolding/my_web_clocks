@@ -1,0 +1,3 @@
+    <!-- The part, and the seconds into it, that System Settings shows as the thumbnail. -->
+    <key>ThumbnailPart</key><integer>1</integer>
+    <key>ThumbnailSeconds</key><real>7</real>

@@ -3,6 +3,8 @@
 # Each clock is a folder holding App.swift (the @main entry), Icon.swift (its app icon)
 # and its face; Shared/ has the window, menu, accent colour and icon code they all use, and
 # a folder's Sources.txt can name more source folders it shares with another app.
+# A folder with Saver.swift instead of App.swift is a screen saver: it's built as a .saver,
+# --install puts it in ~/Library/Screen Savers, and --run plays it in a window.
 #   ./build.sh                  build every clock into ./build
 #   ./build.sh word             build just one (folder name, any case)
 #   ./build.sh analog --run     build, then (re)launch it
@@ -68,7 +70,55 @@ CLOCKS=(
   Magpie  Magpie        com.mbolding.magpie        "Magpie"
   Rushlight Rushlight   com.mbolding.rushlight     "Rushlight"
   Rails   CatOnTheRails com.mbolding.catontherails "Cat on the Rails"
+  Raster  RasterTime    com.mbolding.rastertime    "Raster Time"
 )
+
+is_saver() { [[ -f $1/Saver.swift ]] }
+
+# Where the app or screen saver in folder $1, called $2, is installed.
+installed() {
+  if is_saver $1; then print -r -- "$HOME/Library/Screen Savers/$2.saver"; else print -r -- "$HOME/Applications/$2.app"; fi
+}
+
+# A screen saver is a plug-in, not an app: a library with a principal class, which macOS
+# loads into a process of its own. System Settings shows its thumbnail.png.
+build_saver() {
+  local dir=$1 exe=$2 id=$3 name=$4
+  local saver=build/$exe.saver
+  rm -rf $saver
+  mkdir -p $saver/Contents/MacOS $saver/Contents/Resources
+
+  swiftc -O -parse-as-library -module-name $exe -target $TARGET -emit-library $dir/*.swift \
+      -o $saver/Contents/MacOS/$exe
+  [[ -d $dir/Resources ]] && cp -R $dir/Resources/ $saver/Contents/Resources/
+
+  cat > $saver/Contents/Info.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>$name</string>
+    <key>CFBundleDisplayName</key><string>$name</string>
+    <key>CFBundleIdentifier</key><string>$id</string>
+    <key>CFBundleExecutable</key><string>$exe</string>
+    <key>CFBundlePackageType</key><string>BNDL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSPrincipalClass</key><string>${exe}View</string>
+$([[ -n $COMMIT ]] && echo "    <key>SourceCommit</key><string>$COMMIT</string>")
+$([[ -f $dir/InfoPlistExtras.xml ]] && cat $dir/InfoPlistExtras.xml)
+</dict>
+</plist>
+PLIST
+  plutil -lint -s $saver/Contents/Info.plist
+
+  swiftc -O -parse-as-library -target $TARGET Shared/SaverHost.swift -o build/SaverHost
+  build/SaverHost $saver --thumbnails $saver/Contents/Resources
+
+  codesign --force --sign "${IDENTITY:--}" $saver >/dev/null
+  echo "Built $saver"
+}
 
 build_clock() {
   local dir=$1 exe=$2 id=$3 name=$4
@@ -202,10 +252,10 @@ for dir exe id name in $CLOCKS; do
   (( ${#wanted} )) && (( ! ${wanted[(Ie)${(L)dir}]} )) && continue
   if [[ -z $update ]]; then
     plan[$dir]=build
-  elif [[ ! -d ~/Applications/$exe.app ]]; then
+  elif [[ ! -d $(installed $dir $exe) ]]; then
     plan[$dir]=new
   else
-    base=$(/usr/libexec/PlistBuddy -c "Print :SourceCommit" ~/Applications/$exe.app/Contents/Info.plist 2>/dev/null || true)
+    base=$(/usr/libexec/PlistBuddy -c "Print :SourceCommit" "$(installed $dir $exe)/Contents/Info.plist" 2>/dev/null || true)
     if changed $dir $id ${base:-$since}; then plan[$dir]=build; else plan[$dir]=current; fi
   fi
   [[ ${plan[$dir]} == current ]] || (( ++total ))
@@ -230,6 +280,27 @@ for dir exe id name in $CLOCKS; do
   new=
   [[ ${plan[$dir]} == new ]] && new=1
   step "Building $name…"
+  if is_saver $dir; then
+    build_saver $dir $exe $id $name
+    case $action in
+      --run)
+        pkill -f "^build/SaverHost " || true
+        build/SaverHost build/$exe.saver &>/dev/null &! ;;
+      --install)
+        step "Installing $name…"
+        saver=$(installed $dir $exe)
+        rm -rf "$saver"
+        mkdir -p "${saver:h}"
+        cp -R build/$exe.saver "$saver"
+        # The process macOS runs savers in keeps the copy it loaded; it starts again by itself.
+        pkill -f /legacyScreenSaver.appex/ || true
+        echo "Installed to $saver"
+        echo "Choose it in System Settings, under Screen Saver (on macOS 26, Wallpaper → Screen Saver)."
+        if [[ -n $new ]]; then echo "New screen saver: $name"; else echo "Updated app: $name"; fi ;;
+    esac
+    (( ++built ))
+    continue
+  fi
   build_clock $dir $exe $id $name
 
   # Quit any running copy and wait for it to go, or open can race the exit and fail.
