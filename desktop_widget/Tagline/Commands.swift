@@ -10,11 +10,8 @@ extension Desk {
     /// or else the command, file name or word there.
     func expansion(for button: MouseButton, at index: Int, in view: PaneText) -> NSRange? {
         if NSLocationInRange(index, view.selectedRange()) { return view.selectedRange() }
-        let target = Plumb.target(at: index, in: view.text, listing: isListing(view), resolve: resolver(for: view))
-        if button == .right { return target?.1 }
-        // In a folder's window, a whole name, spaces and all.
-        if isListing(view), case .file? = target?.0 { return target?.1 }
-        return Plumb.command(at: index, in: view.text)
+        if button == .middle { return Plumb.command(at: index, in: view.text) }
+        return Plumb.target(at: index, in: view.text, listing: isListing(view), resolve: resolver(for: view))?.1
     }
 
     func execute(_ text: String, in view: PaneText, argument: String? = nil) {
@@ -96,21 +93,10 @@ extension Desk {
 
         case "Local": execute(rest, in: view)
         default:
-            if argument == nil, let path = resolver(for: view)(line), opensInstead(path, line, in: view) {
-                return open(path, in: column)
-            }
             // The argument goes to a program as one word, whatever is in it.
             let quoted = argument.map { " '" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" } ?? ""
             shell(line + quoted, in: folder, pane: pane)
         }
-    }
-
-    /// Whether running a file's name should open it, since the shell could only complain:
-    /// "permission denied" for a folder or a file that isn't a program, and "command not
-    /// found" for a bare name in a folder's window. A bare name elsewhere may be a command's.
-    private func opensInstead(_ path: String, _ line: String, in view: PaneText) -> Bool {
-        guard line.contains("/") else { return isListing(view) }
-        return Folder.isFolder(path) || !FileManager.default.isExecutableFile(atPath: path)
     }
 
     /// Runs a line in the shell. With <, | or > in front, the selection in the window is
