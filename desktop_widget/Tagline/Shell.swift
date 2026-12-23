@@ -34,11 +34,12 @@ final class ShellCommand: @unchecked Sendable {
 
     /// Runs it to the end, on the calling thread, which mustn't be the main one. Each piece
     /// of output is handed over as it comes, and isn't read faster than it's taken.
-    /// Gives the exit status; throws if it couldn't start.
-    func run(output: @escaping @Sendable (String) -> Void, errors: @escaping @Sendable (String) -> Void) throws -> Int32 {
+    /// Without `errors`, what it complains of comes with the rest of its output, in the
+    /// order it was written. Gives the exit status; throws if it couldn't start.
+    func run(output: @escaping @Sendable (String) -> Void, errors: (@Sendable (String) -> Void)? = nil) throws -> Int32 {
         let out = Pipe(), err = Pipe(), feed = Pipe()
         process.standardOutput = out
-        process.standardError = err
+        process.standardError = errors == nil ? out : err
         if input == nil { process.standardInput = FileHandle.nullDevice } else { process.standardInput = feed }
         lock.lock()
         guard !killed else { lock.unlock(); return SIGTERM }
@@ -57,9 +58,10 @@ final class ShellCommand: @unchecked Sendable {
                 try? handle.close()
             }
         }
-        for (pipe, take) in [(out, output), (err, errors)] {
+        let complaint = errors ?? output
+        for (pipe, take) in [(out, output)] + (errors.map { [(err, $0)] } ?? []) {
             DispatchQueue.global().async(group: group) { [self] in
-                read(pipe.fileHandleForReading, to: take, complaint: errors)
+                read(pipe.fileHandleForReading, to: take, complaint: complaint)
             }
         }
         group.wait()

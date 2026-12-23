@@ -128,7 +128,7 @@ extension Desk {
             }
             var status: Int32 = 0, problem: String?
             do {
-                status = try command.run(output: { replaces ? collected.add($0) : show($0) }, errors: show)
+                status = try command.run(output: { replaces ? collected.add($0) : show($0) }, errors: replaces ? show : nil)
             } catch {
                 problem = "\(command.name): \(error.localizedDescription)\n"
             }
