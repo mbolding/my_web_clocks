@@ -390,10 +390,11 @@ The floating bar, when it's shown:
 
 - Once it's installed, choose it in **System Settings → Screen Saver** (on macOS 26, **Wallpaper → Screen Saver…**), under **Other**. To see it at once, set a hot corner to **Start Screen Saver**.
 - It opens with the title, then plays the nine parts in a shuffled order, a new one every round, each for about 20 seconds with one of five changes between them. Colours and paths differ each time, and each display runs a show of its own.
-- The flames spell the time, 12- or 24-hour as your Mac has it. The scroller's messages are in `Show.swift`: capitals, digits and `. , ! ? : - ' /`, with `*` for a heart.
-- It's silent, and has no options. It draws at up to 1440 lines and 60 frames a second, 30 in Low Power Mode.
+- The flames spell the time, 12- or 24-hour as your Mac has it. The scroller's own messages are in `Show.swift`: capitals, digits and `. , ! ? : - ' /`, with `*` for a heart.
+- **Options…**, beside it in System Settings, chooses which parts play and for how long, your own scroller messages, and whether the time shows in the flames. Each Mac keeps its own. The scroller always finishes its message, however long the parts stay.
+- It's silent. It draws at up to 1440 lines and 60 frames a second, 30 in Low Power Mode.
 - macOS runs third-party savers inside its own `legacyScreenSaver` process, which since Sonoma tends not to tell them to stop. `Saver.swift` works round that: it stops at the system's own announcement, draws only while its window is showing, and ends the process a minute after the saver is dismissed. On macOS 26, Apple's own bugs can still leave a second display blank with any third-party saver.
-- To work on a part, edit `Resources/Parts.metal` and run `build.sh raster --run` (**⌃⌘F** for full screen). `build/SaverHost build/RasterTime.saver --still out.png 6 8` writes a picture of part 6, 8 seconds in.
+- To work on a part, edit `Resources/Parts.metal` and run `build.sh raster --run` (**⌃⌘F** for full screen, **⌘,** for its settings). `build/SaverHost build/RasterTime.saver --still out.png 6 8` writes a picture of part 6, 8 seconds in.
 
 ## Uninstall
 
@@ -403,7 +404,7 @@ Quit the app from its right-click menu, delete it from `~/Applications`, and if 
 defaults delete com.mbolding.dialtimer
 ```
 
-Raster Time has no settings; delete `~/Library/Screen Savers/RasterTime.saver`.
+For Raster Time, delete `~/Library/Screen Savers/RasterTime.saver`.
 
 The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama`, `com.mbolding.magpie`, `com.mbolding.rushlight` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
 
