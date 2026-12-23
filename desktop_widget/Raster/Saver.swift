@@ -25,6 +25,7 @@ final class RasterTimeView: ScreenSaverView {
     private let serial: Int
     private var renderer: Renderer?
     private var show: Show?
+    private var settings = Settings()
     private var words: (texture: MTLTexture, lengths: SIMD4<Float>)?
     private var lines: [String] = []
     private var link: CADisplayLink?
@@ -62,6 +63,8 @@ final class RasterTimeView: ScreenSaverView {
         Self.views.add(self)
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(saverWillStop),
                                                             name: Notification.Name("com.apple.screensaver.willstop"), object: nil,
+                                                            suspensionBehavior: .deliverImmediately)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(settingsChanged), name: Settings.changed, object: nil,
                                                             suspensionBehavior: .deliverImmediately)
         // Compiling the shader takes a moment; the screen stays black until it's ready.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -122,6 +125,7 @@ final class RasterTimeView: ScreenSaverView {
     private func begin() {
         guard !running else { return }
         running = true
+        settings = .load()
         show = nil
         lastFrame = 0
         makeLink()
@@ -141,6 +145,13 @@ final class RasterTimeView: ScreenSaverView {
         guard !small else { return }
         end()
         Self.quitHostWhenIdle()
+    }
+
+    /// Starts the show again with the new settings.
+    @objc private func settingsChanged() {
+        guard running else { return }
+        end()
+        begin()
     }
 
     private func makeLink() {
@@ -195,7 +206,7 @@ final class RasterTimeView: ScreenSaverView {
         guard let drawable = metalLayer.nextDrawable() else { return }
 
         let now = CACurrentMediaTime()
-        let show = self.show ?? Show(aspect: bounds.width / max(1, bounds.height))
+        let show = self.show ?? Show(aspect: bounds.width / max(1, bounds.height), settings: settings)
         if self.show == nil {
             self.show = show
             clock = 0
@@ -206,7 +217,7 @@ final class RasterTimeView: ScreenSaverView {
         lastFrame = now
 
         var uniforms = show.uniforms(at: clock)
-        let lines = [Show.title, Words.time(), show.message]
+        let lines = [Show.title, settings.time ? Words.time() : "", show.message]
         if words == nil || lines != self.lines {
             words = renderer.texture(for: lines)
             self.lines = lines
@@ -241,6 +252,14 @@ final class RasterTimeView: ScreenSaverView {
         }
     }
 
-    override var hasConfigureSheet: Bool { false }
-    override var configureSheet: NSWindow? { nil }
+    // MARK: Settings
+
+    private lazy var settingsWindow = SettingsWindow()
+
+    override var hasConfigureSheet: Bool { true }
+    override var configureSheet: NSWindow? {
+        // One window, kept as long as the view is, since the host may not hold on to it.
+        if !settingsWindow.isVisible { settingsWindow.fill() }
+        return settingsWindow
+    }
 }

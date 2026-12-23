@@ -23,6 +23,8 @@ final class Show {
         var seed = Float.random(in: 0..<1)
         var starts: Double
         var length: Double
+        /// What the scroller says, when this is its turn.
+        var message = ""
         /// How it gives way to the next, one of the shader's five changes.
         var change = Int.random(in: 0..<5)
     }
@@ -31,19 +33,25 @@ final class Show {
     static let title = "RASTER TIME"
 
     private let aspect: Double
+    private let settings: Settings
+    private let parts: [Part]
     private var current: Turn
     private var next: Turn
     private var queue: [Part] = []
     private var messages: [String] = []
-    private(set) var message = ""
+    /// The scroller's message, for whichever part on screen is the scroller.
+    var message: String { current.part == .copper ? current.message : next.message }
 
-    /// Starts with the title, or with a part of your choosing.
-    init(aspect: Double, first: Part = .stars) {
+    /// Starts with a part of your choosing, or the title, or any part if the title's is left out.
+    init(aspect: Double, settings: Settings = Settings(), first: Part? = nil) {
         self.aspect = aspect
-        queue = Part.allCases.filter { $0 != first }.shuffled()
+        self.settings = settings
+        parts = Part.allCases.filter(settings.parts.contains)
+        let first = first ?? (parts.contains(.stars) ? .stars : parts.randomElement() ?? .stars)
+        queue = parts.filter { $0 != first }.shuffled()
         current = Turn(part: first, starts: 0, length: 0)
         next = current
-        current.length = prepare(first)
+        prepare(&current)
         next = following(current)
     }
 
@@ -61,27 +69,31 @@ final class Show {
         return u
     }
 
-    /// The next part starts while this one is still leaving.
+    /// The next part starts while this one is still leaving, except that the scroller waits for
+    /// itself when it's the only part, as there's room for one message at a time.
     private func following(_ turn: Turn) -> Turn {
         if queue.isEmpty {
-            queue = Part.allCases.shuffled()
+            queue = parts.shuffled()
             if queue[0] == turn.part { queue.swapAt(0, queue.count - 1) }
         }
         let part = queue.removeFirst()
-        return Turn(part: part, starts: turn.starts + turn.length - Self.changeLength, length: prepare(part))
+        let overlap = part == .copper && turn.part == .copper ? 0 : Self.changeLength
+        var following = Turn(part: part, starts: turn.starts + turn.length - overlap, length: 0)
+        prepare(&following)
+        return following
     }
 
-    /// How long a part stays, picking the scroller's message when it's the scroller's turn.
-    private func prepare(_ part: Part) -> Double {
-        switch part {
-        case .stars: return 16
+    /// Sets how long a part stays, picking the scroller's message when it's the scroller's turn.
+    private func prepare(_ turn: inout Turn) {
+        switch turn.part {
+        case .stars: turn.length = settings.stay * 16 / 22
         case .copper:
-            if messages.isEmpty { messages = Self.scrollers.shuffled() }
-            message = messages.removeLast()
+            if messages.isEmpty { messages = (settings.messages.isEmpty ? Self.scrollers : settings.messages).shuffled() }
+            turn.message = messages.removeLast()
             // The shader moves the message 0.62 screen heights a second, a font pixel being
             // 3/240 of one, from off the right side to off the left.
-            return (aspect + Double(message.count * 8) * 3 / 240) / 0.62 + Self.changeLength
-        default: return 22
+            turn.length = (aspect + Double(turn.message.count * 8) * 3 / 240) / 0.62 + Self.changeLength
+        default: turn.length = settings.stay
         }
     }
 
