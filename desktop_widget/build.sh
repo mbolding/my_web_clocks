@@ -70,6 +70,7 @@ CLOCKS=(
   Magpie  Magpie        com.mbolding.magpie        "Magpie"
   Rushlight Rushlight   com.mbolding.rushlight     "Rushlight"
   Rails   CatOnTheRails com.mbolding.catontherails "Cat on the Rails"
+  Tagline Tagline       com.mbolding.tagline       "Tagline"
   Raster  RasterTime    com.mbolding.rastertime    "Raster Time"
 )
 
