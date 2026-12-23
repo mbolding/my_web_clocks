@@ -57,7 +57,7 @@ struct FileText {
     }
 
     /// The file a path leads to once any links are followed.
-    private static func real(_ path: String) -> String {
+    static func real(_ path: String) -> String {
         guard let found = realpath(path, nil) else { return path }
         defer { free(found) }
         return String(cString: found)

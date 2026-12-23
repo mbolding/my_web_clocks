@@ -9,16 +9,21 @@ struct IconFace: View {
     private let ink = Color(white: 0.2)
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(spacing: 12) {
-                pane(lines: [0.8, 0.55, 0.9, 0.4, 0.7], run: 3, dirty: true)
-                pane(lines: [0.6, 0.85], run: nil, dirty: false).frame(height: 270)
+        VStack(spacing: 12) {
+            // The desk's own tag, which also keeps the first box clear of the round corner.
+            tag.frame(height: 92)
+                .overlay(alignment: .leading) { Capsule().fill(ink).frame(width: 330, height: 20).padding(.leading, 84) }
+            HStack(spacing: 12) {
+                VStack(spacing: 12) {
+                    pane(lines: [0.8, 0.55, 0.9, 0.4, 0.7], run: 3, dirty: true)
+                    pane(lines: [0.6, 0.85], run: nil, dirty: false).frame(height: 220)
+                }
+                VStack(spacing: 12) {
+                    pane(lines: [0.7, 0.45], run: nil, dirty: false).frame(height: 250)
+                    pane(lines: [0.5, 0.8, 0.65, 0.3], run: nil, dirty: false)
+                }
+                .frame(width: 330)
             }
-            VStack(spacing: 12) {
-                pane(lines: [0.7, 0.45], run: nil, dirty: false).frame(height: 300)
-                pane(lines: [0.5, 0.8, 0.65, 0.3], run: nil, dirty: false)
-            }
-            .frame(width: 330)
         }
         .frame(width: 824, height: 824)
         .background(ink)

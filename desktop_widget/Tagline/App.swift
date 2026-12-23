@@ -267,10 +267,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         desk.execute(view.text.substring(with: range), in: view, argument: argument)
     }
 
-    @objc private func look() { look(backward: false) }
-    @objc private func lookBack() { look(backward: true) }
+    @objc private func look() { lookAtCursor(backward: false) }
+    @objc private func lookBack() { lookAtCursor(backward: true) }
 
-    private func look(backward: Bool) {
+    private func lookAtCursor(backward: Bool) {
         guard let view = focused else { return }
         if let range = view.keyboardRange {
             desk.look(range, clicked: nil, in: view, backward: backward, jumping: false)

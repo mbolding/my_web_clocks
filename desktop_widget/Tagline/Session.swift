@@ -15,6 +15,8 @@ struct Session: Codable {
         var fixed: Bool
         var tab: Int
         var indents: Bool
+        /// Which text it shows, counting them from 0; copies made with Zerox have the same.
+        var buffer: Int
         /// The text, where it's not the same as the file's.
         var text: String?
         /// The file it was read from, if any, and that file's date then.
@@ -62,6 +64,7 @@ extension Desk {
         // Without the names of commands that are running now.
         let names = running.map { $0.name + " " }.joined()
         let tag = tagView.string.hasPrefix(names) ? String(tagView.string.dropFirst(names.count)) : tagView.string
+        let numbers = Dictionary(uniqueKeysWithValues: buffers.enumerated().map { (ObjectIdentifier($1), $0) })
         return Session(tag: tag, columns: columns.enumerated().map { index, column in
             Session.Column(tag: column.tagView.string, size: strip.sizes[index], windows: column.panes.enumerated().map { place, pane in
                 let buffer = pane.buffer, selection = pane.body.selectedRange()
@@ -70,7 +73,7 @@ extension Desk {
                 if buffer.isOutput { text = text.map { String($0.suffix(Session.mostOutput)) } }
                 return Session.Window(name: buffer.name, tag: pane.tagRest, size: column.strip.sizes[place],
                                       start: selection.location, length: selection.length, fixed: buffer.fixed, tab: buffer.tab,
-                                      indents: buffer.indents, text: text, file: buffer.filePath, modified: buffer.file.modified)
+                                      indents: buffer.indents, buffer: numbers[ObjectIdentifier(buffer)]!, text: text, file: buffer.filePath, modified: buffer.file.modified)
             })
         })
     }
@@ -79,26 +82,24 @@ extension Desk {
         removeAll()
         strip = Strip()
         tagView.set(session.tag)
-        var problems = ""
+        var problems = "", shared: [Int: Buffer] = [:], restored: [(PaneView, Session.Window)] = []
         for saved in session.columns {
             let column = ColumnView(desk: self, tag: saved.tag)
             restore(column, size: saved.size)
             for window in saved.windows {
-                // Two windows on one file go back to sharing it.
-                let shared = window.name.isEmpty ? nil : panes.first { $0.buffer.name == window.name }?.buffer
-                guard let buffer = shared ?? buffer(for: window, problems: &problems) else { continue }
+                // Two windows on one text go back to sharing it.
+                guard let buffer = shared[window.buffer] ?? buffer(for: window, problems: &problems) else { continue }
+                shared[window.buffer] = buffer
                 let pane = PaneView(buffer: buffer, desk: self, tagRest: window.tag)
                 column.restore(pane, size: window.size)
+                restored.append((pane, window))
             }
         }
         arrange()
         for column in columns { column.arrange() }
-        for (column, saved) in zip(columns, session.columns) {
-            for window in saved.windows {
-                guard let pane = column.panes.first(where: { $0.buffer.name == window.name }) else { continue }
-                let length = pane.buffer.storage.length, start = min(max(0, window.start), length)
-                pane.body.select(NSRange(location: start, length: min(max(0, window.length), length - start)))
-            }
+        for (pane, window) in restored {
+            let length = pane.buffer.storage.length, start = min(max(0, window.start), length)
+            pane.body.select(NSRange(location: start, length: min(max(0, window.length), length - start)))
         }
         for buffer in buffers { buffer.refresh() }
         report(problems)
@@ -109,7 +110,8 @@ extension Desk {
         buffer.fixed = window.fixed
         buffer.tab = min(max(window.tab, 1), 32)
         buffer.indents = window.indents
-        if window.name.hasSuffix("/") {
+        // With text of its own, it's a window from New that hasn't had its name finished.
+        if window.name.hasSuffix("/"), window.text == nil {
             guard let names = try? Folder.names(in: buffer.path) else {
                 problems += "\(window.name): can't be read any more\n"
                 return nil

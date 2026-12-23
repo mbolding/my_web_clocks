@@ -44,6 +44,9 @@ final class Buffer: NSObject {
     }
 
     var text: NSString { storage.mutableString }
+    /// The text as it is now. The storage's own string goes on changing as the text does,
+    /// even once it's been handed over, so anything kept has to be a copy.
+    var snapshot: NSString { text.copy() as! NSString }
     var attributes: [NSAttributedString.Key: Any] { Look.attributes(fixed: fixed, tab: tab) }
 
     func add(_ pane: PaneView) { panes.append(pane) }
@@ -97,7 +100,7 @@ final class Buffer: NSObject {
     func markSaved(_ file: FileText, at path: String) {
         self.file = file
         filePath = path
-        saved = storage.string as NSString
+        saved = snapshot
         warned = nil
         refresh()
     }

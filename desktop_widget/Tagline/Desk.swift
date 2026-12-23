@@ -102,6 +102,8 @@ final class Desk: NSView {
         columns.remove(at: index)
         strip.remove(index)
         column.removeFromSuperview()
+        // It may not be gone yet, and a new window shouldn't go into it.
+        if lastColumn === column { lastColumn = nil }
         arrange()
     }
 
@@ -150,7 +152,13 @@ final class Desk: NSView {
         func bare(_ path: String) -> String { path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path }
         let wanted = bare(path)
         // The one last used, if there are several copies.
-        let found = panes.filter { !$0.buffer.name.isEmpty && bare($0.buffer.path) == wanted }
+        let named = panes.filter { !$0.buffer.name.isEmpty }
+        var found = named.filter { bare($0.buffer.path) == wanted }
+        if found.isEmpty {
+            // The same file may go by another name, through a link: /tmp is /private/tmp.
+            let real = FileText.real(wanted)
+            found = named.filter { FileText.real(bare($0.buffer.path)) == real }
+        }
         return found.first { $0 === lastPane } ?? found.first
     }
 

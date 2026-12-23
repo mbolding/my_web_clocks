@@ -55,7 +55,7 @@ extension Desk {
             copy.body.select(pane.body.selectedRange())
 
         case "Get": pane.map { reload($0, from: rest) }
-        case "Put": pane.map { save($0, as: rest) }
+        case "Put": if let pane { save(pane, as: rest) }
         case "Putall":
             for buffer in buffers where buffer.dirty && buffer.filePath != nil {
                 if let pane = buffer.panes.first { save(pane) }
@@ -128,7 +128,7 @@ extension Desk {
             }
             var status: Int32 = 0, problem: String?
             do {
-                status = try command.run(output: replaces ? { collected.add($0) } : show, errors: show)
+                status = try command.run(output: { replaces ? collected.add($0) : show($0) }, errors: show)
             } catch {
                 problem = "\(command.name): \(error.localizedDescription)\n"
             }
@@ -155,7 +155,7 @@ extension Desk {
 
     private func edit(_ pane: PaneView, _ script: String) {
         let body = pane.body, buffer = pane.buffer, folder = buffer.folder
-        let text = NSString(string: buffer.storage.string), dot = body.selectedRange(), version = buffer.version
+        let text = buffer.snapshot, dot = body.selectedRange(), version = buffer.version
         let name = buffer.name, path = buffer.path
         Thread.detachNewThread { [weak self, weak pane] in
             // Off the main thread: it may wait on a command, or a slow regular expression.
@@ -362,7 +362,7 @@ extension Desk {
             }
         }
         var file = buffer.file
-        file.text = buffer.storage.string
+        file.text = buffer.snapshot as String
         do { try file.write(to: path) } catch { return refuse("\(Names.shown(path)): \(error.localizedDescription)") }
         if path == buffer.path { buffer.markSaved(file, at: path) }
         return true

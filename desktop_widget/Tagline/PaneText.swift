@@ -23,11 +23,13 @@ enum MouseButton { case left, middle, right
 /// that has the keyboard.
 final class PaneLayout: NSLayoutManager {
     var selection = NSColor.selectedTextBackgroundColor
+    /// The colours of a sweep, the only others it's asked to draw with.
+    var sweeps: [NSColor] = []
 
     override func fillBackgroundRectArray(_ rects: UnsafePointer<NSRect>, count: Int,
                                           forCharacterRange range: NSRange, color: NSColor) {
         var color = color
-        if color == .unemphasizedSelectedTextBackgroundColor || color == .secondarySelectedControlColor {
+        if !sweeps.contains(color) {
             color = selection
             color.setFill()
         }
@@ -47,6 +49,7 @@ final class PaneText: NSTextView {
     static func make(storage: NSTextStorage, isTag: Bool, desk: Desk) -> PaneText {
         let layout = PaneLayout()
         layout.selection = isTag ? Look.tagSelection : Look.bodySelection
+        layout.sweeps = [Look.execute, Look.find]
         layout.allowsNonContiguousLayout = !isTag
         storage.addLayoutManager(layout)
         let container = NSTextContainer(size: NSSize(width: 100, height: CGFloat.greatestFiniteMagnitude))

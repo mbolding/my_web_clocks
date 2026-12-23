@@ -191,6 +191,9 @@ final class PaneView: NSView {
         scroll.hasHorizontalScroller = false
         scroll.verticalScrollElasticity = .none
         scroll.borderType = .noBorder
+        // Otherwise a window at the bottom has its text moved in, to clear the round corner.
+        scroll.automaticallyAdjustsContentInsets = false
+        scroll.contentView.automaticallyAdjustsContentInsets = false
         scroll.backgroundColor = Look.body
         bar.scroll = scroll
         scroll.contentView.postsBoundsChangedNotifications = true
