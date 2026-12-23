@@ -146,6 +146,8 @@ final class Terminal: @unchecked Sendable {
     let name: String
     private let master: Int32
     private let process: pid_t
+    /// Whether it's zsh waiting for commands, not one run by it.
+    private let isZsh: Bool
     private let lock = NSLock()
     private var echo = Echo()
     private var unsent = Data()
@@ -162,6 +164,9 @@ final class Terminal: @unchecked Sendable {
         all["GIT_PAGER"] = "cat"
         // These would have the shell take this for Apple's Terminal.
         for name in ["TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERM_SESSION_ID"] { all[name] = nil }
+        // An app opened from the Finder isn't told the language, and without one ls and the
+        // like print ? for an accented letter.
+        if ["LC_ALL", "LC_CTYPE", "LANG"].allSatisfy({ (all[$0] ?? "").isEmpty }) { all["LANG"] = Self.language }
         all.merge(environment) { $1 }
         let (path, arguments) = Self.shell(all["SHELL"] ?? "")
         all["SHELL"] = path
@@ -199,7 +204,6 @@ final class Terminal: @unchecked Sendable {
             posix_spawnattr_destroy(&attributes)
         }
         posix_spawn_file_actions_addchdir_np(&actions, Folder.isFolder(folder) ? folder : Names.home)
-        // The first terminal that the leader of a session opens becomes the one it's run from.
         posix_spawn_file_actions_addopen(&actions, 0, slave, O_RDWR, 0)
         posix_spawn_file_actions_adddup2(&actions, 0, 1)
         posix_spawn_file_actions_adddup2(&actions, 0, 2)
@@ -216,23 +220,36 @@ final class Terminal: @unchecked Sendable {
         #endif
         posix_spawnattr_setflags(&attributes, Int16(flags))
 
-        let words = [shellName] + (command.isEmpty ? arguments : ["-l", "-c", command])
+        // The first terminal that the leader of a session opens becomes the one it's run from,
+        // which is what lets Control-C reach what's running. On a Mac the opening above, done
+        // while it's being started, doesn't count, and zsh doesn't see to it itself. So sh
+        // opens it once more and then turns into the shell.
+        let words = ["sh", "-c", ": <\"$0\"; exec \"$@\"", slave, path] + (command.isEmpty ? arguments : ["-l", "-c", command])
         var argv = words.map { strdup($0) } + [nil], envp = all.map { strdup("\($0)=\($1)") } + [nil]
         defer { for pointer in argv + envp { free(pointer) } }
         var id = pid_t()
-        let failure = posix_spawn(&id, path, &actions, &attributes, &argv, &envp)
+        let failure = posix_spawn(&id, "/bin/sh", &actions, &attributes, &argv, &envp)
         guard failure == 0 else {
             _ = close(master)
-            throw Problem(description: "\(path): \(String(cString: strerror(failure)))")
+            throw Problem(description: "/bin/sh: \(String(cString: strerror(failure)))")
         }
         _ = fcntl(master, F_SETFL, fcntl(master, F_GETFL) | O_NONBLOCK)
         (self.master, process) = (master, id)
+        isZsh = command.isEmpty && shellName == "zsh"
+    }
+
+    private static var language: String {
+        let yours = Locale.current.identifier.prefix { $0 != "@" } + ".UTF-8"
+        return FileManager.default.fileExists(atPath: "/usr/share/locale/\(yours)") ? String(yours) : "en_US.UTF-8"
     }
 
     /// Your shell and how to start it without it editing lines itself, which is this
     /// window's work. One that can't be told so is stood in for.
     private static func shell(_ wanted: String) -> (String, [String]) {
-        let known = ["zsh": ["+Z", "-l", "-i"], "bash": ["--noediting", "-l", "-i"], "sh": ["-i"], "dash": ["-i"], "ksh": ["-l", "-i"]]
+        // Before a prompt zsh goes back to the start of the line, which here would wipe out
+        // the end of any output without a newline, so it's told not to.
+        let known = ["zsh": ["+Z", "-o", "nopromptcr", "-o", "nopromptsp", "-l", "-i"], "bash": ["--noediting", "-l", "-i"],
+                     "sh": ["+o", "emacs", "-i"], "dash": ["-i"], "ksh": ["-l", "-i"]]
         for path in [wanted, "/bin/zsh", "/bin/sh"] {
             if let arguments = known[(path as NSString).lastPathComponent], FileManager.default.isExecutableFile(atPath: path) {
                 return (path, arguments)
@@ -294,10 +311,45 @@ final class Terminal: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard !closed else { return }
-        let data = Data(text.utf8)
-        if echoed { echo.expect(data) }
+        let (data, back) = pieces(Data(text.utf8))
+        if echoed { echo.expect(back) }
+        let first = unsent.isEmpty
         unsent.append(data)
-        write()
+        if first { write() }
+    }
+
+    /// What to send, and what of it comes back. The Mac's terminals drop whatever goes past
+    /// 1024 bytes of a line, its newline too, so a longer one is handed over in pieces, with
+    /// a Control-D after each, which there only means to pass on what's come so far.
+    private func pieces(_ data: Data) -> (sent: Data, back: Data) {
+        #if canImport(Darwin)
+        let most = 900
+        var mode = termios()
+        guard data.count > most, tcgetattr(master, &mode) == 0, mode.c_lflag & tcflag_t(ICANON) != 0 else { return (data, data) }
+        let end = withUnsafeBytes(of: mode.c_cc) { $0[Int(VEOF)] }
+        var sent = Data(), back = Data(), length = 0
+        for byte in data {
+            if length == most, byte != 10 {
+                sent.append(end)
+                // It's shown as ^D and then backed over.
+                back.append(contentsOf: [94, end ^ 64, 8, 8])
+                length = 0
+            }
+            sent.append(byte)
+            back.append(byte)
+            length = byte == 10 ? 0 : length + 1
+        }
+        return (sent, back)
+        #else
+        return (data, data)
+        #endif
+    }
+
+    /// Control-C. When it isn't editing lines itself, zsh at its prompt throws away the next
+    /// line after one and says nothing until then, so it's given an empty line to lose.
+    func interrupt() {
+        let waiting = isZsh && busyWith == nil
+        send(waiting ? "\u{3}\n" : "\u{3}", echoed: false)
     }
 
     private func flush() {
@@ -306,17 +358,19 @@ final class Terminal: @unchecked Sendable {
         write()
     }
 
-    /// Gives the terminal as much as it has room for; the rest goes as it's read.
+    /// Gives the terminal a little, if it has room; the rest goes once the echo of that has
+    /// been read, since it drops any echo it has no room to keep.
     private func write() {
         while !unsent.isEmpty {
-            let count = unsent.withUnsafeBytes { bytes in
+            let count = unsent.prefix(512).withUnsafeBytes { bytes in
                 #if canImport(Darwin)
                 Darwin.write(master, bytes.baseAddress, bytes.count)
                 #else
                 Glibc.write(master, bytes.baseAddress, bytes.count)
                 #endif
             }
-            if count > 0 { unsent = Data(unsent.dropFirst(count)) } else if errno != EINTR { return }
+            if count > 0 { unsent = Data(unsent.dropFirst(count)) }
+            if count >= 0 || errno != EINTR { return }
         }
     }
 

@@ -177,7 +177,7 @@ final class Win {
         secret = ""
         sent(in: view)
         if key == "d", !line.isEmpty { terminal.send(line) }
-        terminal.send(code, echoed: false)
+        if key == "c" { terminal.interrupt() } else { terminal.send(code, echoed: false) }
         return true
     }
 
