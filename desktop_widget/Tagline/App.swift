@@ -113,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             if alert.runModal() == .alertFirstButtonReturn { return .terminateCancel }
         }
         for command in desk.running { command.kill() }
+        for buffer in desk.buffers { buffer.win?.terminal.hangUp() }
         return .terminateNow
     }
 

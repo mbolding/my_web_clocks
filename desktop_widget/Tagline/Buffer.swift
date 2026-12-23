@@ -34,12 +34,17 @@ final class Buffer: NSObject {
     /// What was last warned about; asking again goes ahead.
     var warned: String?
     private var refreshing = false
+    /// The shell running in it, if it's a win window.
+    var win: Win?
 
     init(name: String) {
         self.name = name
         fixed = Settings.fixedWidth || Names.isOutput(name)
         super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(edited), name: NSTextStorage.didProcessEditingNotification,
+                                               object: storage)
+        // Before the change is widened to whole paragraphs, to tell exactly where it was.
+        NotificationCenter.default.addObserver(self, selector: #selector(willEdit), name: NSTextStorage.willProcessEditingNotification,
                                                object: storage)
     }
 
@@ -55,7 +60,10 @@ final class Buffer: NSObject {
         storage.removeLayoutManager(pane.body.layoutManager!)
         panes.removeAll { $0 === pane }
         // What's left to undo may lead back to the view that's gone.
-        if !panes.isEmpty { undo.removeAllActions() }
+        if !panes.isEmpty { undo.removeAllActions() } else {
+            win?.terminal.hangUp()
+            win = nil
+        }
         refresh()
     }
 
@@ -110,6 +118,11 @@ final class Buffer: NSObject {
         name = new
         warned = nil
         scheduleRefresh()
+    }
+
+    @objc private func willEdit(_ notification: Notification) {
+        guard storage.editedMask.contains(.editedCharacters) else { return }
+        win?.edited(storage.editedRange, growth: storage.changeInLength)
     }
 
     @objc private func edited(_ notification: Notification) {

@@ -1,7 +1,7 @@
 // Session — the whole desk written to a file: the columns, windows and tags, and any text
 // that isn't saved anywhere else. It's kept as you work and read back when the app opens,
 // so quitting loses nothing. Dump and Load do the same with a file of your choosing.
-// Reading one back never runs anything.
+// Reading one back never runs anything, so a win window comes back without its shell.
 
 import AppKit
 

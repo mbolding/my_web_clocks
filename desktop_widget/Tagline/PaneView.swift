@@ -274,6 +274,7 @@ final class PaneView: NSView {
         body.sizeToFit()
         bar.needsDisplay = true
         needsDisplay = true
+        if buffer.panes.first === self { buffer.win?.fit(size) }
         if buffer.isFolder, abs(listedWidth - size.width) > 1, buffer.panes.first === self { list(width: size.width) }
     }
 

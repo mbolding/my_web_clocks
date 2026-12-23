@@ -51,6 +51,14 @@ enum Guide {
     THE KEYBOARD
     Escape selects what you just typed. Command-Return runs the selection or the word at the cursor, and Command-L finds it. Command-F goes to the tag, to type something to find. Command-E starts an Edit there.
 
+    A SHELL IN A WINDOW
+    Run win for a shell that stays open in a window of its own. Type after its prompt and press Return.
+    Any text in that window, or its tag, runs in the same shell: sweep an old command to run it again. The right button opens the names it prints. The window's name follows the folder you cd to.
+    Control-C stops what's running, and Control-D ends its input. Passwords aren't shown or kept.
+    \twin\ta shell in this window's folder
+    \twin python3\tanother program to type to
+    There's no cursor to move, so vim, top and the like won't work. Quitting ends the shell but keeps the text; run win in that window to start again.
+
     COMMANDS
     A plain click only puts the cursor in a command. Run it with the middle button, or Option and a click.
 
@@ -82,6 +90,9 @@ enum Guide {
     Tab 8: sets how wide a tab is.
     Indent on, Indent off: whether a new line starts under the last one.
     ID: shows the window's number, which commands get as $winid.
+
+    win: opens a shell in a window, as above.
+    Local: runs what follows it outside a win window's shell.
 
     Anything else runs in the shell.
 

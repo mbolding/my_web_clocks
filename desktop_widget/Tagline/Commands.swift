@@ -14,7 +14,7 @@ extension Desk {
         return Plumb.target(at: index, in: view.text, listing: isListing(view), resolve: resolver(for: view))?.1
     }
 
-    func execute(_ text: String, in view: PaneText, argument: String? = nil) {
+    func execute(_ text: String, in view: PaneText, argument: String? = nil, local: Bool = false) {
         let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = line.split(maxSplits: 1, whereSeparator: \.isWhitespace).first.map(String.init) else { return }
         var rest = line.dropFirst(first.count).trimmingCharacters(in: .whitespaces)
@@ -47,7 +47,8 @@ extension Desk {
         case "Delcol":
             guard let column else { return }
             let unsaved = column.panes.filter { losesText($0, closing: column.panes) }
-            if warnOnce(unsaved, "to close the column anyway, Delcol again") { remove(column) }
+            let saved = warnOnce(unsaved, "to close the column anyway, Delcol again")
+            if warnRunning(in: column.panes, "Delcol"), saved { remove(column) }
         case "Sort": column?.sort()
         case "Zerox":
             guard let pane else { return }
@@ -91,10 +92,13 @@ extension Desk {
         case "Help": help()
         case "Exit": NSApp.terminate(nil)
 
-        case "Local": execute(rest, in: view)
+        case "win": win(rest, from: view.pane, in: folder, column: column)
+        // Outside the shell of a win window, when it's run in one.
+        case "Local": execute(rest, in: view, local: true)
         default:
             // The argument goes to a program as one word, whatever is in it.
             let quoted = argument.map { " '" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" } ?? ""
+            if !local, let win = view.pane?.buffer.win, !"<|>".contains(first.prefix(1)) { return win.run(line + quoted) }
             shell(line + quoted, in: folder, pane: pane)
         }
     }
@@ -389,8 +393,22 @@ extension Desk {
         return fresh.isEmpty
     }
 
+    /// Whether to go ahead with closing windows whose shells may be in the middle of something.
+    private func warnRunning(in closing: [PaneView], _ word: String) -> Bool {
+        var fresh = false
+        for pane in closing where pane.buffer.panes.allSatisfy({ copy in closing.contains { $0 === copy } }) {
+            let buffer = pane.buffer
+            guard let program = buffer.win?.terminal.busyWith, buffer.warned != "running \(program)" else { continue }
+            buffer.warned = "running \(program)"
+            fresh = true
+            report("\(buffer.name): \(program) is still running; to stop it and close the window, \(word) again\n", in: buffer.folder)
+        }
+        return !fresh
+    }
+
     func close(_ pane: PaneView) {
         if losesText(pane, closing: [pane]), !warnOnce([pane], "to close it anyway, Del again") { return }
+        guard warnRunning(in: [pane], "Del") else { return }
         discard(pane)
     }
 
