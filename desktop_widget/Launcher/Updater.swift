@@ -120,21 +120,24 @@ enum Updater {
         case $result in
           0)
             added=(${(f)"$(sed -n 's/^New app: //p' "$2")"})
+            savers=(${(f)"$(sed -n 's/^New screen saver: //p' "$2")"})
             rebuilt=(${(f)"$(sed -n 's/^Updated app: //p' "$2")"})
             unchanged=(${(f)"$(sed -n 's/^Unchanged app: //p' "$2")"})
             commits=(${(f)"$(git log --format=%s $before..HEAD)"})
             lines=()
             (( ${#added} )) && lines+=("New: ${(j:, :)added} (in ~/Applications, not opened)")
+            (( ${#savers} )) && lines+=("New screen saver: ${(j:, :)savers} (choose it in System Settings)")
             (( ${#rebuilt} )) && lines+=("Rebuilt: ${(j:, :)rebuilt}")
-            (( ${#added} + ${#rebuilt} )) || lines+=("No app's code changed, so nothing was rebuilt.")
-            (( ${#unchanged} == 1 && ${#added} + ${#rebuilt} )) && lines+=("1 other app was already up to date.")
-            (( ${#unchanged} > 1 && ${#added} + ${#rebuilt} )) && lines+=("${#unchanged} other apps were already up to date.")
+            (( ${#added} + ${#savers} + ${#rebuilt} )) || lines+=("No app's code changed, so nothing was rebuilt.")
+            (( ${#unchanged} == 1 && ${#added} + ${#savers} + ${#rebuilt} )) && lines+=("1 other app was already up to date.")
+            (( ${#unchanged} > 1 && ${#added} + ${#savers} + ${#rebuilt} )) && lines+=("${#unchanged} other apps were already up to date.")
             lines+=("Changes:")
             for c in ${commits[1,8]}; do lines+=("• $c"); done
             (( ${#commits} > 8 )) && lines+=("• and $(( ${#commits} - 8 )) more")
             update_status done "Updated to $(git log -1 --format=%s)" "" $lines
             summary="Updated to $(git log -1 --format=%s)"
             (( ${#added} )) && summary+=". New: ${(j:, :)added}."
+            (( ${#savers} )) && summary+=" New screen saver: ${(j:, :)savers}."
             pgrep -aqx WidgetBar || notify "$summary" ;;
           2)
             update_status uptodate "There was nothing new on GitHub, so nothing was rebuilt." ""
