@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var desk: Desk!
     private var waiting: [URL] = []
     private var lastSession: Data?
+    private var stopSignal: (any DispatchSourceSignal)?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         Settings.register()
@@ -54,6 +55,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             MainActor.assumeIsolated { _ = self?.keepSession() }
         }
         RunLoop.main.add(timer, forMode: .common)
+
+        // build.sh, and so Widget Bar's Update from GitHub, stops a running app with a
+        // signal. Quit properly then, so what was typed since the timer last went is kept.
+        // The handler does nothing, rather than the signal being ignored, because commands
+        // would inherit that and Kill couldn't stop them.
+        signal(SIGTERM) { _ in }
+        let stop = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        stop.setEventHandler { NSApp.terminate(nil) }
+        stop.resume()
+        stopSignal = stop
     }
 
     private func restoreSession() {
