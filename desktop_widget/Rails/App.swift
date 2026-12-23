@@ -27,9 +27,15 @@ struct RailsApp: App {
                     if env["CATRAILS_PREVIEW_DINE"] != nil { trip.chooseDinner(0); for _ in 0..<12 { d += 0.1; trip.tick(d) } }
                 }
                 let card = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_CARD"]
-                // CATRAILS_PREVIEW_SCREEN: welcome, city, taste, sip, hello, shift, quiz, or shiftend and quizend, in place of the map.
+                // CATRAILS_PREVIEW_SCREEN: welcome, city, taste, sip, hello, shop, shift, quiz, or shiftend and quizend, in place of the map.
                 let env = ProcessInfo.processInfo.environment
                 let show = env["CATRAILS_PREVIEW_SCREEN"] ?? "map"
+                // CATRAILS_PREVIEW_WEAR=bowler,nazar: own and wear these keepsakes.
+                if let wear = env["CATRAILS_PREVIEW_WEAR"] {
+                    let ids = wear.split(separator: ",").map(String.init)
+                    trip.saved.keepsakes = Keepsake.all.map(\.id)
+                    trip.saved.wearing = ids
+                }
                 if show != "map" {
                     if let from = env["CATRAILS_PREVIEW_FROM"] { trip.saved.here = from }
                     trip.screen = show == "welcome" ? .welcome : .city
@@ -42,6 +48,7 @@ struct RailsApp: App {
                     case "hello": trip.saved.friends.removeAll { $0 == trip.here.id }; trip.meet()
                     case "shift", "shiftend": trip.startShift()
                     case "quiz": trip.startQuiz()
+                    case "shop": trip.saved.coins += 99; trip.shop()
                     case "quizend":
                         trip.startQuiz()
                         while let q = trip.quiz, !q.over { trip.answer(q.index == 3 ? q.current.options.first { $0 != q.current.answer }! : q.current.answer); trip.nextQuestion() }
@@ -71,7 +78,7 @@ struct RailsApp: App {
                     if let card { Color.black.opacity(0.35); Postcard(trip: trip, city: World.city(card), scale: 1) }
                     if let tab = ProcessInfo.processInfo.environment["CATRAILS_PREVIEW_JOURNAL"].flatMap(Int.init) {
                         let _ = { trip.journalTab = tab; trip.checkBadges() }()
-                        Group { if tab == 0 { Journal(trip: trip, clock: 0).stickersPage } else if tab == 1 { Journal(trip: trip, clock: 0).food } else if tab == 2 { Journal(trip: trip, clock: 0).glasses } else if tab == 3 { Journal(trip: trip, clock: 0).friendsPage } else if tab == 5 { Journal(trip: trip, clock: 0).travels } else { Journal(trip: trip, clock: 0).badgesPage } }.padding(22).frame(width: 900).background(Journal.paper)
+                        Group { if tab == 0 { Journal(trip: trip, clock: 0).stickersPage } else if tab == 1 { Journal(trip: trip, clock: 0).food } else if tab == 2 { Journal(trip: trip, clock: 0).glasses } else if tab == 3 { Journal(trip: trip, clock: 0).friendsPage } else if tab == 4 { Journal(trip: trip, clock: 0).keepsakesPage } else if tab == 6 { Journal(trip: trip, clock: 0).travels } else { Journal(trip: trip, clock: 0).badgesPage } }.padding(22).frame(width: 900).background(Journal.paper)
                     }
                     BadgeToast(trip: trip, scale: 1)
                 }.frame(width: 1000, height: 640))

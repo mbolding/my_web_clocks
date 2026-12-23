@@ -167,7 +167,7 @@ struct QuizView: View {
                     k.translateBy(x: size.width / 2, y: size.height - 4 * s)
                     k.scaleBy(x: 1.15 * s, y: 1.15 * s)
                     let mood: Mood = q.picked == nil ? .calm : (q.picked == item.answer ? .love : .wow)
-                    Paint.cat(trip.saved.coat, mood: mood, clock: clock, in: k)
+                    Paint.cat(trip.saved.coat, mood: mood, clock: clock, wearing: trip.wearing, in: k)
                 }
                 .frame(width: 140 * s, height: 160 * s)
             }
@@ -227,7 +227,7 @@ struct QuizView: View {
                 var k = c
                 k.translateBy(x: size.width / 2, y: size.height - 4 * s)
                 k.scaleBy(x: 1.15 * s, y: 1.15 * s)
-                Paint.cat(trip.saved.coat, mood: perfect ? .love : .happy, clock: clock, in: k)
+                Paint.cat(trip.saved.coat, mood: perfect ? .love : .happy, clock: clock, wearing: trip.wearing, in: k)
             }
             .frame(width: 180 * s, height: 160 * s)
             Text(perfect ? "A perfect round!" : "Round over").font(.system(size: 30 * s, weight: .heavy, design: .rounded))

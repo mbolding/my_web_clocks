@@ -8,7 +8,7 @@ enum Screen: Equatable { case welcome, map, city, shift, quiz }
 
 /// What a city screen can point at, for the keyboard and the controller.
 enum CityItem: Hashable {
-    case dish(Int), pack(Int), pour, friend, shift, quiz, back, journal
+    case dish(Int), pack(Int), pour, friend, shift, shop, quiz, back, journal
 }
 
 final class Trip: ObservableObject {
@@ -46,9 +46,12 @@ final class Trip: ObservableObject {
         var badges: [String] = []
         var badgesSeeded = false
         /// The cities whose postcard has been read. A city first reached as a stop on the way
-        /// somewhere still gets its postcard, after the destination's.
+        /// somewhere keeps its postcard until the cat comes back and sits down there.
         var postcards: [String] = []
         var postcardsSeeded = true
+        /// Keepsakes bought at the cities' stalls, and the ones being worn, one per place at most.
+        var keepsakes: [String] = []
+        var wearing: [String] = []
 
         init() {}
 
@@ -87,6 +90,8 @@ final class Trip: ObservableObject {
             // A save from before postcards: count the cities already visited as read.
             postcardsSeeded = try c.decodeIfPresent(Bool.self, forKey: .postcardsSeeded) ?? false
             if !postcardsSeeded { postcards = visited; postcardsSeeded = true }
+            keepsakes = try c.decodeIfPresent([String].self, forKey: .keepsakes) ?? []
+            wearing = try c.decodeIfPresent([String].self, forKey: .wearing) ?? []
         }
     }
 
@@ -119,7 +124,7 @@ final class Trip: ObservableObject {
 
     /// Something happening at the table: the cat eating, or meeting the local cat.
     struct Moment {
-        enum Kind: Equatable { case dish(Dish), pour(Pour), friend, gift(Dish, Int) }
+        enum Kind: Equatable { case dish(Dish), pour(Pour), friend, gift(Dish, Int), keepsake(String) }
         var kind: Kind
         var start: Double
         var first: Bool
@@ -293,7 +298,11 @@ final class Trip: ObservableObject {
 
     func travel(to id: String) {
         guard journey == nil, id != saved.here else {
-            if id == saved.here { screen = .city }
+            if id == saved.here {
+                screen = .city
+                // Left unread, say by quitting with it open: bring it out again.
+                if !saved.postcards.contains(id) { postcard = id }
+            }
             return
         }
         let stops = route(to: id)
@@ -340,9 +349,12 @@ final class Trip: ObservableObject {
         hover = nil
         sounds.play(.arrive)
         let city = World.city(id)
-        if new || !saved.postcards.contains(id) { postcard = id } else { postcard = unreadPostcard }
+        // Only this city's own postcard, never one from a stop passed through on the way.
+        let unread = !saved.postcards.contains(id)
+        postcard = unread ? id : nil
         var line = new ? "Welcome to \(city.name)! A new sticker and a postcard for the journal: \(city.landmarkName.prefix(1).lowercased() + city.landmarkName.dropFirst())."
-                       : "Back in \(city.name)."
+                 : unread ? "Back in \(city.name), and its postcard has been waiting for you."
+                          : "Back in \(city.name)."
         if let wish = saved.wishes[id], saved.satchel.contains(wish) {
             line += " \(city.cat.name) can smell the \(World.dish(wish).inWords) in the satchel! Click \(city.cat.name) to give it."
         }
@@ -516,6 +528,7 @@ final class Trip: ObservableObject {
         case .pack(let i): if i < city.dishes.count { pack(city.dishes[i]) }
         case .friend: meet()
         case .shift: startShift()
+        case .shop: shop()
         case .quiz: startQuiz()
         case .back: screen = .map; focus = nil
         case .journal: showJournal = true
@@ -569,11 +582,10 @@ extension Trip {
 // MARK: Postcards
 
 extension Trip {
-    var unreadPostcard: String? { saved.visited.first { !saved.postcards.contains($0) } }
-
-    /// Puts the postcard in the journal, and brings out the next for a city passed through.
+    /// Puts the postcard in the journal. A city passed through on the way keeps its own until
+    /// the cat sits down there.
     func closePostcard() {
         if let id = postcard, !saved.postcards.contains(id) { saved.postcards.append(id) }
-        postcard = screen == .city ? unreadPostcard : nil
+        postcard = nil
     }
 }

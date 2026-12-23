@@ -95,6 +95,18 @@ enum MapArt {
 
     static func draw(trip: Trip, accent: Color, in c: GraphicsContext) {
         let clock = trip.clock
+        if let painted = Art.image("map-world") {
+            // The painted map covers the whole stage, painted over the land shapes drawn below
+            // (rendered by tools/map_reference.py), so the cities still sit where they belong.
+            c.draw(painted, in: CGRect(origin: .zero, size: Stage.size))
+        } else {
+            drawLand(clock: clock, in: c)
+        }
+        drawRest(trip: trip, accent: accent, in: c)
+    }
+
+    /// The sea and the land drawn in code, for when there is no painted map.
+    static func drawLand(clock: Double, in c: GraphicsContext) {
         let r = Stage.map
         c.fill(Path(CGRect(origin: .zero, size: Stage.size)),
                with: .linearGradient(Gradient(colors: [ocean.0.color, ocean.1.color]), startPoint: .zero, endPoint: CGPoint(x: 0, y: Stage.size.height)))
@@ -117,7 +129,10 @@ enum MapArt {
             c.fill(path, with: .color(land.color))
             c.stroke(path, with: .color(shore.color), lineWidth: 1.6)
         }
+    }
 
+    static func drawRest(trip: Trip, accent: Color, in c: GraphicsContext) {
+        let clock = trip.clock
         // The routes.
         let hovered = trip.journey == nil ? ((trip.hover?.base as? String) ?? (trip.focus?.base as? String)) : nil
         let planned = hovered.map { trip.route(to: $0) } ?? []
@@ -184,10 +199,15 @@ enum MapArt {
             if j.link.mode == .train {
                 // Keep the train upright whichever way it runs.
                 if cos(angle) < 0 { v.scaleBy(x: 1, y: -1) }
-                v.translateBy(x: 0, y: 2)
-                v.scaleBy(x: 0.9, y: 0.9)
-                Paint.train(clock: clock, in: v)
-            } else {
+                if !sprite("vehicle-train", length: 50, in: v, lift: 10) {
+                    v.translateBy(x: 0, y: 2)
+                    v.scaleBy(x: 0.9, y: 0.9)
+                    Paint.train(clock: clock, in: v)
+                } else {
+                    // From the top of the painted chimney.
+                    Paint.steam(at: CGPoint(x: 19.5, y: -17), clock: clock, in: v)
+                }
+            } else if !sprite("vehicle-plane", length: 40, in: v, shadow: true, heading: angle) {
                 v.scaleBy(x: 1.2, y: 1.2)
                 Paint.plane(in: v)
             }
@@ -213,10 +233,53 @@ enum MapArt {
             var h = c
             h.translateBy(x: b.x, y: b.y + 4)
             h.scaleBy(x: 0.36, y: 0.36)
-            Paint.head(trip.saved.coat, mood: .happy, clock: clock, in: h)
+            Paint.head(trip.saved.coat, mood: .happy, clock: clock, wearing: trip.wearing, in: h)
         }
 
         if let id = hovered { tooltip(trip: trip, id: id, accent: accent, in: c) }
+    }
+
+    /// Draws a painted vehicle, pointing right and centred on the origin, `length` long. `lift`
+    /// raises it so the wheels, not the middle, run along the line. `heading` is how far `c` is already
+    /// turned, so the shadow falls the same way whichever way the plane flies. False if there's no picture.
+    static func sprite(_ name: String, length: Double, in c: GraphicsContext, lift: Double = 0, shadow: Bool = false, heading: Double = 0) -> Bool {
+        guard let (image, _) = Art.picture(name) else { return false }
+        let box = CGRect(x: -length / 2, y: -length / 2 - lift, width: length, height: length)
+        let at = Art.place(name, in: box, centred: true)
+        if shadow {
+            // A plane flies over the map, so its shadow falls a little way off.
+            var s = c
+            s.opacity = 0.18
+            s.addFilter(.colorMultiply(.black))
+            s.draw(image, in: at.offsetBy(dx: 5 * cos(heading) + 7 * sin(heading), dy: 7 * cos(heading) - 5 * sin(heading)))
+        }
+        c.draw(image, in: at)
+        return true
+    }
+
+    /// Draws a painted view filling `b`'s height and sliding left at `speed` points a second,
+    /// repeated with every other copy mirrored, so the edges meet even if the picture doesn't tile.
+    /// False if there's no picture.
+    static func scroll(_ name: String, in c: GraphicsContext, _ b: CGRect, speed: Double, clock: Double) -> Bool {
+        guard let (image, size) = Art.picture(name), size.height > 0 else { return false }
+        let w = size.width * b.height / size.height
+        let shift = (clock * speed).truncatingRemainder(dividingBy: 2 * w)
+        var x = b.minX - shift
+        var flip = false
+        while x < b.maxX {
+            if x + w > b.minX {
+                var d = c
+                if flip {
+                    d.translateBy(x: 2 * x + w, y: 0)
+                    d.scaleBy(x: -1, y: 1)
+                }
+                // A little wider than its place, so no hairline shows where two copies meet.
+                d.draw(image, in: CGRect(x: x, y: b.minY, width: w, height: b.height).insetBy(dx: -0.5, dy: 0))
+            }
+            x += w
+            flip.toggle()
+        }
+        return true
     }
 
     /// Where a city's name goes, so the crowded ones (Europe, Japan, the US east coast) don't overlap.
@@ -355,8 +418,9 @@ enum MapArt {
         if train {
             view.fill(Path(b), with: .linearGradient(Gradient(colors: [Color(red: 0.7, green: 0.86, blue: 0.95), Color(red: 0.95, green: 0.93, blue: 0.85)]),
                                                      startPoint: CGPoint(x: 0, y: b.minY), endPoint: CGPoint(x: 0, y: b.maxY)))
-            // Far hills, near hills, then fence posts rushing by.
-            for (speed, height, shade) in [(20.0, 40.0, 0.55), (60, 26, 0.45)] {
+            // The painted countryside sliding by, or far hills and near hills drawn in code; then fence posts rushing by.
+            let painted = scroll("view-countryside", in: view, b, speed: 45, clock: clock)
+            for (speed, height, shade) in painted ? [] : [(20.0, 40.0, 0.55), (60, 26, 0.45)] {
                 var hills = Path()
                 hills.move(to: CGPoint(x: b.minX, y: b.maxY))
                 for x in stride(from: b.minX, through: b.maxX + 4, by: 4) {
@@ -377,22 +441,28 @@ enum MapArt {
             // Clouds drifting past, and a soft deck of them below, so it looks like flying over them.
             // (A positive modulo: the clock keeps growing, and fmod alone goes negative.)
             func wrap(_ v: Double, _ m: Double) -> Double { let r = v.truncatingRemainder(dividingBy: m); return r < 0 ? r + m : r }
-            func puff(_ x: Double, _ y: Double, _ k: Double, _ alpha: Double) {
+            func puff(_ x: Double, _ y: Double, _ k: Double, _ color: Color, in c: GraphicsContext) {
                 var cloud = Path()
                 for (dx, dy, rr) in [(0.0, 0.0, 14.0), (14, -6, 12), (26, 2, 11), (12, 6, 12), (-12, 4, 9)] {
                     cloud.addEllipse(in: CGRect(x: x + (dx - rr) * k, y: y + (dy - rr) * k, width: 2 * rr * k, height: 2 * rr * k))
                 }
-                view.fill(cloud, with: .color(.white.opacity(alpha)))
+                c.fill(cloud, with: .color(color))
             }
-            for i in 0..<6 {
+            // The painted sky drifts slowly behind the clouds drawn in code, which stand in for it without a picture.
+            let painted = scroll("view-clouds", in: view, b, speed: 12, clock: clock)
+            // In front of the painting they are blurred, creamy and see-through, so they sit with it.
+            var near = view
+            if painted { near.addFilter(.blur(radius: 3)) }
+            let cloud = painted ? Color(red: 1, green: 0.97, blue: 0.91).opacity(0.62) : .white.opacity(0.9)
+            for i in 0..<(painted ? 3 : 6) {
                 let k = 0.6 + Double((i * 29) % 5) * 0.15
                 let x = b.minX - 50 + wrap(Double(i) * 47 - clock * (18 + k * 14), b.width + 100)
                 let y = b.minY + 18 + Double((i * 37) % 60)
-                puff(x, y, k, 0.9)
+                puff(x, y, painted ? k * 1.15 : k, cloud, in: near)
             }
-            for i in 0..<8 {
+            for i in 0..<(painted ? 0 : 8) {
                 let x = b.minX - 40 + wrap(Double(i) * 30 - clock * 50, b.width + 80)
-                puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, 1)
+                puff(x, b.maxY - 12 + Double(i % 3) * 4, 1.2, .white, in: view)
             }
             // The tip of the wing.
             var wing = Path()
@@ -407,7 +477,7 @@ enum MapArt {
         cat.clip(to: card)
         cat.translateBy(x: frame.minX + (train ? 70 : 64), y: frame.maxY + 30)
         cat.scaleBy(x: 0.95, y: 0.95)
-        Paint.cat(trip.saved.coat, mood: .calm, clock: clock, in: cat)
+        Paint.cat(trip.saved.coat, mood: .calm, clock: clock, wearing: trip.wearing, in: cat)
         c.fill(Paint.rect(frame.minX, frame.maxY - 28, frame.width, 4), with: .color(.black.opacity(0.1)))
         var words = train ? "\(trip.saved.name) watches the countryside go by" : "\(trip.saved.name) gazes at the clouds"
         if let m = j.meal {

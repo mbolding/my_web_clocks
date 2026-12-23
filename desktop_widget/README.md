@@ -1,6 +1,6 @@
 # Desktop widgets for macOS
 
-Small native Mac apps that float on the desktop: frosted, borderless windows that sit just above the desktop icons (or above every window, with Float on Top), show on every Space, and stay out of the Dock and menu bar. Nineteen are different: Dock Clock and Dock Load live in their Dock icons, Server List lives in the menu bar, and Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight and Cat on the Rails are ordinary apps with windows and a menu bar. They're written in SwiftUI and built with a single script, so you don't need Xcode itself.
+Small native Mac apps that float on the desktop: frosted, borderless windows that sit just above the desktop icons (or above every window, with Float on Top), show on every Space, and stay out of the Dock and menu bar. Twenty are different: Raster Time is a screen saver, Dock Clock and Dock Load live in their Dock icons, Server List lives in the menu bar, and Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight and Cat on the Rails are ordinary apps with windows and a menu bar. They're written in SwiftUI and built with a single script, so you don't need Xcode itself.
 
 | App | What it is |
 | --- | --- |
@@ -32,6 +32,7 @@ Small native Mac apps that float on the desktop: frosted, borderless windows tha
 | **Magpie** (`Magpie/`) | A small game for a small game controller, such as an 8BitDo Zero 2, or the keyboard: steal shiny things from a garden at night and get them to your nest before dawn, with owls about |
 | **Rushlight** (`Rushlight/`) | A tiny dungeon for an Xbox controller, most other pads or the keyboard: carry a light down five cellars, lighting braziers to open the stairs, to the cold hearth at the bottom |
 | **Cat on the Rails** (`Rails/`) | A cozy game, played with the mouse: take your cat round the world by train and plane, earning fish coins in café shifts to carry treats to the cats who wish for them, tasting the food and drink in 19 cities and filling a journal |
+| **Raster Time** (`Raster/`) | A screen saver in the manner of the Amiga and PC demos: a starfield, copper bars with a sine scroller, plasma, a tunnel, a rotozoomer full of cats, metaballs, a glass solid, a twister, and the time on fire, changing from one to the next |
 | **Widget Bar** (`Launcher/`) | A menu bar item, with an optional floating toolbar, listing the other widgets: open them, see which are running, and flip their Float on Top |
 
 ## Requirements
@@ -69,6 +70,8 @@ Other forms:
 | `desktop_widget/build.sh word --install` | Builds, installs and opens just the apps named |
 | `desktop_widget/build.sh --update` | Installs every app not yet in `~/Applications`, rebuilds the installed ones whose code changed since they were built, and reopens only the ones that were running |
 | `desktop_widget/build.sh --update --since=REV` | The same, taking commit `REV` as the one an installed app was built from when its Info.plist doesn't record it |
+
+Raster Time is a screen saver rather than an app, so `--install` puts it in `~/Library/Screen Savers` instead, and `build.sh raster --run` plays it in a window without installing it.
 
 ### Update
 
@@ -371,8 +374,9 @@ The floating bar, when it's shown:
 - Name your cat and pick its coat, then click any city on the map to go there. Trains run where there's a railway (London, Paris, Bordeaux and Rome to Istanbul, Marrakech to Cairo, Mumbai to Delhi, Tokyo to Kyoto, New York to Atlanta) and planes fly the rest; a city further off takes a few hops, with the stops counted as visits. A little window in the corner shows the cat looking out at the view on the way.
 - **The goal**: every local cat, once you've said hello, dreams of a dish from another city (a bubble over it, and on the map). Pack that dish where it's made (**Pack**, 4 fish coins) and bring it back; the satchel holds three, so plan a loop that carries several at once (packing a wished-for treat into a full satchel eats one nobody wants to make room; clicking a treat in the satchel gives it to the cat here, or twice, snacks on it). A treat that came a long way pays more. Grant all 19 wishes to finish.
 - **Fish coins** pay the fares: trains are cheap, planes dear, and further costs more (hover over a city for the fare). Delivering treats earns coins (more the further it came), and so does a **café shift**: click the **Help wanted** sign and for a minute cat customers sit down with an order and a patience ring; click the matching dish (or press 1 to 4) before the ring runs out; a wrong dish costs everyone waiting a little patience. Faster service and runs of happy customers tip more, and every shift pays 15 in wages besides. The café gets busier as you keep up and calms down when cats start leaving hungry, so it settles at a pace you can just about manage. Nobody can lose: a customer who waits too long just leaves, and there's always another shift.
-- **Postcards**: the first visit to each city brings a postcard about how it eats (its history, its street food, the dishes on the table), kept behind the city's sticker in the journal. The stories are in `Rails/Stories.swift`.
-- **Badges**: sixteen milestones on their own page of the journal, for distance (1,000 km up to twice round the world), the longest journey and the most legs in one, train rides and flights, dinners in the air, and finishing each collection. A new one pops up along the top. They're listed in `Rails/Badges.swift`.
+- **Postcards**: the first stop in each city (not just passing through) brings a postcard about how it eats (its history, its street food, the dishes on the table), kept behind the city's sticker in the journal. The stories are in `Rails/Stories.swift`.
+- **Keepsakes**: each city's street has a little striped stall selling one keepsake from there for 12 to 25 fish coins, a hat or something worn on the head (a bowler in London, a beret in Paris, a bobble beanie in New York) or something round the neck (an evil-eye charm in Istanbul, a lucky-cat bell in Tokyo, an alpaca scarf in Lima). The cat wears one of each at most, at the table, on the map and in the journal, and the journal's Keepsakes page puts them on and takes them off. They're listed and drawn in `Rails/Shop.swift`.
+- **Badges**: seventeen milestones on their own page of the journal, for distance (1,000 km up to twice round the world), the longest journey and the most legs in one, train rides and flights, dinners in the air, and finishing each collection. A new one pops up along the top. They're listed in `Rails/Badges.swift`.
 - **Dinner in the air**: on flights of 4,500 km or more the cart comes round halfway, with two dishes from where the plane is going. The plane waits in the clouds while the cat chooses (a click, or the arrows and Return), and the journal counts the dinners.
 - `Rails/tools/playtest.sh [games]` builds a bot against the game's own rules and plays whole trips as four kinds of player (quick, relaxed, slow and a quiz lover), printing how long each took, how many shifts it needed and where the coins came from. Run it after changing fares, rewards or the café. `playtest.sh edge` checks the edge cases (leaving shifts and quizzes early, a full satchel, no coins, a new trip mid-journey), plays a game with the keyboard alone, and sends five wandering players round the world.
 - **Where's it from?** (**Quiz** in the top bar, or **⌘K**) is a round of ten dishes and drinks, each with four cities to choose from (one of them nearby, to make you think). Right answers pay fish coins, a run of three or more pays a bonus, and a perfect round pays more again. A wrong answer shows the right city and what the dish is. Press 1 to 4 to answer from the keyboard.
@@ -382,6 +386,15 @@ The floating bar, when it's shown:
 - Everything is drawn in code. Painted pictures can stand in for the dishes, the glasses and the city scenes: put PNGs in `Rails/Resources/Art` named as `Art.swift` describes, and rebuild. Any `Resources` folder in an app's folder is copied into the app.
 - The cities, dishes, drinks, cats and routes are all in `World.swift`.
 
+**Raster Time**
+
+- Once it's installed, choose it in **System Settings → Screen Saver** (on macOS 26, **Wallpaper → Screen Saver…**), under **Other**. To see it at once, set a hot corner to **Start Screen Saver**.
+- It opens with the title, then plays the nine parts in a shuffled order, a new one every round, each for about 20 seconds with one of five changes between them. Colours and paths differ each time, and each display runs a show of its own.
+- The flames spell the time, 12- or 24-hour as your Mac has it. The scroller's messages are in `Show.swift`: capitals, digits and `. , ! ? : - ' /`, with `*` for a heart.
+- It's silent, and has no options. It draws at up to 1440 lines and 60 frames a second, 30 in Low Power Mode.
+- macOS runs third-party savers inside its own `legacyScreenSaver` process, which since Sonoma tends not to tell them to stop. `Saver.swift` works round that: it stops at the system's own announcement, draws only while its window is showing, and ends the process a minute after the saver is dismissed. On macOS 26, Apple's own bugs can still leave a second display blank with any third-party saver.
+- To work on a part, edit `Resources/Parts.metal` and run `build.sh raster --run` (**⌃⌘F** for full screen). `build/SaverHost build/RasterTime.saver --still out.png 6 8` writes a picture of part 6, 8 seconds in.
+
 ## Uninstall
 
 Quit the app from its right-click menu, delete it from `~/Applications`, and if you like, remove its saved settings:
@@ -390,6 +403,8 @@ Quit the app from its right-click menu, delete it from `~/Applications`, and if 
 defaults delete com.mbolding.dialtimer
 ```
 
+Raster Time has no settings; delete `~/Library/Screen Savers/RasterTime.saver`.
+
 The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `com.mbolding.somaplayer`, `com.mbolding.dialtimer`, `com.mbolding.monthcalendar`, `com.mbolding.sdfpost`, `com.mbolding.textdrawer`, `com.mbolding.serverlist`, `com.mbolding.dockclock`, `com.mbolding.dockload`, `com.mbolding.mapbrowser`, `com.mbolding.textextractor`, `com.mbolding.markdowneditor`, `com.mbolding.dicomviewer`, `com.mbolding.stipple`, `com.mbolding.polyhedra`, `com.mbolding.gopherbrowser`, `com.mbolding.newsreader`, `com.mbolding.relaychat`, `com.mbolding.offsite`, `com.mbolding.panorama`, `com.mbolding.magpie`, `com.mbolding.rushlight` and `com.mbolding.widgetbar`, plus `com.mbolding.desktopwidgets` for the accent colour they share. Map Browser also keeps its map tiles and state parks in `~/Library/Caches/com.mbolding.mapbrowser`, and your county pins in `~/Library/Application Support/com.mbolding.mapbrowser`, News Reader and Relay Chat keep passwords in the Keychain, under their names, and Offsite keeps the files it fetched for opening or Quick Look in `~/Library/Caches/com.mbolding.offsite` until it quits.
 
 ## How it's put together
@@ -397,7 +412,7 @@ The settings domains are `com.mbolding.clockwidget`, `com.mbolding.wordclock`, `
 ```
 desktop_widget/
 ├── build.sh        the build script; lists every app in its CLOCKS table
-├── Shared/         the floating window, right-click menu, FloatPin, the accent colour, the edge drawer window, and the icon renderer
+├── Shared/         the floating window, right-click menu, FloatPin, the accent colour, the edge drawer window, the icon renderer, and SaverHost, which tries out a screen saver
 │   └── Markup/  The Markdown engine Reveal Codes and Pilcrow share: Markdown read as hidden codes, editing by WordPerfect's rules, and the file
 ├── Analog/         App.swift, Icon.swift, ClockFace.swift; Widget/ is a parked WidgetKit version
 ├── Word/           App.swift, Icon.swift, WordFace.swift
@@ -424,8 +439,11 @@ desktop_widget/
 ├── Rails/          App.swift (with the menus), Icon.swift, the cities and routes, the trip (coins, wishes, satchel), the café shift, the cats and dishes drawn, the map, the city, the journal, the keyboard and controller, the sounds, optional painted art, InfoPlistExtras.xml
 ├── Magpie/         App.swift (with the menus), Icon.swift, the rules, the controller and keyboard, the sounds, the drawing, the window and the game's state, InfoPlistExtras.xml
 ├── Rushlight/      App.swift (with the menus), Icon.swift, the rules and the grid they're played on, the controller and keyboard, the rumble, the sounds, the pixel art, the drawing, the window and the game's state, InfoPlistExtras.xml
+├── Raster/         Saver.swift (the screen saver's view, in place of App.swift), the running order and words, the Metal renderer, InfoPlistExtras.xml (with the thumbnail's part); Resources/ has the shader with all nine parts and the lettering
 └── Launcher/       App.swift, Icon.swift, the menu bar item, the bar, the launcher that finds and drives the widgets, and the updater with its progress panel
 ```
+
+A folder with `Saver.swift` in place of `App.swift` is a screen saver. build.sh builds it as a `.saver` whose principal class is the executable's name with `View` on the end, compiles `Shared/SaverHost.swift` to draw its thumbnail, and installs it in `~/Library/Screen Savers`. The command-line tools have no Metal compiler, so its shader goes in as source and is compiled when it starts.
 
 Each app is a folder: `App.swift` holds the `@main` entry (window size and any extra menu items), `Icon.swift` draws its app icon, and the rest is its face. App icons are drawn at build time from the app's own SwiftUI code, so no image files are checked in. Draw highlights with the `accent` environment value rather than a fixed colour, so they follow the shared Accent Color setting; it falls back to orange where no window sets it, as in the app icons. An app can add keys to its `Info.plist` with an `InfoPlistExtras.xml` file (a drawer adds `DesktopWidgetDrawer` there, and the Dock apps set `LSUIElement`). Every app gets `LSUIElement` and the `DesktopWidget` key (which Widget Bar looks for) unless that file sets the key itself, as Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight and Cat on the Rails do to show their Dock icons and stay out of Widget Bar, and Server List does to stay out of it. Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Cat on the Rails and Server List don't use `DesktopClock.run` at all: their `App.swift` is an ordinary SwiftUI `App`, with a `WindowGroup` for Map Browser (with `Settings`), Text Extractor, DICOM Viewer, Stipple, Polyhedra and Gopher Browser, a `WindowGroup` and `Settings` for News Reader and Offsite, a single `Window` and `Settings` for Relay Chat, a single `Window` for Panorama, Planner, Airwaves, Magpie, Rushlight and Cat on the Rails, a `DocumentGroup` and `Settings` for Markdown Editor, a `DocumentGroup` for Reveal Codes and Pilcrow, and a `MenuBarExtra` for Server List. Text Drawer and SDF Post run `EdgeDrawer.run` (in `Shared/EdgeDrawer.swift`) instead, and Soma Player runs it in drawer mode (its `drawerMode` setting, which Widget Bar also reads): a tab at the screen edge that slides out to the app's panel, with its own edge and place along it, and a tab that takes drops. A window can be round (`round: true`, as Dial Timer is); if its face has drags of its own, turn off dragging by the background (`movableByBackground: false`) and put `MovesWindow` on the parts that should move it.
 

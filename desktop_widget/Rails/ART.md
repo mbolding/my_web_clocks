@@ -185,5 +185,23 @@ Sheets for the manifest:
 - bottom left: `cat-mendoza.png`, Malbec, a tortoiseshell cat in Mendoza. Walks the vine rows every evening and gets fussed over at the harvest.
 
 ## World map, `map-world.png`, 2000 x 1280, opaque
-> [style] A soft watercolour world map in an equirectangular projection (longitude straight across, latitude straight up, the whole world from 180° west to 180° east and from about 60° south to 75° north), pale cream land with a thin warm-brown coastline, calm pale blue sea with a few tiny wave marks, no labels, no borders, no grid, no compass, no decorations. 2000 x 1280.
-The game puts the cities on it by latitude and longitude, so the projection matters more than the detail; if the coasts land in the wrong place I'll fit or warp it.
+
+The map is painted over the game's own land shapes, so the cities, drawn by latitude and longitude, land where they belong. Run `python3 tools/map_reference.py ref map-reference.png` for a flat picture of those shapes on the sea, the whole 1000 x 640 stage at twice the size, and give it to the model with:
+
+> Create an image: repaint this world map as a cozy hand-painted storybook illustration, soft gouache texture, warm pastel palette, gentle rounded shapes, thin warm-brown outlines, soft even lighting. Keep the exact same framing, wide aspect ratio and composition: every continent and island must stay in exactly the same position, size and outline as in the attached picture (trace its coastlines; small natural wobbles are fine, but do not move, reshape, add or remove any land). Paint the land in soft cream and pale sage with gentle painted texture, a few tiny hand-painted hills, forests and snowy caps in the far north, and a warm-brown coastline. Paint the sea a calm soft aqua blue, slightly deeper toward the bottom, with a few tiny painted wave marks and a pale shallow band hugging the coasts. No text, no lettering, no labels, no borders, no grid lines, no compass rose, no frame, no decorations, no people, no animals, no cities.
+
+Check it against `python3 tools/map_reference.py mask map-mask.png` (land white on black) before using it: the coasts should sit within a few pixels of the mask. Resize it to 2000 x 1280 if it comes back another size.
+
+## Vehicles, `vehicle-train.png` and `vehicle-plane.png`, transparent
+
+The little train and the plane that carry the cat across the map. They are drawn small (about 50 and 44 points long), so keep them simple, chunky and readable.
+
+- `vehicle-train.png`: [style] A tiny cheerful steam train seen from the side, facing right: a small rounded red engine with a cream trim, a little chimney and a round front, pulling one short cream carriage with two windows, chunky dark wheels. Simple toy-like shapes, isolated on plain flat white. Wide.
+- `vehicle-plane.png`: [style] A tiny cheerful passenger plane seen straight from above, nose pointing right, white body with soft blue wings and tail, a round friendly shape, isolated on plain flat white. Square.
+
+## Travel window, `view-countryside.png` and `view-clouds.png`, wide, opaque
+
+The view beside the cat in the corner window while travelling. It slides sideways, repeated with every other copy mirrored, so the edges needn't match exactly. Make each in a fresh chat.
+
+- `view-countryside.png`: [style] A long panoramic strip of gentle countryside as seen sideways from a train window: soft rolling green hills in two or three layers, patchwork fields, a few round trees and hedgerows, a distant red-roofed farmhouse, a little stone bridge over a stream, sheep as tiny white dots, a pale warm sky with soft clouds in the top third. Flat side-on view with the horizon a little above the middle. No foreground fence, no train, no window frame, no rails, no road signs. The left and right edges should match in colour and height so it can repeat seamlessly. Wide 16:9.
+- `view-clouds.png`: [style] The view above the clouds from an airplane window, seen straight out sideways: a soft blue sky that fades warmer and paler toward the horizon, a gentle sea of fluffy rounded white clouds filling the bottom third, a few small puffy clouds floating higher up, a hint of warm afternoon sunlight on the cloud tops. No wing, no plane, no window frame, no birds, no sun disc. The left and right edges should match in colour and cloud height so it can repeat seamlessly. Wide 16:9.
