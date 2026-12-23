@@ -53,6 +53,7 @@ enum Guide {
 
     COMMANDS
     A plain click only puts the cursor in a command. Run it with the middle button, or Option and a click.
+
     In the top line, for everything:
     Newcol: adds a column.
     Kill: stops the commands that are running, or just those you name after it.
@@ -60,24 +61,28 @@ enum Guide {
     Dump: writes the whole desk to a file, ~/tagline.dump unless you name one. Load brings it back.
     Help: opens this guide, or goes to the top of it.
     Exit: quits. Your windows and unsaved text come back next time.
+
     Over a column:
     New: opens an empty window, or the files you name after it.
     Cut, Paste, Snarf: cut, paste or copy, in the window you last used. Snarf is Acme's word for copy.
     Sort: puts the column's windows in order of name.
     Zerox: opens a second window on the same text.
     Delcol: closes the column and its windows.
+
     Over a window:
     Del: closes it, after a warning if it has changes. Delete closes it without one.
     Undo, Redo: there when there's something to undo or redo.
     Put: saves it, or a copy under the name after it. There when it has changes.
     Get: reads the file or folder again.
     Look: finds the next place the selected text appears, or the text after it.
+
     To type anywhere:
     Edit: changes text by pattern, as above.
     Font: switches between proportional and fixed width.
     Tab 8: sets how wide a tab is.
     Indent on, Indent off: whether a new line starts under the last one.
     ID: shows the window's number, which commands get as $winid.
+
     Anything else runs in the shell.
 
     """

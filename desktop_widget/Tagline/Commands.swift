@@ -393,8 +393,11 @@ extension Desk {
 
     func help() {
         if let pane = pane(for: Names.home + "/+Help") {
-            // One kept from an older version may say something else.
-            if !pane.buffer.text.isEqual(to: Guide.text) { pane.buffer.fill(Guide.text) }
+            // One kept from an older version may say something else. You may have written in
+            // it too, so Undo brings back what was there.
+            if !pane.buffer.text.isEqual(to: Guide.text) {
+                pane.body.replace(NSRange(location: 0, length: pane.buffer.storage.length), with: Guide.text)
+            }
             return show(NSRange(), in: pane, jumping: false)
         }
         let buffer = Buffer(name: Names.shown(Names.home + "/+Help"))
