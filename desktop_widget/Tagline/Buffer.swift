@@ -1,0 +1,135 @@
+// Buffer — the text of a window and the file it belongs to. Windows made with Zerox share
+// one, so an edit in either shows in both.
+
+import AppKit
+
+@MainActor
+final class Buffer: NSObject {
+    let storage = NSTextStorage()
+    let undo = UndoManager()
+    private(set) var panes: [PaneView] = []
+
+    /// As the tag shows it, with ~ for the home folder.
+    private(set) var name = ""
+    /// The whole path, or nothing for a window without a name.
+    var path: String { name.isEmpty ? "" : Names.path(name, in: Names.home + "/") }
+    var folder: String { Names.folder(of: name) }
+    /// The names in a folder, for a window that lists one.
+    var listing: [String]?
+    var isFolder: Bool { listing != nil }
+    var isOutput: Bool { Names.isOutput(name) }
+
+    /// The file as last read or written, and where from.
+    private(set) var file = FileText(text: "")
+    private(set) var filePath: String?
+    private var saved: NSString = ""
+    private(set) var dirty = false
+
+    var fixed: Bool { didSet { restyle() } }
+    var tab = 4 { didSet { restyle() } }
+    var indents = true
+
+    /// Goes up with every edit, so a command that took a while can tell if its text changed.
+    private(set) var version = 0
+    /// What was last warned about; asking again goes ahead.
+    var warned: String?
+    private var refreshing = false
+
+    init(name: String) {
+        self.name = name
+        fixed = Settings.fixedWidth || Names.isOutput(name)
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(edited), name: NSTextStorage.didProcessEditingNotification,
+                                               object: storage)
+    }
+
+    var text: NSString { storage.mutableString }
+    var attributes: [NSAttributedString.Key: Any] { Look.attributes(fixed: fixed, tab: tab) }
+
+    func add(_ pane: PaneView) { panes.append(pane) }
+
+    func remove(_ pane: PaneView) {
+        storage.removeLayoutManager(pane.body.layoutManager!)
+        panes.removeAll { $0 === pane }
+        // What's left to undo may lead back to the view that's gone.
+        if !panes.isEmpty { undo.removeAllActions() }
+        refresh()
+    }
+
+    func restyle() {
+        storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
+        for pane in panes { pane.body.typingAttributes = attributes }
+    }
+
+    // MARK: - Changing it
+
+    /// Puts text in without it being an edit to undo.
+    func fill(_ text: String) {
+        storage.setAttributedString(NSAttributedString(string: text, attributes: attributes))
+        undo.removeAllActions()
+        scheduleRefresh()
+    }
+
+    func append(_ text: String) {
+        storage.append(NSAttributedString(string: text, attributes: attributes))
+        // Undo keeps places in the text, but these are all before the end.
+        scheduleRefresh()
+    }
+
+    /// Takes a file just read as what's here. `keeping` puts it in as an edit, for Get.
+    func load(_ file: FileText, from path: String, keepingUndoIn pane: PaneView? = nil) {
+        if let pane {
+            pane.body.replace(NSRange(location: 0, length: storage.length), with: file.text)
+        } else {
+            fill(file.text)
+        }
+        markSaved(file, at: path)
+    }
+
+    /// The file as it was when unsaved changes to it were put away for next time.
+    func restore(saved file: FileText, at path: String, modified: Date?) {
+        markSaved(file, at: path)
+        self.file.modified = modified
+        saved = file.text as NSString
+        refresh()
+    }
+
+    func markSaved(_ file: FileText, at path: String) {
+        self.file = file
+        filePath = path
+        saved = storage.string as NSString
+        warned = nil
+        refresh()
+    }
+
+    func rename(_ new: String) {
+        guard new != name else { return }
+        name = new
+        warned = nil
+        scheduleRefresh()
+    }
+
+    @objc private func edited(_ notification: Notification) {
+        guard storage.editedMask.contains(.editedCharacters) else { return }
+        version += 1
+        scheduleRefresh()
+    }
+
+    /// The tags catch up once the edit is over, and once for a run of them.
+    private func scheduleRefresh() {
+        guard !refreshing else { return }
+        refreshing = true
+        DispatchQueue.main.async { [weak self] in
+            self?.refreshing = false
+            self?.refresh()
+        }
+    }
+
+    func refresh() {
+        let differs = text.length != saved.length || !text.isEqual(to: saved as String)
+        let was = dirty
+        dirty = !isFolder && !isOutput && (differs || filePath != nil && filePath != path)
+        if was, !dirty { warned = nil }
+        for pane in panes { pane.refreshTag() }
+    }
+}
