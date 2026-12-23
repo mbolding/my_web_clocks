@@ -392,7 +392,11 @@ extension Desk {
     }
 
     func help() {
-        if let pane = pane(for: Names.home + "/+Help") { return show(NSRange(), in: pane, jumping: false) }
+        if let pane = pane(for: Names.home + "/+Help") {
+            // One kept from an older version may say something else.
+            if !pane.buffer.text.isEqual(to: Guide.text) { pane.buffer.fill(Guide.text) }
+            return show(NSRange(), in: pane, jumping: false)
+        }
         let buffer = Buffer(name: Names.shown(Names.home + "/+Help"))
         buffer.fixed = false
         buffer.fill(Guide.text)
