@@ -64,6 +64,7 @@ enum Guide {
 
     In the top line, for everything:
     Newcol: adds a column.
+    win: opens a shell in a window, as above, in the folder of the window you last used.
     Kill: stops the commands that are running, or just those you name after it.
     Putall: saves every file that has changes.
     Dump: writes the whole desk to a file, ~/tagline.dump unless you name one. Load brings it back.
@@ -91,7 +92,6 @@ enum Guide {
     Indent on, Indent off: whether a new line starts under the last one.
     ID: shows the window's number, which commands get as $winid.
 
-    win: opens a shell in a window, as above.
     Local: runs what follows it outside a win window's shell.
 
     Anything else runs in the shell.

@@ -3,7 +3,9 @@
 import AppKit
 
 final class Desk: NSView {
-    static let startingTag = "Newcol Kill Putall Dump Help Exit "
+    static let startingTag = "Newcol win Kill Putall Dump Help Exit "
+    /// What it was before there was a win, for sessions from then.
+    static let formerTag = "Newcol Kill Putall Dump Help Exit "
 
     private(set) var tagView: TagView!
     private(set) var columns: [ColumnView] = []

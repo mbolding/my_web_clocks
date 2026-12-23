@@ -92,7 +92,7 @@ extension Desk {
         case "Help": help()
         case "Exit": NSApp.terminate(nil)
 
-        case "win": win(rest, from: view.pane, in: folder, column: column)
+        case "win": win(rest, from: view.pane, in: pane?.buffer.folder ?? folder, column: column)
         // Outside the shell of a win window, when it's run in one.
         case "Local": execute(rest, in: view, local: true)
         default:
