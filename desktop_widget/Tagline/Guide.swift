@@ -25,9 +25,9 @@ enum Guide {
 
     WITH THE SELECTION
     Put one of these in front of a command:
-    \t|sort\tpipe the selection through it
+    \t|sort\t\tpipe the selection through it
     \t<date\treplace the selection with what it writes
-    \t>wc\tsend the selection to it
+    \t>wc\t\tsend the selection to it
     Other output goes to a window called +Errors.
 
     CHORDS
