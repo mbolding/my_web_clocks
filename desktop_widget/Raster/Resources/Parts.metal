@@ -237,7 +237,10 @@ float3 blobs(float2 p, float t, float seed, float aspect) {
 
     // A lone blob's field falls off as (size / distance) squared, which makes this a sphere.
     float rim = 1.0 / max(field, 1.0);
-    float3 n = float3(-normalize(slope + 0.00001) * sqrt(rim), sqrt(1.0 - rim));
+    // Where blobs meet, the slope passes through nothing and its direction flips, so it fades
+    // out there instead of leaving a crease.
+    float2 tilt = -slope / sqrt(dot(slope, slope) + 40.0 * field * field) * sqrt(rim);
+    float3 n = float3(tilt, sqrt(1.0 - dot(tilt, tilt)));
     float3 bounce = reflect(float3(0.0, 0.0, -1.0), n);
     float sky = 0.5 + 0.5 * sin(bounce.y * 5.0 + bounce.x * 3.0 + t * 0.6);
     float3 c = ink * (0.30 + 0.75 * clamp(dot(n, normalize(float3(-0.4, 0.7, 0.6))), 0.0, 1.0));
