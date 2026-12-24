@@ -293,7 +293,7 @@ if exist(NEIGHBOR_FILE, 'file') || strcmp(MY_LAYER, 'parts')
     passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS);
 else
     passed = [];
-    todo{end + 1} = sprintf('copy your neighbor''s %s from their folder in the class repository and put it here as %s', ...
+    todo{end + 1} = sprintf('copy your neighbor''s %s from their folder in the class repository (or, until there is one, the one the untouched starter saves) and put it here as %s', ...
                             MY_RUN_FILE, NEIGHBOR_FILE);
 end
 if isempty(passed)

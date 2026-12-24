@@ -606,7 +606,7 @@ if os.path.exists(NEIGHBOR_FILE) or MY_LAYER == 'parts':
     passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS)
 else:
     passed = None
-    todo.append("copy your neighbor's %s from their folder in the class repository and put it here as %s"
+    todo.append("copy your neighbor's %s from their folder in the class repository (or, until there is one, the one the untouched starter saves) and put it here as %s"
                 % (MY_RUN_FILE, NEIGHBOR_FILE))
 if passed is None:
     todo.append("write test_my_layer and run it on your neighbor's saved run (TODO 3)")

@@ -233,6 +233,7 @@ footer.site-footer p { margin: 0 0 0.3rem; }
     a { color: inherit; text-decoration: none; }
     .card, .callout, .layers li { border-color: #bbb; break-inside: avoid; }
     h2, h3, .eyebrow, .module-head { break-after: avoid; }
+    h3, .module > p, .assignment .when { break-inside: avoid; break-after: avoid; }
     .schedule tr { break-inside: avoid; }
     .schedule tr.current td { background: none; }
     .schedule tr.current td.week b::after { content: none; }
@@ -564,6 +565,10 @@ ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter
         color-scheme: light;
     }
     body { font-size: 10.5pt; line-height: 1.45; }
+    html { font-size: 10.5pt; }   /* so sizes in rem shrink with the body, and notes stay smaller than the text */
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }   /* a printed box cannot scroll */
+    .assignment .when, details > summary, details.challenges .muted { break-after: avoid; }
+    table.params { break-inside: avoid; }
     nav.site-nav { border: 0; }
     table { font-size: 9.5pt; }
     details.deeper { box-shadow: none; background: none; }
@@ -684,6 +689,10 @@ ul.book-index ul li { padding-left: 1.2em; }
 }
 @media (max-width: 34rem) {
     .toc-part-title .toc-label { display: block; margin: 0 0 0.1rem; }
+    table.notation th, table.notation td { padding-left: 0.3rem; padding-right: 0.3rem; }
+    table.notation td.sym { width: 3.2rem; }
+    table.notation th:nth-child(3) { width: 4.6rem; }
+    table.notation th:last-child { width: 4rem; }
     details.notation-chapter table.notation th:last-child, details.notation-chapter table.notation td.refs { display: none; }
 }
 .site-footer .footer-links a[aria-current="page"] { color: var(--ink); text-decoration: none; cursor: default; }
@@ -698,4 +707,4 @@ table.notation tr:target td { background: var(--soft); }
 table.notation tr[id] { scroll-margin-top: 7rem; }
 p code, li code, dd code, td code { overflow-wrap: anywhere; }
 /* On a small phone a long inline formula scrolls inside its paragraph, not the whole page */
-@media (max-width: 26rem) { p:has(> math) { overflow-x: auto; overflow-y: hidden; } }
+@media (max-width: 26rem) { p:has(math) { overflow-x: auto; overflow-y: hidden; } }

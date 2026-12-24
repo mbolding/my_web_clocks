@@ -741,6 +741,7 @@
                 const lab = 'best ' + pn.bfmt(pn.best.x);
                 const tw = ctx.measureText(lab).width;
                 const lx = Math.max(b.x + tw / 2 + 2, Math.min(b.x + b.w - tw / 2 - 2, bx));
+                ctx.fillStyle = c.surface; ctx.fillRect(lx - tw / 2 - 2, b.y + b.h - 20, tw + 4, 15);
                 text(ctx, lab, lx, b.y + b.h - 6, 'center', 'bottom', c.accent);
                 // current setting on the exact curve
                 dot(ctx, ax.x(pn.now), ax.y(bd.now.rr), 3.5, c.accent);

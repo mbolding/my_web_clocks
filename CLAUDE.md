@@ -224,7 +224,9 @@ Aims page. From `critiquesFrom` on, the schedule names each week's `grad: true` 
 for a student-led critique. The two sites never mention or link to
 each other. A fix to anything they share (background pages, demos, starters,
 tasks, `site.js`, the Cheaha guide) goes into both; the repository names, folder
-names (`~/idne702`) and dates are what differ. It is listed under "Other Apps"
+names (`~/idne702`) and dates are what differ. Each site has its own
+`tools/make_matlab_zips.py`, which rebuilds only that site's zips, so run both
+after changing a shared starter. It is listed under "Other Apps"
 and not counted as a clock. Don't apply the clock-file conventions to it.
 
 `dicom/` is DICOM Explorer, a three-plane viewer and tag browser for DICOM files

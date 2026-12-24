@@ -181,7 +181,7 @@
             <li><b>A poorly fit <math><mi>Q</mi></math>.</b> A full <math><mi>N</mi></math> by <math><mi>N</mi></math> covariance has thousands of entries and, with little data, is noisy or singular; a diagonal <math><mi>Q</mi></math> is safer. Drop neurons that barely fire.</li>
             <li><b>Position drift.</b> Integrating decoded velocity accumulates error, so paths wander off even when velocity <math><msup><mi>R</mi><mn>2</mn></msup></math> looks good. If the neurons carry no position signal, as in the simulation, the Kalman filter&rsquo;s position drifts the same way.</li>
             <li><b>Units across days.</b> A sorted unit one day may not be the same cell the next. Add up all units on each electrode and expect tuning to drift. Gilja and colleagues (2012) used threshold crossings per electrode for this reason, and refit their decoder daily.</li>
-            <li><b>Offline is not online.</b> Reconstructing recorded reaches well is not the same as steering a cursor well. Under neural control the brain sees the errors and corrects them; Gilja and colleagues (2012) got their gains by refitting the filter to the monkey&rsquo;s intended velocity in that closed loop.</li>
+            <li><b>Offline is not online.</b> Reconstructing recorded reaches well is not the same as steering a cursor well. Under neural control the brain sees the errors and corrects them; Gilja and colleagues (2012) got their gains by refitting the filter to the monkey&rsquo;s intended velocity in that closed loop, and by accounting for the effect of the cursor&rsquo;s position on the firing.</li>
         </ul>
     </section>
 
@@ -191,7 +191,7 @@
         <ul>
             <li>How many neurons does it take to decode a usable reach? Each neuron is noisy and broadly tuned, so where does the reliability of the decoded path come from?</li>
             <li>What does each part of the Kalman filter contribute: its model of the neurons, its model of movement, or just smoothing over time? Weaken <math><mi>A</mi></math> (set it to the identity, with <math><mi>W</mi></math> 10 times the covariance of the bin-to-bin change in the state, as the demo does) and look at velocity and position separately.</li>
-            <li>What fails when you test on another day, or with fewer neurons, and could a brain reading its own motor cortex face the same problem?</li>
+            <li>What fails when you test on another day, or with fewer neurons, and could a brain reading its own motor cortex face the same problem? If you did not do the stretch goal, use the demo&rsquo;s Neurons slider and what Units across days says above.</li>
             <li>The decoder predicts the hand well. Does that show motor cortex encodes hand velocity, or only that velocity can be read out of it? Churchland and colleagues (2012) argued that its activity is better described as a dynamical system that generates movement than as a code for movement parameters, a view that is still debated.</li>
         </ul>
     </section>
