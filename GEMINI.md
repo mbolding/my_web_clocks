@@ -33,7 +33,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── idne702/                   # IDNE 702 Topics in Neuroengineering II: a close copy of compneuro/ for a separate weekly graduate class, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Hull Down, Tall Order, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -328,16 +328,11 @@ its own with a `bot()` that plays the demonstrations and checks the medals, all
 Foundation-only in the same way; it and Copperhead share the screen in memory,
 the lettering, the synthesiser, the Metal set-up and the rumble in
 `Shared/Pixels`, named in each app's `Sources.txt`),
-Hull Down (likewise, in `HullDown/`: a first-person tank battle with a stick to
-each tread, made for an 8BitDo Pro 2 or Xbox pad, over a voxel landscape that
-stops shells and that shells dig up; it shares `Shared/Pixels` too, the rules are
-in `Battle.swift`, and `Bot.swift` plays it to check the balance, all
-Foundation-only in the same way),
 Tall Order (likewise, in `Tall/`: walkers and tanks from the cockpit of either,
 the left stick walking and the right one twisting the torso, with heat, plates
-that wear out a side at a time and houses to knock down; it shares the voxel
-ground, the drawing, the smoke and the treads with Hull Down in `Shared/Voxel`,
-so check that both games still build after a change there; the rules are in
+that wear out a side at a time and houses to knock down; the voxel ground,
+the drawing, the smoke and the treads are in `Shared/Voxel`, and the screen, the
+synthesiser and the rumble in `Shared/Pixels`; the rules are in
 `Battle.swift` and `Machine.swift`, the enemies in `Minds.swift`, and `Bot.swift`
 plays it, all Foundation-only in the same way),
 Cat on the Rails (likewise: a cozy game, mouse first, with the keyboard or a
@@ -366,6 +361,10 @@ view the build renders into the app icon) and its own views; `Shared/` has the
 floating window, the edge drawer, right-click menu, `FloatPin`, the shared accent colour (draw
 highlights with the `accent` environment value, not a fixed colour) and the icon
 renderer.
+`desktop_widget/Archive/` holds apps that are no longer built, currently Hull Down,
+the tank game that Tall Order replaced. Their source is kept, but they aren't in
+the `CLOCKS` table or the lists of apps, and aren't maintained;
+`desktop_widget/Archive/README.md` says why and how to bring one back.
 `desktop_widget/build.sh [name…] [--run|--install]` builds them with `swiftc`
 (no Xcode project; Apple Silicon, macOS 14+), and a new app needs a line in its
 `CLOCKS` table. `desktop_widget/build/` is gitignored. Install steps and usage
