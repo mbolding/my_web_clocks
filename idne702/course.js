@@ -152,6 +152,11 @@ window.COURSE = {
     // point), minimum (the deliverable that counts as success), stretch, show
     // (what to show on Wednesday). `light: true` marks a lighter assignment and
     // `scheduleNote` adds a line to the schedule on its launch day.
+    // `path` is the page's "Read this first": the sections to read before
+    // building (`read`) and to keep open while building (`build`), each
+    // { at: a heading's id, why, intro: true for only its first part }. site.js
+    // counts the minutes and marks the rest of the page optional. `primer`
+    // (A11) names a page to read before the assignment, listed in the contents.
     modules: [
         {
             number: 1,
@@ -163,6 +168,17 @@ window.COURSE = {
                     id: 'A1', launch: '2027-01-13', due: '2027-01-20',
                     scheduleNote: 'Get set up by Friday, Jan 15: see [Start here](start.html).',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'the experiment you will repeat, and what it showed in real neurons.' },
+                            { at: 'the-model', why: 'the voltage equation, the spike rule and the formula that checks your firing rates.' },
+                            { at: 'try-it', why: 'switch the input and watch the raster, so you know what your own plots should look like.' },
+                            { at: 'two-kinds-of-noise', intro: true, why: 'which noise stays the same on every trial and which must be new.' },
+                        ],
+                        build: [
+                            { at: 'building-it', why: 'the three steps in order, each with a check to pass before the next, and the voltage line explained.' },
+                        ],
+                    },
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
                     start: 'Starter code in Python or MATLAB, plus the live demo on the A1 page. The starter makes the two inputs (a constant current and a frozen noisy current), draws the rasters, and has a neuron whose voltage already moves the way it should. It cannot spike yet: that part is yours.',
                     minimum: 'A working integrate-and-fire neuron, in three small steps: give the starter\'s neuron its spike, then its refractory period, then measure how reliable its timing is with one number, the spread (standard deviation) of the first spike\'s time across trials. Show it with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial.',
@@ -195,6 +211,19 @@ window.COURSE = {
                 {
                     id: 'A2', launch: '2027-01-20', due: '2027-01-27',
                     title: 'Hodgkin-Huxley with stochastic channels on Cheaha',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why random channels matter in a small patch of membrane and average out in a big one.' },
+                            { at: 'the-model', intro: true, why: 'the three currents that make a spike, and the gates that open and close them.' },
+                            { at: 'try-it', why: 'slide the patch area and watch the first spike wander, which is what you will measure.' },
+                            { at: 'from-gates-to-channels', intro: true, why: 'how smooth gates become a count of random channels, and how patch size enters.' },
+                        ],
+                        build: [
+                            { at: 'building-it', intro: true, why: 'what each function in the starter does, and what the first run should print.' },
+                            { at: 'random-channels-in-each-step', why: 'what happens inside hh_stochastic, and two ways to test it.' },
+                            { at: 'measuring-jitter', why: 'the protocol, the jitter formula and the range of numbers to expect.' },
+                        ],
+                    },
                     question: 'When ion channels open and close at random, how big does a patch of membrane need to be before its spikes become dependable?',
                     start: 'A Hodgkin-Huxley model with a stochastic channel option, in the starter code.',
                     minimum: 'Voltage traces and spike-time jitter for a small and a large membrane patch under the same input.',
@@ -230,6 +259,19 @@ window.COURSE = {
                 {
                     id: 'A3', launch: '2027-01-27', due: '2027-02-03',
                     title: 'A probabilistic synapse with short-term depression',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why a synapse is unreliable, and what this assignment counts as reliable.' },
+                            { at: 'the-model', intro: true, why: 'release as a coin toss at each synapse, and the chance that all of them fail.' },
+                            { at: 'try-it', why: 'change the number of synapses and the input rate, and watch where the failures cross 1 percent.' },
+                            { at: 'a-pool-that-runs-down', intro: true, why: 'the refill rule and the equation for depression, which you will code.' },
+                        ],
+                        build: [
+                            { at: 'building-it', intro: true, why: 'the three things a synapse does at each spike, and how to go from one synapse to many.' },
+                            { at: 'the-plots-to-make', why: 'the two plots of the minimum, and how to compute the curve for the first.' },
+                            { at: 'where-the-pool-settles', why: 'the steady level to check your curves against, and the table of values.' },
+                        ],
+                    },
                     question: 'A single synapse often fails to release anything. How many synapses does it take to make transmission reliable?',
                     start: 'A model synapse with a release probability and a vesicle pool that runs down with use and recovers, in starter code that also makes regular and Poisson spike trains.',
                     minimum: 'The response of one synapse to a spike train, then the number of synapses needed for reliable transmission at 5 Hz and at 50 Hz. For now, reliable means a failure (no vesicle released at any synapse) on no more than 1 percent of presynaptic spikes.',
@@ -273,6 +315,19 @@ window.COURSE = {
                 {
                     id: 'A4', launch: '2027-02-03', due: '2027-02-10',
                     title: 'A retina-style linear-nonlinear model on natural images',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why sending less of the image could be the efficient thing to do.' },
+                            { at: 'what-natural-images-look-like-to-a-statistician', why: 'how an image\'s power falls with spatial frequency, and why that means redundancy.' },
+                            { at: 'the-linear-nonlinear-model', why: 'the center-surround filter, its gain at each frequency, and the starting values.' },
+                            { at: 'try-it', why: 'move the surround weight and watch the flat band you will look for in your own images.' },
+                        ],
+                        build: [
+                            { at: 'building-it', intro: true, why: 'where to get the images, and the steps for your power_spectrum function.' },
+                            { at: 'applying-the-model', why: 'filtering every image, comparing the spectra, and choosing a rule for flat.' },
+                            { at: 'the-nonlinearity', why: 'what the starter\'s rectify and rank_transform functions do.' },
+                        ],
+                    },
                     question: 'Why does the retina throw so much of the image away, and could that be the efficient thing to do?',
                     start: 'Olshausen and Field’s ten unwhitened natural images (IMAGES_RAW.mat, linked below) or photos from your own phone, and starter code that loads them and builds a center-surround filter followed by a nonlinearity.',
                     minimum: 'A linear-nonlinear model applied to natural images, showing how center-surround filtering flattens the power spectrum over the frequencies it covers, with the band where the output is flat and the rule you used to call it flat.',
@@ -309,6 +364,19 @@ window.COURSE = {
                 {
                     id: 'A5', launch: '2027-02-10', due: '2027-02-17',
                     title: 'A cochlear filter bank, phase locking and a Jeffress circuit',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why the two ears hear a sound at different times, and why noisy spikes make that hard to use.' },
+                            { at: 'stage-2-phase-locked-spikes', why: 'how each frequency band of your voice, called a channel, becomes spikes, and how vector strength scores them.' },
+                            { at: 'stage-3-the-jeffress-circuit', why: 'how a row of coincidence detectors measures the time difference.' },
+                            { at: 'try-it', why: 'move the direction and the number of fibers, so you know what a working circuit looks like.' },
+                        ],
+                        build: [
+                            { at: 'stage-1-the-cochlear-filter-bank', why: 'what the starter\'s filter bank does to your voice, and what a cochleagram shows.' },
+                            { at: 'from-time-difference-to-direction', why: 'the formula your estimate_direction function turns around, and the table of starting values.' },
+                            { at: 'building-it', why: 'recording your voice, and fast ways to make the spikes and count the coincidences.' },
+                        ],
+                    },
                     question: 'How does the auditory system time sounds finely enough to tell where they come from?',
                     start: 'Recordings of your own voice from a phone or laptop microphone, and starter code that runs a gammatone filter bank on your recording and draws the result as a cochleagram, and that places a sound at the two ears with the time difference its direction gives.',
                     minimum: 'Your own voice through the given filter bank, then your own model fibers whose spikes phase lock to each channel, measured with vector strength, and your own Jeffress delay-line circuit that counts coincidences and recovers the direction of a sound from the time difference between two ears.',
@@ -345,6 +413,19 @@ window.COURSE = {
                 {
                     id: 'A6', launch: '2027-02-17', due: '2027-02-24',
                     title: 'Decoding a stimulus from a noisy population',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why many noisy neurons can beat one, and what might stop them from getting better.' },
+                            { at: 'the-model', why: 'the tuning curve, the random spike counts, and the starting values.' },
+                            { at: 'try-it', why: 'add neurons one step at a time, then switch to Input noise and watch the error curve you will make.' },
+                            { at: 'the-population-vector', why: 'the decoder the starter gives you, in one formula.' },
+                        ],
+                        build: [
+                            { at: 'the-best-any-decoder-can-do', why: 'what the bound on your plot means, and the Fisher information it is worked out from.' },
+                            { at: 'input-noise', why: 'how to give the whole population the same shift, and the curve to expect.' },
+                            { at: 'building-it', why: 'the four steps of each trial, and values to check your curves against.' },
+                        ],
+                    },
                     question: 'Single neurons are noisy. How many does it take to read out a stimulus reliably?',
                     start: 'A population of model neurons with tuning curves and noisy spike counts, and a population vector decoder that already decodes one trial, to build on.',
                     minimum: 'Decoding the stimulus from one trial of population activity (the given population vector is enough), then your own code that decodes many trials and measures the error against the number of neurons, first with independent noise in each neuron and then with a little noise in the stimulus that the whole population sees, which sets a floor that no number of neurons can get below.',
@@ -385,6 +466,19 @@ window.COURSE = {
                 {
                     id: 'A7', launch: '2027-02-24', due: '2027-03-03',
                     title: 'Your own reaction times and a drift-diffusion model',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why a decision adds up noisy evidence before it commits.' },
+                            { at: 'the-model', why: 'what the drift, the bound and the non-decision time mean, the two formulas, and values to check a simulation against.' },
+                            { at: 'try-it', why: 'move the drift, then the bound, and see what each does to the model\'s speed and its errors.' },
+                            { at: 'simulate-the-model', why: 'the one line the starter\'s simulator repeats at every step; your fit runs that simulator hundreds of times.' },
+                        ],
+                        build: [
+                            { at: 'collect-your-data', why: 'how many trials to run, and how hard to make them.' },
+                            { at: 'fit-it-a-quick-estimate', why: 'the formulas for your first function, ez_diffusion.' },
+                            { at: 'fit-it-the-whole-distribution', why: 'the bins, the score and the search for your second function, fit_ddm.' },
+                        ],
+                    },
                     question: 'Can one simple model explain both how fast and how accurately you decide?',
                     start: 'A short browser reaction-time task to run on yourself, and starter code for a drift-diffusion model.',
                     minimum: 'Your own reaction times and accuracy at two or more levels of difficulty, fitted with a drift-diffusion model that has one drift for each level and shares the bound and the non-decision time.',
@@ -421,6 +515,19 @@ window.COURSE = {
                 {
                     id: 'A8', launch: '2027-03-03', due: '2027-03-10',
                     title: 'Bayesian combination of vision and hearing',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why your eyes usually win, and when your ears should.' },
+                            { at: 'the-model', intro: true, why: 'how two noise levels give the weights and the combined spread.' },
+                            { at: 'testing-the-weights-a-small-conflict', why: 'why the light and the sound are set apart, and how a slope shows your visual weight.' },
+                            { at: 'try-it', why: 'blur the light, and see the two plots you will make.' },
+                        ],
+                        build: [
+                            { at: 'collect-your-data', why: 'how to set up and run the light-and-sound task.' },
+                            { at: 'estimate-each-senses-noise', why: 'how to turn your clicks into one noise level for each sense, for estimate_sigma.' },
+                            { at: 'make-the-prediction-and-compare', why: 'how to measure the combined spread, what the two plots show, and what the error bars mean.' },
+                        ],
+                    },
                     question: 'When your eyes and ears disagree about where something is, do you weigh them the way a Bayesian observer would?',
                     start: 'A browser task that flashes a light and plays a sound at nearby places, and starter code with a Bayesian observer and the error bars done for you.',
                     minimum: 'Your own localization with vision alone, hearing alone, and both, compared with the Bayesian prediction for the combined case.',
@@ -461,6 +568,19 @@ window.COURSE = {
                     id: 'A9', launch: '2027-03-10', due: '2027-03-24', light: true,
                     scheduleNote: 'Light assignment, due after spring break.',
                     title: 'A temporal-difference learning agent and the dopamine prediction error',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'learning from surprise, and what dopamine neurons did before learning, after it, and when the juice was left out.' },
+                            { at: 'the-model', intro: true, why: 'the value, the error and the weight update, which are the lines you will write, and why the error moves back to the cue.' },
+                            { at: 'try-it', why: 'press Play, and watch the error move from the reward to the cue; the other controls can wait.' },
+                            { at: 'unreliable-rewards-and-what-dopamine-neurons-do', intro: true, why: 'what to expect when the reward comes on only some trials.' },
+                        ],
+                        build: [
+                            { at: 'values-to-start-from', why: 'the settings the starter uses, and the size the cue error should settle at.' },
+                            { at: 'building-it', intro: true, why: 'what the starter gives you, what you write, and the numbers to compare yours with.' },
+                            { at: 'what-the-recordings-show', why: 'for your report, not your code: the experiments to set your errors beside.' },
+                        ],
+                    },
                     question: 'How can a learner predict reward from noisy experience, and what would its error signal look like in the brain?',
                     start: 'Starter code for a task with a cue and a delayed reward, a random interval between trials, and a tapped delay line that marks each time step since the cue. The temporal-difference learning rule is yours to write.',
                     minimum: 'The prediction error at the cue and at the reward, before and after learning, when the reward comes on only 75 percent of trials.',
@@ -510,6 +630,18 @@ window.COURSE = {
                 {
                     id: 'A10', launch: '2027-03-24', due: '2027-03-31',
                     title: 'Your own movement noise with a phone accelerometer',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why noise that grows with force matters for how you move.' },
+                            { at: 'the-model', intro: true, why: 'the straight line through zero that you are testing, and the line with an intercept beside it.' },
+                            { at: 'try-it', why: 'raise each kind of noise in turn, and see what it does to the plot you will make; the Holding loads mode can wait.' },
+                            { at: 'what-a-phone-measures', intro: true, why: 'why peak acceleration can stand in for force, without knowing the mass.' },
+                        ],
+                        build: [
+                            { at: 'choosing-the-sizes-and-the-tempo', why: 'the peak acceleration to expect at each size and tempo.' },
+                            { at: 'building-it', why: 'how to record, how to find the peaks, and how to fit the two lines and get the intervals.' },
+                        ],
+                    },
                     question: 'Does the noise in a movement grow with the force behind it? Test the idea of Harris and Wolpert (1998) on yourself.',
                     start: 'The course’s motion-logging page (linked below), which records your phone’s acceleration in time with a metronome and saves it as a CSV file, and starter code that reads the recording and splits it into movement cycles.',
                     minimum: 'Recordings of your hand moving the phone back and forth in time with the metronome at four or more sizes of movement, at one tempo, holding the phone the same way throughout, and the spread of the peak accelerations at each size (every stroke, both ends of the movement) against their mean, with a line through zero and a line with an intercept fitted to the points and a 95% interval for each. With the moving mass and the tempo fixed, acceleration is proportional to force, so this tests the idea without having to know the mass.',
@@ -540,6 +672,20 @@ window.COURSE = {
                 {
                     id: 'A11', launch: '2027-03-31', due: '2027-04-07',
                     title: 'A Kalman-filter reach decoder',
+                    primer: { title: 'A matrix primer', href: 'background/matrices.html', note: 'Never had linear algebra, or forgotten it? Start with [the matrix primer](background/matrices.html), about an hour if you work the sums and the questions.' },
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'what one neuron says about a reach, and what many say together.' },
+                            { at: 'the-model', intro: true, why: 'the two equations, and what each letter stands for.' },
+                            { at: 'running-it', why: 'the five lines your filter repeats in every bin. Get the gist now, and come back to them when you write them in code.' },
+                            { at: 'try-it', why: 'change the number of neurons, the movement model and the filter\'s lag, so you know what a working decoder looks like.' },
+                        ],
+                        build: [
+                            { at: 'fitting-it', why: 'the four formulas for your fit, and which means to subtract first.' },
+                            { at: 'what-to-compute', why: 'how to split and score, and how to divide by a matrix in code.' },
+                            { at: 'the-simpler-decoder', why: 'what the starter\'s regression does, since it is what you compare your filter with.' },
+                        ],
+                    },
                     question: 'How well can intended movement be read out of a noisy population of motor cortex neurons?',
                     start: 'Simulated motor cortex activity during reaches, or an open reaching dataset from DANDI, and starter code for a linear decoder.',
                     minimum: 'A Kalman filter that decodes hand velocity and position from population activity, with its lag chosen on validation reaches, compared with a simpler decoder on test reaches.',
@@ -572,6 +718,20 @@ window.COURSE = {
                 {
                     id: 'A12', launch: '2027-04-07', due: '2027-04-14',
                     title: 'Closing the loop from a decision to a simulated body',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'how the decision, the reach and the outcome join into one loop, and the two kinds of feedback.' },
+                            { at: 'the-body', why: 'what the simulated hand is, a mass with a push and some damping.' },
+                            { at: 'try-it', why: 'watch a finished loop run, and switch each between-trial update on and off.' },
+                            { at: 'closing-the-loop-between-trials', intro: true, why: 'the two rules for feeding the outcome back. You need at least one.' },
+                        ],
+                        build: [
+                            { at: 'building-it', why: 'the phases of a trial, how to test the pieces, and the three plots to make.' },
+                            { at: 'the-decision', why: 'what to change in your A7 model so it runs one trial and picks a target.' },
+                            { at: 'muscle-noise-scoring-and-starting-values', why: 'what counts as a success, and the numbers to start from.' },
+                            { at: 'one-time-budget', why: 'what reward rate means, for the second report-out question.' },
+                        ],
+                    },
                     question: 'Can a decision model drive a simulated body to act reliably, even with noise at every stage?',
                     start: 'Your drift-diffusion model from A7, and starter code for a simple simulated arm: a hand that moves along one line, driven by a noisy motor command.',
                     minimum: 'A loop in which a decision launches a movement and the outcome is fed back.',
@@ -612,6 +772,19 @@ window.COURSE = {
                 {
                     id: 'A13', launch: '2027-04-14', due: '2027-04-21',
                     title: 'Connect the class system and prepare for demo day',
+                    path: {
+                        read: [
+                            { at: 'the-idea', why: 'why joined parts can behave differently from any one of them.' },
+                            { at: 'the-model', why: 'how the noise of each stage is multiplied by the gains after it and added up.' },
+                            { at: 'try-it', why: 'turn each stage\'s noise up and down, on a hard stimulus and an easy one, and read the noise budget, which is how much of the output\'s variance each stage causes.' },
+                            { at: 'building-it', intro: true, why: 'what your layer is, what the starter already runs for you, and what crosses each boundary.' },
+                        ],
+                        build: [
+                            { at: 'joining-your-layer-to-its-neighbors', why: 'what to agree on at each boundary, how to test your side of it, and how to match time steps.' },
+                            { at: 'where-it-comes-together', why: 'which saved run to upload on launch day, which one to copy, and where they go.' },
+                            { at: 'if-your-layer-is-the-inputs-the-core-or-the-output', why: 'what carries over from A6, A7, A9 and A12, and what does not. Skip it for the parts.' },
+                        ],
+                    },
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
                     start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class settles on Apr 14, when A13 launches, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
                     minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5 (Apr 14). You build it on your own: if someone else has the same layer, each of you builds a separate version to the same contract. Your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',

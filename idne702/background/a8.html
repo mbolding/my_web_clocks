@@ -33,6 +33,11 @@
         <div data-brief="A8"></div>
     </section>
 
+    <section class="path">
+        <h2 id="read-first">Read this first</h2>
+        <div data-path="A8"></div>
+    </section>
+
     <section class="prose">
         <h2 id="the-idea">The idea</h2>
         <p>A ventriloquist moves the puppet&rsquo;s mouth and you hear the voice come from the puppet. The old explanation was that vision &ldquo;captures&rdquo; sound: when the two disagree, the eyes win. The alternative is that each sense gives a noisy estimate, and the best single guess from two independent estimates is an average weighted by how reliable each is. Vision wins at locating things because it is usually far more precise than hearing, not because it is in charge. Make vision worse and the weights should shift toward hearing.</p>
@@ -159,10 +164,9 @@
         <p>Run <a href="../tasks/a8.html">the light-and-sound task</a>. It shuffles the three conditions together so practice and fatigue affect all of them equally: light alone, sound alone, and both together, with no conflict and with small conflicts in both directions (by default the light 2° or 4° left or right of the sound). Its defaults are 60 trials of each sense alone and 20 at each of the five conflicts, 100 with both; a standard deviation estimated from <math><mi>n</mi></math> trials is uncertain by roughly <math><mn>1</mn><mo>/</mo><msqrt><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></math> of itself, about 9% at 60 trials. Use wired headphones and sit at a fixed distance. The task converts screen positions to degrees from the screen width and viewing distance you enter (at 57 cm from the screen, 1 cm is about 1°), and saves your trials as a CSV file that the starter code reads.</p>
         <h3 id="estimate-each-senses-noise">Estimate each sense&rsquo;s noise</h3>
         <p>How you get <math><msub><mi>σ</mi><mi>V</mi></msub></math> and <math><msub><mi>σ</mi><mi>A</mi></msub></math> depends on how the task asks for your answer.</p>
-        <ul>
-            <li><b>If you click where you perceived the event</b>, as in the course&rsquo;s task, regress your responses on the true locations within each condition. The slope tells you whether you compress or stretch space; the standard deviation of the residuals, divided by the slope, is that condition&rsquo;s <math><mi>σ</mi></math> in stimulus units. Dividing by a fitted slope adds the slope&rsquo;s own error, which is large when the positions span not much more than the noise: in 4,000 simulated runs of the sample file&rsquo;s design, 60 trials each, <math><msub><mi>σ</mi><mi>A</mi></msub></math> was uncertain by about 18% and the most blurred light&rsquo;s <math><msub><mi>σ</mi><mi>V</mi></msub></math> by about 22%, not 9%. If your slope is close to 1, the standard deviation of response minus position is the steadier estimate, so compare the two.</li>
-            <li><b>If you judge which of two presentations was farther right</b>, as Alais and Burr did, fit a cumulative Gaussian to the proportion of &ldquo;right&rdquo; answers against the offset <math><mi mathvariant="normal">Δ</mi></math> between the two:</li>
-        </ul>
+        <p><b>If you click where you perceived the event</b>, as in the course&rsquo;s task, regress your responses on the true locations within each condition. The slope tells you whether you compress or stretch space; the standard deviation of the residuals, divided by the slope, is that condition&rsquo;s <math><mi>σ</mi></math> in stimulus units. Dividing by a fitted slope adds the slope&rsquo;s own error, which is large when the positions span not much more than the noise: in 4,000 simulated runs of the sample file&rsquo;s design, 60 trials each, <math><msub><mi>σ</mi><mi>A</mi></msub></math> was uncertain by about 18% and the most blurred light&rsquo;s <math><msub><mi>σ</mi><mi>V</mi></msub></math> by about 22%, not 9%. If your slope is close to 1, the standard deviation of response minus position is the steadier estimate, so compare the two.</p>
+        <h3 id="the-two-presentation-design">The two-presentation design</h3>
+        <p><b>If you judge which of two presentations was farther right</b>, as Alais and Burr did, fit a cumulative Gaussian to the proportion of &ldquo;right&rdquo; answers against the offset <math><mi mathvariant="normal">Δ</mi></math> between the two:</p>
         <div class="eq"><math display="block">
             <mi>P</mi><mo stretchy="false">(</mo><mtext>right</mtext><mo stretchy="false">)</mo><mo>=</mo>
             <mi>Φ</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>σ</mi><mi>ψ</mi></msub><mo stretchy="false">)</mo>

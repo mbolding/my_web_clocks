@@ -172,6 +172,16 @@ shows a warning bar if a date lands on a day with no class or in a break, and
 `?today=YYYY-MM-DD` previews the highlighted week. `site.js` finds the site root
 from its own URL, so the same file works from `background/`.
 
+Each background page opens, after the brief, with a "Read this first" box: the
+short path to read before building and the sections to keep open while building.
+It comes from the assignment's `path` in `course.js` (`read` and `build`, each a
+list of heading ids with a reason); `renderPath` in `site.js` counts the minutes
+from the page's own words and tags every section left out as Optional. Renaming a
+heading's id on a background page means changing it in `path` too, or the warning
+bar shows. `background/matrices.html` is a matrix primer for students without
+linear algebra, attached to A11 through its `primer` in `course.js`, which also
+puts it in the contents before Chapter 11.
+
 Each background page explains that week's model in plain language with its
 equations in MathML (drawn by the browser, no maths library), what to watch for,
 questions for the report-out and the assignment's readings. Its heading, dates,

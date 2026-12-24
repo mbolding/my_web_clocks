@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A matrix primer · IDNE 702 Computational Neuroscience (draft)</title>
+<meta name="description" content="The seven matrix ideas A11 uses, with numbers small enough to check by hand: vectors, shapes, the transpose, the inverse, covariance, fitting and how to read the Kalman filter.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="course-name" href="../index.html">IDNE 702 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../start.html">Start here</a></li>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../contents.html">Contents</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule</a></li>
+    <li><a href="../readings.html">Readings</a></li>
+    <li><a href="../grading.html">Grading</a></li>
+    <li><a href="../tools.html">Computing and tools</a></li>
+</ul></nav>
+
+<main class="background">
+    <p class="eyebrow">Before Chapter 11</p>
+    <h1>A matrix primer</h1>
+    <p class="lede">You do not need to have had linear algebra to build the decoder in <a href="a11.html">A11</a>. You need seven ideas, and each one is a way of keeping a lot of ordinary arithmetic tidy. This page has those seven, with numbers small enough to check by hand, and nothing else. Take it in two sittings if you like: ideas 1 to 4, then 5 to 7.</p>
+
+    <section class="prose">
+        <h2 id="lists-and-tables">1. A list of numbers, and a table of weights</h2>
+        <p>A <b>vector</b> is a list of numbers that belong together. In A11 the hand has a position and a velocity. Take one direction only, with the hand 2 cm to the right and moving right at 10 cm/s. We write that as a column:</p>
+        <div class="eq"><math display="block"><mi>x</mi><mo>=</mo><mtable class="m"><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>10</mn></mtd></mtr></mtable></math></div>
+        <p>A <b>matrix</b> is a table of weights that turns one list into another. Each <em>row</em> of the table makes one number of the answer: multiply along the row, item by item, and add up. Here is the table that says where the hand will be one 0.05 s bin later:</p>
+        <div class="eq"><math display="block"><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0.05</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mtable class="m"><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>10</mn></mtd></mtr></mtable><mo>=</mo><mtable class="m"><mtr><mtd><mn>1</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>0.05</mn><mo>×</mo><mn>10</mn></mtd></mtr><mtr><mtd><mn>0</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>10</mn></mtd></mtr></mtable></math></div>
+        <p>That comes to 2.5 cm and 10 cm/s. Read the rows aloud. Row 1: the new position is the old position plus 0.05 s times the velocity. Row 2: the new velocity is the old velocity. That is all a matrix does. When you meet <math><mi>A</mi><mi>x</mi></math> in A11, it is this sum, with four numbers in the list instead of two. There you fit the table from data, so do not expect ones and zeros as tidy as these.</p>
+        <p>The table does not have to be square. Three neurons that care only about velocity could turn that new hand into three numbers:</p>
+        <div class="eq"><math display="block"><mi>H</mi><mi>x</mi><mo>=</mo><mtable class="m"><mtr><mtd><mn>0</mn></mtd><mtd><mn>0.02</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo form="prefix">−</mo><mn>0.01</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0.03</mn></mtd></mtr></mtable><mtable class="m"><mtr><mtd><mn>2.5</mn></mtd></mtr><mtr><mtd><mn>10</mn></mtd></mtr></mtable><mo>=</mo><mtable class="m"><mtr><mtd><mn>0.2</mn></mtd></mtr><mtr><mtd><mo form="prefix">−</mo><mn>0.1</mn></mtd></mtr><mtr><mtd><mn>0.3</mn></mtd></mtr></mtable></math></div>
+        <p>Each row is one neuron, and each answer is how far its spike count should sit above or below its own average. The zeros in the first column say that these neurons do not care where the hand is.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="shapes">2. Shapes, and most of your errors</h2>
+        <p>A matrix&rsquo;s <b>shape</b> is its number of rows, then its number of columns. You can multiply two only when the inside numbers match, and those numbers then disappear:</p>
+        <p class="shape-rule">(3 by <b>2</b>) times (<b>2</b> by 1) gives 3 by 1</p>
+        <p>When the second one has several columns, do the sum from idea 1 once for each column. Its first column gives the first column of the answer, its second gives the second, and so on:</p>
+        <div class="eq"><math display="block"><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mtable class="m"><mtr><mtd><mn>4</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>=</mo><mtable class="m"><mtr><mtd><mn>14</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>15</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable></math></div>
+        <p>The 1 at the top right is row 1 with column 2: 1 &times; 1 + 2 &times; 0. With three in a row, as in <math><mi>H</mi><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup></math>, multiply the first two, then multiply the result by the third.</p>
+        <p>Order matters: <math><mi>A</mi><mi>B</mi></math> and <math><mi>B</mi><mi>A</mi></math> are usually different, and often only one of them is possible. Adding and subtracting work item by item, so both shapes should be the same. The computer will not always tell you when they are not: take a column of 3 numbers from a row of 3, and both NumPy and MATLAB quietly give you a 3 by 3 table instead of an error.</p>
+        <p>The trap is in the code. Both languages have two kinds of multiplication, and the plain star means opposite things:</p>
+        <div class="table-wrap"><table class="params">
+            <thead><tr><th>You want</th><th>Python (NumPy)</th><th>MATLAB</th></tr></thead>
+            <tbody>
+                <tr><td>Rows times columns, as above</td><td><code>A @ x</code></td><td><code>A * x</code></td></tr>
+                <tr><td>Item by item</td><td><code>a * b</code></td><td><code>a .* b</code></td></tr>
+                <tr><td>The shape</td><td><code>A.shape</code></td><td><code>size(A)</code></td></tr>
+                <tr><td>Rows turned into columns (idea 3)</td><td><code>A.T</code></td><td><code>A'</code></td></tr>
+                <tr><td>The 4 by 4 identity (idea 4)</td><td><code>np.eye(4)</code></td><td><code>eye(4)</code></td></tr>
+            </tbody>
+        </table></div>
+        <p>The wrong star may still run and give you a table of nonsense. So print shapes as you go, and check each one against the shape you expect before you look at any number.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="transpose">3. The transpose: turn it on its side</h2>
+        <p>The <b>transpose</b>, written with a small T, turns rows into columns:</p>
+        <div class="eq"><math display="block"><msup><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr></mtable><mi>T</mi></msup><mo>=</mo><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>4</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd></mtr></mtable></math></div>
+        <p>Its main job is to make shapes fit. Suppose <math><mi>X</mi></math> holds the hand&rsquo;s 4 numbers in each of 2,200 bins, one bin per column, so it is 4 by 2,200. Then <math><mi>X</mi><msup><mi>X</mi><mi>T</mi></msup></math> is (4 by 2,200) times (2,200 by 4), which is 4 by 4: a small table that adds up, over all the bins, how each pair of variables goes together. The same trick makes a covariance, in idea 5. You will also see a T used just to save space: a row of numbers in brackets with a small T after it, as A11 writes the hand&rsquo;s state, is a column.</p>
+        <p>NumPy has one surprise here, and it will catch you in A11. A plain list such as <code>np.array([2, 10])</code> has shape <code>(2,)</code>, neither a row nor a column, and <code>.T</code> does nothing to it. You get one whenever you take a single bin out of a table: if each row of <code>Y</code> is a bin, <code>Y[k]</code> has shape <code>(N,)</code>. Subtract a column from it, and you get that silent table again. Turn it into a column first: <code>Y[k].reshape(-1, 1)</code> has shape <code>(N, 1)</code>. MATLAB has no plain lists, but <code>Y(k, :)</code> is a row, so write <code>Y(k, :)'</code>.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="inverse">4. The inverse: undoing a matrix</h2>
+        <p>With ordinary numbers, 1 is the number that changes nothing, and dividing by 5 undoes multiplying by 5. Matrices have both. The <b>identity</b>, <math><mi>I</mi></math>, has 1s down the diagonal and 0s elsewhere, and changes nothing. In code it is not a plain 1: <code>1 - M</code> takes every number in <code>M</code> away from 1, not only the ones on the diagonal, so write <code>np.eye(4) - M</code>, or <code>eye(4) - M</code> in MATLAB. The <b>inverse</b>, written with a small &minus;1, undoes:</p>
+        <div class="eq"><math display="block"><msup><mtable class="m"><mtr><mtd><mn>2</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mtable class="m"><mtr><mtd><mn>0.5</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0.25</mn></mtd></mtr></mtable></math></div>
+        <div class="eq"><math display="block"><mtable class="m"><mtr><mtd><mn>0.5</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0.25</mn></mtd></mtr></mtable><mtable class="m"><mtr><mtd><mn>2</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>=</mo><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></math></div>
+        <p>So where you see <math><mi>B</mi><msup><mi>S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>, read &ldquo;<math><mi>B</mi></math> divided by <math><mi>S</mi></math>&rdquo;. Only square matrices can have an inverse, and not all of them do. In</p>
+        <div class="eq"><math display="block"><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></math></div>
+        <p>the second row is just twice the first, so it adds nothing new and there is no way back. Such a matrix is <b>singular</b>, like dividing by zero. If your code says <code>Singular matrix</code> (Python) or warns that a matrix is <code>singular</code> (MATLAB), it is not judging you. Usually an array has its rows and columns swapped, or one of its rows is a copy of another or all zeros. Python does not always notice, so absurdly large numbers in an answer point to the same causes.</p>
+        <p>You will almost never compute an inverse yourself. Ask the computer to divide instead, which is faster and safer: <code>B / S</code> in MATLAB, and <code>np.linalg.solve(S.T, B.T).T</code> in Python, which looks odd but does the same thing.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="covariance">5. Covariance: errors that go together</h2>
+        <p>You already know the <b>variance</b>: how far one noisy number strays from its average, squared and averaged. With two noisy numbers there is one more thing to know: when the first is too high, does the second tend to be too high as well? Multiply the two errors together and average over many trials. That is their <b>covariance</b>. It is positive when they err the same way, negative when they err in opposite ways, and near zero when one error tells you nothing about the other.</p>
+        <p>A <b>covariance matrix</b> keeps it all in one table. Down the diagonal is each number&rsquo;s own variance. Off the diagonal is the covariance of each pair, so the table reads the same on its side:</p>
+        <div class="eq"><math display="block"><mtable class="m"><mtr><mtd><mtext>variance of position</mtext></mtd><mtd><mtext>covariance</mtext></mtd></mtr><mtr><mtd><mtext>covariance</mtext></mtd><mtd><mtext>variance of velocity</mtext></mtd></mtr></mtable></math></div>
+        <p>Here is one with four guesses at a hand&rsquo;s position and velocity. Each column is one guess, and holds its two errors, in cm and in cm/s:</p>
+        <div class="eq"><math display="block"><mi>E</mi><mo>=</mo><mtable class="m"><mtr><mtd><mn>1</mn></mtd><mtd><mo form="prefix">−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mo form="prefix">−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mo form="prefix">−</mo><mn>4</mn></mtd><mtd><mn>6</mn></mtd><mtd><mo form="prefix">−</mo><mn>4</mn></mtd></mtr></mtable></math></div>
+        <p>Multiply <math><mi>E</mi></math> by its own transpose, divide by the number of guesses, and out comes the table:</p>
+        <div class="eq"><math display="block"><mfrac><mrow><mi>E</mi><msup><mi>E</mi><mi>T</mi></msup></mrow><mn>4</mn></mfrac><mo>=</mo><mtable class="m"><mtr><mtd><mn>2.5</mn></mtd><mtd><mn>6.5</mn></mtd></mtr><mtr><mtd><mn>6.5</mn></mtd><mtd><mn>18</mn></mtd></mtr></mtable></math></div>
+        <p>The 2.5 is (1 + 1 + 4 + 4)/4, the average squared position error. The 6.5 is (1&nbsp;&times;&nbsp;2 + 1&nbsp;&times;&nbsp;4 + 2&nbsp;&times;&nbsp;6 + 2&nbsp;&times;&nbsp;4)/4: every time the position was guessed too high, so was the velocity. Check the 18 yourself: it is (4 + 16 + 36 + 16)/4.</p>
+        <p>A <b>diagonal</b> covariance has zeros everywhere else: it says that no error tells you anything about another. A11 suggests one for the neurons. <code>np.diag(np.diag(Q))</code>, or <code>diag(diag(Q))</code> in MATLAB, makes it by keeping the variances and setting the rest to 0.</p>
+    </section>
+
+    <section class="demo">
+        <h2 id="try-it">Try it</h2>
+        <div class="prose"><p>Each dot is one trial&rsquo;s pair of errors. Change the spread of each and how strongly they go together, and watch the four numbers in the table. Then press <b>Measure the velocity</b>.</p></div>
+        <div class="figure" id="demo-matrices">
+            <div class="toolbar">
+                <button type="button" class="btn" id="demo-matrices-know" aria-pressed="false">Measure the velocity</button>
+                <button type="button" class="btn" id="demo-matrices-new">New trials</button>
+            </div>
+            <canvas id="demo-matrices-plot" role="img" aria-label="Scatter plot of 400 trials: the error in velocity against the error in position, with an ellipse that holds about 95 percent of the trials"></canvas>
+            <p class="readout" id="demo-matrices-readout"></p>
+            <p class="sr-only" id="demo-matrices-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="demo-matrices-sp">Spread of position (SD)</label><output id="demo-matrices-sp-out" for="demo-matrices-sp"></output></div>
+                    <input type="range" id="demo-matrices-sp" min="0.5" max="3" step="0.25" value="2"></div>
+                <div class="ctl"><div class="row"><label for="demo-matrices-sv">Spread of velocity (SD)</label><output id="demo-matrices-sv-out" for="demo-matrices-sv"></output></div>
+                    <input type="range" id="demo-matrices-sv" min="1" max="12" step="1" value="8"></div>
+                <div class="ctl"><div class="row"><label for="demo-matrices-r">How strongly they go together (correlation)</label><output id="demo-matrices-r-out" for="demo-matrices-r"></output></div>
+                    <input type="range" id="demo-matrices-r" min="-0.95" max="0.95" step="0.05" value="0.8"></div>
+            </div>
+            <p class="caption">The sliders set each spread as a standard deviation (SD), and the table shows variances, the SDs squared: a spread of 2 cm is a variance of 4. The covariance is the correlation times the two spreads, so 0.8 &times; 2 &times; 8 = 12.8. The table is worked out from the 400 dots, so it is close to those but not exact. <b>Measure the velocity</b> keeps only the trials whose velocity error came out near one value. If the two go together, the positions that are left sit to one side of zero and closer together. So you know which way to move your guess of position, and you are surer of it, without measuring position. Set the correlation to 0 and it tells you nothing. This is how neurons that report only velocity can still correct a Kalman filter&rsquo;s guess of position.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2 id="fitting">6. Fitting: the weights that miss by least</h2>
+        <p>Where do the tables come from? You find them from data in which you know both sides. Start with one number again. You have some pairs of <math><mi>x</mi></math> and <math><mi>y</mi></math>, and you want the one weight <math><mi>h</mi></math> that brings <math><mi>h</mi><mi>x</mi></math> as close to <math><mi>y</mi></math> as it can. <b>Least squares</b> means the weight that makes the squared misses add up to as little as possible, and it is</p>
+        <div class="eq"><math display="block"><mi>h</mi><mo>=</mo><mfrac><mrow><mtext>sum of&nbsp;</mtext><mi>y</mi><mo>×</mo><mi>x</mi></mrow><mrow><mtext>sum of&nbsp;</mtext><mi>x</mi><mo>×</mo><mi>x</mi></mrow></mfrac></math></div>
+        <p>With <math><mi>x</mi></math> = 1 and 2, and <math><mi>y</mi></math> = 1 and 7, that is (1 + 14)/(1 + 4) = 3. The misses are 1 &minus; 3 = &minus;2 and 7 &minus; 6 = 1.</p>
+        <p>With tables it is the same sum. Put one bin in each column, the hand in <math><mi>X</mi></math> (4 by <math><mi>M</mi></math>) and the counts in <math><mi>Y</mi></math> (<math><mi>N</mi></math> by <math><mi>M</mi></math>). Then</p>
+        <div class="eq"><math display="block"><mi>H</mi><mo>=</mo><mi>Y</mi><msup><mi>X</mi><mi>T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mi>X</mi><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></div>
+        <p><math><mi>Y</mi><msup><mi>X</mi><mi>T</mi></msup></math> adds up counts times hand over all the bins, and is <math><mi>N</mi></math> by 4. <math><mi>X</mi><msup><mi>X</mi><mi>T</mi></msup></math> adds up hand times hand, and is 4 by 4. Divide the first by the second, as in idea 4, and you have <math><mi>H</mi></math>, <math><mi>N</mi></math> by 4. The movement table <math><mi>A</mi></math> is found the same way, with the hand in each bin in place of the counts, and the hand one bin earlier in place of the hand.</p>
+        <p>The other two tables say how big the misses are. <math><mi>Y</mi><mo>−</mo><mi>H</mi><mi>X</mi></math> is a table of misses, one bin per column, and its covariance, worked out as in idea 5, is <math><mi>Q</mi></math>. The misses of the movement table give <math><mi>W</mi></math>.</p>
+        <p>When you print your <math><mi>A</mi></math>, its two position rows should look like row 1 of idea 1, close to 1 and 0.05 (about 0.98 and 0.05 with the starter&rsquo;s reaches). If you get about 0.87 and 0.07, you have probably paired the last bin of one reach with the first bin of the next. Its velocity rows will be less tidy, because real reaches speed up and slow down. That is not a bug.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="reading-the-filter">7. Reading the filter aloud</h2>
+        <p>Start with one number instead of a list, and every matrix in the filter becomes an ordinary number. Your prediction says 10, with variance <math><mi>P</mi><mo>=</mo><mn>4</mn></math>. One neuron&rsquo;s count, turned into the same units (<math><mi>H</mi><mo>=</mo><mn>1</mn></math>), says 18, with noise variance <math><mi>Q</mi><mo>=</mo><mn>12</mn></math>. How far should you move?</p>
+        <div class="eq"><math display="block"><mi>K</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mi>P</mi><mo>+</mo><mi>Q</mi></mrow></mfrac><mo>=</mo><mfrac><mn>4</mn><mrow><mn>4</mn><mo>+</mo><mn>12</mn></mrow></mfrac><mo>=</mo><mn>0.25</mn></math></div>
+        <p>A quarter of the way: 10 + 0.25 &times; (18 &minus; 10) = 12. And you are now a little surer: the variance falls to (1 &minus; 0.25) &times; 4 = 3. This is the weighing by reliability you did in <a href="a8.html">A8</a>. The filter in A11 does it for four numbers and a hundred neurons at once, and that is the only reason it needs matrices. Its line for the gain is the same fraction:</p>
+        <div class="eq"><math display="block"><mi>K</mi><mo>=</mo><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mi>H</mi><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup><mo>+</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></div>
+        <p>The top is <math><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup></math>, 4 by <math><mi>N</mi></math>, and the bottom is <math><mi>H</mi><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup><mo>+</mo><mi>Q</mi></math>, <math><mi>N</mi></math> by <math><mi>N</mi></math>. Put 1 in for <math><mi>H</mi></math> and you are back to the fraction above. Do not expect every number in your <math><mi>K</mi></math> to lie between 0 and 1, though. It also turns spike counts back into cm and cm/s, and a neuron that prefers leftward movement gets a negative weight for rightward velocity. To see the fraction, print <math><mi>K</mi><mi>H</mi></math>, which is 4 by 4: its two velocity numbers on the diagonal say how much of the way the filter moves toward what the neurons say.</p>
+        <p>Here are its symbols, with shapes for <math><mi>N</mi></math> neurons. The small notes under some of them on the A11 page only say which bin they belong to. Read the bar as &ldquo;knowing only&rdquo;: <math><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></math> means &ldquo;for bin <math><mi>k</mi></math>, knowing only the counts up to bin <math><mi>k</mi><mo>−</mo><mn>1</mn></math>&rdquo;, so it is the prediction. A plain <math><mi>k</mi></math> is the same guess after the new counts.</p>
+        <div class="table-wrap"><table class="params">
+            <thead><tr><th>Symbol</th><th>Shape</th><th>Say it as</th></tr></thead>
+            <tbody>
+                <tr><td><math><mover accent="true"><mi>x</mi><mo>^</mo></mover></math></td><td>4 by 1</td><td>my best guess of the hand: two positions, two velocities</td></tr>
+                <tr><td><math><mi>P</mi></math></td><td>4 by 4</td><td>how unsure I am of that guess</td></tr>
+                <tr><td><math><mi>A</mi></math></td><td>4 by 4</td><td>how the hand moves in one bin</td></tr>
+                <tr><td><math><mi>W</mi></math></td><td>4 by 4</td><td>how wrong that can be</td></tr>
+                <tr><td><math><mi>H</mi></math></td><td><math><mi>N</mi></math> by 4</td><td>how each neuron&rsquo;s count depends on the hand</td></tr>
+                <tr><td><math><mi>Q</mi></math></td><td><math><mi>N</mi></math> by <math><mi>N</mi></math></td><td>how noisy the counts are</td></tr>
+                <tr><td><math><mi>y</mi><mo>−</mo><mi>H</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover></math></td><td><math><mi>N</mi></math> by 1</td><td>the surprise: what I got minus what I expected</td></tr>
+                <tr><td><math><mi>H</mi><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup><mo>+</mo><mi>Q</mi></math></td><td><math><mi>N</mi></math> by <math><mi>N</mi></math></td><td>how big a surprise is normal</td></tr>
+                <tr><td><math><mi>K</mi></math></td><td>4 by <math><mi>N</mi></math></td><td>how far each neuron&rsquo;s surprise moves each part of my guess</td></tr>
+            </tbody>
+        </table></div>
+        <p>One pattern turns up twice, a matrix, then <math><mi>P</mi></math>, then the same matrix on its side, as in <math><mi>A</mi><mi>P</mi><msup><mi>A</mi><mi>T</mi></msup></math>. Read it as &ldquo;my uncertainty, carried through <math><mi>A</mi></math>&rdquo;. With plain numbers it is <math><msup><mi>A</mi><mn>2</mn></msup><mi>P</mi></math>: double a noisy number and its variance goes up four times.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="check-yourself">Check yourself</h2>
+        <p>If you can do these, you are ready for A11. If one of them stops you, reread that idea, or ask: this is a good question to bring to office hours.</p>
+        <ol class="check">
+            <li><details><summary>What is <math><mtable class="m"><mtr><mtd><mn>2</mn></mtd><mtd><mo form="prefix">−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mtable class="m"><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr></mtable></math>?</summary><p><math><mtable class="m"><mtr><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>26</mn></mtd></mtr></mtable></math>. Row 1: 2 &times; 5 + (&minus;1) &times; 2 = 8. Row 2: 4 &times; 5 + 3 &times; 2 = 26.</p></details></li>
+            <li><details><summary><math><mi>H</mi></math> is 50 by 4 and <math><mi>P</mi></math> is 4 by 4. What shape is <math><mi>H</mi><mi>P</mi><msup><mi>H</mi><mi>T</mi></msup></math>?</summary><p>50 by 50. (50 by 4)(4 by 4) is 50 by 4, and that times (4 by 50) is 50 by 50. It has to be, since you add <math><mi>Q</mi></math>, which is 50 by 50.</p></details></li>
+            <li><details><summary>Your counts are in an array of shape (100, 22, 50): 100 reaches, 22 bins in each, 50 neurons. The page wants one bin per column, 50 by 2,200. What do you do?</summary><p>Two steps. First lay the reaches end to end, keeping neurons as the columns: <code>Y.reshape(-1, 50)</code> in Python, <code>reshape(Y, [], 50)</code> in MATLAB, which gives 2,200 by 50 (the &minus;1 or <code>[]</code> means &ldquo;work this one out&rdquo;). MATLAB lists the first bin of every reach before the second, which is fine for <math><mi>H</mi></math> as long as the hand is laid out the same way. Then transpose. Do not jump there with <code>Y.reshape(50, -1)</code>: it has the right shape with the numbers in the wrong places, because reshape only refills a table and never turns it. To check, compare one column with the bin it should be.</p><p>For the movement table you also need each bin beside the one before it, within the same reach. Pick those bins while the array still has its three parts, since a colon means &ldquo;all of these&rdquo;: <code>X[:, :-1, :]</code> is every reach without its last bin, and <code>X[:, 1:, :]</code> is every reach without its first (<code>X(:, 1:end-1, :)</code> and <code>X(:, 2:end, :)</code> in MATLAB). Then lay each one out as above. If you flatten first and then drop a column, the end of one reach is paired with the start of the next. The means are simplest after flattening, one for each variable over all the bins.</p></details></li>
+            <li><details><summary>In a covariance matrix, position has variance 4, velocity has variance 100 and their covariance is &minus;15. If the velocity turned out higher than you guessed, which way should you move your guess of position?</summary><p>Down. A negative covariance means that when one is above its guess, the other tends to be below.</p></details></li>
+            <li><details><summary>The neurons are perfect, so <math><mi>Q</mi></math> is 0. In the one-number example, what is <math><mi>K</mi></math>, and what does the filter do?</summary><p><math><mi>K</mi><mo>=</mo><mn>4</mn><mo>/</mo><mn>4</mn><mo>=</mo><mn>1</mn></math>, so it moves all the way to what the neuron says and ignores its own prediction.</p></details></li>
+        </ol>
+    </section>
+
+    <section class="prose">
+        <h2 id="in-code">The same numbers in code</h2>
+        <p>Paste one of these in and check that it prints what this page says.</p>
+        <h3 id="in-python">Python</h3>
+        <pre><code>import numpy as np
+A = np.array([[1, 0.05], [0, 1]])
+x = np.array([[2], [10]])             # a column: shape (2, 1)
+print(A @ x)                          # 2.5 and 10
+print(A * x)                          # the wrong star: it runs, and means nothing
+
+E = np.array([[1, -1, 2, -2], [2, -4, 6, -4]])   # one guess per column
+print(E @ E.T / 4)                    # 2.5 and 6.5, 6.5 and 18
+
+S = np.array([[2, 0], [0, 4]])
+B = np.array([[1, 2]])
+print(np.linalg.solve(S.T, B.T).T)    # B divided by S: 0.5 and 0.5</code></pre>
+        <h3 id="in-matlab">MATLAB</h3>
+        <pre><code>A = [1 0.05; 0 1];
+x = [2; 10];                % a column: 2 by 1
+disp(A * x)                 % 2.5 and 10
+disp(A .* x)                % the wrong star: it runs, and means nothing
+
+E = [1 -1 2 -2; 2 -4 6 -4]; % one guess per column
+disp(E * E' / 4)            % 2.5 and 6.5, 6.5 and 18
+
+S = [2 0; 0 4];
+B = [1 2];
+disp(B / S)                 % B divided by S: 0.5 and 0.5</code></pre>
+        <p>Now go on to <a href="a11.html#read-first">A11</a>. Keep the table in <a href="#reading-the-filter">idea 7</a> open beside its five equations.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>IDNE 702 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="../contents.html">Contents</a> &middot; <a href="../glossary.html">Glossary</a> &middot; <a href="../book-index.html">Index</a></p>
+</footer>
+<script src="../course.js"></script>
+<script src="../site.js"></script>
+<script src="../demo.js"></script>
+<script src="matrices-demo.js"></script>
+</body>
+</html>

@@ -33,6 +33,11 @@
         <div data-brief="A12"></div>
     </section>
 
+    <section class="path">
+        <h2 id="read-first">Read this first</h2>
+        <div data-path="A12"></div>
+    </section>
+
     <section class="prose">
         <h2 id="the-idea">The idea</h2>
         <p>In <a href="a7.html">A7</a> a decision came from noisy evidence summed to a bound. In <a href="a10.html">A10</a> the muscles added noise that grows with force. In <a href="a11.html">A11</a> a filter weighed noisy measurements against a prediction. A12 puts them in one loop: a decision launches a reach to one of two targets, the reach lands somewhere, and the outcome changes the next trial.</p>
@@ -84,11 +89,12 @@
         <div class="eq"><math display="block">
             <mi>u</mi><mo>=</mo><mover accent="true"><mi>m</mi><mo>^</mo></mover><mfrac><mrow><mi>d</mi><msup><mi>q</mi><mo>*</mo></msup></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mover accent="true"><mi>b</mi><mo>^</mo></mover><msup><mi>q</mi><mo>*</mo></msup>
         </math></div>
-        <p>The muscle then delivers it with signal-dependent noise, as in A10:</p>
+        <h3 id="muscle-noise-scoring-and-starting-values">Muscle noise, scoring and starting values</h3>
+        <p>The muscle then delivers the command <math><mi>u</mi></math> with signal-dependent noise, as in A10:</p>
         <div class="eq"><math display="block">
             <mi>F</mi><mo>=</mo><mi>u</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><msub><mi>ξ</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
         </math></div>
-        <p>where <math><msub><mi>ξ</mi><mi>j</mi></msub></math> is a standard normal number drawn once per piece of <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms and held, not drawn fresh every time step (see below). The arm smooths over many pieces, so <math><mi>k</mi><mo>=</mo><mn>0.2</mn></math> and <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms, against A10&rsquo;s few percent for steady force and its 20 ms pieces, are tuning choices that give a spread of a few millimeters. A trial succeeds if the choice was correct and the hand ends within <math><mi>w</mi></math> of the chosen target at <math><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>T</mi></math>.</p>
+        <p>where <math><msub><mi>ξ</mi><mi>j</mi></msub></math> is a standard normal number drawn once per piece of <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms and held, not drawn fresh every time step (see below). The arm smooths over many pieces, so <math><mi>k</mi><mo>=</mo><mn>0.2</mn></math> and <math><mi>δ</mi><mo>=</mo><mn>10</mn></math> ms, against A10&rsquo;s few percent for steady force and its 20 ms pieces, are tuning choices that give a spread of a few millimeters. A trial succeeds if the choice was correct and the hand ends within <math><mi>w</mi></math> of the chosen target when the reach ends, a time <math><mi>T</mi></math> after it starts.</p>
 
         <div class="table-wrap"><table class="params">
             <caption>Starting values (Δt = 0.1 ms throughout)</caption>
@@ -237,7 +243,7 @@
         <ul>
             <li>Where in your loop does reliability come from: summing evidence, correcting during the movement, or learning between trials? Turn each off in turn and see what breaks. If you did not do the stretch goal, use the demo above for the correction during the movement.</li>
             <li>With a fixed time budget, is the next 100 ms better spent deciding or moving?</li>
-            <li>Why can delayed feedback make a movement worse than no feedback, and what does the brain need to know to avoid it?</li>
+            <li>Why can delayed feedback make a movement worse than no feedback, and what does the brain need to know to avoid it? If you did not do the stretch goal, read <a href="#feedback-during-the-movement">Feedback during the movement</a> for this one.</li>
             <li>Your loop reproduces post-error slowing, or adaptation to a heavier hand. Does that explain why people do it, or only predict that they will?</li>
         </ul>
     </section>

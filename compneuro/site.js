@@ -315,6 +315,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 ${materialsHTML(a)}
             </dl>
             ${challengesHTML(a)}
+            ${a.primer ? `<p class="small">${rich(a.primer.note)}</p>` : ''}
             <p class="more"><a href="${bgHref(a)}">Background, the model and the required reading for ${esc(a.id)}</a></p>
         </article>`;
     }
@@ -339,7 +340,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         el.innerHTML = modules.map(m => {
             const as = assignments.filter(a => a.module === m);
             return `<li class="toc-part"><h3 class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> <span class="toc-part-name">${esc(partName(m))}</span></a></h3>
-                <ol class="toc-chapters">${as.map(a => `<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)}&nbsp;<span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
+                <ol class="toc-chapters">${as.map(a => `${a.primer ? `<li class="toc-primer"><a href="${ROOT}${esc(a.primer.href)}"><span class="toc-num"></span><span class="toc-title">${esc(a.primer.title)}</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date"></span></a></li>` : ''}<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)}&nbsp;<span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
         }).join('');
     }
     function renderBackgroundHead(el) {
@@ -363,8 +364,58 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
                 ${materialsHTML(a)}
-                <dt>To read</dt><dd><a href="#readings">The required reading</a>, at the end of this page.</dd>
+                <dt>To read</dt><dd>${a.primer ? `${rich(a.primer.note)} ` : ''}<a href="#readings">The required reading</a>, at the end of this page.</dd>
             </dl>`;
+    }
+    // "Read this first" on a background page: the sections to read before
+    // building and the ones to keep open while building, from the assignment's
+    // `path` in course.js, with reading times counted from the page itself.
+    // Every other section gets an "Optional" tag. In `path`, `at` is a heading's
+    // id; with `intro: true` only the text before the next heading counts.
+    const ALWAYS = ['what-to-watch-for', 'questions-for-the-report-out'];
+    const PATH_EXEMPT = ['the-assignment', 'read-first', 'going-deeper', 'optional-challenges', 'readings', ...ALWAYS];
+    function renderPath(el) {
+        const a = findAssignment(el, 'data-path');
+        if (!a) return;
+        const box = el.closest('section') || el;
+        if (!a.path || !(a.path.read || []).length) { box.hidden = true; warn(`${a.id} has no path in course.js, so its page has no "Read this first".`); return; }
+        const heads = [...document.querySelectorAll('main h2[id], main h3[id]')].filter(h => !h.closest('details'));
+        const covered = new Set();
+        const endOf = (i, intro) => { for (let j = i + 1; j < heads.length; j++) if (intro || heads[i].tagName === 'H3' || heads[j].tagName === 'H2') return j; return heads.length; };
+        function minutes(i, j) {
+            const r = document.createRange();
+            r.setStartAfter(heads[i]);
+            if (j < heads.length) r.setEndBefore(heads[j]); else r.setEndAfter(heads[i].closest('section') || heads[i]);
+            const f = r.cloneContents();
+            f.querySelectorAll('.toolbar, .controls, .readout, .sr-only, script, style').forEach(x => x.remove());
+            f.querySelectorAll('math').forEach(m => m.replaceWith(m.getAttribute('display') === 'block' ? ' x x x x x x x x ' : ' x '));
+            return (f.textContent.match(/\S+/g) || []).length / 150;
+        }
+        let total = 0;
+        const items = (list, sum) => (list || []).map(p => {
+            const i = heads.findIndex(h => h.id === p.at);
+            if (i < 0) { warn(`${a.id}'s path names "${p.at}", which is not a heading on its page.`); return ''; }
+            const j = endOf(i, p.intro), m = minutes(i, j);
+            for (let k = i; k < j; k++) covered.add(k);
+            const mins = Math.max(1, Math.round(m));
+            if (sum) total += mins;
+            const name = heads[i].textContent.trim();
+            return `<li><a href="#${esc(p.at)}">${esc(name)}</a>${p.intro ? ' (the first part)' : ''}${p.why ? `. ${rich(p.why[0].toUpperCase() + p.why.slice(1))}` : ''} <span class="mins">${mins}&nbsp;min</span></li>`;
+        }).join('');
+        const read = items(a.path.read, true), build = items((a.path.build || []).concat({ at: ALWAYS[0], why: 'the traps. Look through it once before you start.' }), false);
+        const link = id => { const h = document.getElementById(id); return h ? `<a href="#${id}">${esc(h.textContent.trim())}</a>` : ''; };
+        el.innerHTML = `${a.primer ? `<p>${rich(a.primer.note)}</p>` : ''}<p>Before you open the starter, read these in order, about ${total} minutes in all:</p>
+            <ol>${read}</ol>
+            ${build ? `<p>Keep these open while you build:</p><ul>${build}</ul>` : ''}
+            <p>Before you report, go through the ${link(ALWAYS[1]).replace('>Questions', '>questions')}. Everything marked <span class="tag optional">Optional</span> can wait, or be skipped.</p>`;
+        // Tag what the path leaves out: a whole section, or the parts of one that is partly on it.
+        heads.forEach((h, i) => {
+            if (covered.has(i) || PATH_EXEMPT.includes(h.id)) return;
+            const tag = () => h.insertAdjacentHTML('beforeend', ' <span class="tag optional">Optional</span>');
+            if (h.tagName === 'H2') { if (![...Array(endOf(i) - i).keys()].some(k => covered.has(i + k))) tag(); return; }
+            let p = i; while (p >= 0 && heads[p].tagName !== 'H2') p--;
+            if (p >= 0 && !PATH_EXEMPT.includes(heads[p].id) && [...Array(endOf(p) - p).keys()].some(k => covered.has(p + k))) tag();
+        });
     }
     function renderChallenges(el) {
         const a = findAssignment(el, 'data-challenges');
@@ -512,6 +563,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         safely('example assignment', () => document.querySelectorAll('[data-assignment]').forEach(renderExample));
         safely('assignment heading', () => document.querySelectorAll('[data-background]').forEach(renderBackgroundHead));
         safely('assignment brief', () => document.querySelectorAll('[data-brief]').forEach(renderBrief));
+        safely('reading path', () => document.querySelectorAll('[data-path]').forEach(renderPath));
         safely('readings', () => document.querySelectorAll('[data-readings]').forEach(renderReadings));
         safely('challenges', () => document.querySelectorAll('[data-challenges]').forEach(renderChallenges));
         safely('next and previous links', () => document.querySelectorAll('[data-pager]').forEach(renderPager));
