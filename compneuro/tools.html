@@ -49,7 +49,7 @@
     <section class="prose">
         <h2>The class repository</h2>
         <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build, each student in their own folder (see <a href="#hand-in">Handing in your work</a>). It is private to the class and belongs to the course&rsquo;s GitHub organization: you join by accepting the organization&rsquo;s invitation, sent to your GitHub username. By the end of the semester it holds the whole class system, built by the class, put together in a <code>system/</code> folder the TAs keep (see <a href="background/a13.html#building-it">A13</a>).</p>
-        <p class="muted">The repository link will be posted here before the first class.</p>
+        <p>The class repository is <a href="https://github.com/uab-bme450/bme450-2027">github.com/uab-bme450/bme450-2027</a>. The link opens only once you have accepted the organization&rsquo;s invitation; before that GitHub shows &ldquo;page not found&rdquo;.</p>
     </section>
 
     <section class="prose" id="hand-in">
@@ -65,7 +65,7 @@
         <p>Accept the invitation to the course&rsquo;s GitHub organization, then on Cheaha tell git your name and email, clone the repository and make your folder, as in <a href="cheaha.html#a1">Setting up Cheaha</a>. Pushing to a private repository from Cheaha needs a GitHub personal access token that reaches only the class repository, or an SSH key; the TAs help you set one up at the build session.</p>
         <h3>Each week</h3>
         <p>Work inside your folder in the clone. To hand in, open a terminal on Cheaha as in <a href="cheaha.html#a1">Setting up Cheaha</a> (in JupyterLab, <b>File</b>, <b>New</b>, <b>Terminal</b>) and run, with your own username and assignment:</p>
-<pre><code>cd ~/bme450/REPOSITORY
+<pre><code>cd ~/bme450/bme450-2027
 git add students/YOUR-GITHUB-USERNAME
 git commit -m "A1: first version"
 git pull --rebase
