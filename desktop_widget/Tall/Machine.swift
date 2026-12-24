@@ -1,34 +1,49 @@
 // Machine — the walkers and the tanks: what each is made of, what it carries, how a walker walks,
-// twists and jumps, and how hot its guns make it. The treads are in Shared/Voxel/Chassis.swift.
+// twists and jumps, how the ones that slide slide, and how hot its guns make it. The treads are in Shared/Voxel/Chassis.swift.
 
 import Foundation
 
 enum Arm {
-    case repeater, lance, hammer, rockets, cannon
+    case repeater, lance, hammer, rockets, cannon, scatter, mortar
 
     var name: String {
-        switch self { case .repeater: "REPEATER"; case .lance: "LANCE"; case .hammer: "HAMMER"; case .rockets: "ROCKETS"; case .cannon: "CANNON" }
+        switch self { case .repeater: "REPEATER"; case .lance: "LANCE"; case .hammer: "HAMMER"; case .rockets: "ROCKETS"; case .cannon: "CANNON"; case .scatter: "SCATTER"; case .mortar: "MORTAR" }
     }
     /// Seconds between shots, what a shot adds to the heat, and what it takes off whoever it hits.
-    var load: Double { switch self { case .repeater: 0.125; case .lance: 1.25; case .hammer: 2.1; case .rockets: 5; case .cannon: 2.2 } }
-    var heat: Double { switch self { case .repeater: 1.9; case .lance: 19; case .hammer: 17; case .rockets: 22; case .cannon: 0 } }
-    var punch: Double { switch self { case .repeater: 4.5; case .lance: 36; case .hammer: 62; case .rockets: 15; case .cannon: 80 } }
-    /// Metres a second. A lance is there at once.
-    var speed: Double { switch self { case .repeater: 240; case .lance: 0; case .hammer: 150; case .rockets: 85; case .cannon: 190 } }
+    var load: Double { switch self { case .repeater: 0.125; case .lance: 1.25; case .hammer: 2.1; case .rockets: 5; case .cannon: 2.2; case .scatter: 1.1; case .mortar: 1.9 } }
+    var heat: Double { switch self { case .repeater: 1.9; case .lance: 19; case .hammer: 17; case .rockets: 22; case .cannon, .mortar: 0; case .scatter: 14 } }
+    var punch: Double { switch self { case .repeater: 4.5; case .lance: 36; case .hammer: 62; case .rockets: 15; case .cannon: 80; case .scatter: 9.5; case .mortar: 88 } }
+    /// Metres a second. A lance is there at once, and a mortar takes as long as `flight` says.
+    var speed: Double { switch self { case .repeater: 240; case .lance: 0; case .hammer: 150; case .rockets: 85; case .cannon: 190; case .scatter: 170; case .mortar: 0 } }
     /// The size of the hole it makes.
-    var hole: Double { switch self { case .repeater: 0.7; case .lance: 1.0; case .hammer: 3.2; case .rockets: 2.0; case .cannon: 3.6 } }
+    var hole: Double { switch self { case .repeater: 0.7; case .lance: 1.0; case .hammer: 3.2; case .rockets: 2.0; case .cannon: 3.6; case .scatter: 0.7; case .mortar: 4.4 } }
+    /// What pulls its shells down. A mortar's fall harder, so that they go up steeply.
+    var gravity: Double { self == .mortar ? 26 : self == .rockets ? 0 : Battle.gravity }
+    /// How long a shell takes to get that far.
+    func flight(_ far: Double) -> Double { self == .mortar ? 1.6 + far / 150 : speed > 0 ? far / speed : 0 }
+    /// How near a burst has to be to hurt.
+    static let splash = 10.0
 }
 
-enum Frame { case heron, ox, colossus }
+/// The walkers: three on two legs, one with a great shield for a front, and one that scuttles on four.
+enum Frame { case heron, ox, colossus, ram, tick }
+
+/// What goes on neither legs nor treads: a hovercraft, a mortar on wheels, and something with rotors.
+enum Car { case skate, mule, gunship }
 
 enum Kind: Hashable {
-    case walker(Frame), tank(Make)
+    case walker(Frame), tank(Make), car(Car)
 
     var name: String {
         switch self {
         case .walker(.heron): "HERON"
         case .walker(.ox): "OX"
         case .walker(.colossus): "COLOSSUS"
+        case .walker(.ram): "RAM"
+        case .walker(.tick): "TICK"
+        case .car(.skate): "SKATE"
+        case .car(.mule): "MULE"
+        case .car(.gunship): "GUNSHIP"
         case .tank(.scout): "SCOUT"
         case .tank(.medium): "TANK"
         case .tank(.heavy): "HEAVY TANK"
@@ -36,6 +51,11 @@ enum Kind: Hashable {
         }
     }
     var walks: Bool { if case .walker = self { true } else { false } }
+    /// Whether it goes any way it likes, whichever way it's facing, and takes a while to stop.
+    var slides: Bool { self == .walker(.tick) || self == .car(.skate) || flies }
+    var flies: Bool { self == .car(.gunship) }
+    /// Whether something heavy can tread on it.
+    var small: Bool { self == .tank(.scout) || self == .car(.skate) }
     /// How many times bigger than its drawing it is.
     var scale: Double { self == .walker(.colossus) ? 1.9 : 1 }
     /// Half its length and width, and its height.
@@ -44,16 +64,26 @@ enum Kind: Hashable {
         case .walker(.heron): Vec(2.0, 2.3, 8.4)
         case .walker(.ox): Vec(2.4, 3.2, 10.2)
         case .walker(.colossus): Vec(4.6, 6.0, 19.4)
+        case .walker(.ram): Vec(2.7, 3.2, 9.0)
+        case .walker(.tick): Vec(2.5, 2.5, 5.4)
+        case .car(.skate): Vec(3.6, 2.3, 2.8)
+        case .car(.mule): Vec(4.2, 2.1, 3.8)
+        case .car(.gunship): Vec(3.4, 1.9, 3.2)
         case .tank(let make): make.body
         }
     }
     /// How high its hips are: anything lower hits the legs.
-    var hip: Double { switch self { case .walker(.heron): 4.5; case .walker(.ox): 5.0; case .walker(.colossus): 9.5; case .tank: 0 } }
+    var hip: Double { switch self { case .walker(.heron): 4.5; case .walker(.ox): 5.0; case .walker(.colossus): 9.5; case .walker(.ram): 4.6; case .walker(.tick): 2.9; case .tank, .car: 0 } }
     var speed: Double {
         switch self {
         case .walker(.heron): 13
         case .walker(.ox): 6.5
         case .walker(.colossus): 5
+        case .walker(.ram): 8
+        case .walker(.tick): 11
+        case .car(.skate): 18
+        case .car(.mule): 9
+        case .car(.gunship): 14
         case .tank(.scout): 15
         case .tank(.medium): 9
         case .tank(.heavy): 6
@@ -65,6 +95,11 @@ enum Kind: Hashable {
         case .walker(.heron): 1.3
         case .walker(.ox): 0.7
         case .walker(.colossus): 0.4
+        case .walker(.ram): 0.75
+        case .walker(.tick): 1.6
+        case .car(.skate): 1.8
+        case .car(.mule): 0.9
+        case .car(.gunship): 1.4
         case .tank(.scout): 1.3
         case .tank(.medium): 0.8
         case .tank(.heavy): 0.38
@@ -77,6 +112,11 @@ enum Kind: Hashable {
         case .walker(.heron): 105
         case .walker(.ox): 230
         case .walker(.colossus): 760
+        case .walker(.ram): 170
+        case .walker(.tick): 70
+        case .car(.skate): 34
+        case .car(.mule): 60
+        case .car(.gunship): 50
         case .tank(.scout): 26
         case .tank(.medium): 85
         case .tank(.heavy): 170
@@ -88,6 +128,11 @@ enum Kind: Hashable {
         case .walker(.heron): 500
         case .walker(.ox): 900
         case .walker(.colossus): 5000
+        case .walker(.ram): 900
+        case .walker(.tick): 400
+        case .car(.skate): 300
+        case .car(.mule): 400
+        case .car(.gunship): 500
         case .tank(.scout): 200
         case .tank(.medium): 300
         case .tank(.heavy): 600
@@ -100,6 +145,11 @@ enum Kind: Hashable {
         case .walker(.heron): [.lance, .repeater]
         case .walker(.ox): [.hammer, .rockets]
         case .walker(.colossus): [.rockets, .lance, .hammer]
+        case .walker(.ram): [.hammer]
+        case .walker(.tick): [.scatter]
+        case .car(.skate): [.repeater]
+        case .car(.mule): [.mortar]
+        case .car(.gunship): [.repeater, .rockets]
         case .tank(.scout): [.repeater]
         case .tank(.landship): [.hammer, .hammer, .rockets]
         case .tank: [.hammer]
@@ -111,6 +161,11 @@ enum Kind: Hashable {
         case .walker(.heron): 3.4
         case .walker(.ox): 3.9
         case .walker(.colossus): 2.3
+        case .walker(.ram): 3.6
+        case .walker(.tick): 2.8
+        case .car(.skate): 3.4
+        case .car(.mule): 5
+        case .car(.gunship): 4
         case .tank(.scout): 3.6
         case .tank(.medium): 3.4
         case .tank(.heavy): 4.4
@@ -122,6 +177,8 @@ enum Kind: Hashable {
         case .repeater: 3
         case .lance: self == .walker(.colossus) ? 20 : 12
         case .rockets: 5
+        case .scatter: 4
+        case .mortar: 24
         case .hammer, .cannon: self == .tank(.heavy) ? 24 : self == .tank(.medium) ? 14 : 19
         }
     }
@@ -129,30 +186,36 @@ enum Kind: Hashable {
 
 /// What you can go out in.
 enum Ride: Int, CaseIterable {
-    case heron, ox, terrapin
+    case heron, ox, terrapin, tick, ram, skate, mule
 
-    var kind: Kind { switch self { case .heron: .walker(.heron); case .ox: .walker(.ox); case .terrapin: .tank(.medium) } }
-    var name: String { ["HERON", "OX", "TERRAPIN"][rawValue] }
-    var about: String { ["LIGHT, AND JUMPS", "HEAVY, HITS HARD", "TANK, THICK IN FRONT"][rawValue] }
+    var kind: Kind { switch self { case .heron: .walker(.heron); case .ox: .walker(.ox); case .terrapin: .tank(.medium); case .tick: .walker(.tick); case .ram: .walker(.ram); case .skate: .car(.skate); case .mule: .car(.mule) } }
+    var name: String { ["HERON", "OX", "TERRAPIN", "TICK", "RAM", "SKATE", "MULE"][rawValue] }
+    var about: String { ["LIGHT, AND JUMPS", "HEAVY, HITS HARD", "TANK, THICK IN FRONT", "FOUR LEGS, SCUTTLES", "CHARGES THROUGH", "HOVERS, FAST, SLIDES", "LOBS OVER HOUSES"][rawValue] }
     /// What the right and the left trigger fire.
-    var arms: [Arm] { [[.lance, .repeater], [.hammer, .rockets], [.cannon, .repeater]][rawValue] }
-    enum Trick { case jets, coolant, smoke }
-    var trick: Trick { [.jets, .coolant, .smoke][rawValue] }
-    var trickName: String { ["JETS", "COOLANT", "SMOKE"][rawValue] }
-    /// How many times the trick can be done on a field; the jets fill up again by themselves.
-    var tricks: Int { [0, 3, 3][rawValue] }
+    var arms: [Arm] { [[.lance, .repeater], [.hammer, .rockets], [.cannon, .repeater], [.scatter, .lance], [.hammer, .scatter], [.repeater, .rockets], [.mortar, .repeater]][rawValue] }
+    /// Whether its guns are out on either side, or both in the middle.
+    var apart: Bool { kind.walks || self == .skate }
+    enum Trick {
+        case jets, coolant, smoke, shield, charge, boost, mend
+        /// Whether it runs on fuel, which fills up again, rather than being done a few times.
+        var burns: Bool { self == .jets || self == .charge || self == .boost }
+    }
+    var trick: Trick { [.jets, .coolant, .smoke, .shield, .charge, .boost, .mend][rawValue] }
+    var trickName: String { ["JETS", "COOLANT", "SMOKE", "SHIELD", "CHARGE", "BOOST", "MEND"][rawValue] }
+    /// How many times the trick can be done on a field; what burns fuel fills up again by itself.
+    var tricks: Int { [0, 3, 3, 3, 0, 0, 2][rawValue] }
     /// Its plates, in front, to the right, behind and to the left, and what is under them.
-    var plates: [Double] { [[50, 46, 32, 46], [85, 70, 45, 70], [120, 52, 28, 52]][rawValue] }
-    var core: Double { [55, 85, 60][rawValue] }
+    var plates: [Double] { [[50, 46, 32, 46], [85, 70, 45, 70], [120, 52, 28, 52], [58, 54, 46, 54], [125, 55, 32, 55], [60, 54, 42, 54], [90, 66, 48, 66]][rawValue] }
+    var core: Double { [55, 85, 60, 60, 75, 62, 80][rawValue] }
     /// How high the eye is over the ground.
-    var eye: Double { [7.3, 8.9, 3.9][rawValue] }
-    var speed: Double { [17, 9, 14][rawValue] }
-    var spin: Double { [1.5, 0.85, 1.25][rawValue] }
+    var eye: Double { [7.3, 8.9, 3.9, 4.9, 7.8, 3.1, 4.2][rawValue] }
+    var speed: Double { [17, 9, 14, 14, 11, 23, 13][rawValue] }
+    var spin: Double { [1.5, 0.85, 1.25, 2, 1, 2.4, 1.3][rawValue] }
     /// How fast the torso or the turret goes round, and how far from straight ahead.
-    var twist: Double { [2.0, 1.35, 1.15][rawValue] }
-    var most: Double { [1.9, 1.5, 9][rawValue] }
+    var twist: Double { [2.0, 1.35, 1.15, 2.1, 1.5, 1.8, 1.3][rawValue] }
+    var most: Double { [1.9, 1.5, 9, 9, 1.6, 9, 9][rawValue] }
     /// How much heat it sheds in a second.
-    var cooling: Double { [12, 12, 0][rawValue] }
+    var cooling: Double { [12, 12, 0, 12, 12, 0, 0][rawValue] }
 }
 
 final class Machine: Chassis {
@@ -178,12 +241,18 @@ final class Machine: Chassis {
     var clock = 0.0, load: Double, windup = 0.0, hand = 1.0, shots = 0, stuck = 0.0
     var error = Point(), burst = 0, turnAbout = 0
 
+    /// Which way it's really going, for those that slide.
+    private(set) var drift = Point()
+    /// When it was last charged into.
+    var rammed = -9.0
+
     init(_ kind: Kind, at: Point, heading: Double) {
         self.kind = kind
         (turret, life, legs, load) = (heading, kind.life, kind.life * 0.42, kind.wait)
         super.init(kind.body, at: at, heading: heading)
     }
 
+    override var velocity: Point { kind.slides ? drift : super.velocity }
     var lame: Bool { kind.walks && legs <= 0 }
     var hip: Double { kind.hip * (1 - 0.42 * sunk) }
     var middle: Vec { Vec(at.x, at.y, z + (kind.walks ? hip + 1.4 * kind.scale : body.z * 0.42)) }
@@ -193,11 +262,11 @@ final class Machine: Chassis {
 
     /// Moves a walker: faster or slower towards `want` (-1 to 1 of its best), and round.
     /// Says whether a foot came down.
-    func walk(_ want: Double, _ round: Double, best: Double, spin: Double, _ dt: Double, on land: Land) -> Bool {
+    func walk(_ want: Double, _ round: Double, best: Double, spin: Double, _ dt: Double, on land: Land, push: Double = 1) -> Bool {
         let light = kind == .walker(.heron)
         var speed = speed
         if !aloft {
-            let aim = want * best * (want < 0 ? 0.6 : 1), rate = (abs(aim) < abs(speed) ? 1.6 : 1) * (light ? 13 : 6) * dt
+            let aim = want * best * (want < 0 ? 0.6 : 1), rate = (abs(aim) < abs(speed) ? 1.6 : 1) * (light ? 13 : kind == .walker(.ram) ? 9 : 6) * push * dt
             speed += clamp(aim - speed, -rate, rate)
         }
         heading = turn(heading + round * spin * (1 - 0.35 * min(1, abs(speed) / best)) * dt)
@@ -224,6 +293,52 @@ final class Machine: Chassis {
         gait += (abs(speed) / (2 * step * (0.4 + 0.6 * min(1, abs(speed) / best))) + abs(round) * spin * 0.35) * dt * (speed < -0.1 ? -1 : 1)
         return Int((gait * 2).rounded(.down)) != was
     }
+
+    /// Moves something that slides towards going `want` metres a second, whichever way it faces,
+    /// and brings it round to face `way`. Says whether a foot came down.
+    func slide(_ want: Point, facing way: Double, grip: Double, spin: Double, _ dt: Double, on land: Land) -> Bool {
+        let gap = want - drift, most = grip * dt
+        drift += gap.length > most ? gap.unit * most : gap
+        heading = turn(heading + clamp(turn(way - heading) * 4, -1, 1) * spin * dt)
+        let going = drift.length, brisk = min(1, going / kind.speed)
+        var hold = 1.0
+        if going > 0.1, !flying {
+            let rise = (land.height(at + drift.unit * 4) - land.height(at)) / 4
+            // Four legs go up nearly anything, and a cushion of air slips back down.
+            if kind.walks { hold = clamp(1.6 - rise * 0.5, 0.25, 1) } else {
+                hold = rise > 0 ? max(0, 1 - rise * 0.9) : 1
+                drift += drift.unit * (-rise * 5 * dt)
+            }
+        }
+        at += drift * (hold * dt)
+        at = Point(x: at.x - 1024 * (at.x / 1024).rounded(.down), y: at.y - 1024 * (at.y / 1024).rounded(.down))
+        (left, right) = (going, going)
+        pace += (brisk - pace) * min(1, dt * 6)
+        sunk += ((lame || dead ? 1 : 0) - sunk) * min(1, dt * 3)
+        if kind.flies {
+            let floor = land.height(at)
+            if dead {
+                // Down it comes.
+                lift -= 13 * dt
+                z = max(floor, z + lift * dt)
+                roll += (z > floor ? 1.6 : 0) * dt
+            } else {
+                let high = max(floor, land.height(at + drift * 1.2)) + 15 + sin(age * 0.7) * 2.5
+                z += (high - z) * min(1, dt * 1.6)
+                (pitch, roll) = (-0.22 * drift.along(headed(turret)) / kind.speed, 0.25 * (drift.x * cos(turret) - drift.y * sin(turret)) / kind.speed)
+            }
+            return false
+        }
+        guard kind.walks else {
+            settle(dt, on: land)
+            return false
+        }
+        z += (land.height(at) - z) * min(1, dt * 10)
+        let was = Int((gait * 2).rounded(.down))
+        gait += going / 5.2 * dt
+        return Int((gait * 2).rounded(.down)) != was
+    }
+    private var flying: Bool { kind.flies }
 
     /// Where a foot (0 or 1) is: how far ahead of the hips, and how far off the ground.
     func foot(_ i: Int) -> (ahead: Double, up: Double) {

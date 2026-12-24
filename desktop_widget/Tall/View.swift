@@ -10,13 +10,14 @@ extension Outlook {
 
 /// Everything there is to draw on one field, worked out once.
 struct Models {
-    private var walkers: [Frame: WalkerParts] = [:]
+    private var walkers: [Frame: WalkerParts] = [:], cars: [Car: Solid.Parts] = [:]
     /// Your own tank, for the title.
     private var yours: Solid.Parts?
     private var houses: [Solid] = [], rubble: [Solid] = []
 
     init(_ b: Battle) {
-        for f in [Frame.heron, .ox, .colossus] { walkers[f] = WalkerParts(f, b.look.paint) }
+        for f in [Frame.heron, .ox, .colossus, .ram, .tick] { walkers[f] = WalkerParts(f, b.look.paint) }
+        for c in [Car.skate, .mule, .gunship] { cars[c] = c.parts(b.look.paint) }
         if let town = Town.all[b.field] {
             houses = b.blocks.map(town.house)
             rubble = b.blocks.map(town.rubble)
@@ -25,13 +26,16 @@ struct Models {
 
     /// Paints the driver's machines for the driver rather than the enemy.
     mutating func paint(_ livery: Vec) {
-        for f in [Frame.heron, .ox] { walkers[f] = WalkerParts(f, livery) }
+        for f in [Frame.heron, .ox, .ram, .tick] { walkers[f] = WalkerParts(f, livery) }
+        for c in [Car.skate, .mule] { cars[c] = c.parts(livery) }
         yours = Solid.parts(.medium, livery)
     }
 
     func machine(_ m: Machine, _ view: Outlook, _ land: Land, _ clock: Double) {
         switch m.kind {
         case .tank(let make): tank(m, make, view, clock)
+        case .car(let car): if let parts = cars[car] { self.car(m, parts, view, clock) }
+        case .walker(.tick): if let parts = walkers[.tick] { crawler(m, parts, view, land) }
         case .walker(let frame): if let parts = walkers[frame] { walker(m, parts, view, land, clock) }
         }
     }
@@ -53,7 +57,7 @@ struct Models {
     }
 
     /// The gun lights up just before it fires.
-    private func glint(_ at: Vec, _ m: Machine, _ view: Outlook) {
+    func glint(_ at: Vec, _ m: Machine, _ view: Outlook) {
         let k = 1 - min(1, m.windup / 0.85), lance = m.kind.arms[m.turnAbout % m.kind.arms.count] == .lance
         view.puff(at, (0.5 + k * 0.7) * m.kind.scale, lance ? ink(0.2, 0.5 + 0.5 * k, 1) : ink(1, 0.25 + 0.5 * k, 0.1), .light, least: 1.6)
     }
@@ -89,7 +93,7 @@ struct Models {
         let torso = Outlook.Stance(at: hips, heading: m.turret, pitch: lean + (m.dead ? 0 : m.tilt * 0.6), roll: sway + (m.dead ? 0.35 * m.sunk : 0))
         view.draw(parts.torso, torso, size: k, burnt: m.dead, flash: m.flash)
         if m.windup > 0 {
-            let y = m.kind == .walker(.heron) ? 1.75 : 2.7, arm = m.kind.arms[m.turnAbout % m.kind.arms.count]
+            let y = m.kind == .walker(.heron) ? 1.75 : m.kind == .walker(.ram) ? 2.3 : 2.7, arm = m.kind.arms[m.turnAbout % m.kind.arms.count]
             for s in arm == .rockets ? [-1.0] : arm == .lance && k > 1 ? [-1.0, 1] : [1.0] { glint(torso(Vec(3.6, y * s, 1.5) * k), m, view) }
         }
         if m.aloft, m.lift > -2 {
@@ -120,11 +124,11 @@ extension Outlook {
         // Yours would fill the sight as it leaves the gun.
         if s.mine, s.age < 0.05 { return }
         let tint: Vec = switch s.arm {
-        case .repeater: s.mine ? Vec(1, 0.85, 0.35) : Vec(1, 0.4, 0.2)
+        case .repeater, .scatter: s.mine ? Vec(1, 0.85, 0.35) : Vec(1, 0.4, 0.2)
         case .rockets: Vec(1, 0.75, 0.4)
         default: s.mine ? Vec(1, 0.95, 0.6) : Vec(1, 0.45, 0.2)
         }
-        let big = s.arm == .repeater ? 0.14 : 0.28, count = s.arm == .repeater ? 4 : 7
+        let small = s.arm == .repeater || s.arm == .scatter, big = small ? 0.14 : s.arm == .mortar ? 0.5 : 0.28, count = small ? 4 : 7
         for i in 0..<count {
             let k = 1 - Double(i) / Double(count)
             puff(s.at - s.going * (Double(i) * 0.006), big * k + 0.06, ink(tint * k), .light, least: s.mine ? 0.8 : 1.5 * k, most: 14)

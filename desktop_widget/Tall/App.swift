@@ -1,5 +1,5 @@
 // Tall Order — walkers and tanks, from the cockpit of either, over ground that shells dig up and
-// through towns that fall down. It shares its ground and drawing with Hull Down. Made for a
+// through towns that fall down. Its ground and drawing are in Shared/Voxel. Made for a
 // controller with two sticks, such as an 8BitDo Pro 2 or an Xbox pad, and playable with one stick,
 // a D-pad or the keyboard. An ordinary Mac app with a window, a menu bar and a Dock icon, rather
 // than one of the floating widgets.

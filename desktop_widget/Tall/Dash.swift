@@ -20,9 +20,9 @@ enum Dash {
         func shade(_ c: Vec) -> Ink { ink(c * light) }
         guard b.zoom < 0.5 else { return }
         let drop = b.zoom * 130 + bob.y
-        if b.ride.kind.walks {
+        if b.ride.apart {
             for (gun, side) in [(0, 1.0), (1, -1.0)] {
-                let kick = kicks[gun], arm = b.ride.arms[gun], wide = arm == .rockets ? 30.0 : arm == .hammer ? 20 : 13
+                let kick = kicks[gun], arm = b.ride.arms[gun], wide = arm == .rockets ? 30.0 : arm == .hammer ? 20 : arm == .scatter ? 24 : 13
                 func x(_ v: Double) -> Double { 192 + side * (v + bob.x * side) }
                 let y = 146 + drop + kick * 12, far = 96.0, near = 158.0
                 // From the shoulder at the corner to the muzzle, lit along the top.
@@ -43,6 +43,23 @@ enum Dash {
                     for (r, k) in [(24.0, 0.6), (14, 1), (7, 1.4)] { s.disc(mouth, r * big, ink(c * k), .light) }
                 }
             }
+            if b.ride == .skate {
+                // The nose of the hull, low in front.
+                s.fill([Point(x: 96, y: foot), Point(x: 170, y: 164 + drop), Point(x: 214, y: 164 + drop), Point(x: 288, y: foot)], shade(Vec(0.30, 0.42, 0.46)))
+                s.fill([Point(x: 170, y: 164 + drop), Point(x: 174, y: 161 + drop), Point(x: 210, y: 161 + drop), Point(x: 214, y: 164 + drop)], shade(Vec(0.50, 0.62, 0.64)))
+            }
+        } else if b.ride == .mule {
+            // The roof of the cab, and the mortar's fat tube pointing up over it.
+            let y = drop, k = kicks[0] * 14
+            s.fill([Point(x: 60, y: foot), Point(x: 110, y: 168 + y), Point(x: 274, y: 168 + y), Point(x: 324, y: foot)], shade(Vec(0.34, 0.37, 0.36)))
+            s.fill([Point(x: 110, y: 168 + y), Point(x: 116, y: 165 + y), Point(x: 268, y: 165 + y), Point(x: 274, y: 168 + y)], shade(Vec(0.52, 0.55, 0.52)))
+            for (from, to, tone) in [(-1.0, -0.4, 0.34), (-0.4, 0.3, 0.46), (0.3, 1.0, 0.26)] {
+                s.fill([Point(x: 258 + from * 17, y: foot), Point(x: 252 + from * 14, y: 138 + y + k), Point(x: 252 + to * 14, y: 138 + y + k), Point(x: 258 + to * 17, y: foot)], shade(Vec(tone, tone * 1.04, tone * 1.05)))
+            }
+            s.fill([Point(x: 235, y: 142 + y + k), Point(x: 236, y: 134 + y + k), Point(x: 268, y: 134 + y + k), Point(x: 269, y: 142 + y + k)], shade(Vec(0.20, 0.21, 0.23)))
+            s.fill([Point(x: 150, y: foot), Point(x: 154, y: 156 + y), Point(x: 160, y: 156 + y), Point(x: 163, y: foot)], shade(Vec(0.20, 0.21, 0.23)))
+            if kicks[0] > 0.75 { for (r, c) in [(30.0, 0.6), (18, 1), (9, 1.4)] { s.disc(Point(x: 252, y: 130 + y), r, ink(Vec(0.5, 0.28, 0.08) * c), .light) } }
+            if kicks[1] > 0.6 { s.disc(Point(x: 157, y: 153 + y), 7, ink(0.6, 0.4, 0.14), .light) }
         } else {
             let y = drop + kicks[0] * 16
             s.fill([Point(x: 78, y: foot), Point(x: 132, y: 166 + y), Point(x: 252, y: 166 + y), Point(x: 306, y: foot)], shade(Vec(0.32, 0.36, 0.38)))
@@ -82,7 +99,7 @@ enum Dash {
         s.plot(Int(at.x), Int(at.y), color)
         // How nearly each gun is ready, in an arc on its own side.
         for (gun, side) in [(0, 1.0), (1, -1.0)] {
-            let arm = b.ride.arms[gun], full = arm == .repeater ? (b.belt == 0 ? 4 : 0) : arm.load
+            let arm = b.ride.arms[gun], full = arm == .repeater ? (b.belt == 0 ? b.kit.change : 0) : arm.load * b.kit.load(gun)
             let part = full > 0 ? 1 - b.loads[gun] / full : 1
             for i in 0..<20 {
                 let a = (Double(i) / 19 - 0.5) * 1.8, q = at + Point(x: side * cos(a) * (ring + 7), y: -sin(a) * (ring + 7))
@@ -181,12 +198,12 @@ enum Dash {
     /// The machine from above, each plate the colour of what's left of it.
     private static func plates(_ b: Battle, clock: Double, on s: Screen) {
         func tone(_ part: Double) -> Ink { part <= 0 ? 0xFF3A2024 : part < 0.3 ? red : part < 0.65 ? amber : green }
-        let full = b.ride.plates, at = (x: 24, y: 198)
+        let full = b.full, at = (x: 24, y: 198)
         s.box(at.x - 9, at.y - 14, 19, 5, tone(b.plates[0] / full[0]))
         s.box(at.x + 11, at.y - 9, 5, 17, tone(b.plates[1] / full[1]))
         s.box(at.x - 9, at.y + 8, 19, 5, tone(b.plates[2] / full[2]))
         s.box(at.x - 15, at.y - 9, 5, 17, tone(b.plates[3] / full[3]))
-        let core = b.core / b.ride.core
+        let core = b.core / b.fullCore
         s.box(at.x - 8, at.y - 7, 17, 13, dark)
         if core > 0.4 || Int(clock * 5) % 2 == 0 { s.box(at.x - 8, at.y + 6 - Int((13 * core).rounded(.up)), 17, Int((13 * core).rounded(.up)), core < 0.4 ? red : core < 0.75 ? amber : 0xFF2E8A64) }
         // Which way the legs point from here.
@@ -198,7 +215,7 @@ enum Dash {
         guard b.ride.kind.walks else {
             s.write("BELT", 48, 184, grey)
             s.box(48, 194, 88, 7, dark)
-            for i in 0..<b.belt * 22 / Battle.belt { s.box(49 + i * 4, 195, 3, 5, amber) }
+            for i in 0..<b.belt * 22 / b.kit.belt { s.box(49 + i * 4, 195, 3, 5, amber) }
             return trick(b, on: s)
         }
         s.write(b.stopped > 0 ? "STOPPED" : b.heat > 78 ? "TOO HOT" : "HEAT", 48, 184, b.heat > 78 || b.stopped > 0 ? (Int(clock * 6) % 2 == 0 ? red : cream) : grey)
@@ -211,10 +228,11 @@ enum Dash {
 
     private static func trick(_ b: Battle, on s: Screen) {
         s.write(b.ride.trickName, 48, 205, grey)
-        if b.ride.trick == .jets {
-            s.box(84, 206, 52, 5, dark)
-            s.box(85, 207, Int(50 * b.fuel), 3, b.fuel > 0.15 ? blue : red)
-        } else { for i in 0..<b.ride.tricks { s.box(112 + i * 8, 205, 6, 6, i < b.tricks ? blue : dark) } }
+        if b.ride.trick.burns {
+            let x = 52 + Screen.wide(b.ride.trickName), long = 136 - x
+            s.box(x, 206, long, 5, dark)
+            s.box(x + 1, 207, Int(Double(long - 2) * b.fuel), 3, b.fuel > 0.15 ? blue : red)
+        } else { for i in 0..<b.most { s.box(137 - (b.most - i) * 6, 205, 5, 6, i < b.tricks ? blue : dark) } }
     }
 
     private static func radar(_ b: Battle, clock: Double, on s: Screen) {
@@ -247,7 +265,7 @@ enum Dash {
 
     private static func guns(_ b: Battle, clock: Double, on s: Screen) {
         for (row, gun) in [1, 0].enumerated() {
-            let arm = b.ride.arms[gun], y = 184 + row * 14, part = arm == .repeater && b.belt > 0 ? 1 : 1 - b.loads[gun] / (arm == .repeater ? 4 : arm.load)
+            let arm = b.ride.arms[gun], y = 184 + row * 14, part = arm == .repeater && b.belt > 0 ? 1 : 1 - b.loads[gun] / (arm == .repeater ? b.kit.change : arm.load * b.kit.load(gun))
             s.write(gun == 0 ? "R" : "L", 226, y, amber)
             s.write(arm.name, 238, y, part >= 1 && b.stopped == 0 ? cream : grey)
             s.box(238, y + 9, 70, 2, dark)

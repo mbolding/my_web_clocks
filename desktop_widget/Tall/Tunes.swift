@@ -107,12 +107,12 @@ enum Hum: CaseIterable {
 enum Noise: Hashable, CaseIterable {
     case gun, lance, rockets, repeater, theirs, theirLance, loaded, step, landed, jet, struck, lamed, killed, big, squashed
     case hurt, stripped, dug, tap, whizz, crack, collapsed, aimed, incoming, locked, hot, shutDown, restarted, coolant, smoke
-    case crate, group, cleared, lost, tick
+    case crate, group, cleared, lost, tick, scatter, thump, blocked, shield, charge, mended, bought
 
     init?(_ event: Event) {
         switch event {
-        case .fired(let arm, _): self = arm == .repeater ? .repeater : arm == .lance ? .lance : arm == .rockets ? .rockets : .gun
-        case .enemyFired(_, let arm): self = arm == .lance ? .theirLance : arm == .repeater ? .repeater : .theirs
+        case .fired(let arm, _): self = arm == .repeater ? .repeater : arm == .lance ? .lance : arm == .rockets ? .rockets : arm == .scatter ? .scatter : arm == .mortar ? .thump : .gun
+        case .enemyFired(_, let arm): self = arm == .lance ? .theirLance : arm == .repeater ? .repeater : arm == .scatter ? .scatter : .theirs
         case .loaded: self = .loaded
         case .step: self = .step
         case .landed: self = .landed
@@ -139,6 +139,10 @@ enum Noise: Hashable, CaseIterable {
         case .group: self = .group
         case .cleared: self = .cleared
         case .lost: self = .lost
+        case .blocked: self = .blocked
+        case .shield: self = .shield
+        case .charge, .boost: self = .charge
+        case .mended: self = .mended
         }
     }
 
@@ -179,6 +183,13 @@ enum Noise: Hashable, CaseIterable {
         case .group: (slides, volume) = ([(294, 294, 0.14, 0), (0, 0, 0.03, 0), (294, 294, 0.07, 0), (392, 392, 0.3, 0)], 0.4)
         case .cleared: (slides, volume) = ([392, 523, 622, 784, 622, 784, 1047].map { ($0, $0, $0 == 1047 ? 0.5 : 0.12, 0) }, 0.45)
         case .lost: (slides, volume) = ([(600, 70, 0.3, 0.8), (110, 24, 1.4, 0.9)], 1)
+        case .scatter: (slides, volume) = ([(1100, 160, 0.05, 0.92), (300, 70, 0.22, 0.88)], 0.8)
+        case .thump: (slides, volume) = ([(260, 60, 0.10, 0.6), (90, 34, 0.45, 0.6)], 1)
+        case .blocked: (slides, volume) = ([(2400, 1500, 0.04, 0.2), (1500, 1100, 0.14, 0.1)], 0.35)
+        case .shield: (slides, volume) = ([(220, 880, 0.25, 0.1), (880, 700, 0.35, 0.05)], 0.45)
+        case .charge: (slides, volume) = ([(90, 420, 0.4, 0.6), (420, 260, 0.4, 0.75)], 0.7)
+        case .mended: (slides, volume) = ((0..<3).flatMap { _ in [(1800.0, 900.0, 0.04, 0.5), (0, 0, 0.07, 0)] } + [(660, 660, 0.12, 0), (880, 880, 0.2, 0)], 0.4)
+        case .bought: (slides, volume) = ([(1500, 400, 0.05, 0.6), (0, 0, 0.05, 0), (587, 587, 0.07, 0), (880, 880, 0.18, 0)], 0.45)
         case .tick: (slides, volume) = ([(880, 880, 0.03, 0)], 0.25)
         }
         return Slides.play(slides, volume)
