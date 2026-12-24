@@ -339,6 +339,36 @@ final class Outlook {
         }
     }
 
+    /// A straight streak of light between two places, cut off by whatever is in front of it.
+    func streak(_ from: Vec, _ to: Vec, _ radius: Double, _ color: Ink, least: Double = 0.5, most: Double = 14) {
+        func seen(_ p: Vec) -> Vec {
+            let way = Land.way(camera.at, p), flat = Point(x: way.x, y: way.y)
+            return Vec(flat.along(right), way.z, flat.along(ahead))
+        }
+        var a = seen(from), b = seen(to)
+        guard max(a.z, b.z) > 0.6 else { return }
+        if a.z < 0.6 { a += (b - a) * ((0.6 - a.z) / (b.z - a.z)) }
+        if b.z < 0.6 { b += (a - b) * ((0.6 - b.z) / (a.z - b.z)) }
+        func spot(_ v: Vec) -> Vec {
+            let x = Outlook.middle.x + v.x / v.z * camera.reach
+            return Vec(x, camera.horizon + (x - Outlook.middle.x) * camera.slope - v.y / v.z * camera.reach, 1 / v.z)
+        }
+        let p = spot(a), q = spot(b), wide = abs(q.x - p.x) > abs(q.y - p.y)
+        // A step to each row or column, whichever it crosses more of, and as thick as it's near.
+        let (start, end) = wide ? (p.x, q.x) : (p.y, q.y), limit = Double(wide ? Outlook.width : Outlook.height)
+        let low = max(0, min(start, end)), high = min(limit - 1, max(start, end))
+        guard low <= high else { return }
+        for i in Int(low)...Int(high) {
+            let t = abs(end - start) < 0.5 ? 0 : clamp((Double(i) - start) / (end - start), 0, 1), v = p + (q - p) * t
+            let r = min(most, max(least, radius * v.z * camera.reach)), mid = wide ? v.y : v.x, front = Float(v.z)
+            let across = wide ? Outlook.height : Outlook.width
+            for j in max(0, Int((mid - r).rounded()))..<max(0, Int((mid - r).rounded()), min(across, Int((mid + r).rounded()) + 1)) {
+                let k = wide ? j * Outlook.width + i : i * Outlook.width + j
+                if near[k] <= front { screen.pixels[k] = add(screen.pixels[k], color) }
+            }
+        }
+    }
+
     /// Snow or ash blowing past, which wraps round in a box that goes with you.
     func weather(_ clock: Double) {
         guard look.weather != .none else { return }
