@@ -80,7 +80,9 @@ struct MarkdownTextView: NSViewRepresentable {
         guard let text = coordinator.textView, let storage = text.textStorage else { return }
         coordinator.undoManager = undoManager
         model.file = file
-        if coordinator.highlighter.theme != theme {
+        let isPlain = file?.resolvingSymlinksInPath() == URL(fileURLWithPath: Words.path).resolvingSymlinksInPath()
+        if coordinator.highlighter.theme != theme || coordinator.highlighter.isPlain != isPlain {
+            coordinator.highlighter.isPlain = isPlain
             coordinator.highlighter.theme = theme
             text.typingAttributes = theme.baseAttributes
             coordinator.highlighter.highlightAll(storage)

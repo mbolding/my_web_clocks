@@ -239,7 +239,7 @@ final class EditorModel: ObservableObject {
         }
     }
 
-    /// Your words are Tagline's, so they open there if it's installed.
+    /// Opens the file your words are in, which Tagline uses too.
     private func openWords() {
         let url = URL(fileURLWithPath: Words.path)
         do {
@@ -249,9 +249,17 @@ final class EditorModel: ObservableObject {
                 try Words.standard.write(to: url, atomically: true, encoding: .utf8)
             }
         } catch { return say("Words: \(error.localizedDescription)") }
-        let apps = ["com.mbolding.tagline", "com.apple.TextEdit"]
-        guard let app = apps.lazy.compactMap({ NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }).first else { return }
-        NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        if let window = Self.showing(url.resolvingSymlinksInPath())?.text?.window { return window.makeKeyAndOrderFront(nil) }
+        // Its name has no extension to say it's text, so opening it the usual way would fail.
+        do {
+            let documents = NSDocumentController.shared
+            let document = try documents.document(for: url) ?? documents.makeDocument(withContentsOf: url, ofType: UTType.plainText.identifier)
+            if document.windowControllers.isEmpty {
+                documents.addDocument(document)
+                document.makeWindowControllers()
+            }
+            document.showWindows()
+        } catch { say("Words: \(error.localizedDescription)") }
     }
 
     // MARK: - Clicks

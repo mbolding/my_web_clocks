@@ -37,6 +37,8 @@ struct MarkdownTheme: Equatable {
 
 final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
     var theme = MarkdownTheme(fontSize: 13, monospaced: true, accent: .systemOrange)
+    /// For a file that isn't Markdown, such as your words, whose # lines are notes, not headings.
+    var isPlain = false
     /// The fence lines as they last were, to tell when an edit changed which lines are code.
     private var fenceShape: [Int] = []
 
@@ -65,6 +67,7 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
     private func highlight(_ storage: NSTextStorage, in range: NSRange, fences: Fences) {
         guard range.length > 0 else { return }
         storage.setAttributes(theme.baseAttributes, range: range)
+        if isPlain { return }
 
         // Code blocks first; whatever falls between them gets the Markdown rules.
         var cursor = range.location

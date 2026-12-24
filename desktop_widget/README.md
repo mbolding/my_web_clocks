@@ -229,7 +229,7 @@ The floating bar, when it's shown:
   - Edit's commands, as in `,x/colour/c/color/`, `,s/a+/b/g` or `Edit 3,5d` (`Edit` can be left off before a comma and before `s x y g v`). All an Edit's changes undo together.
   - `|sort` to pipe the selection through a command, `<date` to replace it with a command's output and `>wc` to send it to one. Any other shell command shows its output under the tag line, with **Insert** to put it in the text. Commands run in your login shell, in the document's folder, and **⌘.** stops one.
   - A sum, such as `sqrt(2)*10^3`; a line number, or `:/words/` to find a pattern.
-  - Your own words, from the same file as Tagline's: `g` searches Google for the selection. `Words` opens the file, in Tagline if it's installed.
+  - Your own words, from the same file as Tagline's: `g` searches Google for the selection. `Words` opens the file; saving it is enough for them to work.
 - Quitting keeps the open documents, unsaved text included, for next time, and a saved file opens where you left off in it. **Settings** turns the first off.
 - It never makes itself the default app for Markdown files. To have them open in it, select one in Finder, choose **Get Info → Open with**, pick Markdown Editor and click **Change All**.
 
