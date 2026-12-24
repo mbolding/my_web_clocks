@@ -31,6 +31,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
+├── idne702/                   # IDNE 702 Topics in Neuroengineering II: a close copy of compneuro/ for a separate weekly graduate class, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Hull Down, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -211,6 +212,18 @@ only contact details are the instructor's email address and texting
 number. It fetches nothing. It is listed under
 "Other Apps" and not counted as a clock. Don't apply the clock-file conventions
 to it.
+
+`idne702/` is the course site for IDNE 702 Topics in Neuroengineering II, a
+separate graduate class that meets once a week, on Wednesdays. It is a close copy
+of `compneuro/`, with the same assignments, demos, starters and code, its own
+`course.js` dates and its own class repository. Each Wednesday reports on last
+week's assignment and then launches the next. `gradForAll: true` in its
+`course.js` makes the `grad: true` readings required for everyone, and every
+student writes the Specific Aims page. The two sites never mention or link to
+each other. A fix to anything they share (background pages, demos, starters,
+tasks, `site.js`, the Cheaha guide) goes into both; the repository names, folder
+names (`~/idne702`) and dates are what differ. It is listed under "Other Apps"
+and not counted as a clock. Don't apply the clock-file conventions to it.
 
 `dicom/` is DICOM Explorer, a three-plane viewer and tag browser for DICOM files
 the user opens or drops in, listed under "Other Apps" and not counted as a

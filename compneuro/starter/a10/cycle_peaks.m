@@ -8,7 +8,7 @@ function [times, values] = cycle_peaks(t, a, starts, ends)
 %   pooled after checking that the two ends have the same mean) or one;
 %   taking the larger of the two in each cycle biases the mean up and the
 %   spread down. A peak caught between samples reads low: fit a parabola
-%   through the sample at the peak and its two neighbours to refine it.
+%   through the sample at the peak and its two neighbors to refine it.
 %   Return the peaks' times (s) and values (m/s^2) as column vectors; return
 %   the values as magnitudes (positive) if you pool the two ends.
 times = zeros(0, 1);

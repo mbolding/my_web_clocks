@@ -1,0 +1,11 @@
+function [itd, az] = estimate_direction(total, delays, a, c)
+% ESTIMATE_DIRECTION  The ITD (s) and azimuth (degrees, + is left) that the
+% summed counts point to, for head radius a (m) and speed of sound c (m/s).
+% Returns NaN, NaN when the counts are all zero.
+% TODO: find the detector with the largest total, refine its delay with a
+%   parabola through it and its two neighbors (see "Spike times on a grid" on
+%   the background page), and turn the ITD into an azimuth by inverting
+%   itd_of_azimuth from a table.
+itd = NaN;   % placeholder: not estimated yet
+az = NaN;
+end

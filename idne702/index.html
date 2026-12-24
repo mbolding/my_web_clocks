@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDNE 702 Computational Neuroscience · Spring 2027 (draft)</title>
+<meta name="description" content="Course site for IDNE 702 Computational Neuroscience at UAB, Spring 2027. A first draft. Students build and simulate the models themselves and explain them in class.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="course-name" href="index.html">IDNE 702 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="index.html" aria-current="page">Home</a></li>
+    <li><a href="contents.html">Contents</a></li>
+    <li><a href="modules.html">Schedule and modules</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html">Computing and tools</a></li>
+</ul></nav>
+
+<main>
+    <section class="cover" aria-labelledby="cover-title">
+        <p class="cover-top"><span>University of Alabama at&nbsp;Birmingham</span></p>
+        <h1 id="cover-title">Computational Neuroscience</h1>
+        <p class="cover-sub" data-course="question">How does a noisy, unreliable brain produce reliable behavior?</p>
+        <svg class="cover-art" viewBox="0 0 560 200" role="img" aria-label="A spike raster: sixteen trials of one model neuron, whose spikes line up into columns from trial to trial."><path d="M172.5 2.2V10.2M233.4 2.2V10.2M236.9 2.2V10.2M254.1 2.2V10.2M256.3 2.2V10.2M259.1 2.2V10.2M265.2 2.2V10.2M305.5 2.2V10.2M307.9 2.2V10.2M338.1 2.2V10.2M345.2 2.2V10.2M348.6 2.2V10.2M382.8 2.2V10.2M384.8 2.2V10.2M394.8 2.2V10.2M394.5 2.2V10.2M395.8 2.2V10.2M403.6 2.2V10.2M439.7 2.2V10.2M449.4 2.2V10.2M472.2 2.2V10.2M512.0 2.2V10.2M534.1 2.2V10.2M73.6 2.2V10.2M170.2 14.8V22.8M216.0 14.8V22.8M238.9 14.8V22.8M234.4 14.8V22.8M249.9 14.8V22.8M254.9 14.8V22.8M260.5 14.8V22.8M302.8 14.8V22.8M307.0 14.8V22.8M339.0 14.8V22.8M348.4 14.8V22.8M348.2 14.8V22.8M384.9 14.8V22.8M393.1 14.8V22.8M392.9 14.8V22.8M400.2 14.8V22.8M401.7 14.8V22.8M440.0 14.8V22.8M450.6 14.8V22.8M453.7 14.8V22.8M473.1 14.8V22.8M509.9 14.8V22.8M535.1 14.8V22.8M170.1 27.2V35.2M216.0 27.2V35.2M233.4 27.2V35.2M233.2 27.2V35.2M256.8 27.2V35.2M252.8 27.2V35.2M263.5 27.2V35.2M303.1 27.2V35.2M309.2 27.2V35.2M337.6 27.2V35.2M345.5 27.2V35.2M347.2 27.2V35.2M381.4 27.2V35.2M386.4 27.2V35.2M388.8 27.2V35.2M396.6 27.2V35.2M396.4 27.2V35.2M401.2 27.2V35.2M440.9 27.2V35.2M449.6 27.2V35.2M452.0 27.2V35.2M469.8 27.2V35.2M511.0 27.2V35.2M511.2 27.2V35.2M530.8 27.2V35.2M170.3 39.8V47.8M216.3 39.8V47.8M233.9 39.8V47.8M252.7 39.8V47.8M257.3 39.8V47.8M257.4 39.8V47.8M264.7 39.8V47.8M303.8 39.8V47.8M305.4 39.8V47.8M336.9 39.8V47.8M344.1 39.8V47.8M347.8 39.8V47.8M381.6 39.8V47.8M387.3 39.8V47.8M388.2 39.8V47.8M394.8 39.8V47.8M395.5 39.8V47.8M402.7 39.8V47.8M443.1 39.8V47.8M453.2 39.8V47.8M456.1 39.8V47.8M472.8 39.8V47.8M510.2 39.8V47.8M174.8 52.2V60.2M213.8 52.2V60.2M233.6 52.2V60.2M237.3 52.2V60.2M251.1 52.2V60.2M253.7 52.2V60.2M257.5 52.2V60.2M266.9 52.2V60.2M305.0 52.2V60.2M306.8 52.2V60.2M335.2 52.2V60.2M342.9 52.2V60.2M347.5 52.2V60.2M382.6 52.2V60.2M387.2 52.2V60.2M395.2 52.2V60.2M395.8 52.2V60.2M399.8 52.2V60.2M439.2 52.2V60.2M449.0 52.2V60.2M451.2 52.2V60.2M473.6 52.2V60.2M508.5 52.2V60.2M511.0 52.2V60.2M532.2 52.2V60.2M518.8 52.2V60.2M170.6 64.8V72.8M219.4 64.8V72.8M234.8 64.8V72.8M234.6 64.8V72.8M255.5 64.8V72.8M266.4 64.8V72.8M305.2 64.8V72.8M307.9 64.8V72.8M344.4 64.8V72.8M345.2 64.8V72.8M381.9 64.8V72.8M381.9 64.8V72.8M390.3 64.8V72.8M395.0 64.8V72.8M397.2 64.8V72.8M439.1 64.8V72.8M450.5 64.8V72.8M450.5 64.8V72.8M470.2 64.8V72.8M511.2 64.8V72.8M513.2 64.8V72.8M532.3 64.8V72.8M133.6 64.8V72.8M99.8 64.8V72.8M173.0 77.2V85.2M212.9 77.2V85.2M231.4 77.2V85.2M237.2 77.2V85.2M251.9 77.2V85.2M255.0 77.2V85.2M259.6 77.2V85.2M261.5 77.2V85.2M304.2 77.2V85.2M306.7 77.2V85.2M337.0 77.2V85.2M346.3 77.2V85.2M348.3 77.2V85.2M384.7 77.2V85.2M388.2 77.2V85.2M395.2 77.2V85.2M392.7 77.2V85.2M395.2 77.2V85.2M401.0 77.2V85.2M440.7 77.2V85.2M452.0 77.2V85.2M450.3 77.2V85.2M514.0 77.2V85.2M512.1 77.2V85.2M534.2 77.2V85.2M173.3 89.8V97.8M216.5 89.8V97.8M233.6 89.8V97.8M231.5 89.8V97.8M255.2 89.8V97.8M258.1 89.8V97.8M260.1 89.8V97.8M263.9 89.8V97.8M303.0 89.8V97.8M307.7 89.8V97.8M336.4 89.8V97.8M347.6 89.8V97.8M385.6 89.8V97.8M394.1 89.8V97.8M394.0 89.8V97.8M401.8 89.8V97.8M440.1 89.8V97.8M448.2 89.8V97.8M453.5 89.8V97.8M471.3 89.8V97.8M505.0 89.8V97.8M532.9 89.8V97.8M175.5 102.2V110.2M214.0 102.2V110.2M233.5 102.2V110.2M233.4 102.2V110.2M254.2 102.2V110.2M258.7 102.2V110.2M261.8 102.2V110.2M267.0 102.2V110.2M309.9 102.2V110.2M309.8 102.2V110.2M334.3 102.2V110.2M345.6 102.2V110.2M391.6 102.2V110.2M393.2 102.2V110.2M392.5 102.2V110.2M393.5 102.2V110.2M404.8 102.2V110.2M447.5 102.2V110.2M452.0 102.2V110.2M510.8 102.2V110.2M509.5 102.2V110.2M530.8 102.2V110.2M503.3 102.2V110.2M172.6 114.8V122.8M217.6 114.8V122.8M236.8 114.8V122.8M239.3 114.8V122.8M255.5 114.8V122.8M257.4 114.8V122.8M261.9 114.8V122.8M264.1 114.8V122.8M303.9 114.8V122.8M306.1 114.8V122.8M337.5 114.8V122.8M343.9 114.8V122.8M346.2 114.8V122.8M382.7 114.8V122.8M385.9 114.8V122.8M391.7 114.8V122.8M395.0 114.8V122.8M397.3 114.8V122.8M403.0 114.8V122.8M450.0 114.8V122.8M474.0 114.8V122.8M508.9 114.8V122.8M509.4 114.8V122.8M532.9 114.8V122.8M117.1 114.8V122.8M170.2 127.2V135.2M211.0 127.2V135.2M233.6 127.2V135.2M232.0 127.2V135.2M252.7 127.2V135.2M257.1 127.2V135.2M257.6 127.2V135.2M268.0 127.2V135.2M303.8 127.2V135.2M307.7 127.2V135.2M336.3 127.2V135.2M345.6 127.2V135.2M349.1 127.2V135.2M386.2 127.2V135.2M388.0 127.2V135.2M392.6 127.2V135.2M390.8 127.2V135.2M394.8 127.2V135.2M400.0 127.2V135.2M439.9 127.2V135.2M453.8 127.2V135.2M470.3 127.2V135.2M510.2 127.2V135.2M514.0 127.2V135.2M530.0 127.2V135.2M213.6 139.8V147.8M238.1 139.8V147.8M231.1 139.8V147.8M254.7 139.8V147.8M256.6 139.8V147.8M260.8 139.8V147.8M265.5 139.8V147.8M307.7 139.8V147.8M307.8 139.8V147.8M338.9 139.8V147.8M346.1 139.8V147.8M348.9 139.8V147.8M378.0 139.8V147.8M388.8 139.8V147.8M391.0 139.8V147.8M397.6 139.8V147.8M401.3 139.8V147.8M440.5 139.8V147.8M452.6 139.8V147.8M453.3 139.8V147.8M473.8 139.8V147.8M511.7 139.8V147.8M533.2 139.8V147.8M214.0 152.2V160.2M234.7 152.2V160.2M234.6 152.2V160.2M252.9 152.2V160.2M257.5 152.2V160.2M259.2 152.2V160.2M270.5 152.2V160.2M308.6 152.2V160.2M339.5 152.2V160.2M343.7 152.2V160.2M352.8 152.2V160.2M384.8 152.2V160.2M388.6 152.2V160.2M395.3 152.2V160.2M399.2 152.2V160.2M439.2 152.2V160.2M448.0 152.2V160.2M449.7 152.2V160.2M474.8 152.2V160.2M511.0 152.2V160.2M513.5 152.2V160.2M533.3 152.2V160.2M208.3 152.2V160.2M68.4 152.2V160.2M170.8 164.8V172.8M218.6 164.8V172.8M237.7 164.8V172.8M233.3 164.8V172.8M251.4 164.8V172.8M259.9 164.8V172.8M259.4 164.8V172.8M269.0 164.8V172.8M303.4 164.8V172.8M309.9 164.8V172.8M334.7 164.8V172.8M348.3 164.8V172.8M347.4 164.8V172.8M381.5 164.8V172.8M387.3 164.8V172.8M394.4 164.8V172.8M395.1 164.8V172.8M397.7 164.8V172.8M451.2 164.8V172.8M451.9 164.8V172.8M472.3 164.8V172.8M510.5 164.8V172.8M172.6 177.2V185.2M219.0 177.2V185.2M234.9 177.2V185.2M234.1 177.2V185.2M253.0 177.2V185.2M255.4 177.2V185.2M262.9 177.2V185.2M265.4 177.2V185.2M302.3 177.2V185.2M305.5 177.2V185.2M336.7 177.2V185.2M347.0 177.2V185.2M350.3 177.2V185.2M380.3 177.2V185.2M386.6 177.2V185.2M397.6 177.2V185.2M390.4 177.2V185.2M398.3 177.2V185.2M443.2 177.2V185.2M449.3 177.2V185.2M455.6 177.2V185.2M466.7 177.2V185.2M513.8 177.2V185.2M508.1 177.2V185.2M530.6 177.2V185.2M392.5 177.2V185.2M218.4 189.8V197.8M236.0 189.8V197.8M232.3 189.8V197.8M254.4 189.8V197.8M254.3 189.8V197.8M259.4 189.8V197.8M268.1 189.8V197.8M305.8 189.8V197.8M307.1 189.8V197.8M335.5 189.8V197.8M343.7 189.8V197.8M348.6 189.8V197.8M380.5 189.8V197.8M386.7 189.8V197.8M392.7 189.8V197.8M395.2 189.8V197.8M396.2 189.8V197.8M404.9 189.8V197.8M443.9 189.8V197.8M450.4 189.8V197.8M449.9 189.8V197.8M510.6 189.8V197.8M511.8 189.8V197.8M530.2 189.8V197.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <p class="cover-course">IDNE 702 &middot; Topics in Neuroengineering II &middot; <span data-course="term">Spring 2027</span></p>
+        <p class="cover-author">Mark Bolding</p>
+        <p class="cover-draft">Draft</p>
+    </section>
+    <p class="lede">Learn how the nervous system computes by building and simulating the models yourself. Each week you build something, in code or with hardware or real data, and then show it and explain it to the class.</p>
+    <noscript><p class="warning">Parts of this page, such as the course question and the meeting time, are filled in from one data file and need JavaScript.</p></noscript>
+    <section class="catalog-box">
+        <p>The course follows a signal through the nervous system in four areas: how axons and synapses work, how the senses code sights and sounds, how the brain plans and decides, and how it produces movement.</p>
+        <p class="small muted">The official description is in the <a href="https://catalog.uab.edu/search/?P=IDNE%20702">UAB catalog</a>.</p>
+    </section>
+
+    <section class="prose">
+        <h2 id="preface">Preface</h2>
+        <p>Four domains define the scope of the course, and they are taken in sequence. Within each domain the questions, the models and the methods, and even the form of the final integrated system, are left partly open, so that the course develops in response to the work of the class over the semester.</p>
+        <p>The class builds one shared system, layer by layer:</p>
+    </section>
+    <ol class="layers" aria-label="The layers of the class system">
+        <li><b>The parts</b><span>Biophysics of axon and synapse</span></li>
+        <li><b>The inputs</b><span>Sensory coding, with an emphasis on vision and audition</span></li>
+        <li><b>The core</b><span>Planning and decision-making</span></li>
+        <li><b>The output</b><span>Synthesis of motor responses</span></li>
+        <li><b>The whole system</b><span>The layers connected, shown on demo day</span></li>
+    </ol>
+    <p class="signature">Mark Bolding<br><span>Birmingham, Alabama, December 2026</span></p>
+
+    <section class="prose">
+        <h2 id="question">The overarching question</h2>
+        <p>The course is organized around a single question that the field has not yet answered:</p>
+        <p class="course-question" data-course="question"></p>
+        <p>Every assignment takes up one part of it, from the reliability of a single spike to the behavior of the whole class system on demo day. A second thread runs alongside: <em data-course="thread"></em></p>
+    </section>
+
+    <section class="prose">
+        <h2 id="rhythm">How a week works</h2>
+        <p>The same rhythm repeats every week: on Wednesday, report on last week&rsquo;s assignment and launch the next one; from Thursday to Tuesday, build. You work in Python or MATLAB, your choice, on UAB&rsquo;s Cheaha cluster in the browser, so there is nothing to install, except possibly the UAB VPN client if you work off campus (see <a href="cheaha.html">Setting up Cheaha</a>).</p>
+    </section>
+    <ol class="rhythm">
+        <li class="card">
+            <span class="day">Wednesday class, first</span>
+            <h3>Report-outs</h3>
+            <p>The whole class meets in one room and everyone reports every week. About 12 to 15 minutes for each student, including questions and discussion.</p>
+        </li>
+        <li class="card">
+            <span class="day">Wednesday class, then</span>
+            <h3>Launch</h3>
+            <div class="timeline" aria-hidden="true">
+                <span style="flex:10">Context</span><span style="flex:10">Demo</span><span style="flex:5">Due</span><span style="flex:20">Build, if time</span>
+            </div>
+            <p class="small muted">Context 10 min, demo 10 min, what is due 5 min, then building with any time left.</p>
+            <p>About 10 minutes of context: why the problem matters, a classic result, and the link to the overarching question. Then a 10-minute demo of the starter code or kit, and 5 minutes on what is due. Any time left is for building in class, so you can get something running before you leave.</p>
+            <p>Dr. Bolding leads every launch except the one on January 20 (see <a href="#first-cycle">First cycle only</a>).</p>
+        </li>
+        <li class="card">
+            <span class="day">Thursday to Tuesday</span>
+            <h3>Build</h3>
+            <p>You build on your own, read the week&rsquo;s two required papers, and add a short entry to your learning log. Your code and a short README go into your folder in the class repository by 2:00 pm on Wednesday, when class starts (see <a href="tools.html#hand-in">Handing in your work</a>). If you get stuck between classes, ask Dr. Bolding: a message in Canvas, an email to <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or a text to <a href="sms:+12056411398">205-641-1398</a>, or come to office hours <span class="tbc">To be confirmed</span>.</p>
+        </li>
+    </ol>
+
+    <section class="prose">
+        <h2 id="wednesday">What to bring on Wednesday</h2>
+        <p>Your code and a short README are pushed to your folder in the class repository before class starts. Your report-out takes about 12 to 15 minutes, questions and discussion included. Cover:</p>
+        <ol>
+            <li><b>The question</b> you were trying to answer.</li>
+            <li><b>What you built</b>, shown live.</li>
+            <li><b>How</b> you built it, and the key choices you made.</li>
+            <li><b>One figure</b> of what you found.</li>
+            <li><b>What failed</b> or surprised you.</li>
+            <li><b>What it says</b> about the overarching question.</li>
+        </ol>
+        <p>Then the floor is open. Expect questions from the class and from Dr. Bolding: they are how the course checks understanding, so it helps to know why your model is built the way it is.</p>
+        <div class="callout" id="first-cycle">
+            <p><b>First cycle only.</b> The first class, on January 13, is both the kickoff and the launch of A1. Set up on your own straight after it, following <a href="cheaha.html">Setting up Cheaha</a>, so that the rest of the time goes to A1. Dr. Bolding is away from January 19 to 21, but the class still meets on Wednesday, January 20, at the usual time, and you run it yourselves:</p>
+            <ul>
+                <li>report A1 to each other, in the usual format;</li>
+                <li>launch A2 together from <a href="background/a2.html">its page</a>: the background, the starter demo and what is due;</li>
+                <li>afterwards, send Dr. Bolding short notes: who reported what, and which questions were left open.</li>
+            </ul>
+            <p>Two volunteers are chosen at the kickoff, one to keep time and one to take the notes and send them. Dr. Bolding can still be reached by text, email or Canvas.</p>
+            <p>Have your A1 code and a short README in your folder in the class repository by 2:00 pm that day: the version there then is the one that is graded. A report that says clearly what did not work still scores under Honest, so come with what you have, even if it is broken. Dr. Bolding&rsquo;s feedback on A1 reaches you as comments in Canvas within about a week. Your first learning log entry is due a week later, on Wednesday, January 27, and from then on the usual rhythm holds. If you added the course on January 14 or later, see <a href="modules.html#joined-late">Joined the course late?</a> for your A1 deadline.</p>
+        </div>
+    </section>
+
+    <section class="prose">
+        <h2 id="template">The assignment template</h2>
+        <p>Every assignment is written the same way:</p>
+        <dl class="template card">
+            <dt>The question</dt><dd>What the week is trying to find out, and how it links to the overarching question.</dd>
+            <dt>Starting point</dt><dd>The starter code, data or kit you begin from.</dd>
+            <dt>Minimum</dt><dd>The smallest deliverable that counts as success.</dd>
+            <dt>Stretch goal</dt><dd>Where to go if the minimum comes easily.</dd>
+            <dt>Show on Wednesday</dt><dd>What to put on the screen in your report-out.</dd>
+        </dl>
+        <p>Every assignment on the <a href="modules.html#modules-heading">Schedule and modules</a> page is written this way; <a href="modules.html#A1">A1</a> is the first.</p>
+    </section>
+
+    <section>
+        <h2 id="try-it">Try it: the week-one idea</h2>
+        <div class="prose">
+            <p>A neuron is noisy, so does it fire at the same moments every time it gets the same input? This is a leaky integrate-and-fire neuron, the first thing you will build, run 20 times. The top panel shows the input and the voltage of trial 1 (with trial 2 faint behind it). The bottom panel marks every spike of all 20 trials.</p>
+        </div>
+        <div class="figure" id="lif">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="Input to the neuron">
+                    <button type="button" data-mode="constant" aria-pressed="false">Constant input</button>
+                    <button type="button" data-mode="frozen" aria-pressed="true">Frozen noise</button>
+                    <button type="button" data-mode="fresh" aria-pressed="false">Fresh noise</button>
+                </div>
+                <button type="button" class="btn" id="lif-new">New trials</button>
+                <button type="button" class="btn" id="lif-pause">Pause</button>
+            </div>
+            <canvas id="lif-v" role="img" aria-label="The input current and the membrane voltage of trial 1, with trial 2 faint behind it, over one second"></canvas>
+            <canvas id="lif-r" role="img" aria-label="A spike raster: one row per trial, a tick for every spike, over one second"></canvas>
+            <p class="readout" id="lif-readout"></p>
+            <p class="sr-only" id="lif-status" aria-live="polite"></p>
+            <div class="controls">
+                <div class="ctl"><div class="row"><label for="lif-mu">Mean input</label><output id="lif-mu-out" for="lif-mu"></output></div>
+                    <input type="range" id="lif-mu" min="5" max="35" step="0.5" value="16"></div>
+                <div class="ctl"><div class="row"><label for="lif-sigma">Noise amplitude</label><output id="lif-sigma-out" for="lif-sigma"></output></div>
+                    <input type="range" id="lif-sigma" min="0" max="15" step="0.5" value="10"></div>
+                <div class="ctl"><div class="row"><label for="lif-tau">Membrane time constant</label><output id="lif-tau-out" for="lif-tau"></output></div>
+                    <input type="range" id="lif-tau" min="5" max="50" step="1" value="20"></div>
+            </div>
+            <p class="caption">Switch between <b>Constant input</b> and <b>Frozen noise</b>. With a steady input the spikes start out close together, but each trial&rsquo;s own small internal noise adds up and they drift apart. With the same fluctuating input on every trial, the spikes lock to it and line up in columns, as Mainen and Sejnowski (1995) found in real neurons. <b>Fresh noise</b> gives every trial a different input, so nothing lines up. Input is in millivolts (current times membrane resistance), and the dotted line marks the input needed to reach threshold.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 id="details">Course details</h2>
+        <div class="table-wrap"><table class="kv">
+            <tr><th scope="row">Course</th><td>IDNE 702-EQ, Topics in Neuroengineering II, a graduate course, 3 credit hours</td></tr>
+            <tr><th scope="row">Meets</th><td data-course="meeting"></td></tr>
+            <tr><th scope="row">Instructor</th><td>Mark Bolding, reached through Canvas, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>, or by text at <a href="sms:+12056411398">205-641-1398</a></td></tr>
+            <tr><th scope="row">Office hours</th><td><span class="tbc">To be confirmed</span></td></tr>
+            <tr><th scope="row">Languages</th><td>Python or MATLAB, each student&rsquo;s choice</td></tr>
+            <tr><th scope="row">Computing</th><td>UAB&rsquo;s Cheaha cluster through Open OnDemand at rc.uab.edu: Jupyter, MATLAB and RStudio in the browser</td></tr>
+            <tr><th scope="row">Joining late</th><td>You can add the course until Wednesday, January 20. <a href="modules.html#joined-late">How to catch up</a></td></tr>
+            <tr><th scope="row">Prerequisites</th><td>None listed</td></tr>
+        </table></div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>IDNE 702 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+<script src="neuron.js"></script>
+</body>
+</html>
