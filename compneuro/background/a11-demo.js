@@ -678,7 +678,7 @@
             const y0 = lh + 10;
             const panels = [
                 { key: 'kal', col: kalCol, title: res.p.model === 'weak' ? 'Kalman filter, A = I, large W' : 'Kalman filter', sc: res.sk },
-                { key: 'reg', col: regCol, title: 'Regression, velocity summed to position', sc: res.sr },
+                { key: 'reg', col: regCol, title: 'Regression, velocity summed', sc: res.sr },
             ];
             panels.forEach((pn, i) => {
                 const x0 = stacked ? (w - s) / 2 + 18 : i * (w / 2) + (w / 2 - s) / 2 + 18;

@@ -157,6 +157,18 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
     for (const s of specials.values()) {
         if (!classByKey.has(key(s.d))) warn(`The session on ${fmt(s.d)} (${s.title || s.note || 'no title'}) is not on a class day.`);
     }
+    // The weekly critique is of the second required paper (grad: true) of the
+    // assignment reported that day, from course.js's critiquesFrom on.
+    const critiquesFrom = C.critiquesFrom ? parse(C.critiquesFrom, 'critiquesFrom') : null;
+    if (critiquesFrom && !classByKey.has(key(critiquesFrom))) warn(`critiquesFrom (${fmt(critiquesFrom)}) is not a class day.`);
+    const critiquePaper = a => (a.readings || []).find(r => r.grad);
+    // "Schneidman E, Freedman B, Segev I" (1998) as "Schneidman and colleagues (1998)".
+    function shortCite(r) {
+        const names = String(r.authors).split(', ').map(n => n.replace(/ [A-Z-]+$/, ''));
+        const who = names.length === 1 ? names[0] : names.length === 2 && !/^et al/.test(names[1]) ? names.join(' and ') : `${names[0]} and colleagues`;
+        return `${who} (${r.year})`;
+    }
+
     if (C.grading) {
         const sum = C.grading.reduce((t, g) => t + (+g.weight || 0), 0);
         if (sum !== 100) warn(`The grading weights add up to ${sum}%, not 100%.`);
@@ -199,6 +211,10 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         const what = s.title ? esc(s.title) : (derived || 'Class');
         const notes = [];
         if (s.title && derived) notes.push(derived);
+        if (critiquesFrom && c.d >= critiquesFrom) for (const a of reports) {
+            const r = critiquePaper(a);
+            if (r) notes.push(`Critique: <a href="${bgHref(a)}#readings">${esc(shortCite(r))}</a>, the second required paper for ${esc(a.id)}`);
+        }
         for (const a of c.launches) {
             notes.push(`<b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}. Due ${dueText(a)}.${a.light ? ' <span class="tag">light</span>' : ''}`);
             if (a.scheduleNote) notes.push(esc(a.scheduleNote));
@@ -520,6 +536,8 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         // Closed <details> do not print: open the optional sections for printing.
         window.addEventListener('beforeprint', () => document.querySelectorAll('details.deeper, details.challenges, details.late, details.notation-chapter').forEach(d => { if (!d.open) { d.open = true; d.dataset.printOpened = '1'; } }));
         window.addEventListener('afterprint', () => document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; }));
+        // A minus sign after =, a comma or an opening bracket is a sign, not a subtraction, so it sits tight against what follows.
+        document.querySelectorAll('math mo').forEach(o => { const p = o.previousElementSibling; if (o.textContent === '−' && p && p.localName === 'mo' && /^[=≈≤≥<>∝,([]$/.test(p.textContent)) o.setAttribute('form', 'prefix'); });
         // Never break a line between a number and its unit, after "Dr." or inside a date such as January 12.
         safely('line ties', () => {
             const units = 'ms|s|µs|Hz|kHz|mV|µm²|µm|nA|pA|dB|cm|mm|m|kg|g|min|minutes|seconds|hours|degrees|percent|am|pm';
@@ -529,6 +547,16 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
             const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
             for (let n; (n = tw.nextNode());) { const t = n.data.replace(re, (m, a, b) => (a || b) + '\u00a0'); if (t !== n.data) n.data = t; }
         });
+        // Keep a bracket or a full stop on the same line as the formula or marker it touches.
+        safely('punctuation ties', () => document.querySelectorAll('main math:not([display]), main .tbc').forEach(m => {
+            const pv = m.previousSibling, nx = m.nextSibling;
+            const open = pv && pv.nodeType === 3 && pv.data.match(/[(\[“]+$/), shut = nx && nx.nodeType === 3 && nx.data.match(/^[),.;:?!’”\]]+/);
+            if (!open && !shut) return;
+            const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; m.before(s);
+            if (open) { pv.data = pv.data.slice(0, -open[0].length); s.append(open[0]); }
+            s.append(m);
+            if (shut) { nx.data = nx.data.slice(shut[0].length); s.append(shut[0]); }
+        }));
         renderWarnings();
     }
 

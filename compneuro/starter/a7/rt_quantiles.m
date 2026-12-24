@@ -13,6 +13,7 @@ end
 h = (n - 1) * p(:)' + 1;
 lo = floor(h);
 hi = min(lo + 1, n);
-q = x(lo)' + (h - lo) .* (x(hi)' - x(lo)');
+x = x';                            % a row, so a single value works too
+q = x(lo) + (h - lo) .* (x(hi) - x(lo));
 q = reshape(q, size(p));
 end
