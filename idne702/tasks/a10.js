@@ -421,7 +421,7 @@
         if (S.run || !S.blocks.length) return;
         const last = S.blocks.pop();
         S.blockNo--;
-        if (last.fromPlan) S.next--;
+        if (last.fromPlan && S.next > 0) S.next--;   // the plan may have been remade since
         say(els.msg, `Recording ${last.block} (${last.label}) was removed. Press Start to record it again.`);
         lockControls(false); renderPlan(); renderSummary(); drawTrace();
         els.start.focus();

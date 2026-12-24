@@ -115,7 +115,7 @@ Yk = counts_at_lag(Y, KF_LAG_BINS, P);
 kf = fit_kalman(X(train, :, :), Yk(train, :, :));
 kf_est = zeros(TRIALS, NB, 4);
 for tr = 1:TRIALS
-    kf_est(tr, :, :) = reshape(kalman_decode(kf, squeeze(Yk(tr, :, :))), [1 NB 4]);
+    kf_est(tr, :, :) = reshape(kalman_decode(kf, reshape(Yk(tr, :, :), NB, [])), [1 NB 4]);
 end
 r2_kf_test = r2_score(X(test, :, 3:4), kf_est(test, :, 3:4));
 if all(isnan(r2_kf_test))
