@@ -33,7 +33,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── idne702/                   # IDNE 702 Topics in Neuroengineering II: a close copy of compneuro/ for a separate weekly graduate class, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -263,14 +263,6 @@ Text Extractor (another ordinary windowed app: drop a PDF or Word document on it
 for its plain text),
 Markdown Editor (a Markdown text editor with light syntax colouring and no
 preview, likewise an ordinary app, built on SwiftUI's `DocumentGroup`),
-Reveal Codes (likewise: a Markdown editor dressed as WordPerfect 5.1 for DOS,
-on an 80-column blue screen, whose Reveal Codes shows the Markdown as codes like
-`[BOLD]`, with pipe tables in box-drawing lines),
-Pilcrow (likewise: the same editor dressed as Word 5.1a for the Macintosh, in
-black and white with the Ribbon and Ruler, tables as real text-table grids, and
-Show ¶ to show the Markdown;
-it and Reveal Codes share their engine and file type in `Shared/Markup`, named
-in each app's `Sources.txt`, which build.sh reads),
 Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
@@ -330,7 +322,7 @@ button, made to suit an 8BitDo Pro 2 or Zero 2; each game is a `Toy` in a file o
 its own with a `bot()` that plays the demonstrations and checks the medals, all
 Foundation-only in the same way; it and Copperhead share the screen in memory,
 the lettering, the synthesiser, the Metal set-up and the rumble in
-`Shared/Pixels`, named in each app's `Sources.txt`),
+`Shared/Pixels`, named in each app's `Sources.txt`, which build.sh reads),
 Tall Order (likewise, in `Tall/`: walkers and tanks from the cockpit of either,
 the left stick walking and the right one twisting the torso, with heat, plates
 that wear out a side at a time and houses to knock down, seven machines to
@@ -376,8 +368,10 @@ floating window, the edge drawer, right-click menu, `FloatPin`, the shared accen
 highlights with the `accent` environment value, not a fixed colour) and the icon
 renderer.
 `desktop_widget/Archive/` holds apps that are no longer built, currently Hull Down,
-the tank game that Tall Order replaced. Their source is kept, but they aren't in
-the `CLOCKS` table or the lists of apps, and aren't maintained;
+the tank game that Tall Order replaced, and Reveal Codes and Pilcrow, Markdown
+editors after WordPerfect 5.1 and Word 5.1a, with the engine they share in
+`Archive/Shared/Markup`. Their source is kept,
+but they aren't in the `CLOCKS` table or the lists of apps, and aren't maintained;
 `desktop_widget/Archive/README.md` says why and how to bring one back.
 `desktop_widget/build.sh [name…] [--run|--install]` builds them with `swiftc`
 (no Xcode project; Apple Silicon, macOS 14+), and a new app needs a line in its
