@@ -15,10 +15,10 @@ struct EditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            TagLine(model: model, theme: MarkdownTheme(fontSize: fontSize, monospaced: monospaced, accent: accent.nsColor))
             MarkdownTextView(document: document, file: file, model: model, undoManager: undoManager,
                              theme: MarkdownTheme(fontSize: fontSize, monospaced: monospaced, accent: accent.nsColor))
                 .frame(minWidth: 360, minHeight: 160)
-            if model.isShown { CommandBar(model: model) }
         }
         .focusedSceneObject(model)
         .onAppear { model.openDocument = { try await openDocument(at: $0) } }
@@ -119,7 +119,7 @@ struct MarkdownTextView: NSViewRepresentable {
 
 /// Takes the focus as it comes into its window, so Find works without a click first, even
 /// in a window or tab that opens in the background.
-final class EditorTextView: NSTextView {
+final class EditorTextView: MouseTextView {
     weak var model: EditorModel?
 
     // No Touch Bar. On a Mac with one, AppKit refreshes the text view's formatting buttons
@@ -139,29 +139,33 @@ final class EditorTextView: NSTextView {
 
     // MARK: - Clicks
 
-    /// Command-click opens what a link or file name leads to, and Option-click puts a
-    /// command in code on the command line. Anywhere else, and in any drag (Option's selects
-    /// a column), the mouse does what it always does.
+    /// Option is the middle button and Command the right one, as in Tagline. A drag with
+    /// either still does what it always did (Option's selects a column).
     override func mouseDown(with event: NSEvent) {
         let held = event.modifierFlags.intersection([.command, .option, .control, .shift])
         guard event.clickCount == 1, let model, held == .command || held == .option else { return super.mouseDown(with: event) }
-        let (index, onText) = character(under: convert(event.locationInWindow, from: nil))
-        if held == .command {
-            if onText, model.follow(at: index) { return }
-            return super.mouseDown(with: event)
-        }
+        let (index, onText) = character(under: event), selection = selectedRange()
         // This comes back once the button is up.
         super.mouseDown(with: event)
-        if selectedRanges.count == 1, selectedRange().length == 0 { model.offerCommand(at: index, onText: onText) }
+        guard let up = NSApp.currentEvent, hypot(up.locationInWindow.x - event.locationInWindow.x,
+                                                 up.locationInWindow.y - event.locationInWindow.y) < 4 else { return }
+        setSelectedRange(selection)
+        if held == .option { model.runCommand(at: index, onText: onText, selection: selection) }
+        else if onText { model.look(at: index, swept: NSLocationInRange(index, selection) ? selection : nil) }
     }
 
-    /// The character a point is on or nearest to, and whether it's really on it.
-    private func character(under point: NSPoint) -> (Int, Bool) {
-        guard let layoutManager, let textContainer, layoutManager.numberOfGlyphs > 0 else { return (0, false) }
-        let place = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
-        let glyph = layoutManager.glyphIndex(for: place, in: textContainer)
-        let rect = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: textContainer)
-        return (layoutManager.characterIndexForGlyph(at: glyph), rect.contains(place))
+    /// The middle button runs a command written as code, the selection, or what it's dragged
+    /// over; the right one opens or finds.
+    override func swept(_ button: MouseButton, _ range: NSRange, from down: NSEvent) {
+        guard let model else { return }
+        let (index, onText) = character(under: down), selection = selectedRange()
+        if button == .middle {
+            if range.length > 0 { model.run((string as NSString).substring(with: range)) }
+            else { model.runCommand(at: index, onText: onText, selection: selection) }
+        } else if range.length > 0 || onText {
+            let inside = NSLocationInRange(index, selection) ? selection : nil
+            model.look(at: index, swept: range.length > 0 ? range : inside, backward: down.modifierFlags.contains(.shift))
+        }
     }
 
     /// Replaces a range as one edit, which Undo takes back in one.

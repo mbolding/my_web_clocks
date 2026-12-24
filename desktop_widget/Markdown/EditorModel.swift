@@ -1,5 +1,6 @@
-// The model — one editor window's command line, and what its clicks open. Prompt and
-// Pointing work out what's meant; this does it. Nothing runs but a line you press Return on.
+// The model — one editor window's tag line, and what its clicks run and open. Prompt and
+// Pointing work out what's meant; this does it. Nothing runs but what you click or press
+// Return on.
 
 import SwiftUI
 import AppKit
@@ -7,13 +8,13 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class EditorModel: ObservableObject {
-    @Published private(set) var isShown = false
-    @Published var line = ""
+    /// The tag line's text, kept with the file.
+    @Published var tag = Reopening.standardTag
     @Published private(set) var output = ""
     @Published private(set) var running: ShellCommand?
 
     weak var text: EditorTextView?
-    weak var field: NSTextField?
+    weak var tagView: TagTextView?
     var file: URL?
     var openDocument: ((URL) async throws -> Void)?
     /// Goes up with every change to the text, to tell if it changed while a command ran.
@@ -23,10 +24,6 @@ final class EditorModel: ObservableObject {
     private struct Jump { var heading: String?, address: String? }
     private static var jumps: [String: Jump] = [:]
     private static let all = NSHashTable<EditorModel>.weakObjects()
-
-    /// Lines run in any window, for the up arrow.
-    private static var history: [String] = []
-    private var recalled: Int?
 
     private var quitting: NSObjectProtocol?
 
@@ -47,46 +44,55 @@ final class EditorModel: ObservableObject {
     /// The folder commands run in and file names start from.
     private var folder: String { (file?.deletingLastPathComponent().path ?? Names.home) + "/" }
 
-    // MARK: - The command line
+    // MARK: - Running
 
-    func show() {
-        isShown = true
-        recalled = nil
-        focusField()
-    }
-
-    func hide() {
-        isShown = false
-        output = ""
-        text?.window?.makeFirstResponder(text)
-    }
-
-    func clearOutput() { output = "" }
-
-    private func focusField() {
-        // The bar may only be on its way into the window.
+    /// Puts the cursor at the end of the tag line, showing it if it's hidden.
+    func focusTag() {
+        UserDefaults.standard.set(true, forKey: TagLine.shownKey)
+        // It may only be on its way into the window.
         DispatchQueue.main.async { [weak self] in
-            guard let field = self?.field else { return }
-            field.window?.makeFirstResponder(field)
+            guard let view = self?.tagView else { return }
+            view.window?.makeFirstResponder(view)
+            view.setSelectedRange(NSRange(location: (view.string as NSString).length, length: 0))
         }
     }
 
-    /// Up (-1) and down (1) through the lines run before.
-    func recall(_ step: Int) {
-        let next = (recalled ?? Self.history.count) + step
-        guard next >= 0, next <= Self.history.count else { return }
-        recalled = next
-        line = next == Self.history.count ? "" : Self.history[next]
+    func focusText() { text?.window?.makeFirstResponder(text) }
+
+    func clearOutput() { output = "" }
+
+    /// Runs the command in code at a click, or the selection if the click is in it. False,
+    /// having done nothing, anywhere else, so a stray click in prose is harmless.
+    @discardableResult
+    func runCommand(at index: Int, onText: Bool, selection: NSRange) -> Bool {
+        guard let text else { return false }
+        if onText, NSLocationInRange(index, selection) {
+            run((text.string as NSString).substring(with: selection), isSelection: true)
+            return true
+        }
+        guard let command = Pointing.command(at: index, onText: onText, in: text.string) else { return false }
+        run(command)
+        return true
     }
 
-    func run() {
-        guard let text, running == nil else { return }
-        let typed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        let selected = (text.string as NSString).substring(with: text.selectedRange())
+    /// The same from the keyboard.
+    func runAtCursor() {
+        guard let text else { return }
+        let range = text.selectedRange()
+        if !runCommand(at: range.location, onText: true, selection: range) {
+            output = ""
+            say("Select a command, or put the cursor in one written as code")
+        }
+    }
+
+    /// Runs some text. `isSelection` says it's the selection itself, so there's no other
+    /// text selected for it to work on.
+    func run(_ typed: String, isSelection: Bool = false) {
+        guard let text else { return }
+        let selected = isSelection ? "" : (text.string as NSString).substring(with: text.selectedRange())
         let words = Words((try? String(contentsOfFile: Words.path, encoding: .utf8)) ?? "")
         guard let request = Prompt.read(typed, selected: selected, words: words) else { return }
-        if Self.history.last != typed { Self.history.append(typed) }
-        recalled = nil
+        if let running { return say("\(running.name) is still running; Command-. stops it") }
         output = ""
         switch request {
         case .edit(let script): edit(script)
@@ -94,9 +100,39 @@ final class EditorModel: ObservableObject {
         case .answer(let answer): say(answer)
         case .link(let url): openElsewhere(url)
         case .shell(let command, let pipe, let environment): shell(command, pipe: pipe, environment: environment)
-        case .words: openWords()
+        case .command(let name, let rest): builtIn(name, rest)
         case .problem(let problem): say(problem)
         }
+    }
+
+    private func builtIn(_ name: String, _ rest: String) {
+        guard let text else { return }
+        switch name {
+        case "Undo": if text.undoManager?.canUndo == true { text.undoManager?.undo() }
+        case "Redo": if text.undoManager?.canRedo == true { text.undoManager?.redo() }
+        case "Cut": text.cut(nil)
+        case "Snarf", "Copy": text.copy(nil)
+        case "Paste": text.pasteAsPlainText(nil)
+        case "Look": find(rest.isEmpty ? (text.string as NSString).substring(with: text.selectedRange()) : rest)
+        case "Words": openWords()
+        case "Help": Help.open()
+        case "New": NSDocumentController.shared.newDocument(nil)
+        // Through the window's own document, so Save asks for a name when there isn't one,
+        // and closing asks about changes.
+        case "Put": text.window.flatMap { NSDocumentController.shared.document(for: $0) }?.save(nil)
+        case "Del": text.window?.performClose(nil)
+        default: break
+        }
+    }
+
+    private func find(_ wanted: String, backward: Bool = false) {
+        guard let text, !wanted.isEmpty else { return }
+        let ns = text.string as NSString
+        guard let found = Search.literal(wanted, in: ns, from: text.selectedRange(), backward: backward) else {
+            return say("\(wanted) isn't here")
+        }
+        text.reveal(found)
+        text.showFindIndicator(for: found)
     }
 
     func stop() { running?.kill() }
@@ -111,7 +147,6 @@ final class EditorModel: ObservableObject {
     }
 
     private func say(_ message: String) {
-        isShown = true
         if !output.isEmpty, !output.hasSuffix("\n") { output += "\n" }
         output += message
     }
@@ -220,22 +255,44 @@ final class EditorModel: ObservableObject {
 
     // MARK: - Clicks
 
-    /// Puts the command at a click on the command line, for Return to run. Does nothing in prose.
-    func offerCommand(at index: Int, onText: Bool) {
-        guard let text, let command = Pointing.command(at: index, onText: onText, in: text.string) else { return }
-        line = command
+    /// Button 3 in the text: opens what's there, or finds the next place the text appears.
+    /// `swept` is text dragged over, or the selection clicked in.
+    func look(at index: Int, swept: NSRange?, backward: Bool = false) {
+        guard let text else { return }
+        let ns = text.string as NSString
         output = ""
-        show()
+        if let swept { return look(for: ns.substring(with: swept), backward: backward) }
+        if follow(at: index) { return }
+        guard let word = Plumb.word(at: index, in: ns) else { return }
+        // From the word itself, so the first click finds the next one.
+        text.setSelectedRange(word)
+        find(ns.substring(with: word), backward: backward)
+    }
+
+    /// The same for text from the tag line, or that was swept.
+    func look(for wanted: String, backward: Bool = false) {
+        switch Plumb.target(of: wanted, resolve: resolver) {
+        case .link(let url)?: openElsewhere(url)
+        case .file(let path, let address)?: open(URL(fileURLWithPath: path), Jump(heading: nil, address: address))
+        case .address(let address)?: go(to: address)
+        case .text(let wanted)?: find(wanted, backward: backward)
+        case nil: break
+        }
+    }
+
+    /// Finds the file a name means, starting from the document's folder.
+    private var resolver: (String) -> String? {
+        let folder = folder
+        return { name in
+            let path = Names.path(name, in: folder)
+            return FileManager.default.fileExists(atPath: path) ? path : nil
+        }
     }
 
     /// Opens what's at a click; false if there's no link or file there.
     func follow(at index: Int) -> Bool {
         guard let text else { return false }
-        let folder = folder
-        let spot = Pointing.target(at: index, in: text.string) { name in
-            let path = Names.path(name, in: folder)
-            return FileManager.default.fileExists(atPath: path) ? path : nil
-        }
+        let spot = Pointing.target(at: index, in: text.string, resolve: resolver)
         switch spot {
         case nil: return false
         case .link(let url)?: openElsewhere(url)
@@ -281,6 +338,15 @@ final class EditorModel: ObservableObject {
         all.allObjects.first { $0.text?.window != nil && $0.file?.resolvingSymlinksInPath() == url }
     }
 
+    /// Puts the guide back as it was in a window that has it open. Undo brings back changes.
+    static func refresh(_ url: URL, with new: String) -> Bool {
+        guard let text = showing(url)?.text else { return false }
+        if text.string != new { text.replace(NSRange(location: 0, length: (text.string as NSString).length), with: new) }
+        text.reveal(NSRange())
+        text.window?.makeKeyAndOrderFront(nil)
+        return true
+    }
+
     private func jump(_ jump: Jump) {
         guard let text else { return }
         if let heading = jump.heading {
@@ -291,11 +357,12 @@ final class EditorModel: ObservableObject {
 
     // MARK: - Places
 
-    /// Goes where a link into the file led, or else where you left off in it. Called as the
+    /// Brings back the file's tag line, and goes where a link into the file led, or else where you left off in it. Called as the
     /// text arrives, so it waits for the window to be laid out before scrolling.
     func settle() {
         DispatchQueue.main.async { [weak self] in
             guard let self, let text = self.text, let file = self.file else { return }
+            if let tag = Reopening.tag(for: file) { self.tag = tag }
             if let jump = Self.jumps.removeValue(forKey: file.resolvingSymlinksInPath().path), jump.heading ?? jump.address != nil {
                 return self.jump(jump)
             }
@@ -308,6 +375,6 @@ final class EditorModel: ObservableObject {
 
     func keepPlace() {
         guard let text, let file else { return }
-        Reopening.keep(text.selectedRange(), in: file)
+        Reopening.keep(text.selectedRange(), tag: tag, in: file)
     }
 }

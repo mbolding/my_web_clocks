@@ -263,9 +263,9 @@ Text Extractor (another ordinary windowed app: drop a PDF or Word document on it
 for its plain text),
 Markdown Editor (a Markdown text editor with light syntax colouring and no
 preview, likewise an ordinary app, built on SwiftUI's `DocumentGroup`, with a
-hidden command line for Tagline's Edit language, the shell and sums; `Syntax`,
+tag line and mouse buttons after Tagline's, for its Edit language, the shell and sums; `Syntax`,
 `Prompt` and `Pointing` use only Foundation, so they can be tested without a Mac;
-keep them that way, and keep it so that only Return on that line runs anything),
+keep them that way, and keep it so that a click in ordinary prose runs nothing),
 Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,

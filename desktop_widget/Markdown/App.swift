@@ -16,7 +16,11 @@ struct MarkdownEditorApp: App {
         .commands {
             TextEditingCommands()
             TextSizeCommands()
-            CommandLineCommands()
+            TagLineCommands()
+            CommandGroup(replacing: .help) {
+                Button("Markdown Editor Help") { Help.open() }
+                    .keyboardShortcut("?", modifiers: .command)
+            }
         }
 
         Settings {
@@ -41,13 +45,18 @@ struct TextSizeCommands: Commands {
     }
 }
 
-struct CommandLineCommands: Commands {
+struct TagLineCommands: Commands {
     @FocusedObject private var model: EditorModel?
+    @AppStorage(TagLine.shownKey) private var isShown = true
 
     var body: some Commands {
         CommandGroup(before: .toolbar) {
-            Button("Command Line") { model?.show() }
+            Toggle("Tag Line", isOn: $isShown)
+            Button("Go to Tag Line") { model?.focusTag() }
                 .keyboardShortcut("l", modifiers: .command)
+                .disabled(model == nil)
+            Button("Run Selection or Code") { model?.runAtCursor() }
+                .keyboardShortcut(.return, modifiers: .command)
                 .disabled(model == nil)
             Button("Stop Command") { model?.stop() }
                 .keyboardShortcut(".", modifiers: .command)

@@ -1,5 +1,5 @@
 // Reopening — so quitting loses nothing: the documents that were open come back, unsaved
-// text and all, and a file opens where you left off in it.
+// text and all, and a file opens where you left off in it, with the tag line you gave it.
 
 import AppKit
 
@@ -17,17 +17,30 @@ enum Reopening {
         if own?[key] == nil { defaults.set(true, forKey: key) }
     }
 
-    /// The selection a file was left with.
-    static func place(in file: URL) -> NSRange? {
-        guard let kept = UserDefaults.standard.dictionary(forKey: places)?[file.path] as? [Double], kept.count == 3 else { return nil }
-        return NSRange(location: Int(kept[0]), length: Int(kept[1]))
+    /// What a tag line starts with; what's after the bar is for your own.
+    static let standardTag = "Undo Redo Put Look Words Help | "
+
+    private static var all: [String: [String: Any]] {
+        UserDefaults.standard.dictionary(forKey: places) as? [String: [String: Any]] ?? [:]
     }
 
-    static func keep(_ range: NSRange, in file: URL) {
-        var all = UserDefaults.standard.dictionary(forKey: places) as? [String: [Double]] ?? [:]
-        all[file.path] = [Double(range.location), Double(range.length), Date().timeIntervalSince1970]
+    /// The selection a file was left with.
+    static func place(in file: URL) -> NSRange? {
+        guard let kept = all[file.path], let start = kept["start"] as? Int, let length = kept["length"] as? Int else { return nil }
+        return NSRange(location: start, length: length)
+    }
+
+    static func tag(for file: URL) -> String? { all[file.path]?["tag"] as? String }
+
+    static func keep(_ range: NSRange, tag: String, in file: URL) {
+        var all = all
+        all[file.path] = ["start": range.location, "length": range.length, "tag": tag, "date": Date()]
         // Only the latest files, so it doesn't grow for ever.
-        if all.count > most { all = Dictionary(uniqueKeysWithValues: all.sorted { $0.value[2] > $1.value[2] }.prefix(most).map { ($0.key, $0.value) }) }
+        if all.count > most {
+            func date(_ kept: [String: Any]) -> Date { kept["date"] as? Date ?? .distantPast }
+            let oldest = all.sorted { date($0.value) < date($1.value) }.prefix(all.count - most)
+            for (path, _) in oldest { all[path] = nil }
+        }
         UserDefaults.standard.set(all, forKey: places)
     }
 }
