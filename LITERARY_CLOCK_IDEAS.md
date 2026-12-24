@@ -55,6 +55,19 @@ A collection of literary, creative, and technical concepts for future web clock 
 - ✅ **The Dispossessed** - Ursula K. Le Guin (the day as thirteen chapters alternating across the wall between Anarres and Urras, with a Sequency / Simultaneity toggle)
 - ✅ **The Tempest** - William Shakespeare (unity of time made literal: real 2-6pm storm window, five acts, Prospero's "sixth hour" deadline; the rest of the day tells the twelve years of exile before and the voyage home after)
 
+#### Original Fiction
+
+The series has so far reinterpreted existing works. This is the first entry written as
+literature in its own right: a clock that is also the story it is telling.
+
+- ✅ **The Slow Post** - Original, `slow_post_clock.html`. A short story in letters, 23 pages read
+  in order. A keeper and a cataloguer write to each other for fourteen years across a library too
+  large to cross, by a post that pays its runners by weight, so he writes long letters to make them
+  arrive sooner, and each secretly tells a lie to save the other. The wall clock shows the real
+  time and the light follows the hour, the last letter arrives at the moment it is read, and the
+  reader signs a dated book. It replaced a longer hypertext version whose letters were gated by
+  date, which is in the history of PR 21.
+
 ### To Build
 
 #### Kafka & Existential
