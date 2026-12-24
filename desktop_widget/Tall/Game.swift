@@ -92,6 +92,7 @@ final class Game {
     }
     /// Into the hangar, after a field that was won or lost.
     private func park(_ lost: Bool) {
+        kit.settle()
         (again, row) = (lost, Part.allCases.contains(where: kit.affords) ? 2 : 0)
         view?.use(Hangar.field)
         dress()
@@ -193,6 +194,7 @@ final class Game {
             let up = flick(\.y), side = flick(\.x)
             if up != 0 { (row, ticked) = ((row - up + Hangar.rows) % Hangar.rows, true) }
             if row == 1 { pick(side) }
+            if row > 1, up == 0, side < 0, kit.undo(Part(rawValue: row - 2)!) { ticked = true }
             guard shown > 0.4, press || start else { break }
             if start || row == 0 { self.start(field: battle.field + (again ? 0 : 1), score: again ? 0 : battle.score) }
             else if row > 1 { if kit.buy(Part(rawValue: row - 2)!) { bought = true } else { ticked = true } }
