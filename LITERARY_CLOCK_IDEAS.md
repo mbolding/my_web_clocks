@@ -58,17 +58,15 @@ A collection of literary, creative, and technical concepts for future web clock 
 #### Original Fiction
 
 The series has so far reinterpreted existing works. This is the first entry written as
-literature in its own right: a clock that is also the novella it is telling.
+literature in its own right: a clock that is also the story it is telling.
 
-- ✅ **The Slow Post** - Original, `slow_post_clock.html`. An interactive novella in hypertext
-  lexia, roughly ten thousand words over thirty-three passages and three endings. A keeper and a
-  cataloguer correspond across a library too large to cross, by an internal post that pays its
-  runners by weight, so a heavy letter overtakes a thin one and answers routinely outrun their
-  questions. The real date decides which of the ten letters have arrived, the real hour sets the
-  lamp band the page is read under, and the post keeps a record of the reader because the daybook
-  is still ruled and somebody has to be counted in it. Five passages are locked to an hour or to
-  the last day of the month. Takes up the "interactive reading paths" idea listed under Hopscotch
-  below, without taking Cortázar's novel, which is still open.
+- ✅ **The Slow Post** - Original, `slow_post_clock.html`. A short story in letters, 23 pages read
+  in order. A keeper and a cataloguer write to each other for fourteen years across a library too
+  large to cross, by a post that pays its runners by weight, so he writes long letters to make them
+  arrive sooner, and each secretly tells a lie to save the other. The wall clock shows the real
+  time and the light follows the hour, the last letter arrives at the moment it is read, and the
+  reader signs a dated book. It replaced a longer hypertext version whose letters were gated by
+  date, which is in the history of PR 21.
 
 ### To Build
 
