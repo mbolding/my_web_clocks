@@ -9,12 +9,28 @@ enum Reopening {
     static let key = "NSQuitAlwaysKeepsWindows"
     private static let places = "places"
     private static let most = 200
+    private static let words = "wordsOpen"
 
     /// On, unless Settings turned it off, whatever the Mac does for other apps.
     static func start() {
         let defaults = UserDefaults.standard
         let own = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0) }
         if own?[key] == nil { defaults.set(true, forKey: key) }
+
+        // The Mac can't bring your words back itself, as their file's name doesn't say it's text.
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let isOpen = NSDocumentController.shared.document(for: URL(fileURLWithPath: Words.path)) != nil
+                UserDefaults.standard.set(isOpen, forKey: words)
+            }
+        }
+        center.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let defaults = UserDefaults.standard
+                if defaults.bool(forKey: key), defaults.bool(forKey: words) { try? EditorModel.openWords() }
+            }
+        }
     }
 
     /// What a tag line starts with; what's after the bar is for your own.

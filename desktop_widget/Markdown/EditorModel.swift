@@ -239,27 +239,27 @@ final class EditorModel: ObservableObject {
         }
     }
 
-    /// Opens the file your words are in, which Tagline uses too.
     private func openWords() {
+        do { try Self.openWords() } catch { say("Words: \(error.localizedDescription)") }
+    }
+
+    /// Opens the file your words are in, which Tagline uses too.
+    static func openWords() throws {
         let url = URL(fileURLWithPath: Words.path)
-        do {
-            let kept = try? String(contentsOf: url, encoding: .utf8)
-            if kept?.allSatisfy(\.isWhitespace) ?? !FileManager.default.fileExists(atPath: url.path) {
-                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try Words.standard.write(to: url, atomically: true, encoding: .utf8)
-            }
-        } catch { return say("Words: \(error.localizedDescription)") }
-        if let window = Self.showing(url.resolvingSymlinksInPath())?.text?.window { return window.makeKeyAndOrderFront(nil) }
+        let kept = try? String(contentsOf: url, encoding: .utf8)
+        if kept?.allSatisfy(\.isWhitespace) ?? !FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Words.standard.write(to: url, atomically: true, encoding: .utf8)
+        }
+        if let window = showing(url.resolvingSymlinksInPath())?.text?.window { return window.makeKeyAndOrderFront(nil) }
         // Its name has no extension to say it's text, so opening it the usual way would fail.
-        do {
-            let documents = NSDocumentController.shared
-            let document = try documents.document(for: url) ?? documents.makeDocument(withContentsOf: url, ofType: UTType.plainText.identifier)
-            if document.windowControllers.isEmpty {
-                documents.addDocument(document)
-                document.makeWindowControllers()
-            }
-            document.showWindows()
-        } catch { say("Words: \(error.localizedDescription)") }
+        let documents = NSDocumentController.shared
+        let document = try documents.document(for: url) ?? documents.makeDocument(withContentsOf: url, ofType: UTType.plainText.identifier)
+        if document.windowControllers.isEmpty {
+            documents.addDocument(document)
+            document.makeWindowControllers()
+        }
+        document.showWindows()
     }
 
     // MARK: - Clicks
