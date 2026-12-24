@@ -384,8 +384,9 @@ for update in (True, False):     # the run with your update, then the same trial
         #   placeholder) with rng_decide.
         # TODO 3, reach: plan, command and arm, toward the chosen target,
         #   with rng_arm.
-        # TODO 4, score: the endpoint error and the outcome code, then fill
-        #   this trial's entries in the arrays above.
+        # TODO 4, score: the endpoint error along the reach (negative when
+        #   the hand stops short, on the left as on the right) and the
+        #   outcome code, then fill this trial's entries in the arrays above.
         # TODO 5, feed back, only when update is True: one or both of the
         #   page's rules, with each kind of failure sent to the part it
         #   should fix.

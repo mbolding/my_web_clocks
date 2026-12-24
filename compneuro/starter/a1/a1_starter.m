@@ -11,33 +11,34 @@
 %   - The two inputs: a constant current and a frozen noisy current (an
 %     Ornstein-Uhlenbeck process with a 5 ms correlation time, made once from
 %     a fixed seed). Inputs are in millivolts: current times membrane
-%     resistance, R*I. MATLAB, GNU Octave and Python each draw different
-%     random numbers from the same seed, so each makes a different frozen
-%     input. Its sd comes out near SIGMA_IN but not exactly on it (10.37 mV
-%     in Octave, 9.27 mV in Python), and your rates and reliability numbers
-%     will differ a little from those of a classmate who uses another one.
-%   - A loop that runs 20 trials of each input through your neuron
-%     (run_trials.m).
-%   - A spike raster plot, with the two conditions side by side, and a check
-%     of your neuron against the firing-rate formula on the background page.
+%     resistance, R*I.
+%   - A neuron whose voltage already moves the way it should: it leaks, it
+%     follows its input, and it has a little noise of its own. What it cannot
+%     do yet is spike.
+%   - A picture of its voltage, a check of its firing rate against the formula
+%     on the background page, a loop that runs 20 trials of each input, and
+%     the two rasters side by side.
 %
-% What is left for you (the minimum)
-%   1. simulate_lif.m: your own leaky integrate-and-fire neuron, with a small
-%      intrinsic noise that is new on every trial. Until you write it, it
-%      returns no spikes, so the rasters are empty.
-%   2. reliability_corr.m: one number for how reliable the timing is. Until
-%      you write it, it returns NaN. For A1 a simpler number is also accepted:
-%      the spread (standard deviation) of the first spike's time across the
-%      trials, which you can return from reliability_corr instead (a smaller
-%      number then means more reliable). The background page explains both.
-%   Every place you need to write code is marked TODO.
+% What is left for you (the minimum), in three steps
+%   1. The spike, in simulate_lif.m: when the voltage reaches threshold,
+%      record the time and reset the voltage.
+%   2. The refractory period, in simulate_lif.m: after a spike, hold the
+%      voltage at reset for 2 ms.
+%   3. first_spike_spread.m: one number for how reliable the timing is.
+%   Do them in order, and run a1_starter after each one. Every place you need to
+%   write code is marked TODO, and the last line printed says what is left.
+%   A slot marked STRETCH is for the stretch goal and can stay as it is.
+%
+% MATLAB, GNU Octave and Python each draw different random numbers from the
+% same seed, so each makes a different frozen input, and your numbers will
+% differ a little from those of a classmate who uses another one.
 %
 % How to run it
 %   MATLAB or GNU Octave: open this file and run it section by section
 %   (sections start with "%%"), or type a1_starter at the prompt. Keep the
-%   helper files (make_constant_input.m, make_frozen_input.m, simulate_lif.m,
-%   run_trials.m, rate_theory.m, reliability_corr.m, plot_raster.m) in the
-%   same folder. No toolboxes are needed.
+%   helper files (simulate_lif.m, first_spike_spread.m, reliability_corr.m,
+%   make_constant_input.m, make_frozen_input.m, run_trials.m, rate_theory.m,
+%   plot_raster.m) in the same folder. No toolboxes are needed.
 %
 % Data it expects
 %   None. Both inputs are made here.
@@ -60,9 +61,7 @@ N_TRIALS = 20;
 MU = 16;            % mean input R*I, mV (threshold is reached at V_TH - E_L = 15 mV)
 SIGMA_IN = 10;      % size of the input fluctuation, mV
 TAU_S = 5;          % correlation time of the input fluctuation, ms
-KERNEL_WIDTH = 2;   % width (standard deviation) of the Gaussian bump for reliability, ms
-NUMBER_NAME = 'R';  % the raster titles' name for your reliability number; if you use the
-                    % first spike's spread, change it to 'first-spike SD in ms' (smaller is better)
+KERNEL_WIDTH = 2;   % STRETCH: width (sd) of the bump in reliability_corr.m, ms
 
 SEED_INPUT = 20270114;   % the frozen input: the same on every trial
 SEED_INTRINSIC = 1;      % the neuron's own noise: one stream, drawn from afresh on every trial
@@ -73,8 +72,34 @@ I_frozen = make_frozen_input(MU, SIGMA_IN, TAU_S, N_STEPS, DT, SEED_INPUT);
 fprintf('Inputs made: constant %.1f mV; frozen noise mean %.2f mV, sd %.2f mV.\n', ...
     MU, mean(I_frozen), std(I_frozen));
 
-%% Your neuron
-% TODO: open simulate_lif.m and write your leaky integrate-and-fire neuron.
+%% Your neuron (steps 1 and 2)
+% TODO: open simulate_lif.m and do step 1, then step 2.
+
+%% Look at one neuron, and check it against the formula (given: rate_theory.m)
+rng(0);
+rates_ok = true;
+for RI = [16 20 30]
+    s = simulate_lif(make_constant_input(RI, N_STEPS), DT, TAU_M, 0, P);
+    if numel(s) > 1
+        rate = 1000 / mean(diff(s));   % from the mean interval, Hz
+    else
+        rate = 0;
+    end
+    fprintf('  constant %4.1f mV, no noise: your neuron %5.1f Hz, formula %5.1f Hz\n', ...
+        RI, rate, rate_theory(RI, TAU_M, P));
+    if abs(rate - rate_theory(RI, TAU_M, P)) > 0.5
+        rates_ok = false;
+    end
+end
+
+[s, V_one] = simulate_lif(make_constant_input(20, N_STEPS), DT, TAU_M, 0, P);
+figure('Position', [100 100 800 300]);
+plot(t, V_one, 'b'); hold on;
+plot([0 T_MAX], P.V_TH * [1 1], 'k--');
+hold off;
+xlim([0 200]);
+xlabel('Time (ms)'); ylabel('V (mV)');
+title('One neuron, constant 20 mV input, its own noise off (dashed: threshold)');
 
 %% Run 20 trials of each input (given: run_trials.m)
 % The same input on every trial. The intrinsic noise comes from randn, which
@@ -88,30 +113,26 @@ rate_const = mean_rate(spikes_const, T_MAX);
 rate_frozen = mean_rate(spikes_frozen, T_MAX);
 fprintf('Mean rate: constant %.1f Hz, frozen noise %.1f Hz.\n', rate_const, rate_frozen);
 
-%% Check your neuron against the formula (given: rate_theory.m)
-rng(0);
-for RI = [16 20 30]
-    s = simulate_lif(make_constant_input(RI, N_STEPS), DT, TAU_M, 0, P);
-    if numel(s) > 1
-        rate = 1000 / mean(diff(s));   % from the mean interval, Hz
-    else
-        rate = 0;
-    end
-    fprintf('  constant %4.1f mV, no noise: your neuron %5.1f Hz, formula %5.1f Hz\n', ...
-        RI, rate, rate_theory(RI, TAU_M, P));
-end
+%% Step 3: one number for reliability
+% TODO: open first_spike_spread.m and do step 3.
+spread_const = first_spike_spread(spikes_const);
+spread_frozen = first_spike_spread(spikes_frozen);
+fprintf('First-spike spread: constant %.2f ms, frozen noise %.2f ms.\n', spread_const, spread_frozen);
 
-%% Reliability
-% TODO: open reliability_corr.m and write the reliability measure.
+%% STRETCH: a number that uses every spike (optional)
+% STRETCH: open reliability_corr.m and write the correlation measure.
 R_const = reliability_corr(spikes_const, T_MAX, KERNEL_WIDTH, DT);
 R_frozen = reliability_corr(spikes_frozen, T_MAX, KERNEL_WIDTH, DT);
-fprintf('Reliability: constant %.3f, frozen noise %.3f.\n', R_const, R_frozen);
+if ~isnan(R_const)
+    fprintf('Correlation measure: constant %.3f, frozen noise %.3f.\n', R_const, R_frozen);
+end
 
 %% Plot the inputs and the two rasters side by side (given: plot_raster.m)
 names = {'Constant input', 'Frozen noise'};
 inputs = {I_const, I_frozen};
 trains = {spikes_const, spikes_frozen};
 rates = [rate_const, rate_frozen];
+spreads = [spread_const, spread_frozen];
 Rs = [R_const, R_frozen];
 lims = [min(I_frozen), max(I_frozen)];
 figure('Position', [100 100 1100 600]);
@@ -123,27 +144,35 @@ for col = 1:2
     xlim([0 T_MAX]); ylim(lims);
     ylabel('Input R*I (mV)');
     title(names{col});
-    if isnan(Rs(col))
-        rtxt = 'R not computed yet';
-    else
-        rtxt = sprintf('%s = %.2f', NUMBER_NAME, Rs(col));
+    label = sprintf('%s: %.1f Hz', names{col}, rates(col));
+    if ~isnan(spreads(col))
+        label = sprintf('%s, first-spike spread %.2f ms', label, spreads(col));
+    end
+    if ~isnan(Rs(col))
+        label = sprintf('%s, R = %.2f', label, Rs(col));
     end
     subplot(2, 2, col + 2);
-    plot_raster(trains{col}, T_MAX, sprintf('%s: %.1f Hz, %s', names{col}, rates(col), rtxt));
+    plot_raster(trains{col}, T_MAX, label);
 end
-% To save the figure as a picture file, remove the % from the next line:
+% To save this figure as a picture file, remove the % from the next line:
 % saveas(gcf, 'a1.png')
 
 %% What is left
 todo = {};
 if sum(cellfun(@numel, [spikes_const, spikes_frozen])) == 0
-    todo{end+1} = 'write simulate_lif.m (the rasters are empty)';
+    todo{end+1} = 'step 1, the spike (no spike times are recorded yet)';
+    todo{end+1} = 'step 2, the refractory period';
+elseif rate_const > 1000
+    todo{end+1} = 'step 1, the reset (your neuron spikes at every time step: set the voltage back after a spike)';
+    todo{end+1} = 'step 2, the refractory period';
+elseif ~rates_ok
+    todo{end+1} = 'step 2, the refractory period (your rates do not match the formula yet)';
 end
-if isnan(R_const) || isnan(R_frozen)
-    todo{end+1} = 'write reliability_corr.m, or your own simpler number (no reliability number yet)';
+if isnan(spread_const) || isnan(spread_frozen)
+    todo{end+1} = 'step 3, first_spike_spread.m';
 end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));
 else
-    fprintf('Both parts written. Check the rates against the formula, then compare the two rasters.\n');
+    fprintf('All three steps done. Now compare the two rasters: what is different, and why?\n');
 end

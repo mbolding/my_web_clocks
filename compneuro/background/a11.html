@@ -60,7 +60,7 @@
         </math></div>
         <ul class="where">
             <li><math><mi>A</mi></math>, a 4 by 4 matrix: the movement model, for example that position changes by velocity times <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> and velocity changes smoothly.</li>
-            <li><math><mi>W</mi></math>, the covariance of <math><msub><mi>w</mi><mi>k</mi></msub></math>: how far real movement departs from that model in one bin. (<math><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo></math> means Gaussian noise with mean zero and covariance <math><mi>W</mi></math>.)</li>
+            <li><math><mi>W</mi></math>, the covariance of <math><msub><mi>w</mi><mi>k</mi></msub></math> (a table with each variable&rsquo;s variance down the diagonal, and how pairs of them vary together off it): how far real movement departs from that model in one bin. (<math><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo></math> means Gaussian noise with mean zero and covariance <math><mi>W</mi></math>.)</li>
             <li><math><mi>H</mi></math>, an <math><mi>N</mi></math> by 4 matrix: the encoding model. Row <math><mi>i</mi></math> says how neuron <math><mi>i</mi></math>&rsquo;s count depends on the hand. A row that weights <math><msub><mi>v</mi><mi>x</mi></msub></math> and <math><msub><mi>v</mi><mi>y</mi></msub></math> is cosine tuning to velocity, with the preferred direction set by the ratio of the two weights.</li>
             <li><math><mi>Q</mi></math>, the <math><mi>N</mi></math> by <math><mi>N</mi></math> covariance of <math><msub><mi>q</mi><mi>k</mi></msub></math>: the spiking noise, and how it is shared between neurons.</li>
         </ul>

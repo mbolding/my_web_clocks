@@ -7,7 +7,7 @@ function [f, S] = power_spectrum(img, edges)
 f = sqrt(edges(1:end-1) .* edges(2:end));
 % TODO: write the spectrum here. The steps, with the window's formula and the
 %   order of the FFT's frequencies, are on the background page, "Building
-%   it", step 2: take away the mean, apply a 2-D Hann window, take the 2-D
+%   it", step 2: take away the mean, apply a 2-D Hann window (.*, point by point), take the 2-D
 %   FFT, turn it into power normalized by the window, find the frequency of
 %   every FFT point, and average the power over the points in each ring
 %   edges(i) <= f < edges(i+1). (hann needs a toolbox; build the window from

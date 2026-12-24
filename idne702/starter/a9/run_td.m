@@ -11,9 +11,9 @@ for t = 1:n_steps
     x = X(t, :);
     % TODO 1: the TD rule, from the equations on the background page.
     %   - the value now, V_t, and a step ago, V_(t-1), from the features and w
-    %     (x and x_prev are rows, w is a column)
     %   - the TD error, stored in delta(t)
     %   - the weight update, applied to the features that were on at step t - 1
+    %     (x and x_prev are rows, w is a column)
     % Until you do, every error stays 0.
     x_prev = x;
 end

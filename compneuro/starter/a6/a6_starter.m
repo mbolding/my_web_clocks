@@ -113,8 +113,8 @@ h_input = plot_error_curve(N_LIST, rms_input, 's-');
 % sqrt(sigma_delta^2 + 1 / I_F), which flattens toward the floor,
 % sigma_delta. I_F is per radian squared, so keep sigma_delta in radians
 % until the end and convert the result to degrees. For N of 8 or more I_F barely depends on
-% the direction; below that it does, and at 0 deg it is 0 for N = 1 and 2,
-% which makes the bound infinite. Decide what to use there. Then mark where
+% the direction; below that it does, and at 0 deg it is 0 (or about 1e-33,
+% from rounding) for N = 1 and 2, which makes the bound infinite or absurdly large. Decide what to use there. Then mark where
 % the curve with input noise stops getting better, and say in your report
 % why no number of neurons gets below it. Add a legend for the curves you
 % drew, using the handles, for example legend([h_indep h_input],

@@ -42,7 +42,7 @@
     const fmtShort = d => d ? `${MON[d.getMonth()]}\u00a0${d.getDate()}` : '?';
     const fmtLong = d => `${DAY_LONG[d.getDay()]}, ${MON_LONG[d.getMonth()]} ${d.getDate()}`;
     // When an assignment is reported: a class date, or demo day.
-    const dueText = a => a.atDemo ? 'at demo day' : fmt(a.D);
+    const dueText = a => a.atDemo ? `at demo day${demo && demo.s ? ` (${fmtRange(demo.s, demo.e)})` : ''}` : fmt(a.D);
     const showDayOf = a => a.atDemo ? 'demo day' : a.D ? DAY_LONG[a.D.getDay()] : 'report day';
     function fmtRange(a, b) {
         if (!a) return '?';

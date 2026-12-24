@@ -292,16 +292,16 @@ V_small = np.full((0, len(t)), np.nan)   # placeholder: replace with your run
 V_large = np.full((0, len(t)), np.nan)   # placeholder: replace with your run
 
 # TODO: plot a few traces of each, small above large, with plot_traces
-# (deterministic on top), and a raster of each with plot_raster.
+# (deterministic on top).
 
 # %% TODO 3: the jitter
-# TODO: for each patch size, find the spikes in each trial (find_spikes), the
-# first spike after the step (first_spike_after), and then the jitter: the
-# standard deviation of those times across trials (np.std(..., ddof=1)) and
-# the robust spread, the interquartile range divided by 1.35. If you marked
-# a trial as left out with nan, remove the nans first, x = x[~np.isnan(x)],
-# and report how many trials are left. Count the trials that fired during
-# the hold, too.
+# TODO: for each patch size, find the spikes in each trial (find_spikes) and
+# draw them as a raster (plot_raster). Then find the first spike after the
+# step (first_spike_after), and then the jitter: the standard deviation of
+# those times across trials (np.std(..., ddof=1)) and the robust spread, the
+# interquartile range divided by 1.35. If you marked a trial as left out
+# with nan, remove the nans first, x = x[~np.isnan(x)], and report how many
+# trials are left. Count the trials that fired during the hold, too.
 jitter_small = np.nan   # placeholder
 jitter_large = np.nan   # placeholder
 print('Jitter (SD of first spike after the step): small %s ms, large %s ms'

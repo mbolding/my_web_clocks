@@ -206,7 +206,7 @@ if ~isfinite(sig_a) || any(~isfinite([R.sigma_v]))
     todo{end + 1} = 'write estimate_sigma.m (the prediction still uses the given sigmas)';
 end
 if any(~isfinite([R.sigma_va])) || any(~isfinite([R.slope]))
-    todo{end + 1} = 'write measure_combined.m (no combined sigma or slope yet)';
+    todo{end + 1} = 'finish measure_combined.m (its combined sigma or slope is still NaN at one blur or more)';
 end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));
@@ -214,6 +214,6 @@ else
     fprintf(['Both parts written. Check them on the sample file first (it is read when %s ', ...
         'is not in the folder). Your code should find the simulated observer''s single-sense sigmas, ', ...
         'and since that observer combines optimally, the measured combined sigma and slope should ', ...
-        'agree with the prediction within their intervals at every blur. If they do not, look for a ', ...
-        'bug in measure_combined. Then compare your own data with the prediction.\n'], DATA_FILE);
+        'agree with the prediction within their intervals at every blur. The combined sigmas should be 1.08, ', ...
+        '2.01 and 3.25 deg; if yours are not, look for a bug in measure_combined. Then compare your own data with the prediction.\n'], DATA_FILE);
 end

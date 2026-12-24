@@ -408,7 +408,7 @@ if len(groups) < 4:
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('All three parts written. On the sample file k should come out between about 0.065 and 0.08 '
+    print('All three parts written. On the sample file k should come out between about 0.07 and 0.08 '
           '(95% interval from about 0.05 to 0.09), with '
           f'zero inside the interval for the intercept (the sample is read when {DATA_FILE} is not in the '
           'folder). Then run your code on your own recordings.')
