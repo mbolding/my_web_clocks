@@ -453,21 +453,3 @@ extension Desk {
         add(buffer, in: columns.first)
     }
 }
-
-/// What a command wrote, gathered from the threads reading it.
-final class Collected: @unchecked Sendable {
-    private let lock = NSLock()
-    private var pieces = ""
-
-    func add(_ text: String) {
-        lock.lock()
-        pieces += text
-        lock.unlock()
-    }
-
-    var text: String {
-        lock.lock()
-        defer { lock.unlock() }
-        return pieces
-    }
-}
