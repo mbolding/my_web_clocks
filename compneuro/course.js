@@ -108,7 +108,7 @@ window.COURSE = {
           note: 'Dr. Bolding is away. [Start here](start.html) says what to do.' },
         { date: '2027-01-21', title: 'No class meeting: finish A1', noReport: true, noClass: true,
           note: 'Dr. Bolding is away.' },
-        { date: '2027-01-26', note: 'The first report-outs. A1 and your first learning log entry, covering weeks 1 and 2, are due at 3:30 pm. [Joined late? Your deadline may be later.](start.html#joined-late) From here on: launch on Thursday, report on Tuesday.' },
+        { date: '2027-01-26', note: 'The first report-outs. A1 and your first learning log entry, covering weeks 1 and 2, are due at 3:30 pm. [Joined late? Your A1 deadline may be later.](start.html#joined-late) From here on: launch on Thursday, report on Tuesday.' },
         { date: '2027-04-22', title: 'Last class', note: 'A13 launches, and the class settles the contract for each boundary between layers. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
     ],
 
