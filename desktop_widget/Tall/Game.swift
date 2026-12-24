@@ -103,13 +103,17 @@ final class Game {
 
     // MARK: Time
 
-    /// Says what the sticks mean: the left one walks and the right one twists. With only one, or
-    /// the D-pad, the torso stays with the legs.
+    /// Whether there's something to aim with besides what walks. If so a walker goes the way it's
+    /// pushed from where you're looking, and if not the torso stays with the legs, which steer.
+    private var follows: Bool { ride.kind.walks && (!hasPad || hasSticks) }
+
+    /// Says what the sticks mean: the left one walks and the right one twists.
     func drive(_ held: Held) -> Drive {
         /// Gentle near the middle of the stick, for laying the guns.
         func soft(_ v: Double) -> Double { v * (0.35 + 0.65 * abs(v)) }
         var drive = Drive(right: held.one, left: held.two, trick: held.trick, square: held.square, zoom: held.zoom)
         drive.walk = held.cross.length > 0 ? held.cross : held.left
+        drive.follow = follows
         // Straight ahead needn't be exact.
         if abs(drive.walk.y) > 0.6, abs(drive.walk.x) < 0.18 { drive.walk.x = 0 }
         drive.twist = Point(x: soft(held.right.x), y: soft(held.right.y) * (flipped ? -1 : 1))
@@ -341,7 +345,7 @@ final class Game {
             return hasPad ? (walks ? "LEFT STICK WALKS" : "LEFT STICK DRIVES") : (walks ? "W A S D WALKS" : "W A S D DRIVES")
         }
         if b.time < 9, abs(b.twisted) < 0.5 { return hasPad ? (walks ? "RIGHT STICK TWISTS AND AIMS" : "RIGHT STICK TURNS THE TURRET") : "ARROWS TWIST AND AIM" }
-        if abs(b.twisted) > 1.2, walks { return hasPad ? "PRESS A STICK TO TURN THE LEGS TO MATCH" : "F TURNS THE LEGS TO MATCH" }
+        if abs(b.twisted) > 1.2, walks, !follows { return hasPad ? "PRESS A STICK TO TURN THE LEGS TO MATCH" : "F TURNS THE LEGS TO MATCH" }
         guard let foe = b.target else { return b.left > 0 ? "THE RED MARK ABOVE SHOWS THE WAY" : nil }
         if b.hits == 0, b.shots < 3 { return hasPad ? "A TRIGGER FOR EACH GUN" : "SPACE AND SHIFT FIRE" }
         if b.ranged > 0.8 { return "KEEP MOVING, THEY HAVE YOUR RANGE" }
@@ -396,9 +400,9 @@ final class Game {
     private func controls(_ top: Int, _ s: Screen) {
         let walks = ride.kind.walks, arms = ride.arms.map(\.name)
         var rows = hasPad
-            ? [("L STICK", walks ? "WALK AND TURN" : "DRIVE AND TURN"), ("R STICK", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("R", arms[0]), ("L", arms[1]), ("R1 OR A", ride.trickName), ("L1", "ZOOM")]
-            : [("W A S D", walks ? "WALK AND TURN" : "DRIVE AND TURN"), ("ARROWS", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("SPACE", arms[0]), ("SHIFT", arms[1]), ("C", ride.trickName), ("Z", "ZOOM")]
-        if walks { rows.append((hasPad ? "STICK IN" : "F", "LEGS TO MATCH TORSO")) }
+            ? [("L STICK", follows ? "WALK" : walks ? "WALK AND TURN" : "DRIVE AND TURN"), ("R STICK", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("R", arms[0]), ("L", arms[1]), ("R1 OR A", ride.trickName), ("L1", "ZOOM")]
+            : [("W A S D", walks ? "WALK" : "DRIVE AND TURN"), ("ARROWS", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("SPACE", arms[0]), ("SHIFT", arms[1]), ("C", ride.trickName), ("Z", "ZOOM")]
+        if walks, !follows { rows.append((hasPad ? "STICK IN" : "F", "LEGS TO MATCH TORSO")) }
         for (i, row) in rows.enumerated() {
             s.write(row.0, 96, top + i * 13, Dash.amber)
             s.write(row.1, 170, top + i * 13)

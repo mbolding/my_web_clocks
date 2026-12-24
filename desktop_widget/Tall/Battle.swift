@@ -22,6 +22,9 @@ enum Level: Int, CaseIterable {
 struct Drive {
     /// The legs or the treads: ahead with y, round with x.
     var walk = Point()
+    /// Whether a walker takes `walk` from where you're looking, so that ahead is the way the sight
+    /// points and the legs see to the rest, or from its legs, with x steering them.
+    var follow = false
     /// The torso or the turret: round with x, up with y.
     var twist = Point()
     var right = false, left = false, trick = false
@@ -117,7 +120,7 @@ final class Battle {
     /// The way the last few hits came from, and how long ago.
     private(set) var wounds: [(from: Double, age: Double)] = []
     var dice: Dice
-    private var looked = 0.0, marked = Point(), idle = 0.0, held = false, squaring = false, streaked = 0.0
+    private var looked = 0.0, marked = Point(), idle = 0.0, held = false, squaring = false, backing = false, streaked = 0.0
 
     var look: Field { land.look }
     var dead: Bool { you.dead }
@@ -224,21 +227,23 @@ final class Battle {
     private func move(_ drive: Drive, _ dt: Double) {
         let calm = 1 - 0.35 * zoom, was = you.heading
         if you.kind.walks {
-            var round = drive.walk.x * abs(drive.walk.x) * 0.5 + drive.walk.x * 0.5
+            var drive = drive, round = drive.walk.x * abs(drive.walk.x) * 0.5 + drive.walk.x * 0.5
+            let following = drive.follow && drive.walk.length > 0
+            if following { (drive.walk, round) = follow(drive.walk) }
             if drive.square { squaring = true }
-            if abs(round) > 0.2 || you.dead { squaring = false }
+            if abs(round) > 0.2 || following || you.dead { squaring = false }
             // Pushing the torso past its stop brings the legs round after it.
             let past = abs(twisted) > ride.most - 0.03 && drive.twist.x * twisted > 0
-            if squaring || (past && abs(round) < 0.2) {
+            if squaring || (past && !following && abs(round) < 0.2) {
                 round = clamp(twisted * 2.5, -1, 1)
                 if squaring, abs(twisted) < 0.04 { squaring = false }
             }
             jump(drive, dt)
             let falling = you.lift, flying = you.aloft
-            if you.walk(drive.walk.y, round, best: ride.speed * calm, spin: ride.spin, dt, on: land) { events.append(.step(you.pace)) }
+            if you.walk(drive.walk.y, round, best: ride.speed * calm, spin: ride.spin * (following ? 1.5 : 1), dt, on: land) { events.append(.step(you.pace)) }
             if flying, !you.aloft { land(falling) }
             // The torso rides on the legs, so it goes round with them, unless it's they who follow it.
-            if !(squaring || past) { you.turret = turn(you.turret + turn(you.heading - was)) }
+            if !(squaring || past || following) { you.turret = turn(you.turret + turn(you.heading - was)) }
         } else {
             let (l, r) = Chassis.mixed(drive.walk.x, drive.walk.y)
             you.roll(l, r, best: ride.speed * calm, spin: ride.spin, dt, on: land)
@@ -260,6 +265,18 @@ final class Battle {
             if ride.tricks > 0 { tricks = min(ride.tricks, tricks + 1) }
             events.append(.crate)
         }
+    }
+
+    /// What the legs do to go the way the stick points from where you're looking: how fast, and how
+    /// hard they turn. The torso stays where it is, and they go backwards for the half behind it.
+    private func follow(_ stick: Point) -> (walk: Point, round: Double) {
+        let much = min(1, stick.length)
+        // Some slack, so that going straight sideways doesn't dither between the two.
+        backing = stick.y < (backing ? -0.1 : -0.35) * much
+        let way = backing ? stick * -1 : stick, most = min(ride.most - 0.1, .pi / 2)
+        let off = clamp(atan2(way.x, way.y), -most, most) + twisted
+        // They don't set off until they face more or less the right way.
+        return (Point(x: 0, y: much * max(0, cos(off)) * (backing ? -1 : 1)), clamp(off * 3, -1, 1))
     }
 
     private func jump(_ drive: Drive, _ dt: Double) {
