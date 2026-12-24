@@ -83,12 +83,12 @@ window.COURSE = {
             '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text or email it if you have not given it in class.',
             '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
             '[Sign in to Cheaha and make your course folder](cheaha.html#sign-in). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
-            '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab).',
+            '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab). New to both? Choose Python.',
             '[Run the A1 starter](cheaha.html#a1) as it is, until it prints its “Still to do” line.',
-            'New to coding? Do [the short tutorial](background/a1.html#building-it) named on the A1 page before you build.',
         ] },
         { on: ['2027-01-19', '2027-01-21'], title: 'No class: build A1', note: 'The class does not meet on these two days. Use them for A1.', steps: [
             'Finish anything left from the setup list.',
+            'New to coding? Do [the tutorial](background/a1.html#building-it) named on the A1 page first.',
             'Do the required reading on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
         ] },
         { by: '2027-01-26', time: '3:30 pm', title: 'Hand in A1 and report on it', steps: [
@@ -194,7 +194,7 @@ window.COURSE = {
                     challenges: [
                         { title: "Where in time the jitter is made", text: "Copy hh_stochastic and give it a noise window: inside the window the channel counts move by random draws as now, outside it they move by their expected numbers (count times probability, kept as real numbers), so the patch follows the smooth equations there. In a 300 µm² patch, slide a 0.5 ms window from 15 ms before the step to the first spike, and plot the first-spike jitter against the window's position. Check whether the windows' variances add up to the full-noise variance, as the first-order argument in the background page's Going deeper says they should, say when the jitter is made and how many sodium channels are open then, and whether that supports Schneidman, Freedman and Segev's claim." },
                         { title: "Check the noise against theory", text: "Write a voltage-clamped copy of hh_stochastic that holds V fixed and returns the open potassium fraction. Clamp at rest and at −50 mV, record a long run, and compare its variance and autocorrelation with p(1 − p)/N and the four-exponential formula in the background page's Going deeper. Then build a subunit-noise version (noise added to a smooth n, then raised to the fourth power) and show how far off its variance, its autocorrelation and the first-spike jitter it gives are." },
-                        { title: "A spontaneous-firing law", text: "Hold patches from about 30 to 400 square micrometers at zero input for long enough to count at least a few dozen spontaneous spikes at each size (at the large end that means many simulated seconds, so run sizes as parallel jobs on Cheaha), and fit how the rate falls with the number of channels. Test whether the logarithm of the rate falls linearly with N, as Chow and White's escape-over-a-barrier picture predicts, say where it does not, and use the fit to estimate the smallest patch that stays quiet for a whole second." },
+                        { title: "A spontaneous-firing law", text: "Hold patches from about 30 to 400 square micrometers at zero input for long enough to count at least a few dozen spontaneous spikes at each size (at the large end that means many simulated seconds, so leave it running), and fit how the rate falls with the number of channels. Test whether the logarithm of the rate falls linearly with N, as Chow and White's escape-over-a-barrier picture predicts, say where it does not, and use the fit to estimate the smallest patch that stays quiet for a whole second." },
                     ],
                     readings: [
                         { authors: "Hodgkin AL, Huxley AF", year: 1952, title: "A quantitative description of membrane current and its application to conduction and excitation in nerve",

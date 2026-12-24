@@ -293,8 +293,6 @@ for rate in (RATE_SLOW, RATE_FAST):
 # set of points with plot_failures(..., style='-'). For a Poisson train the
 # points should sit above it.
 
-# TODO: draw (1 - p)^N, the curve for no depression, on the same plot.
-
 # TODO: the number of synapses needed: the smallest N whose failure fraction
 # with depression is at most EPS, at each rate. Read it from every N if you
 # have them, since N_LIST is coarse at large N. (Check: the formula gives
@@ -307,6 +305,8 @@ for k, rate in enumerate((RATE_SLOW, RATE_FAST)):
     r_none = results[(rate, 'none')]
     plot_failures(ax3[k], N_LIST, r_dep['f'], r_dep['se'], style='o', label='with depression')
     plot_failures(ax3[k], N_LIST, r_none['f'], r_none['se'], style='s', label='no depression')
+    # TODO: draw (1 - p)^N, the curve for no depression, here on ax3[k]. The
+    # formula check goes here too.
     ax3[k].set_title('Regular train at %g Hz' % rate)
 fig3.tight_layout()
 
@@ -315,7 +315,8 @@ print('Synapses needed for 1 percent failures: %s at %g Hz, %s at %g Hz'
 if np.any(np.isnan(list(n_needed.values()))):
     print('Still to do: one synapse\'s response and expected_release (TODO 1), '
           'release_counts and failure_fraction (TODO 2), and the failures against N '
-          'with depression and the synapses needed at 5 and 50 Hz (TODO 3).')
+          'with depression, the curve for no depression and the synapses needed at '
+          '5 and 50 Hz (TODO 3).')
 else:
     print('Both counts filled in. Check them against the formula on the background page.')
 plt.show()

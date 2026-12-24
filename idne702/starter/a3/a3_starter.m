@@ -124,8 +124,6 @@ se_none = NaN(2, numel(N_LIST));   % placeholder
 % (1 - p x*)^N over each set of points with plot_failures(..., [], '-').
 % For a Poisson train the points should sit above it.
 
-% TODO: draw (1 - p)^N, the curve for no depression, on the same plot.
-
 % TODO: the number of synapses needed: the smallest N whose failure
 % fraction with depression is at most EPS, at each rate. Read it from
 % every N if you have them, since N_LIST is coarse at large N. (Check: the
@@ -139,6 +137,8 @@ for k = 1:2
     cla;
     plot_failures(N_LIST, f_dep(k, :), se_dep(k, :), 'o', EPS);
     plot_failures(N_LIST, f_none(k, :), se_none(k, :), 's', EPS);
+    % TODO: draw (1 - p)^N, the curve for no depression, here. The formula
+    % check goes here too.
     hold off
     title(sprintf('Regular train at %g Hz (circles: depression, squares: none)', rates(k)));
 end
@@ -146,7 +146,7 @@ end
 fprintf('Synapses needed for 1 percent failures: %g at %g Hz, %g at %g Hz\n', ...
         n_needed(1), RATE_SLOW, n_needed(2), RATE_FAST);
 if any(isnan(n_needed))
-    fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
+    fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression, the curve for no depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
 else
     fprintf('Both counts filled in. Check them against the formula on the background page.\n');
 end
