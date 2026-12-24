@@ -101,7 +101,9 @@ V_large = NaN(0, numel(t));   % placeholder: replace with your run
 % step (first_spike_after), and then the jitter: the standard deviation of
 % those times across trials (std) and the robust spread, the interquartile
 % range divided by 1.35 (sort the times and take the 25th and 75th
-% percentiles yourself, since prctile and iqr need the Statistics Toolbox).
+% percentiles yourself, since prctile and iqr need the Statistics Toolbox:
+% with the n times sorted in x, the median of the lower half,
+% median(x(1:floor(n/2))), and of the upper, median(x(ceil(n/2)+1:n)), will do).
 % If you marked a trial as left out with NaN, remove the NaNs first, x =
 % x(~isnan(x)), because sort puts them last, and report how many trials are
 % left. Count the trials that fired during the hold, too.

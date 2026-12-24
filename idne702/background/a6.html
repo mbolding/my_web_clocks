@@ -33,6 +33,11 @@
         <div data-brief="A6"></div>
     </section>
 
+    <section class="path">
+        <h2 id="read-first">Read this first</h2>
+        <div data-path="A6"></div>
+    </section>
+
     <section class="prose">
         <h2 id="the-idea">The idea</h2>
         <p>Many neurons are <i>tuned</i>: each fires most for one value of a stimulus and less for values further away. Neurons in monkey area MT are tuned to the direction of visual motion, and neurons in motor cortex to the direction of an arm movement. The tuning is broad, often 90° or more wide, and the count on one trial is noisy, so one neuron is a poor guide to the stimulus.</p>
@@ -150,6 +155,7 @@
 
     <section class="prose">
         <h2 id="when-neurons-share-their-noise">When neurons share their noise</h2>
+        <h3 id="which-shared-noise-sets-a-limit">Which shared noise sets a limit</h3>
         <p>Zohary&rsquo;s argument is clearest for a plain average. If each of <math><mi>N</mi></math> neurons has variance <math><msup><mi>σ</mi><mn>2</mn></msup></math> and every pair has correlation <math><mi>c</mi></math>, the variance of their mean is</p>
         <div class="eq"><math display="block">
             <mtext>Var</mtext><mo stretchy="false">(</mo><mover><mi>n</mi><mo>‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo>
@@ -159,11 +165,13 @@
         </math></div>
         <p>as <math><mi>N</mi></math> grows. With <math><mi>c</mi><mo>=</mo><mn>0.12</mn></math> the standard deviation of the average never falls below <math><msqrt><mn>0.12</mn></msqrt><mo>≈</mo><mn>0.35</mn></math> of one neuron&rsquo;s, and most of that gain is reached by about 100 neurons.</p>
         <p>That is not the whole story. Abbott and Dayan (1999) showed that correlations do not in general stop accuracy from growing with <math><mi>N</mi></math>, and can even help, since a good decoder can discount a fluctuation that every neuron shares. Moreno-Bote and colleagues (2014) identified the kind that does cap the information: <i>differential correlations</i>, noise that moves the population response exactly as a change of stimulus would, so no decoder can tell the two apart. Rumyantsev and colleagues (2020), imaging about a thousand neurons at once in mouse primary visual cortex, found signs of such a limit, and found that the largest shared fluctuations did not limit the code. How much it matters across the brain is still debated (Kohn and colleagues, 2016, review it).</p>
-        <p>Input noise is the plainest differential correlation there is. On each trial, encode <math><mi>θ</mi><mo>+</mo><mi>δ</mi></math> instead of <math><mi>θ</mi></math>, with one <math><mi>δ</mi></math> drawn from a normal distribution with standard deviation <math><msub><mi>σ</mi><mi>δ</mi></msub></math> (try 2°) and used by every neuron: noise in the stimulus, or anywhere upstream of the population, before the neurons add their own. Every neuron then sees the same wrong direction, and no reading of the population can recover what it was never given. The best a decoder can do is find <math><mi>θ</mi><mo>+</mo><mi>δ</mi></math> as well as it could find any direction, so the two errors add, and for large <math><mi>N</mi></math> the mean squared error approaches</p>
+        <h3 id="input-noise">Input noise</h3>
+        <p>Input noise is the plainest example of the shared noise that sets a limit, called a <i>differential correlation</i>: it looks to the population exactly like a change in the stimulus. On each trial, encode <math><mi>θ</mi><mo>+</mo><mi>δ</mi></math> instead of <math><mi>θ</mi></math>, with one <math><mi>δ</mi></math> drawn from a normal distribution with standard deviation <math><msub><mi>σ</mi><mi>δ</mi></msub></math> (try 2°) and used by every neuron: noise in the stimulus, or anywhere upstream of the population, before the neurons add their own. Every neuron then sees the same wrong direction, and no reading of the population can recover what it was never given. The best a decoder can do is find <math><mi>θ</mi><mo>+</mo><mi>δ</mi></math> as well as it could find any direction, so the two errors add, and for large <math><mi>N</mi></math> the mean squared error approaches</p>
         <div class="eq"><math display="block">
             <mo stretchy="false">⟨</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">⟩</mo><mo>≈</mo><msubsup><mi>σ</mi><mi>δ</mi><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mrow><msub><mi>I</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac>
         </math></div>
         <p>(both terms in radians squared, with <math><msub><mi>I</mi><mi>F</mi></msub></math> the information of the independent population). The second term shrinks as <math><mn>1</mn><mo>/</mo><mi>N</mi></math> and the first does not, so the RMS error flattens at <math><msub><mi>σ</mi><mi>δ</mi></msub></math> however many neurons you add. The bend comes where the two terms are equal, where the bound for independent noise reaches <math><msub><mi>σ</mi><mi>δ</mi></msub></math>: at about 400 neurons for 2° with the table&rsquo;s values, and about 60 for 5°. The Going deeper section below derives this, and shows why it is exactly the kind of correlation Moreno-Bote and colleagues found to cap the information.</p>
+        <h3 id="other-correlations-to-try">Other correlations to try</h3>
         <p>For the stretch, you can try other correlations with a line or two each, and ask which ones set a floor:</p>
         <ul>
             <li><b>Shared gain.</b> On each trial, multiply every neuron&rsquo;s rate by the same random gain <math><mi>g</mi></math> (for example from a gamma distribution with mean 1 and standard deviation 0.2, or, with no toolbox in MATLAB, <code>max(0, 1 + 0.2 * randn)</code>) before drawing the counts. All pairs become correlated, but scaling the hill of activity does not move its peak, so the estimate should suffer little.</li>
@@ -204,7 +212,7 @@
         <ul>
             <li>Where does your error curve with input noise stop improving, and what sets that floor? With independent noise, is there a floor at all? If a monkey&rsquo;s error in judging direction were 5°, how much input noise would explain it, and how would you tell that from having too few neurons?</li>
             <li>If a thousand independent model neurons get within about a degree, how does a noisy brain ever fall short of reliable behavior, and why might a monkey do no better than one MT neuron?</li>
-            <li>Which of the two decoders on this page could a layer of real neurons compute? If you built the second one, when did the two disagree?</li>
+            <li>Could a layer of real neurons compute the population vector? If you also built <a href="#maximum-likelihood">maximum likelihood</a> for the stretch goal, could they compute that one, and when did the two disagree?</li>
             <li>Your decoder recovers the stimulus from the population. Does that explain how the brain reads out MT, or only predict how well some reader could do? What experiment would tell the two apart?</li>
         </ul>
     </section>

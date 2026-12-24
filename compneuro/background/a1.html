@@ -33,6 +33,11 @@
         <div data-brief="A1"></div>
     </section>
 
+    <section class="path">
+        <h2 id="read-first">Read this first</h2>
+        <div data-path="A1"></div>
+    </section>
+
     <section class="prose">
         <h2 id="the-idea">The idea</h2>
         <p>Record a cortical neuron in a living animal, show it the same stimulus many times, and the spikes come at different moments on every trial. That variability could mean the neuron itself is a sloppy device, or it could mean the input it receives is never quite the same twice.</p>
@@ -113,6 +118,8 @@
             <li><b>Input noise</b> is the fluctuating current you inject. For the <i>frozen noise</i> condition, make it once, from a fixed random seed, and play the same copy on every trial.</li>
             <li><b>Intrinsic noise</b> is the neuron&rsquo;s own. It must be new on every trial. A small random kick to the voltage at every time step is enough, and the starter&rsquo;s neuron already has one.</li>
         </ul>
+        <p>The starter has already done both: it makes the frozen input once and passes the same copy to every trial, and its neuron draws fresh noise of its own.</p>
+        <h3 id="how-the-frozen-input-is-made">How the frozen input is made</h3>
         <p>The starter code makes the input for you, as low-pass filtered noise (an Ornstein-Uhlenbeck process with a 5 ms correlation time, the same as the demo), which wanders up and down on a timescale of a few milliseconds, roughly like summed synaptic input. The input is made once from a fixed seed and the same copy is passed to every trial, so the frozen condition is already frozen. Python, MATLAB and GNU Octave each draw different random numbers from the same seed, so each makes a different frozen input, and your numbers will differ a little from those of a classmate who uses another one. White noise from a fresh random number at every step would also work, but its effect depends on the time step, so filtered noise is easier to reason about.</p>
     </section>
 
@@ -130,7 +137,7 @@
         <h3 id="one-number-for-reliability">Step 3: one number for reliability</h3>
         <p>The second figure shows the inputs, and below them 20 trials of each: one row per trial, a tick at every spike. A raster shows reliability at a glance, but a number lets you compare. Take the first spike on every trial, and work out the standard deviation of its time across the 20 trials, in milliseconds. A smaller spread means more reliable timing. This goes in <code>first_spike_spread</code>.</p>
         <p><b>Check:</b> each raster now has its number above it, and the constant input&rsquo;s is roughly 4 to 10 ms. If it is 0 or in the hundreds, you have not taken one first spike from each trial. Look at the raster too: is the first spike the same event on every trial? Say in your README how you checked.</p>
-        <p>That is the minimum. The given line is explained next; what follows it is for the stretch goal.</p>
+        <p>That is the minimum. The given line is explained next. The section after this one is for the stretch goal.</p>
         <h3 id="the-given-line">The given line</h3>
         <p>The line that moves the voltage is one step of the model&rsquo;s equation, with intrinsic noise added:</p>
         <div class="eq"><math display="block">
@@ -144,7 +151,10 @@
             <msub><mi>ξ</mi><mi>n</mi></msub>
         </math></div>
         <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal random number at every step and <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> sets the size of the intrinsic noise (0.4 mV in the starter and the demo). The square root, which covers the whole fraction, is what keeps the noise the same size when you change the time step.</p>
-        <h3 id="the-correlation-measure">A number that uses every spike</h3>
+    </section>
+
+    <section class="prose">
+        <h2 id="the-correlation-measure">A number that uses every spike</h2>
         <p>The first spike&rsquo;s spread ignores every spike after the first. A better number, from Schreiber and colleagues (2003), uses them all. Turn each trial&rsquo;s spike train into a smooth curve by putting a narrow Gaussian bump (a width of about 2 ms) at every spike. Treat each curve as a long vector <math><msub><mi>s</mi><mi>i</mi></msub></math>. Two trials that spike at the same moments point in the same direction, so average the cosine of the angle between every pair of the <math><mi>N</mi></math> trials:</p>
         <div class="eq"><math display="block">
             <msub><mi>R</mi><mtext>corr</mtext></msub><mo>=</mo>

@@ -33,6 +33,11 @@
         <div data-brief="A11"></div>
     </section>
 
+    <section class="path">
+        <h2 id="read-first">Read this first</h2>
+        <div data-path="A11"></div>
+    </section>
+
     <section class="prose">
         <h2 id="the-idea">The idea</h2>
         <p>Georgopoulos and colleagues (1982) recorded single neurons in the arm area of monkey motor cortex during reaches in eight directions. Most cells that changed their firing with direction followed a cosine: they fired most for one <i>preferred direction</i> and less for directions farther from it. The tuning was broad and the counts varied from one repeat to the next, so one cell tells you little about the movement.</p>
@@ -79,7 +84,7 @@
         </math></div>
         <p>Subtract each neuron&rsquo;s mean count and each kinematic variable&rsquo;s mean, taken over the training set, before fitting. When you decode, subtract the same training mean counts from the new counts first, and add the kinematic means back at the end. Otherwise <math><mi>H</mi></math> has no way to represent a neuron&rsquo;s baseline rate. Build <math><msub><mi>X</mi><mn>0</mn></msub></math> and <math><msub><mi>X</mi><mn>1</mn></msub></math> trial by trial, so that no column pair joins the last bin of one trial to the first bin of the next, and divide <math><mi>W</mi></math>&rsquo;s sum by the number of pairs (<math><mi>M</mi></math> minus the number of trials) instead of <math><mi>M</mi><mo>−</mo><mn>1</mn></math>.</p>
         <h3 id="running-it">Running it</h3>
-        <p>The filter keeps an estimate <math><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub></math> and its uncertainty, a 4 by 4 covariance <math><msub><mi>P</mi><mi>k</mi></msub></math>. Each bin it predicts from the movement model, then corrects with the new counts:</p>
+        <p>The filter keeps an estimate <math><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub></math> and its uncertainty, a 4 by 4 covariance <math><msub><mi>P</mi><mi>k</mi></msub></math>. Each bin it predicts from the movement model, then corrects with the new counts. A small <math><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></math> marks a prediction for bin <math><mi>k</mi></math>, made knowing only the counts up to bin <math><mi>k</mi><mo>−</mo><mn>1</mn></math>:</p>
         <div class="eq"><math display="block">
             <msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></math></div>
         <div class="eq"><math display="block">
@@ -169,7 +174,7 @@
             <li>For the show: overlay decoded and true paths for 8 or more test reaches, for each decoder.</li>
             <li>For the fewer-neurons stretch: refit with random subsets of <math><mi>N</mi></math> neurons, several subsets per size, and plot test <math><msup><mi>R</mi><mn>2</mn></msup></math> against <math><mi>N</mi></math>.</li>
         </ul>
-        <p>Compute the gain with a linear solve, not an explicit inverse (<code>numpy.linalg.solve</code> in Python, the <code>/</code> operator in MATLAB). In these formulas the inverse is on the right, which is what MATLAB&rsquo;s <code>B / S</code> does; in Python, where <code>solve(S, B)</code> puts it on the left, use <code>np.linalg.solve(S.T, B.T).T</code>. The filter is a loop over bins of the five lines above, and starts from the training mean state with a small <math><msub><mi>P</mi><mn>0</mn></msub></math>.</p>
+        <p>Compute the gain with a linear solve, not an explicit inverse (<code>numpy.linalg.solve</code> in Python, the <code>/</code> operator in MATLAB). In these formulas the inverse is on the right, which is what MATLAB&rsquo;s <code>B / S</code> does; in Python, where <code>solve(S, B)</code> puts it on the left, use <code>np.linalg.solve(S.T, B.T).T</code>. The filter is a loop over bins of the five lines above, and starts from the training mean state, which is four zeros once you have subtracted the means, with a small <math><msub><mi>P</mi><mn>0</mn></msub></math>, such as the 4 by 4 identity matrix. A much larger one, 10 times that or more, spoils the decoded positions.</p>
     </section>
 
     <section class="prose">

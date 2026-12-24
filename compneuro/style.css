@@ -719,3 +719,23 @@ p code, li code, dd code, td code { overflow-wrap: anywhere; }
 .stage h3 { margin: 0 0 0.35rem; font-style: normal; font-weight: 600; }
 .prose .stage ol:not([class]) { margin-bottom: 0.4rem; padding-left: 1.4rem; }
 @media print { .start-button { display: none; } .stage { break-inside: avoid; } }
+
+/* ---------- "Read this first": the short path through a background page ---------- */
+section.path { border: 1px solid var(--rule); border-top: 3px double var(--rule); border-radius: 2px; background: var(--surface); padding: 0.2rem clamp(1rem, 3.5vw, 1.6rem) 0.6rem; margin: 1.8rem 0; }
+section.path h2 { margin: 0.8rem 0 0.3rem; border: 0; }
+section.path p { margin: 0.6rem 0; }
+section.path ol, section.path ul { margin: 0.4rem 0 0.8rem; padding-left: 1.4rem; }
+section.path li { margin: 0.25rem 0; }
+section.path .mins { color: var(--muted); font-size: 0.88em; white-space: nowrap; }
+h2 .tag.optional, h3 .tag.optional { margin-left: 0.3rem; vertical-align: middle; }
+/* The matrix primer: brackets drawn in CSS, since many devices have no maths font that stretches them */
+mtable.m {
+    border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; padding: 0.1em 0.3em; margin: 0 0.15em;
+    background: linear-gradient(currentColor, currentColor) 0 0, linear-gradient(currentColor, currentColor) 0 100%,
+        linear-gradient(currentColor, currentColor) 100% 0, linear-gradient(currentColor, currentColor) 100% 100%;
+    background-size: 0.3em 1.5px; background-repeat: no-repeat;
+}
+p.shape-rule { text-align: center; }
+ol.check > li { margin: 0.5rem 0; }
+ol.check summary { cursor: pointer; }
+ol.check details p { margin: 0.4rem 0 0.8rem; }
