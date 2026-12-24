@@ -237,10 +237,10 @@ final class Game {
         if b.dead { c.at.z -= 0.6 }
         let calm = 1 - b.zoom, bump = shake * calm
         c.at.z += sin(clock * 31) * 0.02 * abs(b.you.speed) / 14
-        // Zoomed in, the sight follows the gun up and down.
+        // The view follows the gun up and down, all the way when zoomed in.
         let way = Land.way(b.eye, b.aim), up = way.z / max(20, Point(x: way.x, y: way.y).length)
         raise += (up - raise) * 0.12
-        c.horizon = Outlook.middle.y + tan(pitch * calm) * c.reach + raise * c.reach * b.zoom + sin(clock * 67) * bump * 4 - kick * 3 * calm
+        c.horizon = Outlook.middle.y + tan(pitch * calm) * c.reach + raise * c.reach * min(1, 0.4 + b.zoom) + sin(clock * 67) * bump * 4 - kick * 3 * calm
         c.slope = -tan(roll * calm) + sin(clock * 53) * bump * 0.012 + (b.dead ? 0.12 : 0)
         view.glare = max(flash * 0.35, bolt > 0.6 || (bolt > 0.3 && bolt < 0.45) ? bolt * 0.45 : 0)
         view.aim(c)
