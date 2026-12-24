@@ -17,31 +17,62 @@ final class Rumble {
     private var trigger: CHHapticEngine?
     /// Players still going: one let go of too soon can be cut off before it starts.
     private var playing: [(player: CHHapticPatternPlayer, ends: Date)] = []
-    /// The hum, one player that goes round and round and is only turned up and down, since a new
-    /// one several times a second fills the system's log.
-    private var humming: CHHapticAdvancedPatternPlayer?
-    private var loud = 0.0
-    /// When to try again after it wouldn't start.
-    private var waiting = Date.distantPast
+    /// The hum, a player that lasts some seconds and is replaced when it's nearly done or the
+    /// strength has changed, since a new one several times a second fills the system's log. It
+    /// has to be a plain one: macOS 26 drops a pad's haptics altogether when asked for the
+    /// advanced kind, the kind that loops.
+    private var humming: (player: CHHapticPatternPlayer, strength: Double, since: Date)?
+    /// The pad, and when to make its engines again after they've failed: later each time, unless
+    /// they had been going well.
+    private var pad: GCController?
+    private var broke = Date.distantPast, wait = 0.0
     private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "game", category: "rumble")
     var works: Bool { body != nil }
 
     func attach(_ controller: GCController?) {
-        hush()
-        body?.stop()
-        trigger?.stop()
-        (body, trigger, playing) = (nil, nil, [])
+        drop()
+        (pad, wait) = (nil, 0)
         guard let controller else { return }
         guard let haptics = controller.haptics else {
             log.notice("\(controller.vendorName ?? "pad", privacy: .public) has no haptics")
             return
         }
+        pad = controller
+        build(haptics)
+        log.notice("rumble on \(controller.vendorName ?? "pad", privacy: .public): \(self.body != nil ? "ready" : "no engine", privacy: .public)")
+        hello()
+    }
+
+    private func drop() {
+        hush()
+        body?.stop()
+        trigger?.stop()
+        (body, trigger, playing) = (nil, nil, [])
+    }
+
+    private func build(_ haptics: GCDeviceHaptics) {
         // The handles, not .default: on some pads .default picks a motor that barely moves.
         let grips: GCHapticsLocality = haptics.supportedLocalities.contains(.handles) ? .handles : .default
         body = engine(haptics, grips)
         if haptics.supportedLocalities.contains(.rightTrigger) { trigger = engine(haptics, .rightTrigger) }
-        log.notice("rumble on \(controller.vendorName ?? "pad", privacy: .public): \(self.body != nil ? "ready" : "no engine", privacy: .public)")
-        hello()
+    }
+
+    /// Lets go of engines that have stopped working, which they don't get over by themselves.
+    private func fail(_ what: String, _ error: Error) {
+        let now = Date()
+        wait = now.timeIntervalSince(broke) > 90 ? 2 : min(60, max(2, wait * 2))
+        broke = now
+        log.error("could not \(what, privacy: .public): \(error.localizedDescription, privacy: .public); trying again in \(self.wait) s")
+        drop()
+    }
+
+    /// Whether there's an engine, once any that failed has been made again.
+    private func ready() -> Bool {
+        if body == nil, let haptics = pad?.haptics, Date().timeIntervalSince(broke) > wait {
+            build(haptics)
+            if body == nil { (broke, wait) = (Date(), min(60, max(2, wait * 2))) }
+        }
+        return body != nil
     }
 
     /// The short buzz a console gives when a pad joins.
@@ -76,54 +107,40 @@ final class Rumble {
     /// Keeps up a hum at this strength until told otherwise, in the right trigger if there is a
     /// motor there; nought stops it. It can be called every frame.
     func hum(_ strength: Double) {
-        guard strength > 0, !off, let engine = trigger ?? body else { return hush() }
-        if humming == nil {
-            guard waiting < Date() else { return }
-            let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [
-                CHHapticEventParameter(parameterID: .hapticIntensity, value: 1),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.2),
-            ], relativeTime: 0, duration: 20)
-            do {
-                try engine.start()
-                let player = try engine.makeAdvancedPlayer(with: CHHapticPattern(events: [event], parameters: []))
-                player.loopEnabled = true
-                try player.start(atTime: CHHapticTimeImmediate)
-                humming = player
-                set(strength)
-            } catch {
-                log.error("could not hum: \(error.localizedDescription, privacy: .public)")
-                waiting = Date() + 5
-            }
-        } else if abs(strength - loud) > 0.02 { set(strength) }
-    }
-
-    private func set(_ strength: Double) {
-        loud = strength
-        try? humming?.sendParameters([CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: Float(strength), relativeTime: 0)],
-                                     atTime: CHHapticTimeImmediate)
+        guard strength > 0, !off, ready(), let engine = trigger ?? body else { return hush() }
+        let now = Date(), long = 6.0
+        if let humming {
+            let age = now.timeIntervalSince(humming.since)
+            guard age > long - 0.3 || (age > 0.25 && abs(strength - humming.strength) > 0.025) else { return }
+        }
+        do {
+            let player = try play(engine, Float(strength), 0.2, long)
+            hush()
+            humming = (player, strength, now)
+        } catch { fail("hum", error) }
     }
 
     private func hush() {
-        try? humming?.stop(atTime: CHHapticTimeImmediate)
+        try? humming?.player.stop(atTime: CHHapticTimeImmediate)
         humming = nil
     }
 
-    func shake(_ strength: Float, _ sharpness: Float, _ length: Double, at place: CHHapticEngine? = nil) {
-        guard !off, let engine = place ?? body else { return }
+    func shake(_ strength: Float, _ sharpness: Float, _ length: Double) {
+        guard !off, ready(), let engine = body else { return }
+        let now = Date()
+        playing.removeAll { $0.ends < now }
+        do { playing.append((try play(engine, strength, sharpness, length), now + length + 0.5)) } catch { fail("play", error) }
+    }
+
+    private func play(_ engine: CHHapticEngine, _ strength: Float, _ sharpness: Float, _ length: Double) throws -> CHHapticPatternPlayer {
         let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [
             CHHapticEventParameter(parameterID: .hapticIntensity, value: strength),
             CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness),
         ], relativeTime: 0, duration: length)
         // Starting one that is already going does nothing, and one that went idle needs it.
-        try? engine.start()
-        let now = Date()
-        playing.removeAll { $0.ends < now }
-        do {
-            let player = try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: []))
-            try player.start(atTime: CHHapticTimeImmediate)
-            playing.append((player, now + length + 0.5))
-        } catch {
-            log.error("could not play: \(error.localizedDescription, privacy: .public)")
-        }
+        try engine.start()
+        let player = try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: []))
+        try player.start(atTime: CHHapticTimeImmediate)
+        return player
     }
 }
