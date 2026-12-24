@@ -148,6 +148,7 @@ final class Terminal: @unchecked Sendable {
     private let process: pid_t
     /// Whether it's zsh waiting for commands, not one run by it.
     private let isZsh: Bool
+    private let isShell: Bool
     private let lock = NSLock()
     private var echo = Echo()
     private var unsent = Data()
@@ -235,6 +236,7 @@ final class Terminal: @unchecked Sendable {
         }
         _ = fcntl(master, F_SETFL, fcntl(master, F_GETFL) | O_NONBLOCK)
         (self.master, process) = (master, id)
+        isShell = command.isEmpty
         isZsh = command.isEmpty && shellName == "zsh"
     }
 
@@ -402,6 +404,10 @@ final class Terminal: @unchecked Sendable {
     static func asksForPassword(_ line: String) -> Bool {
         line.range(of: "(password|passphrase|passcode|verification code)[^\\n]*[:?]\\s*$", options: [.regularExpression, .caseInsensitive]) != nil
     }
+
+    /// Whether your shell is waiting for a command, and not something run in it or in place
+    /// of it.
+    var isShellWaiting: Bool { isShell && busyWith == nil }
 
     /// What's running in it, if that isn't just the shell waiting.
     var busyWith: String? {

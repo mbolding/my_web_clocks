@@ -1,5 +1,6 @@
 // Commands — what the middle button runs and the right button finds. A word that's one of
-// the built-in commands does that; anything else goes to the shell.
+// the built-in commands does that, one of your own (see Words) does what you said it does,
+// and anything else goes to the shell.
 
 import AppKit
 
@@ -14,14 +15,33 @@ extension Desk {
         return Plumb.target(at: index, in: view.text, listing: isListing(view), resolve: resolver(for: view))?.1
     }
 
-    func execute(_ text: String, in view: PaneText, argument: String? = nil, local: Bool = false) {
+    func execute(_ text: String, in view: PaneText, argument: String? = nil, local: Bool = false,
+                 environment: [String: String] = [:], expanded: Bool = false) {
         let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = line.split(maxSplits: 1, whereSeparator: \.isWhitespace).first.map(String.init) else { return }
         var rest = line.dropFirst(first.count).trimmingCharacters(in: .whitespaces)
+        let typed = rest
         if let argument { rest += (rest.isEmpty ? "" : " ") + argument }
         let pane = subject(of: view)
         let column = view.pane?.column ?? view.column ?? lastColumn ?? columns.last
         let folder = view.pane?.buffer.folder ?? Names.home + "/"
+
+        // Text run inside a win window is for its program, not one of your words or a sum.
+        let forProgram = !local && !view.isTag && view.pane?.buffer.win != nil
+        if !expanded, !forProgram, !line.contains(where: \.isNewline) {
+            // What's selected, unless it's the command itself.
+            let selected = pane?.body.selectedText ?? ""
+            let taken = view === pane?.body && selected.trimmingCharacters(in: .whitespacesAndNewlines) == line ? nil : selected
+            switch words.meaning(of: first, typed: typed, taken: taken, handed: argument, builtIn: Desk.builtIn.contains) {
+            case .link(let url)?: return NSWorkspace.shared.open(url) ? () : report("\(first): nothing opens \(url.absoluteString)\n", in: folder)
+            case .command(let command, let environment)?:
+                // The shell in a win window can't be handed the selection this way.
+                return execute(command, in: view, local: local || !environment.isEmpty, environment: environment, expanded: true)
+            case .problem(let problem)?: return report(problem + "\n", in: folder)
+            case nil: break
+            }
+            if argument == nil, let answer = Sum.answer(line) { return report("\(line) = \(answer)\n", in: folder) }
+        }
 
         switch first {
         case "Cut": pane?.body.cut(nil)
@@ -90,29 +110,35 @@ extension Desk {
         case "Dump": dump(to: rest.isEmpty ? Session.dumpPath : Names.path(rest, in: folder))
         case "Load": load(from: rest.isEmpty ? Session.dumpPath : Names.path(rest, in: folder))
         case "Help": help()
+        case "Words": openWords(in: column)
+        case "Timer": timer(rest, in: folder)
+        case "Alarm": alarm(rest, in: folder)
+        case "Mail": mail(rest, in: folder)
+        case "Share": share(rest, from: view, of: pane, in: folder)
         case "Exit": NSApp.terminate(nil)
 
         case "win": win(rest, from: view.pane, in: pane?.buffer.folder ?? folder, column: column)
         // Outside the shell of a win window, when it's run in one.
-        case "Local": execute(rest, in: view, local: true)
+        case "Local": execute(rest, in: view, local: true, expanded: expanded)
         default:
             // The argument goes to a program as one word, whatever is in it.
             let quoted = argument.map { " '" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" } ?? ""
             if !local, let win = view.pane?.buffer.win, !"<|>".contains(first.prefix(1)) { return win.run(line + quoted) }
-            shell(line + quoted, in: folder, pane: pane)
+            shell(line + quoted, in: folder, pane: pane, environment: environment)
         }
     }
 
     /// Runs a line in the shell. With <, | or > in front, the selection in the window is
     /// replaced with its output, piped through it, or sent to it.
-    private func shell(_ line: String, in folder: String, pane: PaneView?) {
+    private func shell(_ line: String, in folder: String, pane: PaneView?, environment extra: [String: String] = [:]) {
         var line = line, kind: Character?
         if let first = line.first, "<|>".contains(first) {
             kind = first
             line = line.dropFirst().trimmingCharacters(in: .whitespaces)
         }
         guard !line.isEmpty else { return }
-        var environment = ["TAGLINE": "1"]
+        var environment = extra
+        environment["TAGLINE"] = "1"
         if let pane {
             environment["samfile"] = pane.buffer.path
             environment["%"] = pane.buffer.path

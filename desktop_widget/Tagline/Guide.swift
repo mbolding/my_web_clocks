@@ -88,12 +88,35 @@ enum Guide {
 
     Patterns are the Mac's own regular expressions: . is any character but a new line, \\w a letter or digit, \\d a digit, \\S anything but a space, and ^ and $ the ends of a line. Start one with (?i) to ignore capitals.
 
+    WORDS OF YOUR OWN
+    Run Words for a file of commands you make up, one to a line, as word = what it does. A link opens, and anything else runs, as a command here or in the shell. Put saves them, and they work at once.
+    Where a word has $* in it, that's what you write after it or, if you write nothing, the selected text. So select something, then run g to search for it. These are there to begin with:
+    \tg plan 9\t\tsearch Google
+    \tw Rob Pike\tlook it up in Wikipedia
+    \tmap coffee\tfind it in Maps
+    \thn\t\t\tHacker News
+    \ttea\t\t\tfour minutes, then a bell
+    \twifi\t\t\tthe Mac's Wi-Fi settings
+    Sweep all of g plan 9, not just the g. In a win window, run them from its tag, since what's in the window goes to its shell.
+
+    SUMS AND TIMERS
+    Run a sum for its answer. It can have + - * / % ^, brackets, pi, e, sqrt, sin, cos, tan, ln, log and abs:
+    \t2+2*3
+    \tsqrt(2)*10^3
+    Timers and alarms ring and say so in +Errors. They go when you quit:
+    \tTimer 5\t\t\tfive minutes; 90s, 1.5h and 4:30 work too
+    \tTimer 12 pasta\t\twith a name
+    \tAlarm 6:30pm\t\tor 18:30
+    \tTimer\t\t\tlist them
+    \tTimer stop\t\tforget them all
+
     THE KEYBOARD
     Escape selects what you just typed. Command-Return runs the selection or the word at the cursor, and Command-L finds it. Command-F goes to the tag, to type something to find. Command-E starts an Edit there.
 
     A SHELL IN A WINDOW
     Run win for a shell that stays open in a window of its own. Type after its prompt and press Return.
     Any text in that window, or its tag, runs in the same shell: sweep an old command to run it again. The right button opens the names it prints. The window's name follows the folder you cd to.
+    Tab finishes the name of a file, folder or command as you type it, or lists what it could be. It doesn't know your aliases or a command's options. In a program such as python3, Tab is just a tab.
     Control-C stops what's running, and Control-D ends its input. Passwords aren't shown or kept.
     \twin\t\t\ta shell in this window's folder
     \twin python3\tanother program to type to
@@ -108,6 +131,7 @@ enum Guide {
     Kill: stops the commands that are running, or just those you name after it.
     Putall: saves every file that has changes.
     Dump: writes the whole desk to a file, ~/tagline.dump unless you name one. Load brings it back.
+    Words: opens the file of your own commands, as above.
     Help: opens this guide, or goes to the top of it.
     Exit: quits. Your windows and unsaved text come back next time.
 
@@ -131,6 +155,10 @@ enum Guide {
     Tab 8: sets how wide a tab is.
     Indent on, Indent off: whether a new line starts under the last one.
     ID: shows the window's number, which commands get as $winid.
+
+    Timer 5, Alarm 6:30: ring later, as above.
+    Mail ann@example.com lunch: starts an email about lunch, for you to finish and send. A word of yours that's a mailto: link works as the name.
+    Share: offers the Mac's share menu for the selected text, or the whole window.
 
     Local: runs what follows it outside a win window's shell.
 
