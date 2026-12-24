@@ -17,7 +17,7 @@ enum Kind: Int, CaseIterable {
     var ways: [(String, String)] {
         switch self {
         case .slope: return [("< >", "STEER"), ("DOWN", "TUCK, GO FASTER"), ("BUTTON", "JUMP")]
-        case .lamps: return [("BUTTON", "HOLD TO SWING"), ("LET GO", "ON THE WAY UP"), ("D-PAD", "LEAN, WIND ROPE")]
+        case .lamps: return [("BUTTON", "HOLD TO SWING"), ("LET GO", "WHEN ROPE IS GREEN"), ("LAMPS", "PASS UNDER, LIGHT")]
         case .tower: return [("BUTTON", "DROP THE FLOOR"), ("SQUARE", "COUNTS AS TWO"), ("3 SQUARE", "WIDENS IT AGAIN")]
         case .rooms: return [("D-PAD", "SLIDE TO A WALL"), ("+10", "EACH ROOM DONE"), ("BUTTON", "ANOTHER ROOM")]
         case .shaft: return [("D-PAD", "DIG"), ("BUTTON", "DYNAMITE"), ("ROCKS", "FALL ON YOU")]
@@ -25,8 +25,10 @@ enum Kind: Int, CaseIterable {
     }
     /// The scores for bronze, silver and gold.
     var medals: [Int] {
-        [[500, 750, 1000], [300, 500, 720], [30, 55, 90], [220, 380, 540], [220, 330, 440]][rawValue]
+        [[500, 750, 1000], [50, 110, 220], [30, 55, 90], [220, 380, 540], [220, 330, 440]][rawValue]
     }
+    /// Where its best score is kept: a new name when a change of rules makes old scores mean nothing.
+    var key: String { self == .lamps ? "bestLamps2" : "best\(rawValue)" }
     func medal(_ score: Int) -> Int { medals.filter { score >= $0 }.count }
     /// What a score is worth in a round, where a gold is a hundred.
     func points(_ score: Int) -> Int { score * 100 / medals[2] }
@@ -69,8 +71,8 @@ final class Game {
 
     init(store: UserDefaults = .standard) {
         self.store = store
-        best = Kind.allCases.map { store.integer(forKey: "best\($0.rawValue)") }
-        bestRound = store.integer(forKey: "bestRound")
+        best = Kind.allCases.map { store.integer(forKey: $0.key) }
+        bestRound = store.integer(forKey: "bestRound2")
         choice = max(0, min(Kind.allCases.count, store.integer(forKey: "choice")))
         toy = Slope(seed: 1)
         show()
@@ -188,7 +190,7 @@ final class Game {
     private func finish() {
         if toy.score > best[kind.rawValue] {
             best[kind.rawValue] = toy.score
-            store.set(toy.score, forKey: "best\(kind.rawValue)")
+            store.set(toy.score, forKey: kind.key)
             newBest = true
         }
         round?.append(toy.score)
@@ -203,7 +205,7 @@ final class Game {
         newBest = total(round) > bestRound
         if newBest {
             bestRound = total(round)
-            store.set(bestRound, forKey: "bestRound")
+            store.set(bestRound, forKey: "bestRound2")
             cues.append(.best)
         }
         go(.total)

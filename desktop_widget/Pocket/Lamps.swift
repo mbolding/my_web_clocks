@@ -1,15 +1,18 @@
-// Lamps — Lamplighter: swing from street lamp to street lamp, lighting each as you catch it.
+// Lamps — Lamplighter: swing from street lamp to street lamp. A lamp lights as you swing through
+// under it, so a quick tap does nothing, and each in a run pays one more than the last.
 
 import Foundation
 
 final class Lamps: Toy {
-    struct Lamp { var at: Point, lit = false }
-    static let reach = 92.0, street = 148.0
+    struct Lamp { var at: Point, lit = false, missed = false }
+    static let reach = 90.0, street = 148.0
 
     private(set) var lamps: [Lamp] = []
     private var at = Point(x: 20, y: 70), going = Point(x: 120, y: -60)
     /// The lamp being swung from, and how much rope is out.
     private var on: Int?, rope = 0.0
+    /// The last lamp let go of, by its number from the start: each gives one swing.
+    private var spent: Int?
     private var bonus = 0, streak = 0
     private var eye = 0.0
     private var scarf: [Point] = []
@@ -35,12 +38,19 @@ final class Lamps: Toy {
         }
     }
 
-    /// The lamp the rope would catch from here: one above, and best up ahead.
+    /// Whether letting go now would throw the lamplighter on: well past the lamp and rising.
+    private var ripe: Bool {
+        guard let on else { return false }
+        let way = at - lamps[on].at
+        return way.x > rope * 0.45 && going.y < 0 && going.x > 20
+    }
+
+    /// The lamp the rope would catch from here: one above, and up ahead to swing under.
     private var target: Int? {
         let aim = at + Point(x: 42, y: -40)
         return lamps.indices.filter { i in
             let way = lamps[i].at - at
-            return way.y < -8 && way.x > -14 && way.length < Lamps.reach
+            return i + dropped != spent && way.y < -8 && way.x > 6 && way.length < Lamps.reach
         }.min { (lamps[$0].at - aim).length < (lamps[$1].at - aim).length }
     }
 
@@ -49,7 +59,7 @@ final class Lamps: Toy {
         if let lamp = on, !held.button { letGo(lamp) }
         if on == nil, held.button, let lamp = target { hook(lamp) }
 
-        going.y += 300 * dt
+        going.y += 240 * dt
         if let lamp = on {
             // Leaning along the swing, and winding the rope in or out.
             let out = (at - lamps[lamp].at).unit, along = Point(x: out.y, y: -out.x)
@@ -58,7 +68,7 @@ final class Lamps: Toy {
         } else {
             going.x += Double(held.x) * 60 * dt
         }
-        if going.length > 265 { going = going.unit * 265 }
+        if going.length > 225 { going = going.unit * 225 }
         at += going * dt
         if let lamp = on {
             let hub = lamps[lamp].at, out = at - hub
@@ -67,13 +77,13 @@ final class Lamps: Toy {
                 at = hub + way * rope
                 if pull > 0 { going += way * -pull }
             }
+            if !lamps[lamp].lit, at.x > hub.x + 3 { light(lamp) }
         }
         if at.y > Lamps.street - 7 {
             // The street: a hard bounce, slower, and the run is over.
             at.y = Lamps.street - 7
             going = Point(x: max(50, going.x * 0.45), y: -205)
-            on = nil
-            streak = 0
+            (on, spent, streak) = (nil, nil, 0)
             shake = 3
             cues.append(.bounce)
             burst(at + Point(y: 6), 14, 80, [Hue.silver, Hue.slate, Hue.white], life: 0.5)
@@ -87,7 +97,16 @@ final class Lamps: Toy {
         }
         let want = max(0, at.x - 78 + going.x * 0.08)
         eye += (want - eye) * min(1, 6 * dt)
-        score = max(score, Int(at.x / 20) + bonus)
+        for i in lamps.indices where !lamps[i].lit && !lamps[i].missed && i != on && at.x > lamps[i].at.x + 12 {
+            lamps[i].missed = true
+            if streak > 1 {
+                cues.append(.miss)
+                shout("MISSED", lamps[i].at + Point(y: -8), Hue.red)
+            }
+            // A miss halves the run; only the street ends it.
+            streak /= 2
+        }
+        score = bonus
         plant()
     }
 
@@ -95,7 +114,9 @@ final class Lamps: Toy {
         on = lamp
         rope = (at - lamps[lamp].at).length
         cues.append(.hook)
-        guard !lamps[lamp].lit else { return }
+    }
+
+    private func light(_ lamp: Int) {
         lamps[lamp].lit = true
         streak += 1
         // Each pays one more than the last, until the street ends the run.
@@ -107,21 +128,24 @@ final class Lamps: Toy {
     }
 
     private func letGo(_ lamp: Int) {
-        on = nil
-        cues.append(.letGo)
-        // A little spring in the letting go, as long as it was going somewhere.
-        if going.x > 0 { going = going * 1.1 + Point(y: -14) }
+        // Let go of well, the rope gives a good push; let go of badly, it only drags.
+        if ripe {
+            going = going * 1.12 + Point(x: 12, y: -30)
+            cues.append(.letGo)
+            burst(at, 8, 60, [Hue.lime, Hue.white], life: 0.35, heavy: 0)
+        } else {
+            going = going * 0.9
+        }
+        (on, spent) = (nil, lamp + dropped)
     }
 
     override func bot() -> Held {
         var held = Held(x: 1)
         if let lamp = on {
-            let way = at - lamps[lamp].at
-            // Let go on the way up, past the bottom of the swing.
-            held.button = !(way.x > rope * 0.62 && going.y < 0) && !(way.x > rope * 0.3 && going.x < 10)
-            held.y = way.x < 0 ? -1 : 0
+            // Let go on the way up, once the rope is green.
+            held.button = !ripe && !(at.x > lamps[lamp].at.x + rope * 0.3 && going.x < 10)
         } else if let lamp = target {
-            held.button = going.y > 10 && lamps[lamp].at.x > at.x + 4 || at.y > 100
+            held.button = going.y > 0 || at.y > 90 || lamps[lamp].at.x < at.x + 30
         }
         return held
     }
@@ -188,7 +212,8 @@ final class Lamps: Toy {
         let p = Point(x: at.x - Double(left), y: at.y)
         if let on {
             let hub = lamps[on].at - Point(x: Double(left))
-            screen.line(hub + Point(y: 3), p + Point(x: 4, y: -6), Hue.yellow)
+            screen.line(hub + Point(y: 3), p + Point(x: 4, y: -6), ripe ? Hue.lime : Hue.yellow)
+            if ripe { screen.line(hub + Point(x: 1, y: 3), p + Point(x: 5, y: -6), Hue.lime) }
         }
         // The scarf, trailing where the neck has been.
         for i in 1..<max(1, scarf.count) {
@@ -199,6 +224,11 @@ final class Lamps: Toy {
         }
         let pose = on != nil ? Lamps.swinging : Lamps.body
         screen.draw(going.x < -30 ? pose.mirrored : pose, p)
+        // For the first few lamps, says when.
+        if bonus < 6 {
+            let say = ripe ? "LET GO" : on == nil && target != nil && going.y > 0 ? "HOLD" : ""
+            screen.write(say, Int(p.x) - Screen.wide(say) / 2, Int(p.y) + 12, ripe ? Hue.lime : Hue.ice)
+        }
         trimmings(Point(x: Double(left)), on: screen)
     }
 
