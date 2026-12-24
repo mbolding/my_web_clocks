@@ -23,6 +23,7 @@ enum Plumb {
     }
 
     private static let command = expression("[\(fileCharacters)<|>]+")
+    private static let unbroken = expression("\\S+")
     private static let word = expression("[\\p{L}\\p{M}\\p{N}_]+")
     private static let link = expression("(?:https?://|mailto:)[^\\s<>\"'`\\[\\]{}|\\\\]+")
     private static let traceback = expression("File \"([^\"]+)\", line ([0-9]+)")
@@ -33,9 +34,11 @@ enum Plumb {
     // MARK: - Button 2
 
     /// The command around a click: letters, digits and what else a file name holds, and
-    /// the <, | or > in front of a pipe.
+    /// the <, | or > in front of a pipe. A sum is taken whole, since the answer to part of
+    /// one, like the 2+2 in 2+2*3, would look like the answer to all of it.
     static func command(at index: Int, in text: NSString) -> NSRange? {
-        match(command, at: index, in: text)?.range
+        if let run = match(unbroken, at: index, in: text)?.range, Sum.answer(text.substring(with: run)) != nil { return run }
+        return match(command, at: index, in: text)?.range
     }
 
     static func word(at index: Int, in text: NSString) -> NSRange? {

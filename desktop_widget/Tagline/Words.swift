@@ -160,6 +160,7 @@ enum Times {
         if seconds < 60 { return count(seconds, "second") }
         if seconds % 3600 == 0 { return count(seconds / 3600, "hour") }
         if seconds % 60 == 0 { return count(seconds / 60, "minute") }
+        if seconds > 3600 { return String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) }
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 

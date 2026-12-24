@@ -96,7 +96,7 @@ enum Guide {
     \tmap coffee\tfind it in Maps
     \thn\t\t\tHacker News
     \ttea\t\t\tfour minutes, then a bell
-    \twifi\t\tthe Mac's Wi-Fi settings
+    \twifi\t\t\tthe Mac's Wi-Fi settings
     Sweep all of g plan 9, not just the g. In a win window, run them from its tag, since what's in the window goes to its shell.
 
     SUMS AND TIMERS
@@ -105,8 +105,8 @@ enum Guide {
     \tsqrt(2)*10^3
     Timers and alarms ring and say so in +Errors. They go when you quit:
     \tTimer 5\t\t\tfive minutes; 90s, 1.5h and 4:30 work too
-    \tTimer 12 pasta\twith a name
-    \tAlarm 6:30pm\tor 18:30
+    \tTimer 12 pasta\t\twith a name
+    \tAlarm 6:30pm\t\tor 18:30
     \tTimer\t\t\tlist them
     \tTimer stop\t\tforget them all
 
