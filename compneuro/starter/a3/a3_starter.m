@@ -139,7 +139,7 @@ for k = 1:2
     plot_failures(N_LIST, f_dep(k, :), se_dep(k, :), 'o', EPS);
     plot_failures(N_LIST, f_none(k, :), se_none(k, :), 's', EPS);
     hold off
-    title({sprintf('Regular train at %g Hz', rates(k)), 'circles: depression, squares: none'});
+    title(sprintf('Regular train at %g Hz (circles: depression, squares: none)', rates(k)));
 end
 
 fprintf('Synapses needed for 1 percent failures: %g at %g Hz, %g at %g Hz\n', ...
