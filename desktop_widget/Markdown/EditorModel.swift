@@ -300,9 +300,21 @@ final class EditorModel: ObservableObject {
         case .missing(let message)?:
             output = ""
             say(message)
+        case .newNote(let name)?: makeNote(name)
         case .file(let path, let heading, let address)?: open(URL(fileURLWithPath: path), Jump(heading: heading, address: address))
         }
         return true
+    }
+
+    /// Makes an empty note, and the folder it's in, and opens it.
+    private func makeNote(_ name: String) {
+        guard file != nil else { return say("Save this document first, so there's a folder to make \(name) in") }
+        let url = URL(fileURLWithPath: Names.path(name, in: folder))
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: url, options: .withoutOverwriting)
+        } catch { return say("\(name): \(error.localizedDescription)") }
+        open(url, Jump())
     }
 
     private func openElsewhere(_ url: URL) {

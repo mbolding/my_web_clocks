@@ -11,6 +11,8 @@ enum Pointing {
         case file(String, heading: String?, address: String?)
         /// Somewhere in this text.
         case place(NSRange)
+        /// A [[note]] with no file yet, and the name to make it under.
+        case newNote(String)
         /// A link to something that isn't there, and what to say about it.
         case missing(String)
     }
@@ -84,7 +86,10 @@ enum Pointing {
                 return follow(address(ns.substring(with: found.range(at: 1))), in: text, resolve: resolve)
             }
             if let found = match(note, at: index, in: ns) {
-                return follow(ns.substring(with: found.range(at: 1)).trimmingCharacters(in: .whitespaces), in: text, resolve: resolve)
+                let name = ns.substring(with: found.range(at: 1)).trimmingCharacters(in: .whitespaces)
+                let spot = follow(name, in: text, resolve: resolve)
+                if case .missing? = spot, let new = newNote(name) { return .newNote(new) }
+                return spot
             }
             if let found = match(reference, at: index, in: ns), let spot = defined(found, in: text, resolve: resolve) { return spot }
         }
@@ -93,6 +98,16 @@ enum Pointing {
         case .file(let path, let address)?: return .file(path, heading: nil, address: address)
         default: return nil
         }
+    }
+
+    /// The file a note would be made as, or nil if the link is to a heading here or to some
+    /// other kind of file, such as [[plan.png]].
+    private static func newNote(_ name: String) -> String? {
+        let file = String(name.prefix { $0 != "#" }).trimmingCharacters(in: .whitespaces)
+        guard !file.isEmpty, !file.hasSuffix("/") else { return nil }
+        if file.lowercased().hasSuffix(".md") { return file }
+        let isOther = file.range(of: "\\.(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,5}$", options: .regularExpression) != nil
+        return isOther ? nil : file + ".md"
     }
 
     /// A link's address without the title after it or the angle brackets around it.

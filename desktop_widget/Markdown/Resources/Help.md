@@ -14,7 +14,7 @@ This guide is a document like any other, so you can try its examples on it. **He
 ## The mouse
 
 - **Middle button**, or **Option-click**: runs a command. In a document that means one written as code, like `date`. Click inside a selection to run all of it, or drag the middle button over any text to run that.
-- **Right button**, or **Command-click**: opens a link, a file, a `[[note]]` or a `#heading`. On any other word it finds the next place it appears, and with Shift, the one before.
+- **Right button**, or **Command-click**: opens a link, a file, a `[[note]]` or a `#heading`. A note is a file beside this one, and it's made if it isn't there yet. On any other word it finds the next place it appears, and with Shift, the one before.
 - **Control-click**: the usual menu, with spelling.
 
 A click in ordinary text runs nothing. A command does run at once, though, so read one you didn't write before you click it.
