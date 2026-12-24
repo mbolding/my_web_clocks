@@ -48,7 +48,7 @@
 
     <section class="prose">
         <h2>The class repository</h2>
-        <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build, each student in their own folder (see <a href="#hand-in">Handing in your work</a>). It is private to the class: you join by accepting an invitation sent to your GitHub username. By the end of the semester it holds the whole class system, built by the class.</p>
+        <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build, each student in their own folder (see <a href="#hand-in">Handing in your work</a>). It is private to the class and belongs to the course&rsquo;s GitHub organization: you join by accepting the organization&rsquo;s invitation, sent to your GitHub username. By the end of the semester it holds the whole class system, built by the class, put together in a <code>system/</code> folder the TAs keep (see <a href="background/a13.html#building-it">A13</a>).</p>
         <p class="muted">The repository link will be posted here before the first class.</p>
     </section>
 
@@ -60,9 +60,9 @@
     a1/        A1 code, README.md
     a2/        A2, and so on
     aims.pdf   BME 550, end of term</code></pre>
-        <p>Change only your own folder. What is on GitHub at the deadline, 3:30 pm on a class day unless the schedule says otherwise, is what gets graded, so push before class, not during it. For A1, fixes count until its fixes window closes (see the <a href="modules.html#schedule-heading">schedule</a>).</p>
+        <p>Change only your own folder; only the TAs change <code>system/</code>. What is on GitHub at the deadline, 3:30 pm on a class day unless the schedule says otherwise, is what gets graded, so push before class, not during it. For A1, fixes count until its fixes window closes (see the <a href="modules.html#schedule-heading">schedule</a>).</p>
         <h3>Once, at the start of the term</h3>
-        <p>Accept the invitation to the repository, then on Cheaha tell git your name and email, clone the repository and make your folder, as in <a href="cheaha.html#a1">Setting up Cheaha</a>. Pushing to a private repository from Cheaha needs a GitHub personal access token or an SSH key; the TAs help you set one up at the build session.</p>
+        <p>Accept the invitation to the course&rsquo;s GitHub organization, then on Cheaha tell git your name and email, clone the repository and make your folder, as in <a href="cheaha.html#a1">Setting up Cheaha</a>. Pushing to a private repository from Cheaha needs a GitHub personal access token that reaches only the class repository, or an SSH key; the TAs help you set one up at the build session.</p>
         <h3>Each week</h3>
         <p>Work inside your folder in the clone. To hand in, open a terminal on Cheaha as in <a href="cheaha.html#a1">Setting up Cheaha</a> (in JupyterLab, <b>File</b>, <b>New</b>, <b>Terminal</b>) and run, with your own username and assignment:</p>
 <pre><code>cd ~/bme450/REPOSITORY
