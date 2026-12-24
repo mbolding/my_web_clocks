@@ -45,31 +45,31 @@ enum Guide {
     Write one of these in a window's tag and sweep it with the middle button. Swept in the window itself, or here in the guide, it changes that text, the example too. Everything one Edit does undoes together, so try things and Undo.
 
     Where:
-    \tEdit 5\tgo to line 5
-    \tEdit 3,5d\tdelete lines 3 to 5
-    \tEdit 3,$d\tfrom line 3 to the end
-    \tEdit ,d\ta comma by itself is the whole text
+    \tEdit 5\t\tgo to line 5
+    \tEdit 3,5d\t\tdelete lines 3 to 5
+    \tEdit 3,$d\t\tfrom line 3 to the end
+    \tEdit ,d\t\ta comma by itself is the whole text
     \tEdit /cat/d\tthe next cat; ?cat? is the one before
-    \tEdit /start/;/stop/d\tfrom start to the stop after it
+    \tEdit /start/;/stop/d\t\tfrom start to the stop after it
     \tEdit /cat/+1d\tthe line after the next cat; -1 is the one before
     An address goes there with the right button too, like :12 or, swept, :/BOX/
 
     What:
-    \tEdit s/cat/dog/\tswap the first cat in the selection for a dog
-    \tEdit ,s/cat/dog/g\tevery cat in the text
+    \tEdit s/cat/dog/\t\t\t\tswap the first cat in the selection for a dog
+    \tEdit ,s/cat/dog/g\t\t\tevery cat in the text
     \tEdit ,s/(\\w+), (\\w+)/\\2 \\1/g\tLovelace, Ada to Ada Lovelace
-    \tEdit c/new words/\tchange the selection to this
-    \tEdit 1i/Title\\n/\tinsert before line 1
-    \tEdit $a/The end\\n/\tadd after the last line
-    \tEdit 3m0\tmove line 3 to the top
-    \tEdit 3t3\tcopy line 3 below itself
+    \tEdit c/new words/\t\t\tchange the selection to this
+    \tEdit 1i/Title\\n/\t\t\t\tinsert before line 1
+    \tEdit $a/The end\\n/\t\t\tadd after the last line
+    \tEdit 3m0\t\t\t\t\tmove line 3 to the top
+    \tEdit 3t3\t\t\t\t\tcopy line 3 below itself
     In a replacement, & is what was found, \\1 is the first part in brackets, and \\n and \\t are a new line and a tab. Any other mark can stand in for the slashes, as in Edit ,s|/usr/|/opt/|g
 
     Over and over, which is the best of it. x finds every match and runs a command on each. By itself it takes every line. g goes on only if the piece has a match, and v only if it hasn't:
-    \tEdit ,x/colou?r/c/hue/\tchange every one
-    \tEdit ,x g/TODO/d\tdelete lines with TODO in them
-    \tEdit ,x v/\\S/d\tdelete blank lines
-    \tEdit ,x s/^/> /\tquote every line
+    \tEdit ,x/colou?r/c/hue/\t\tchange every one
+    \tEdit ,x g/TODO/d\t\t\tdelete lines with TODO in them
+    \tEdit ,x v/\\S/d\t\t\t\tdelete blank lines
+    \tEdit ,x s/^/> /\t\t\t\tquote every line
     \tEdit ,x g/^#/ s/cat/dog/g\tonly in lines that start with #
     \tEdit ,y/"[^"]*"/ s/cat/dog/g\ty works between matches: cats not in quotes
     Read it from left to right: each step narrows down what the last one found. For several commands on the same piece, put something like this in the tag and sweep all of it:
@@ -79,12 +79,12 @@ enum Guide {
     \t}
 
     With the shell, and to look without changing anything:
-    \tEdit ,|sort\tsort all the lines
-    \tEdit 3,9|sort\tor only some
-    \tEdit ,>wc -l\tcount them
+    \tEdit ,|sort\t\t\tsort all the lines
+    \tEdit 3,9|sort\t\tor only some
+    \tEdit ,>wc -l\t\tcount them
     \tEdit ,x g/TODO/p\tprint lines with TODO in +Errors
     \tEdit ,x/TODO/=\tlist where they are, to open with the right button
-    \tEdit u\tundo
+    \tEdit u\t\t\tundo
 
     Patterns are the Mac's own regular expressions: . is any character but a new line, \\w a letter or digit, \\d a digit, \\S anything but a space, and ^ and $ the ends of a line. Start one with (?i) to ignore capitals.
 
@@ -95,7 +95,7 @@ enum Guide {
     Run win for a shell that stays open in a window of its own. Type after its prompt and press Return.
     Any text in that window, or its tag, runs in the same shell: sweep an old command to run it again. The right button opens the names it prints. The window's name follows the folder you cd to.
     Control-C stops what's running, and Control-D ends its input. Passwords aren't shown or kept.
-    \twin\ta shell in this window's folder
+    \twin\t\t\ta shell in this window's folder
     \twin python3\tanother program to type to
     There's no cursor to move, so vim, top and the like won't work. Quitting ends the shell but keeps the text; run win in that window to start again.
 
