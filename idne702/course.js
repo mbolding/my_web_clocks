@@ -53,7 +53,7 @@ window.COURSE = {
     reviewPaper: { topic: '2027-02-10', outline: '2027-03-10', due: '2027-03-31' },
 
     // The weekly paper critique: at every class with a report-out from this
-    // date on, one or two students lead a critique of the grad: true reading
+    // date on, one student leads a critique of the grad: true reading
     // of the assignment reported that day. The schedule names the paper.
     critiquesFrom: '2027-01-27',
     // Every student reads the reading marked grad: true as well as the required one.
@@ -584,7 +584,7 @@ window.COURSE = {
                     title: 'Connect the class system and prepare for demo day',
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
                     start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class settles on Apr 14, when A13 launches, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
-                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5 (Apr 14). Two students can share a layer, each building their own version to the same contract. Your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
+                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5 (Apr 14). You build it on your own: if someone else has the same layer, each of you builds a separate version to the same contract. Your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
                     stretch: 'Find where noise is amplified or canceled as it passes through the system.',
                     show: 'The whole system running, and your part in it.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], zip: "starter/a13/a13_matlab.zip", note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers: keep your latest in your own folder in the class repository, and copy a neighbor’s from theirs to put beside yours as a13_neighbor_run.mat." },
