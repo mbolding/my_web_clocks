@@ -332,7 +332,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 ${materialsHTML(a)}
             </dl>
             ${challengesHTML(a)}
-            <p class="more"><a href="${bgHref(a)}">Background, the model and ${C.gradForAll ? 'the two required readings' : 'readings'} for ${esc(a.id)}</a></p>
+            <p class="more"><a href="${bgHref(a)}">Background, the model and ${C.gradForAll ? 'the two required readings' : 'the required reading'} for ${esc(a.id)}</a></p>
         </article>`;
     }
 
@@ -366,7 +366,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Part ${roman(m.number)} &middot; ${esc(m.layer && partName(m) === m.layer ? m.layer : m.title)}</a></p>
             <p class="chapter-no"><span>Chapter</span> ${chapterNo(a)}</p>
             <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
-            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span> <a class="chapter-symbols" href="${ROOT}glossary.html#notation-${esc(a.id.toLowerCase())}">Symbols used in this chapter</a></p>`;
+            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.light ? '. A light assignment' : ''}. <a href="${ROOT}github.html#weekly">How to hand in</a> <span class="tag draft">Draft</span> <a class="chapter-symbols" href="${ROOT}glossary.html#notation-${esc(a.id.toLowerCase())}">Symbols used in this chapter</a></p>`;
         document.title = `${a.id}: ${a.title} · IDNE 702 Computational Neuroscience (draft)`;
     }
     function renderBrief(el) {
@@ -380,6 +380,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
                 ${materialsHTML(a)}
+                <dt>To read</dt><dd><a href="#readings">The required reading</a>, at the end of this page.</dd>
             </dl>`;
     }
     function renderChallenges(el) {
@@ -415,7 +416,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         if (!rs.length) { el.innerHTML = '<li class="muted">Readings to come.</li>'; return; }
         const div = document.createElement('div');
         div.className = 'reading-groups';
-        div.innerHTML = readingGroups(rs, 'h3');
+        div.innerHTML = readingGroups(rs, 'h3') + (rs.some(r => (r.required || r.grad) && !r.free) ? `<p class="small muted">No “Free to read” tag? <a href="${ROOT}readings.html#library">How to get the paper</a>.</p>` : '');
         el.replaceWith(div);
     }
     // The reading list: the course-wide books, then every assignment's

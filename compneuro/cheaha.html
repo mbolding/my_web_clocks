@@ -54,7 +54,7 @@
         </ol>
         <p>Accounts must be certified again once a year to keep using Cheaha.</p>
         <h3 id="vpn">Off campus, the UAB VPN</h3>
-        <p>On campus you do not need it. Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Older Research Computing pages still say the VPN is not needed, so check this again before January 19. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a>. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you.</p>
+        <p>On campus you do not need it. Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a>. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you.</p>
     </section>
 
     <section class="prose" id="sign-in">
@@ -127,7 +127,7 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
         <h3>Put the A1 starter on Cheaha</h3>
         <ol>
             <li>On your own computer, download the A1 files from <a href="tools.html#starter">Computing and tools</a>. For Python you need only <code>a1_starter.py</code>. For MATLAB you need <code>a1_starter.m</code> and all seven helper files beside it, since it calls them; the simplest way is <code>a1_matlab.zip</code>, which holds all eight in a folder named <code>a1</code>.</li>
-            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>.</li>
+            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into your <code>bme450</code> folder (not made yet? See <a href="#sign-in">First sign-in</a>).</li>
             <li>For Python, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose <code>a1_starter.py</code>.</li>
             <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to <code>bme450</code>, run these lines once. They make the <code>a1</code> folder, delete the zip and go into <code>a1</code>.
 <pre><code>unzip('a1_matlab.zip')
@@ -201,7 +201,7 @@ conda install -y -n bme450 scipy</code></pre>
 
     <section class="prose" id="without">
         <h2>Working without Cheaha</h2>
-        <p>Every starter also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. You hand in the same way from either.</p>
+        <p>Every <a href="tools.html#starter">starter</a> also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. You hand in the same way from either.</p>
         <p id="editor"><b>Which editor to use.</b> Write your code in a plain text editor made for code, not in Word, Pages or TextEdit. IDLE comes with Python from python.org, Octave has its own, and <a href="https://code.visualstudio.com">VS Code</a> is free. Open the file from inside the editor with <b>File</b>, <b>Open</b>, and save it before you run it or hand it in.</p>
         <h3>Python</h3>
         <p>Install Python 3 (from <a href="https://www.python.org">python.org</a>, or Anaconda or Miniforge if you prefer conda), then open a terminal in the folder with the starter. On Windows, open that folder in File Explorer, click the address bar, type <code>cmd</code> and press Enter. On a Mac, open Terminal, type <code>cd</code> and a space, drag the folder onto the window and press Enter. Then type:</p>

@@ -131,7 +131,8 @@ for col = 1:2
     subplot(2, 2, col + 2);
     plot_raster(trains{col}, T_MAX, sprintf('%s: %.1f Hz, %s', names{col}, rates(col), rtxt));
 end
-% To keep the figure for your README and report: saveas(gcf, 'a1_rasters.png')
+% To save the figure as a picture file, remove the % from the next line:
+% saveas(gcf, 'a1_rasters.png')
 
 %% What is left
 todo = {};

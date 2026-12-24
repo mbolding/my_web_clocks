@@ -717,5 +717,5 @@ p code, li code, dd code, td code { overflow-wrap: anywhere; }
 .stage.now { border-left-color: var(--accent); }
 .stage .when { margin: 0; color: var(--muted); }
 .stage h3 { margin: 0 0 0.35rem; font-style: normal; font-weight: 600; }
-.stage ol { margin-bottom: 0.4rem; padding-left: 1.4rem; }
+.prose .stage ol:not([class]) { margin-bottom: 0.4rem; padding-left: 1.4rem; }
 @media print { .start-button { display: none; } .stage { break-inside: avoid; } }

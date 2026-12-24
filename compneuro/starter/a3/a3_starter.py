@@ -35,13 +35,13 @@
 #      fraction of spikes with K = 0 after the pool settles, and its
 #      standard error).
 #   3. Failures against the number of synapses at 5 Hz and at 50 Hz, with
-#      depression, and the number of synapses needed for 1 percent failures.
+#      depression, with the curve (1 - p)^N for no depression on the same
+#      plot, and the number of synapses needed for 1 percent failures.
 #   The places to write code are marked TODO.
 # Recommended checks, not required (marked "Check" in TODO 3): the points
 # without depression, the formula (1 - p x*)^N over each set, and a Poisson
 # train in place of the regular one. The comparison without depression is
-# also where the stretch starts, and you need at least its formula,
-# (1 - p)^N, on the plot to show what depression changes.
+# also where the stretch starts.
 #
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
 # and run  %run a3_starter.py , or open it and run it cell by cell (each
@@ -290,8 +290,10 @@ for rate in (RATE_SLOW, RATE_FAST):
 
 # Check (recommended, not required): the formula. Compute p x* for a regular
 # train (the equation for x*_reg on the page) and draw (1 - p x*)^N over each
-# set of points with plot_failures(..., style='-'), and (1 - p)^N for no
-# depression. For a Poisson train the points should sit above it.
+# set of points with plot_failures(..., style='-'). For a Poisson train the
+# points should sit above it.
+
+# TODO: draw (1 - p)^N, the curve for no depression, on the same plot.
 
 # TODO: the number of synapses needed: the smallest N whose failure fraction
 # with depression is at most EPS, at each rate. Read it from every N if you

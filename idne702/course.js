@@ -80,26 +80,27 @@ window.COURSE = {
     // days, `by` a deadline, with an optional `time`. A step or a `note`, here and
     // in sessions below, can hold links written [text](page.html#place).
     start: [
-        { on: '2027-01-13', title: 'Kickoff and A1, in class', steps: [
+        { on: '2027-01-13', title: 'Kickoff and A1, in class', note: '2:00 to 4:30 pm, GH 3209.', steps: [
             'Bring a laptop, your BlazerID password, your Duo device and your GitHub username. No GitHub account? Make a free one at [github.com](https://github.com) first.',
             '[Create your Cheaha account](cheaha.html#account) in class. Cheaha is UAB’s computing cluster, where your code will run.',
             'If you do not have a computer that can run a web browser well, tell Dr. Bolding in class.',
             'Sign up for the weeks you will [lead a paper critique](grading.html#critiques).',
         ] },
         { by: '2027-01-15', title: 'Get set up', note: 'A1 is due the next Wednesday, so do this straight after the first class. Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
-            '[Accept the GitHub invitation](github.html#start) the day it arrives by email, since it lapses after 7 days, and check that you can open the class repository.',
+            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. It comes only once Dr. Bolding has your GitHub username.',
             '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
-            '[Start Jupyter](cheaha.html#jupyter) on Cheaha and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
+            '[Sign in to Cheaha and make your course folder](cheaha.html#sign-in). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
+            '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab).',
             '[Run the A1 starter](cheaha.html#a1) as it is, until it prints its “Still to do” line.',
         ] },
         { by: '2027-01-20', time: '2:00 pm', title: 'Build A1, hand it in and report on it', steps: [
             'Read the two required papers on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
             '[Hand in](github.html#weekly) your code and a README.',
-            'Report on A1 in class. Dr. Bolding is away, so [you run this class yourselves](start.html#student-run). If your build does not work yet, come anyway and show what failed: saying so clearly earns credit.',
+            'Report on A1 in class. Dr. Bolding is away, so [you run this class yourselves](start.html#student-run). If your build does not work yet, hand in what you have, and come anyway to show what failed: saying so clearly earns credit.',
         ] },
         { by: '2027-01-27', time: '2:00 pm', title: 'Hand in A2 and report on it', steps: [
-            'Hand in A2 the same way, with your first learning log entry, covering weeks 1 and 2.',
-            'Come with one question about the paper for the first [critique](grading.html#critiques).',
+            'Read the two required papers on [the A2 page](background/a2.html), and bring one question about the second for the first [critique](grading.html#critiques).',
+            '[Hand in](github.html#weekly) A2 the same way, with your first learning log entry, covering weeks 1 and 2.',
         ] },
     ],
 
@@ -109,7 +110,7 @@ window.COURSE = {
     // nothing can launch or be reported that day).
     sessions: [
         { date: '2027-01-13', title: 'Kickoff', noReport: true,
-          note: 'How the course runs, the overarching question and setting up your accounts, then the launch of A1. You sign up for the weeks you will lead a paper critique, and the class chooses one volunteer to keep time next week and one to take the notes. What to bring is on [Start here](start.html).' },
+          note: 'How the course runs, the overarching question and setting up your accounts, then the launch of A1. You sign up for the weeks you will lead a paper critique, and the class picks two volunteers for [January 20](start.html#student-run). What to bring is on [Start here](start.html).' },
         { date: '2027-01-20', title: 'Class run by the students',
           note: 'Dr. Bolding is away, and the class still meets: [you run it yourselves](start.html#student-run). A1 is due at 2:00 pm. [Joined late?](start.html#joined-late)' },
         { date: '2027-01-27', note: 'Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due by 2:00 pm. From then on, add an entry before class each Wednesday.' },
@@ -162,9 +163,9 @@ window.COURSE = {
                     scheduleNote: 'Get set up by Friday, Jan 15: see [Start here](start.html).',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
-                    start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',
+                    start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the A1 page. The neuron itself is yours to write.',
                     minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus a number for how reliable the timing is under each input. For A1 a simple number is enough, such as the spread (standard deviation) of the first spike\'s time across the 20 trials; say in your README which number you used.',
-                    stretch: 'If your minimum used a simpler number, start by measuring reliability with the correlation measure on the A1 background page. Then map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
+                    stretch: 'If your minimum used a simpler number, start by measuring reliability with the correlation measure on the A1 page. Then map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
                     show: 'The two rasters side by side, and your reliability number for each.',
                     starter: { files: ["starter/a1/a1_starter.py", "starter/a1/a1_starter.m", "starter/a1/simulate_lif.m", "starter/a1/reliability_corr.m", "starter/a1/make_constant_input.m", "starter/a1/make_frozen_input.m", "starter/a1/run_trials.m", "starter/a1/rate_theory.m", "starter/a1/plot_raster.m"], zip: "starter/a1/a1_matlab.zip", note: "No sample data: both inputs are made in the code. The MATLAB version keeps its helper functions, including the two you fill in (simulate_lif.m and reliability_corr.m), in their own files beside a1_starter.m." },
                     challenges: [
@@ -175,7 +176,7 @@ window.COURSE = {
                     readings: [
                         { required: true, authors: 'Mainen ZF, Sejnowski TJ', year: 1995, title: 'Reliability of spike timing in neocortical neurons',
                           source: 'Science 268:1503-1506', url: 'https://doi.org/10.1126/science.7770778',
-                          note: 'The experiment A1 repeats in a model. Four pages; read it before you build. If the link asks you to pay, find the title on the UAB Libraries website and sign in with your BlazerID.' },
+                          note: 'The experiment A1 repeats in a model. Four pages; read it before you build.' },
                         { authors: 'Gerstner W, Kistler WM, Naud R, Paninski L', year: 2014, title: 'Neuronal Dynamics, section 1.3: Integrate-and-fire models',
                           source: 'Cambridge University Press', url: 'https://neuronaldynamics.epfl.ch/online/Ch1.S3.html', free: true,
                           note: 'The leaky integrate-and-fire model derived step by step, in a textbook that is free to read online.' },
@@ -194,7 +195,7 @@ window.COURSE = {
                     id: 'A2', launch: '2027-01-20', due: '2027-01-27',
                     title: 'Hodgkin-Huxley with stochastic channels on Cheaha',
                     question: 'When ion channels open and close at random, how big does a patch of membrane need to be before its spikes become dependable?',
-                    start: 'A Hodgkin-Huxley model with a stochastic channel option, set up as a Jupyter or MATLAB session on Cheaha through Open OnDemand.',
+                    start: 'A Hodgkin-Huxley model with a stochastic channel option, in the starter code.',
                     minimum: 'Voltage traces and spike-time jitter for a small and a large membrane patch under the same input.',
                     stretch: 'Sweep the number of channels and find where jitter stops mattering, or look for spontaneous spikes in the small patch.',
                     show: 'Small patch against large patch, the same input, and the jitter you measured.',
