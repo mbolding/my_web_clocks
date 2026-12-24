@@ -347,7 +347,11 @@ final class EditorModel: ObservableObject {
     }
 
     private static func showing(_ url: URL) -> EditorModel? {
-        all.allObjects.first { $0.text?.window != nil && $0.file?.resolvingSymlinksInPath() == url }
+        all.allObjects.first { model in
+            // A closed window can outlive its document, and what's typed there couldn't be saved.
+            guard let window = model.text?.window, NSDocumentController.shared.document(for: window) != nil else { return false }
+            return model.file?.resolvingSymlinksInPath() == url
+        }
     }
 
     /// Puts the guide back as it was in a window that has it open. Undo brings back changes.
