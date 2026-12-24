@@ -77,7 +77,7 @@ window.COURSE = {
             'If you do not have a computer that can run a web browser well, tell Dr. Bolding in class.',
         ] },
         { on: '2027-01-14', title: 'A1 launches, in class', steps: [
-            'Skim [the A1 page](background/a1.html) before or after class: it explains the neuron you will build.',
+            'Skim [the A1 page](background/a1.html) before or after class: it explains the neuron you will finish.',
         ] },
         { by: '2027-01-15', title: 'Get set up', note: 'Do this while help is close by: Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
             '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text or email it if you have not given it in class.',
@@ -89,7 +89,7 @@ window.COURSE = {
         { on: ['2027-01-19', '2027-01-21'], title: 'No class: build A1', note: 'The class does not meet on these two days. Use them for A1.', steps: [
             'Finish anything left from the setup list.',
             'New to coding? Do [the tutorial](background/a1.html#building-it) named on the A1 page first.',
-            'Do the required reading on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
+            'Do the required reading on [the A1 page](background/a1.html), then do the three steps in [Building it](background/a1.html#building-it).',
         ] },
         { by: '2027-01-26', time: '3:30 pm', title: 'Hand in A1 and report on it', steps: [
             '[Hand in](github.html#weekly) your code, your figure, a README and your first learning log entry, covering weeks 1 and 2.',
@@ -154,11 +154,11 @@ window.COURSE = {
                     scheduleNote: 'A longer first cycle.',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
-                    start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the A1 page. The neuron itself is yours to write.',
-                    minimum: 'Your own integrate-and-fire neuron, written from scratch, with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial, plus a number for how reliable the timing is under each input. For A1 a simple number is enough, such as the spread (standard deviation) of the first spike\'s time across the 20 trials; say in your README which number you used.',
-                    stretch: 'If your minimum used a simpler number, start by measuring reliability with the correlation measure on the A1 page. Then map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
+                    start: 'Starter code in Python or MATLAB, plus the live demo on the A1 page. The starter makes the two inputs (a constant current and a frozen noisy current), draws the rasters, and has a neuron whose voltage already moves the way it should. It cannot spike yet: that part is yours.',
+                    minimum: 'A working integrate-and-fire neuron, in three small steps: give the starter\'s neuron its spike, then its refractory period, then measure how reliable its timing is with one number, the spread (standard deviation) of the first spike\'s time across trials. Show it with a raster of 20 repeated trials under constant input and under the same frozen noise on every trial.',
+                    stretch: 'Write the whole neuron again from an empty file, voltage step included, and check that it fires at the same rates. Then measure reliability with the correlation measure on the A1 page, which uses every spike, and map reliability against the noise amplitude and the membrane time constant, or show which features of the input the spikes lock to.',
                     show: 'The two rasters side by side, and your reliability number for each.',
-                    starter: { files: ["starter/a1/a1_starter.py", "starter/a1/a1_starter.m", "starter/a1/simulate_lif.m", "starter/a1/reliability_corr.m", "starter/a1/make_constant_input.m", "starter/a1/make_frozen_input.m", "starter/a1/run_trials.m", "starter/a1/rate_theory.m", "starter/a1/plot_raster.m"], zip: "starter/a1/a1_matlab.zip", note: "No sample data: both inputs are made in the code. The MATLAB version keeps its helper functions, including the two you fill in (simulate_lif.m and reliability_corr.m), in their own files beside a1_starter.m." },
+                    starter: { files: ["starter/a1/a1_starter.py", "starter/a1/a1_starter.m", "starter/a1/simulate_lif.m", "starter/a1/first_spike_spread.m", "starter/a1/reliability_corr.m", "starter/a1/make_constant_input.m", "starter/a1/make_frozen_input.m", "starter/a1/run_trials.m", "starter/a1/rate_theory.m", "starter/a1/plot_raster.m"], zip: "starter/a1/a1_matlab.zip", note: "No sample data: both inputs are made in the code. The MATLAB version keeps its helper functions, including the two you finish (simulate_lif.m and first_spike_spread.m), in their own files beside a1_starter.m." },
                     challenges: [
                         { title: "Measure how fast trials converge", text: "Start two copies of your neuron a little apart in voltage (0.5 mV, say), give them the same frozen input and no intrinsic noise, and measure how fast the gap between their voltages shrinks, as an exponential rate. Once both copies cross threshold in the same time step they reset together and the gap is exactly zero from then on, so measure the rate over the stretch before that (the gap is also zero for a moment when the copies spike less than 2 ms apart and both sit at reset, which does not count as merging), and average it over many pairs started at different moments of the input. Map that rate against the membrane time constant and the noise amplitude, and test whether it predicts the reliability you measure once the intrinsic noise is back on." },
                         { title: "Periodic input and locking", text: "Drive the neuron with a sine wave plus a constant offset instead of frozen noise, and map where in frequency and amplitude the spikes lock to the stimulus and where they do not. Brette and Guigon (2003) report that periodic currents, unlike aperiodic ones, can leave a model neuron with several stable responses that depend on where it starts: find a case (one spike every two cycles is a good place to look), and explain what it means for the reliability of a brain whose inputs are often rhythmic." },
@@ -173,7 +173,7 @@ window.COURSE = {
                           note: 'The leaky integrate-and-fire model derived step by step, in a textbook that is free to read online.' },
                         { grad: true, authors: 'Schreiber S, Fellous JM, Whitmer D, Tiesinga P, Sejnowski TJ', year: 2003, title: 'A new correlation-based measure of spike timing reliability',
                           source: 'Neurocomputing 52-54:925-931', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2926980/', free: true,
-                          note: 'Where the reliability number on the A1 background page comes from.' },
+                          note: 'Where the correlation measure on the A1 background page comes from.' },
                         { authors: 'Abbott LF', year: 1999, title: 'Lapicque\u2019s introduction of the integrate-and-fire model neuron (1907)',
                           source: 'Brain Research Bulletin 50:303-304', url: 'https://doi.org/10.1016/S0361-9230(99)00161-6',
                           note: 'Two pages of history: how old the model is, and what Lapicque actually proposed.' },

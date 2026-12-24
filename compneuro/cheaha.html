@@ -122,11 +122,11 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
 
     <section class="prose" id="a1">
         <h2>Get the A1 starter onto Cheaha and run it</h2>
-        <p>The A1 starter makes the inputs and draws the rasters for a neuron that you write yourself. The goal for now is only to see it run as it is.</p>
+        <p>The A1 starter makes the inputs, draws the rasters and has most of a neuron, which you will finish yourself. The goal for now is only to see it run as it is.</p>
 
         <h3>Put the A1 starter on Cheaha</h3>
         <ol>
-            <li>On your own computer, download <a href="starter/a1/a1_starter.py" download><code>a1_starter.py</code></a> for Python, or <a href="starter/a1/a1_matlab.zip" download><code>a1_matlab.zip</code></a> for MATLAB, which holds the starter and the seven helper files it calls, in a folder named <code>a1</code>.</li>
+            <li>On your own computer, download <a href="starter/a1/a1_starter.py" download><code>a1_starter.py</code></a> for Python, or <a href="starter/a1/a1_matlab.zip" download><code>a1_matlab.zip</code></a> for MATLAB, which holds the starter and the eight helper files it calls, in a folder named <code>a1</code>.</li>
             <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into your <code>bme450</code> folder (not made yet? See <a href="#sign-in">First sign-in</a>).</li>
             <li>For Python, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose <code>a1_starter.py</code>.</li>
             <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to <code>bme450</code>, run these lines once. They make the <code>a1</code> folder, delete the zip and go into <code>a1</code>.
@@ -140,21 +140,21 @@ cd a1</code></pre>
         <h3>Run it in Python</h3>
         <p>In JupyterLab, go into <code>bme450</code> and then <code>a1</code> in the file panel on the left, open a new notebook there with the <code>bme450</code> kernel, type this in the first cell and press Shift+Enter:</p>
 <pre><code>%run a1_starter.py</code></pre>
-        <p>To write your neuron later, double-click <code>a1_starter.py</code> in the file panel, edit it, save it and run the same cell again. A working run draws the two inputs and two empty rasters, and prints:</p>
+        <p>To work on your neuron later, double-click <code>a1_starter.py</code> in the file panel, edit it, save it and run the same cell again. A working run draws two figures, a voltage that climbs past a dashed line and the two inputs above two empty rasters, and prints:</p>
 <pre style="white-space: pre-wrap"><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
-Mean rate: constant 0.0 Hz, frozen noise 0.0 Hz.
   constant 16.0 mV, no noise: your neuron   0.0 Hz, formula  17.4 Hz
   constant 20.0 mV, no noise: your neuron   0.0 Hz, formula  33.6 Hz
   constant 30.0 mV, no noise: your neuron   0.0 Hz, formula  63.0 Hz
-Reliability: constant nan, frozen noise nan.
-Still to do: write simulate_lif (the rasters are empty); write reliability_corr, or your own simpler number (no reliability number yet).</code></pre>
-        <p>The zeros, the <code>nan</code> and the <b>Still to do</b> line are what you want to see. They mean the code ran from start to finish and is waiting for your neuron. An error message instead is something to fix now: check <a href="#trouble">When something goes wrong</a>, and if that does not cover it, text or email Dr. Bolding the message.</p>
+Mean rate: constant 0.0 Hz, frozen noise 0.0 Hz.
+First-spike spread: constant nan ms, frozen noise nan ms.
+Still to do: step 1, the spike (no spike times are recorded yet); step 2, the refractory period; step 3, first_spike_spread.</code></pre>
+        <p>The zeros, the <code>nan</code> and the <b>Still to do</b> line are what you want to see. They mean the code ran from start to finish and is waiting for you to finish the neuron. An error message instead is something to fix now: check <a href="#trouble">When something goes wrong</a>, and if that does not cover it, text or email Dr. Bolding the message.</p>
 
         <h3>Run it in MATLAB</h3>
         <p>With the current folder set to <code>a1</code>, type this at the prompt, or open the file and run it section by section:</p>
 <pre><code>a1_starter</code></pre>
         <p>The zeros and <code>NaN</code> it prints are expected. The last line should be:</p>
-<pre style="white-space: pre-wrap"><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
+<pre style="white-space: pre-wrap"><code>Still to do: step 1, the spike (no spike times are recorded yet); step 2, the refractory period; step 3, first_spike_spread.m.</code></pre>
         <p>The mean and spread of the frozen input on the first line differ a little from Python&rsquo;s, since the two languages draw different random numbers from the same seed.</p>
         <p><b>That is the setup done.</b> For A1 itself, go to <a href="background/a1.html">the A1 page</a>.</p>
     </section>
