@@ -15,9 +15,10 @@
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../start.html">Start here</a></li>
     <li><a href="../index.html">Home</a></li>
     <li><a href="../contents.html">Contents</a></li>
-    <li><a href="../modules.html" aria-current="true">Schedule and modules</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule</a></li>
     <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
@@ -160,8 +161,8 @@
         <p>For the presynaptic spikes, the minimum needs only a regular train, made by the starter&rsquo;s <code>regular_train</code>. The starter also makes a Poisson train, with <code>poisson_train</code> (which draws the intervals from an exponential distribution with mean <math><mn>1</mn><mo>/</mo><mi>r</mi></math>), for the checks below. For the minimum, make these:</p>
         <ul>
             <li><b>One synapse, one train.</b> Plot the spike times, whether each released, and whether the site was full when the spike arrived. Then average the outcome over a few hundred trials of the same train and lay the curve <math><mi>p</mi><mi>x</mi></math> from equation (5) on top (write it in <code>expected_release</code>; the starter&rsquo;s plotting helpers draw both). They should match: that tests your code. The gaps between spikes are too long for one Euler step each, so use the exact solution of equation (5) from one spike to the next, an exponential recovery toward 1. Once the pool settles, your line should sit at the steady value from equation (6). Do it once with <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math> set to 0 (no depression), where every spike should release with probability <math><mi>p</mi></math>.</li>
-            <li><b>Failures against the number of synapses.</b> For <math><mi>N</mi></math> from 1 to 200, run a long train, drop the first few seconds while the pool settles (the starter&rsquo;s <code>T_SETTLE</code> is 2.5 s, five times <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math>), and count the fraction of spikes with <math><mi>K</mi><mo>=</mo><mn>0</mn></math> and its standard error (in <code>failure_fraction</code>). Plot it on a logarithmic vertical axis against <math><mi>N</mi></math>, with depression, at 5 and 50 Hz. Read off where each curve crosses 1 percent: that is the number of synapses the course&rsquo;s definition calls reliable, at 5 Hz and at 50 Hz.</li>
-            <li><b>Recommended checks, not required.</b> Add the points without depression, and draw the formula <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math> over each set: for a regular train the simulation should match it. Then run a Poisson train, where it should not (see What to watch for). The comparison without depression is also where the stretch starts, and you need at least its formula, <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>, on your plot to show in the report-out what depression changes.</li>
+            <li><b>Failures against the number of synapses.</b> For <math><mi>N</mi></math> from 1 to 200, run a long train, drop the first few seconds while the pool settles (the starter&rsquo;s <code>T_SETTLE</code> is 2.5 s, five times <math><msub><mi>τ</mi><mtext>rec</mtext></msub></math>), and count the fraction of spikes with <math><mi>K</mi><mo>=</mo><mn>0</mn></math> and its standard error (in <code>failure_fraction</code>). Plot it on a logarithmic vertical axis against <math><mi>N</mi></math>, with depression, at 5 and 50 Hz. Read off where each curve crosses 1 percent: that is the number of synapses the course&rsquo;s definition calls reliable, at 5 Hz and at 50 Hz. Draw <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math>, the curve with no depression, on the same plot, to show in the report-out what depression changes.</li>
+            <li><b>Recommended checks, not required.</b> Add the points without depression, and draw the formula <math><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mi>N</mi></msup></math> over each set: for a regular train the simulation should match it. Then run a Poisson train, where it should not (see What to watch for). The comparison without depression is also where the stretch starts.</li>
             <li><b>For the stretch.</b> Plot the steady release per spike and per second against <math><mi>r</mi></math> from 1 to 100 Hz. Then double the rate partway through a train, once from 5 to 10 Hz and once from 50 to 100 Hz, compare the transients, and find the rate below which Abbott&rsquo;s rule (the same percentage change in rate gives about the same transient) breaks down. There is no single right answer to that: say how you measured the transient and where you drew the line.</li>
         </ul>
     </section>
@@ -180,7 +181,7 @@
 
     <section class="prose">
         <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
-        <p class="muted">Where this page already gives a number or an answer, use it as a check on your own model. In the report-out, show your own result and say how you got it.</p>
+        <p class="muted">Be ready to discuss these; what to show is in the brief above. Where this page already gives a number or an answer, use it as a check on your own model.</p>
         <ul>
             <li>How many synapses does your model need for 1 percent failures, at 5 Hz and at 50 Hz, and how does that compare with the 4 to 8 contacts Markram and colleagues found between pyramidal cells?</li>
             <li>If the brain could make reliable synapses, as it does at the neuromuscular junction, why would it build behavior on unreliable ones in cortex? One proposal is that failures save energy (Levy and Baxter, 2002); another is that depression filters the signal. Which, if either, can your model speak to?</li>

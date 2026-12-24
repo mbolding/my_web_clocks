@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Setting up GitHub · IDNE 702 Computational Neuroscience (draft)</title>
-<meta name="description" content="Setting up GitHub for IDNE 702, on Cheaha or a laptop: the invitation, a token, cloning the class repository, the first push, handing in each week and what to do when git complains.">
+<title>Handing in on GitHub · IDNE 702 Computational Neuroscience (draft)</title>
+<meta name="description" content="How to hand in work for IDNE 702 on GitHub, in the browser: getting in, making your folder, the weekly steps and what to do when something goes wrong.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,9 +15,10 @@
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
     <li><a href="index.html">Home</a></li>
     <li><a href="contents.html">Contents</a></li>
-    <li><a href="modules.html">Schedule and modules</a></li>
+    <li><a href="modules.html">Schedule</a></li>
     <li><a href="readings.html">Readings</a></li>
     <li><a href="grading.html">Grading</a></li>
     <li><a href="tools.html" aria-current="true">Computing and tools</a></li>
@@ -25,197 +26,92 @@
 
 <main>
     <p class="eyebrow">Computing and tools</p>
-    <h1>Setting up GitHub</h1>
-    <p class="lede">Everything you hand in goes into one shared GitHub repository. You set it up once, and after that handing in is five lines a week. The steps are the same on Cheaha and on your own laptop.</p>
+    <h1>Handing in on GitHub</h1>
+    <p class="lede">Everything you hand in goes into your own folder on GitHub, a website for sharing code. You do it all in the browser: nothing to install, no commands to type.</p>
 
     <ul class="module-nav" aria-label="On this page">
-        <li><a href="#start">Before you start</a></li>
-        <li><a href="#terminal">Open a terminal</a></li>
-        <li><a href="#token">Make a token</a></li>
-        <li><a href="#clone">Clone</a></li>
-        <li><a href="#folder">Your folder</a></li>
-        <li><a href="#push">First push</a></li>
+        <li><a href="#start">Get in</a></li>
+        <li><a href="#folder">Make your folder</a></li>
         <li><a href="#weekly">Every week</a></li>
-        <li><a href="#trouble">When git complains</a></li>
-        <li><a href="#website">Without git</a></li>
-        <li><a href="#files">What goes in your folder</a></li>
+        <li><a href="#files">What goes in it</a></li>
+        <li><a href="#trouble">When something goes wrong</a></li>
+        <li><a href="#git">Prefer git?</a></li>
     </ul>
 
-    <p class="callout">Do everything up to <a href="#push">your first push</a> by Friday, January 15, since A1 is reported in class on Wednesday, January 20, and Dr. Bolding is away from January 19 to 21. Items marked <span class="tbc">To be confirmed</span> are still being checked: follow them for now. If you get stuck at any step, send Dr. Bolding the error message, or a screenshot of it, and say which step you were on: text <a href="sms:+12056411398">205-641-1398</a>, email <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or use Canvas.</p>
-
     <section class="prose" id="start">
-        <h2>Before you start</h2>
-        <p>Git is a program that keeps the history of a folder of files. GitHub is a website that holds a copy of that folder for the whole class. The shared folder is called the class repository, and it is private, so you need an invitation.</p>
+        <h2>Get in, once</h2>
+        <p>The class shares one set of folders on GitHub, called the class repository. It is private, so you need an invitation.</p>
         <ol>
             <li><strong>Make a GitHub account</strong> at <a href="https://github.com">github.com</a> if you do not have one. It is free.</li>
             <li><strong>Give Dr. Bolding your GitHub username</strong>, in class on January 13 or by text or email.</li>
-            <li><strong>Accept the invitation</strong> to the course&rsquo;s GitHub organization, <code>uab-bme450</code>. It comes by email from GitHub and lapses after 7 days, so accept it the day it arrives. If none has come, or it has lapsed, send Dr. Bolding your username again.</li>
-            <li><strong>Check that you are in.</strong> Signed in to GitHub, open <a href="https://github.com/uab-bme450/idne702-2027">github.com/uab-bme450/idne702-2027</a>. You should see the class repository. &ldquo;Page not found&rdquo; means you have not accepted the invitation yet, or are signed in to a different GitHub account.</li>
+            <li><strong>Accept the invitation</strong> to <code>uab-bme450</code>, which is the right name for this course&rsquo;s group on GitHub. It comes by email from GitHub and lapses after 7 days, so accept it the day it arrives. If none has come, or it has lapsed, send Dr. Bolding your username again.</li>
+            <li><strong>Check that you are in.</strong> Signed in to GitHub, open <a href="https://github.com/uab-bme450/idne702-2027">the class repository</a>. You should see a short list of files and folders. &ldquo;Page not found&rdquo; means you have not accepted the invitation yet, or are signed in to a different GitHub account.</li>
         </ol>
-        <p>Do not go on until step 4 works: nothing below can work before it does.</p>
-    </section>
-
-    <section class="prose" id="terminal">
-        <h2>Open a terminal</h2>
-        <p>Git is run by typing commands in a terminal. Do the setup wherever you will write your code:</p>
-        <dl class="template card">
-            <dt>On Cheaha, with Jupyter</dt>
-            <dd>In a running JupyterLab session, choose <b>File</b>, <b>New</b>, <b>Terminal</b> (see <a href="cheaha.html#jupyter">Start a Jupyter session</a>).</dd>
-            <dt>On Cheaha, with MATLAB</dt>
-            <dd>On the Open OnDemand dashboard, open the <b>Clusters</b> menu and choose <b>Cheaha Shell Access</b>. It is fine for git, which is light work.</dd>
-            <dt>On a Mac</dt>
-            <dd>Open Terminal and type <code>git --version</code>. If git is not installed, the Mac offers to install it: accept, wait for it to finish and try again <span class="tbc">To be confirmed</span>.</dd>
-            <dt>On Windows</dt>
-            <dd>Install Git for Windows from <a href="https://git-scm.com">git-scm.com</a>, keeping its suggested settings, then open <b>Git Bash</b> from the Start menu. Use Git Bash, not the Command Prompt, for every command on this page <span class="tbc">To be confirmed</span>.</dd>
-        </dl>
-        <p>Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. To check, type <code>git --version</code>: it should print a version number.</p>
-        <p><b>Running the boxes on this page.</b> Copy the whole box into a plain text file, put your own username wherever it says <code>YOUR-GITHUB-USERNAME</code>, then copy it from there, paste it into the terminal (Ctrl+Shift+V, Cmd+V on a Mac, or right-click, choosing Paste if a menu appears) and press Enter. A line that ends in <code>&amp;&amp;</code> goes on to the next only if it worked, so the last thing printed shows where a box stopped. In a command, <code>~</code> means your home folder, which on Cheaha is <b>Home Directory</b> under <b>Files</b>.</p>
-    </section>
-
-    <section class="prose" id="token">
-        <h2>Make a token</h2>
-        <p>Git cannot use your GitHub password. It needs a personal access token, which works like a password that opens only the class repository. You make it once.</p>
-        <ol>
-            <li>Sign in to GitHub and open <a href="https://github.com/settings/personal-access-tokens/new?name=idne702&amp;target_name=uab-bme450&amp;expires_in=130&amp;contents=write">this new token form</a>, which comes with most of the settings filled in <span class="tbc">To be confirmed</span>.</li>
-            <li><b>Resource owner</b> must be <code>uab-bme450</code>, not your own account. If it is not in the list, you have not accepted the organization&rsquo;s invitation yet: stop, accept it, and open the form again.</li>
-            <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>idne702-2027</code>.</li>
-            <li>Under the repository permissions, <b>Contents</b> must be <b>Read and write</b>. If it is not listed, add it with <b>Add permissions</b> <span class="tbc">To be confirmed</span>. The expiration date must be after the end of the term.</li>
-            <li>Click <b>Generate token</b> and copy the token straight away, since GitHub shows it only once. Keep it somewhere safe, such as a password manager, and never put it in the repository.</li>
-        </ol>
-        <p>If GitHub says the token is pending, or waiting for approval, text or email Dr. Bolding, and wait to clone until it is approved.</p>
-    </section>
-
-    <section class="prose" id="clone">
-        <h2>Clone the class repository</h2>
-        <p>A clone is your own working copy of the class repository. You make it once, with your token ready.</p>
-        <p><b>First, tell git who you are.</b> Put your GitHub username in place of <code>YOUR-GITHUB-USERNAME</code>. In place of <code>YOUR-NOREPLY-ADDRESS</code>, put the private address GitHub gives you under <b>Settings</b>, <b>Emails</b>, which looks like <code>12345678+username@users.noreply.github.com</code> and is in the text about keeping your email addresses private <span class="tbc">To be confirmed</span>, so that no personal email address goes into the class history.</p>
-<pre><code>git config --global user.name "YOUR-GITHUB-USERNAME"
-git config --global user.email "YOUR-NOREPLY-ADDRESS"</code></pre>
-        <p><b>On Cheaha only,</b> run this line too. It saves your token, the first time it works, in a file in your home directory that only you can read. Leave it out if you would rather paste the token each time git asks, usually twice for each hand-in. A laptop usually saves the token by itself <span class="tbc">To be confirmed</span>.</p>
-<pre><code>git config --global credential.helper store</code></pre>
-        <p><b>Then clone.</b></p>
-<pre><code>mkdir -p ~/idne702
-cd ~/idne702
-git clone https://github.com/uab-bme450/idne702-2027.git</code></pre>
-        <p>Git asks for your GitHub username and then a password: paste the token as the password. Nothing appears as you paste, which is normal, so press Enter. On Windows a sign-in window may open instead: choose <b>Token</b> and paste it there <span class="tbc">To be confirmed</span>.</p>
-        <p>It worked if there is no error and <code>ls idne702-2027</code> lists some files. If not, see <a href="#trouble">When git complains</a>.</p>
-        <details class="challenges" id="ssh">
-            <summary>Only if you already use SSH keys: clone with a key instead of a token</summary>
-            <p>If the computer has no key yet, make one with <code>ssh-keygen -t ed25519</code>, pressing Enter at each question; if it asks to overwrite a key, answer <code>n</code> and use the one you have. Show it with <code>cat ~/.ssh/id_ed25519.pub</code>, and paste that line into GitHub under <b>Settings</b>, <b>SSH and GPG keys</b>, <b>New SSH key</b>. Then clone with this line, typing <code>yes</code> if it asks whether to trust github.com:</p>
-<pre><code>git clone git@github.com:uab-bme450/idne702-2027.git</code></pre>
-            <p>If you have already cloned with a token, run <code>git remote set-url origin git@github.com:uab-bme450/idne702-2027.git</code> inside <code>idne702-2027</code> instead. Whether Cheaha lets git reach GitHub over SSH is being checked <span class="tbc">To be confirmed</span>; if it does not, use the token.</p>
-        </details>
     </section>
 
     <section class="prose" id="folder">
-        <h2>Make your folder</h2>
-        <p>Once the clone has worked, and not before, make your folder, with your own username:</p>
-<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
-mkdir -p students/YOUR-GITHUB-USERNAME</code></pre>
-        <p>This is where all your work for the course lives. Keep to this one folder and leave everyone else&rsquo;s alone.</p>
-    </section>
-
-    <section class="prose" id="push">
-        <h2>Put a file in it and push</h2>
-        <p>Git ignores an empty folder, so it needs a file. Start with your learning log, which you will need anyway:</p>
-<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
-echo "# Learning log" &gt;&gt; students/YOUR-GITHUB-USERNAME/log.md</code></pre>
-        <p>If you have the A1 starter, put it in your folder now as well, in a folder named <code>a1</code>: on Cheaha, follow <a href="cheaha.html#a1">Get the A1 starter onto Cheaha and run it</a>; on a laptop, move it in with File Explorer or the Finder, and edit and run only that copy from then on. Your folder is under <code>idne702</code> in your home folder; on a Mac, <code>open ~/idne702/idne702-2027/students</code> shows it in the Finder.</p>
-        <p>Now send it to GitHub. These five lines are the whole of handing in, this time and every week. Before you paste them, put your username in the second line and what you did between the quotes:</p>
-<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
-git add students/YOUR-GITHUB-USERNAME &amp;&amp;
-git commit -m "A1: starter running" &amp;&amp;
-git pull --rebase &amp;&amp;
-git push</code></pre>
-        <p>They go to your clone, choose your folder, record what changed in it, bring in what classmates have pushed, and send your work to GitHub. It worked if the last line printed ends in <code>main -&gt; main</code>.</p>
-        <p><b>Check it.</b> Open <a href="https://github.com/uab-bme450/idne702-2027">the class repository</a> on GitHub, go into <code>students</code>, then your folder, which should have your own username as its name. If your files are there, you are set up. If the push failed, see <a href="#trouble">When git complains</a>, and if that does not fix it, send Dr. Bolding the error message and hand in <a href="#website">without git</a> in the meantime.</p>
+        <h2>Make your folder, once</h2>
+        <p>GitHub makes a folder when you put the first file in it. Yours starts with your learning log.</p>
+        <ol>
+            <li>Open <a href="https://github.com/uab-bme450/idne702-2027/tree/main/students">the <code>students</code> folder</a> in the class repository.</li>
+            <li>Choose <b>Add file</b>, then <b>Create new file</b>.</li>
+            <li>In the box for the file&rsquo;s name, type your GitHub username, a slash and <code>log.md</code>, so that it reads <code>students/YOUR-GITHUB-USERNAME/log.md</code> with your own username in it. Typing the slash is what makes the folder.</li>
+            <li>In the large box, type <code># Learning log</code>.</li>
+            <li id="commit">Click <b>Commit changes</b>. &ldquo;Commit&rdquo; is GitHub&rsquo;s word for save. A box opens: leave <b>Commit directly to the main branch</b> chosen, and click <b>Commit changes</b> again.</li>
+        </ol>
+        <p>Open <a href="https://github.com/uab-bme450/idne702-2027/tree/main/students">the <code>students</code> folder</a> again. A folder with your username is there, with <code>log.md</code> in it. You have now handed something in.</p>
     </section>
 
     <section class="prose" id="weekly">
-        <h2>Every week after that</h2>
+        <h2>Handing in, every week</h2>
+        <p>Each assignment gets its own folder inside yours: <code>a1</code>, then <code>a2</code> and so on. This is how it goes for A1.</p>
         <ol>
-            <li>Work inside your folder in the clone, in that week&rsquo;s assignment folder (<a href="#files">What goes in your folder</a>). In JupyterLab, double-click a file in the file panel to edit it; on a laptop, see <a href="cheaha.html#editor">which editor to use</a>.</li>
-            <li>Give the assignment a README, once, by copying the template into its folder, which has to exist first. This is for A1; in later weeks, change <code>a1</code> to <code>a2</code> and so on:
-<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
-cp -n README_template.md students/YOUR-GITHUB-USERNAME/a1/README.md</code></pre>
-                Fill in the headings of that copy, not of the template (its prompts are written for A1, so change them to fit later assignments), add your entry to <code>log.md</code>, and save everything.</li>
-            <li>Open a terminal and run <a href="#push">the same five lines</a>, with a message such as <code>"A1: first version"</code>.</li>
-            <li>Open the repository on GitHub, open the file you changed last and check that your newest lines are in it. If they are not, you had not saved it: save it and run the five lines again.</li>
+            <li><strong>Write the README.</strong> It says what you built, how to run it, what you found, what failed and <a href="grading.html#ai">any AI you used</a>. In your folder choose <b>Add file</b>, <b>Create new file</b>, and name it <code>a1/README.md</code>, which makes the <code>a1</code> folder too. In another tab, open <a href="https://github.com/uab-bme450/idne702-2027/blob/main/README_template.md">the README template</a>, click the copy button above its text (<b>Copy raw file</b>) and paste it into the large box. Fill in the headings (its prompts are written for A1, so change them to fit later assignments) and commit it, <a href="#commit">as before</a>. Text you have not committed is lost if you close the tab.</li>
+            <li><strong>Upload your code and your figure.</strong> Save the figure as a picture file first: in Python, put <code>plt.savefig('a1.png')</code> before <code>plt.show()</code>; in MATLAB, type <code>saveas(gcf, 'a1.png')</code> while the figure is open. Either saves only the last figure drawn: for an earlier one, put the <code>plt.savefig</code> line right after the code that draws it, or in MATLAB click on that figure first. If your files are on Cheaha, <a href="cheaha.html#save">download them to your own computer</a>. On GitHub open your <code>a1</code> folder, choose <b>Add file</b>, <b>Upload files</b>, drag in the files (in MATLAB, every <code>.m</code> file, changed or not), wait for them to appear in the list and commit.</li>
+            <li><strong>From A2 on, add to your learning log.</strong> Open <code>log.md</code> in your folder, click the pencil, type the date, write <a href="grading.html#log">a paragraph</a> under it and commit.</li>
+            <li><strong>Check it.</strong> Open your code file on GitHub and look for the last thing you changed. What you see there is what gets graded.</li>
         </ol>
-        <p><b>The deadline.</b> What is on GitHub at the deadline, 2:00 pm on a class day unless the schedule says otherwise, is what gets graded, so push before class, not during it. That holds for A1 as well; if you add the course late, <a href="modules.html#joined-late">Joined the course late?</a> gives your A1 deadline.</p>
-        <p id="no-invitation"><b>If your GitHub invitation has not come through in time,</b> email your code and README, and your learning log if an entry is due, to Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> by the deadline. That counts as on time. Push the same files to your folder once you are in.</p>
-        <p>You can commit and push as often as you like: each push is also a backup. If you keep one clone on Cheaha and another on a laptop, push from the one you were using before you change to the other, then run <code>git pull --rebase</code> there before you start work.</p>
-    </section>
-
-    <section class="prose" id="trouble">
-        <h2>When git complains</h2>
-        <p>Find the words in the message. If yours is not here, or the fix does not work, send Dr. Bolding the message and <a href="#website">hand in without git</a> until it is sorted out.</p>
-        <h3>Signing in</h3>
-        <dl class="template card">
-            <dt>Repository not found</dt>
-            <dd>You have not accepted the organization&rsquo;s invitation, the token is still waiting for approval, or it belongs to your own account and not to <code>uab-bme450</code>. The owner of a token cannot be changed, so delete it from <a href="https://github.com/settings/personal-access-tokens">your tokens on GitHub</a>, since GitHub may refuse a second one with the same name <span class="tbc">To be confirmed</span>, <a href="#token">make a new one</a>, then <a href="#new-token">clear the old one</a>.</dd>
-            <dt>Authentication failed</dt>
-            <dd>The token was mistyped or has expired, or you typed your GitHub password. Try again with the token.</dd>
-            <dt>403</dt>
-            <dd>The token cannot write to the class repository. Edit it in <a href="https://github.com/settings/personal-access-tokens">your tokens on GitHub</a>, checking the repository and that <b>Contents</b> is <b>Read and write</b>. If <code>idne702-2027</code> is not among the repositories you can choose, the token belongs to your own account: do as for <b>Repository not found</b>.</dd>
-            <dt id="new-token">You made a new token, but git still fails</dt>
-            <dd>Git keeps sending a saved token without asking. On Cheaha, clear it with <code>rm -f ~/.git-credentials</code>. On a laptop, use <code>printf 'protocol=https\nhost=github.com\n' | git credential reject</code> <span class="tbc">To be confirmed</span>. The next time git asks for a password, paste the new token.</dd>
-        </dl>
-        <h3>Cloning and finding the folder</h3>
-        <dl class="template card">
-            <dt>No such file or directory, or Did not match any files</dt>
-            <dd>If it names <code>idne702-2027</code>, the clone has not worked yet (<a href="#clone">Clone the class repository</a>). If it names something in <code>students</code>, the username is mistyped or that folder is not made yet: <code>ls ~/idne702/idne702-2027/students</code> lists the folders. Correct the line and run the whole box again.</dd>
-            <dt>Not a git repository</dt>
-            <dd>You are in the wrong folder: run <code>cd ~/idne702/idne702-2027</code> and try again.</dd>
-            <dt>Destination path already exists</dt>
-            <dd>If the clone never worked, an ordinary folder is in its way. Rename it with <code>mv ~/idne702/idne702-2027 ~/idne702/old</code> and clone again. If the clone did work, you do not need another one.</dd>
-            <dt>Your folder is called YOUR-GITHUB-USERNAME</dt>
-            <dd>You ran the boxes without changing the username. If you have no folder with your own username yet, run <code>cd ~/idne702/idne702-2027</code>, then <code>git mv students/YOUR-GITHUB-USERNAME students/</code> with your username typed straight after the last <code>/</code>, then <a href="#push">the five lines</a> with your username in them. Run the two <code>git config</code> lines under <a href="#clone">Clone</a> again with your own details too.</dd>
-        </dl>
-        <h3>Committing and pushing</h3>
-        <dl class="template card">
-            <dt>Please tell me who you are</dt>
-            <dd>You skipped the first box under <a href="#clone">Clone</a>. Run its two lines with your own details, then the five lines again.</dd>
-            <dt>Nothing to commit, working tree clean</dt>
-            <dd>Your work is already committed, so the box stopped before sending it: run <code>git pull --rebase</code>, then <code>git push</code>. If you did change something, save the file and run the five lines again.</dd>
-            <dt>Nothing added to commit, or no changes added to commit</dt>
-            <dd>The files git lists are outside your folder. If they are your work, move them into it and run the five lines again. If not, run <code>git stash</code>, which sets changes aside, then <code>git pull --rebase</code> and <code>git push</code>. If you need them after all, <code>git stash pop</code> brings them back.</dd>
-            <dt>You have unstaged changes</dt>
-            <dd>A file has changed since you committed, often a notebook that saved itself. Save your files and run the five lines again. If git still complains, see the entry above.</dd>
-            <dt>Rejected, or fetch first</dt>
-            <dd>A classmate pushed just before you. Run <code>git pull --rebase</code> and <code>git push</code> again.</dd>
-            <dt>CONFLICT, or You are not currently on a branch</dt>
-            <dd>The same lines were changed in two places. This is rare, since everyone works in their own folder. Do not run the five lines again. Run <code>git rebase --abort</code>, which puts everything back as it was, and ask Dr. Bolding.</dd>
-        </dl>
-    </section>
-
-    <section class="prose" id="website">
-        <h2>Handing in without git</h2>
-        <p>If git will not cooperate, hand in through GitHub&rsquo;s website. You still need to have accepted the invitation; if yours has not come through, <a href="#no-invitation">hand in by email</a>.</p>
-        <ol>
-            <li>If your files are on Cheaha, download them first: in Open OnDemand open <b>Files</b>, select them and click <b>Download</b>.</li>
-            <li>In <a href="https://github.com/uab-bme450/idne702-2027">the class repository</a> on GitHub, open <code>students</code>.</li>
-            <li>If your folder or its assignment folder is not there yet, choose <b>Add file</b>, <b>Create new file</b> there and type the path as the name, such as <code>YOUR-GITHUB-USERNAME/a1/README.md</code> (each <code>/</code> makes a folder). Write your README and click <b>Commit changes</b>. Make your learning log the same way, as <code>YOUR-GITHUB-USERNAME/log.md</code>.</li>
-            <li>Open the assignment folder, choose <b>Add file</b>, <b>Upload files</b>, drag in your files and click <b>Commit changes</b>. Uploading a file with the same name replaces the old one.</li>
-        </ol>
-        <p>Then ask Dr. Bolding to help sort out git before the next week, and keep to the website until then, since editing the same files in both places causes conflicts.</p>
+        <p><b>To change something,</b> do that step again. Edit the README and the log with the pencil. Upload a code file again under the same name, and the new one takes the old one&rsquo;s place. You can hand in as often as you like before the deadline.</p>
+        <p id="deadline"><b>The deadline</b> is 2:00 pm on the day you report, when class starts, unless the <a href="modules.html#schedule-heading">schedule</a> says otherwise. What is in your folder then is what gets graded, so hand in before class, not during it.</p>
+        <p id="no-invitation"><b>If you cannot get in by the deadline,</b> email your code, your figure, a README and your learning log if an entry is due, as one zip file, to Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> before it. That counts as on time. Put the same files in your folder once you are in.</p>
     </section>
 
     <section class="prose" id="files">
         <h2>What goes in your folder</h2>
 <pre><code>students/YOUR-GITHUB-USERNAME/
-    log.md     learning log
-    a1/        A1 code, README.md
-    a2/        A2, and so on
-    review.md  review paper topic and outline
-    review.pdf review paper</code></pre>
-        <p><b>A README for each assignment.</b> It says what you built and how to run it, under the headings of the class repository&rsquo;s <code>README_template.md</code> (<a href="#weekly">Every week</a> shows how to copy it).</p>
-        <p><b>Only your own folder.</b> Do not change anyone else&rsquo;s; only Dr. Bolding changes <code>system/</code>.</p>
-        <p><b>What not to put in:</b> open datasets you downloaded, such as A4&rsquo;s images (link to them in your README instead), large output files, your token, and anything about another student. GitHub refuses any file over 100 MB, and the repository is shared by the whole class.</p>
-        <p id="recordings"><b>Recordings of yourself can stay out,</b> at no cost to your grade. A5, A7, A8 and A10 use data you record from yourself: <code>a5_voice.wav</code>, <code>a7_rt.csv</code>, <code>a8_localization.csv</code> and <code>a10_motion.csv</code>. To keep one out, open a terminal before you push that assignment for the first time and run this, with your username, and the file&rsquo;s name in place of <code>a5_voice.wav</code>:</p>
-<pre><code>cd ~/idne702/idne702-2027/students/YOUR-GITHUB-USERNAME &amp;&amp;
-echo "a5_voice.wav" &gt;&gt; .gitignore</code></pre>
-        <p>The five lines you use every week then skip that file. If you hand in on the GitHub website, just do not upload it. Leave the starter&rsquo;s sample file in the folder, so that your code still runs for anyone else, and say in your README that you left the recording out, with your own figures and numbers there instead.</p>
+  log.md      learning log
+  a1/         code, figure, README.md
+  a2/         A2, and so on
+  review.md   topic and outline
+  review.pdf  review paper</code></pre>
+        <p><b>Only your own folder.</b> Everyone in the class can open every folder, and could change it, so take care to work in yours.</p>
+        <p><b>Leave out</b> open datasets you downloaded, such as A4&rsquo;s images (link to them in your README instead), passwords, and anything about another student. GitHub&rsquo;s website takes files up to 25 MB.</p>
+        <p id="recordings"><b>Recordings of yourself can stay out,</b> at no cost to your grade. A5, A7, A8 and A10 use data you record from yourself: <code>a5_voice.wav</code>, <code>a7_rt.csv</code>, <code>a8_localization.csv</code> and <code>a10_motion.csv</code>. To keep one out, do not upload it. Upload the starter&rsquo;s sample file, so that your code still runs for anyone else, and say in your README that you left the recording out, with your own figures and numbers there instead.</p>
+        <p id="classmate"><b>Using a classmate&rsquo;s file,</b> as you will in A13: open it on GitHub, in their folder, and click the download button above it (<b>Download raw file</b>).</p>
+    </section>
+
+    <section class="prose" id="trouble">
+        <h2>When something goes wrong</h2>
+        <dl class="template card">
+            <dt>Page not found</dt>
+            <dd>You are not in yet, or are signed in to a different GitHub account. See <a href="#start">Get in, once</a>, or <a href="#no-invitation">email your work</a> if the deadline is close.</dd>
+            <dt>GitHub offers to fork the repository, or to propose changes</dt>
+            <dd>You can see the repository but not change it. Do not fork it: send Dr. Bolding your username.</dd>
+            <dt>GitHub opened a pull request page</dt>
+            <dd>You chose <b>Create a new branch</b> when you committed, so your files are not in your folder yet. Close that page, go back to your folder and do the step again, leaving <b>Commit directly to the main branch</b> chosen.</dd>
+            <dt>A file or folder is in the wrong place, or has the wrong name</dt>
+            <dd>Make it again in the right place. Then open the wrong file, choose <b>Delete file</b> from the menu with three dots above it, and commit. A folder disappears when its last file is deleted.</dd>
+            <dt>The file on GitHub is an old version</dt>
+            <dd>You uploaded a copy from before your last change. Save the file, download it again if it is on Cheaha, make sure you pick the newest copy in your Downloads folder, which may have a number added to its name, such as <code>a1_starter (1).py</code>, rename it back to <code>a1_starter.py</code>, and upload it.</dd>
+            <dt>You have a zip file</dt>
+            <dd>Unzip it first and upload the files inside. Nobody can read your code inside a zip.</dd>
+        </dl>
+        <p>If your problem is not here, <a href="start.html#stuck">ask Dr. Bolding</a>.</p>
+    </section>
+
+    <section class="prose" id="git">
+        <h2>Prefer git?</h2>
+        <p>Programmers usually send files to GitHub with a program called git, typed in a terminal. If you know it, or want to learn it, <a href="git.html">Using git instead</a> shows how. It is optional and earns no extra credit.</p>
     </section>
 </main>
 

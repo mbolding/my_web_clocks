@@ -35,13 +35,13 @@
 #      fraction of spikes with K = 0 after the pool settles, and its
 #      standard error).
 #   3. Failures against the number of synapses at 5 Hz and at 50 Hz, with
-#      depression, and the number of synapses needed for 1 percent failures.
+#      depression, with the curve (1 - p)^N for no depression on the same
+#      plot, and the number of synapses needed for 1 percent failures.
 #   The places to write code are marked TODO.
 # Recommended checks, not required (marked "Check" in TODO 3): the points
 # without depression, the formula (1 - p x*)^N over each set, and a Poisson
 # train in place of the regular one. The comparison without depression is
-# also where the stretch starts, and you need at least its formula,
-# (1 - p)^N, on the plot to show what depression changes.
+# also where the stretch starts.
 #
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
 # and run  %run a3_starter.py , or open it and run it cell by cell (each
@@ -290,8 +290,8 @@ for rate in (RATE_SLOW, RATE_FAST):
 
 # Check (recommended, not required): the formula. Compute p x* for a regular
 # train (the equation for x*_reg on the page) and draw (1 - p x*)^N over each
-# set of points with plot_failures(..., style='-'), and (1 - p)^N for no
-# depression. For a Poisson train the points should sit above it.
+# set of points with plot_failures(..., style='-'). For a Poisson train the
+# points should sit above it.
 
 # TODO: the number of synapses needed: the smallest N whose failure fraction
 # with depression is at most EPS, at each rate. Read it from every N if you
@@ -305,6 +305,8 @@ for k, rate in enumerate((RATE_SLOW, RATE_FAST)):
     r_none = results[(rate, 'none')]
     plot_failures(ax3[k], N_LIST, r_dep['f'], r_dep['se'], style='o', label='with depression')
     plot_failures(ax3[k], N_LIST, r_none['f'], r_none['se'], style='s', label='no depression')
+    # TODO: draw (1 - p)^N, the curve for no depression, here on ax3[k]. The
+    # formula check goes here too.
     ax3[k].set_title('Regular train at %g Hz' % rate)
 fig3.tight_layout()
 
@@ -313,7 +315,8 @@ print('Synapses needed for 1 percent failures: %s at %g Hz, %s at %g Hz'
 if np.any(np.isnan(list(n_needed.values()))):
     print('Still to do: one synapse\'s response and expected_release (TODO 1), '
           'release_counts and failure_fraction (TODO 2), and the failures against N '
-          'with depression and the synapses needed at 5 and 50 Hz (TODO 3).')
+          'with depression, the curve for no depression and the synapses needed at '
+          '5 and 50 Hz (TODO 3).')
 else:
     print('Both counts filled in. Check them against the formula on the background page.')
 plt.show()

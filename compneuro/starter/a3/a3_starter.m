@@ -34,13 +34,13 @@
 %      failure_fraction.m (the fraction of spikes with K = 0 after the pool
 %      settles, and its standard error). Both are stubs for now.
 %   3. Failures against the number of synapses at 5 Hz and at 50 Hz, with
-%      depression, and the number of synapses needed for 1 percent failures.
+%      depression, with the curve (1 - p)^N for no depression on the same
+%      plot, and the number of synapses needed for 1 percent failures.
 %   The places to write code are marked TODO.
 % Recommended checks, not required (marked "Check" in TODO 3): the points
 % without depression, the formula (1 - p x*)^N over each set, and a Poisson
 % train in place of the regular one. The comparison without depression is
-% also where the stretch starts, and you need at least its formula,
-% (1 - p)^N, on the plot to show what depression changes.
+% also where the stretch starts.
 %
 % How to run it: in MATLAB on Cheaha (or in GNU Octave), open this file
 % with the folder that holds it as the current folder, and run it section
@@ -121,9 +121,8 @@ se_none = NaN(2, numel(N_LIST));   % placeholder
 
 % Check (recommended, not required): the formula. Compute p x* for a
 % regular train (the equation for x*_reg on the page) and draw
-% (1 - p x*)^N over each set of points with plot_failures(..., [], '-'),
-% and (1 - p)^N for no depression. For a Poisson train the points should
-% sit above it.
+% (1 - p x*)^N over each set of points with plot_failures(..., [], '-').
+% For a Poisson train the points should sit above it.
 
 % TODO: the number of synapses needed: the smallest N whose failure
 % fraction with depression is at most EPS, at each rate. Read it from
@@ -138,6 +137,8 @@ for k = 1:2
     cla;
     plot_failures(N_LIST, f_dep(k, :), se_dep(k, :), 'o', EPS);
     plot_failures(N_LIST, f_none(k, :), se_none(k, :), 's', EPS);
+    % TODO: draw (1 - p)^N, the curve for no depression, here. The formula
+    % check goes here too.
     hold off
     title(sprintf('Regular train at %g Hz (circles: depression, squares: none)', rates(k)));
 end
@@ -145,7 +146,7 @@ end
 fprintf('Synapses needed for 1 percent failures: %g at %g Hz, %g at %g Hz\n', ...
         n_needed(1), RATE_SLOW, n_needed(2), RATE_FAST);
 if any(isnan(n_needed))
-    fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
+    fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression, the curve for no depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
 else
     fprintf('Both counts filled in. Check them against the formula on the background page.\n');
 end

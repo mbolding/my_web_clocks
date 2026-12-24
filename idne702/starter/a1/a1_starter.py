@@ -216,7 +216,8 @@ spikes = [(spikes_const, rate_const, R_const, 'Constant input'),
 for col, (st, rate, R, name) in enumerate(spikes):
     plot_raster(axes[1, col], st, label(name, rate, R))
 fig.tight_layout()
-# To keep the figure for your README and report: fig.savefig('a1_rasters.png', dpi=150)
+# To save the figure as a picture file, remove the # from the next line:
+# plt.savefig('a1.png', dpi=150)
 plt.show()
 
 

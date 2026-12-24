@@ -53,6 +53,9 @@
     // Apostrophes and single quotes in course.js become typographic ones: an opening quote after a space or bracket, an apostrophe or closing quote anywhere else.
 const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '’').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+    // The same, plus links written [text](page.html#place), relative to the site's folder.
+    const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${/^https?:/.test(u) ? '' : ROOT}${u}">${t}</a>`);
+
     // ?today= previews another date. A typo there is the reader's, not course.js's.
     let PREVIEW = null;
     function today() {
@@ -200,9 +203,9 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         if (s.title && derived) notes.push(derived);
         for (const a of c.launches) {
             notes.push(`<b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}. Due ${dueText(a)}.${a.light ? ' <span class="tag">light</span>' : ''}`);
-            if (a.scheduleNote) notes.push(esc(a.scheduleNote));
+            if (a.scheduleNote) notes.push(rich(a.scheduleNote));
         }
-        if (s.note) notes.push(esc(s.note));
+        if (s.note) notes.push(rich(s.note));
         const modLabel = opts.modules !== false ? c.launches.filter(a => modFirst.get(a.module) === a)
             .map(a => `<span class="module-label">Module ${esc(a.module.number)} begins: ${esc(a.module.title)}</span>`).join('') : '';
         return `<div class="${cls}">${modLabel}${date}<span class="what">${what}</span>${notes.map(n => `<span class="note">${n}</span>`).join('')}</div>`;
@@ -302,7 +305,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         const showDay = showDayOf(a);
         return `<article class="card assignment" id="${esc(a.id)}">
             <${h}>${esc(a.id)}: ${esc(a.title || 'Title to come')} <span class="tag draft">Draft</span>${a.light ? ' <span class="tag">Light</span>' : ''}</${h}>
-            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.scheduleNote ? `. ${esc(a.scheduleNote)}` : ''}</p>
+            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.scheduleNote ? `. ${rich(a.scheduleNote)}` : ''}</p>
             <dl class="template">
                 <dt>The question</dt><dd>${esc(a.question || 'To be written.')}</dd>
                 <dt>Starting point</dt><dd>${esc(a.start || 'To be written.')}</dd>
@@ -312,7 +315,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 ${materialsHTML(a)}
             </dl>
             ${challengesHTML(a)}
-            <p class="more"><a href="${bgHref(a)}">Background, the model and readings for ${esc(a.id)}</a></p>
+            <p class="more"><a href="${bgHref(a)}">Background, the model and the required reading for ${esc(a.id)}</a></p>
         </article>`;
     }
 
@@ -346,7 +349,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         el.innerHTML = `<p class="eyebrow"><a href="${ROOT}modules.html#module-${esc(m.number)}">Part ${roman(m.number)} &middot; ${esc(m.layer && partName(m) === m.layer ? m.layer : m.title)}</a></p>
             <p class="chapter-no"><span>Chapter</span> ${chapterNo(a)}</p>
             <h1>${esc(a.id)}: ${esc(a.title || 'Title to come')}</h1>
-            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.light ? '. A light assignment' : ''}. <span class="tag draft">Draft</span> <a class="chapter-symbols" href="${ROOT}glossary.html#notation-${esc(a.id.toLowerCase())}">Symbols used in this chapter</a></p>`;
+            <p class="when">Launch ${fmt(a.L)}, report ${dueText(a)}${a.light ? '. A light assignment' : ''}. <a href="${ROOT}github.html#weekly">How to hand in</a> <span class="tag draft">Draft</span> <a class="chapter-symbols" href="${ROOT}glossary.html#notation-${esc(a.id.toLowerCase())}">Symbols used in this chapter</a></p>`;
         document.title = `${a.id}: ${a.title} · BME 450/550 Computational Neuroscience (draft)`;
     }
     function renderBrief(el) {
@@ -360,6 +363,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
                 ${materialsHTML(a)}
+                <dt>To read</dt><dd><a href="#readings">The required reading</a>, at the end of this page.</dd>
             </dl>`;
     }
     function renderChallenges(el) {
@@ -394,7 +398,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         if (!rs.length) { el.innerHTML = '<li class="muted">Readings to come.</li>'; return; }
         const div = document.createElement('div');
         div.className = 'reading-groups';
-        div.innerHTML = readingGroups(rs, 'h3');
+        div.innerHTML = readingGroups(rs, 'h3') + (rs.some(r => (r.required || r.grad) && !r.free) ? `<p class="small muted">No “Free to read” tag? <a href="${ROOT}readings.html#library">How to get the paper</a>.</p>` : '');
         el.replaceWith(div);
     }
     // The reading list: the course-wide books, then every assignment's
@@ -476,9 +480,27 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         }
     }
 
+    // Start here: the first weeks' checklist, from C.start.
+    function renderStart(el) {
+        const stages = (C.start || []).map((s, i) => {
+            const where = `start[${i}]`;
+            const by = !!s.by, dates = [].concat(s.by || s.on || []).map(d => parse(d, where)).filter(Boolean);
+            if (!dates.length) warn(`${where} needs a date, as by or on.`);
+            if (!by) dates.forEach(d => { if (!classByKey.has(key(d))) warn(`${where} (${fmt(d)}) is not a class day.`); });
+            return { ...s, dates, last: dates[dates.length - 1], label: `${by ? 'By ' : ''}${s.time ? `${s.time} on ` : ''}${joinAnd(dates.map(fmtLong))}` };
+        });
+        const now = stages.find(s => s.last && s.last >= TODAY);
+        const started = first && TODAY >= addDays(first, -7);
+        el.innerHTML = stages.map(s => `<section class="stage${started && s === now ? ' now' : ''}">
+            <p class="when">${esc(s.label)}${started && s === now ? ' <span class="tag">Now</span>' : ''}</p>
+            <h3>${esc(s.title)}</h3>
+            ${s.note ? `<p>${rich(s.note)}</p>` : ''}
+            <ol>${(s.steps || []).map(t => `<li>${rich(t)}</li>`).join('')}</ol></section>`).join('');
+    }
+
     function run() {
         const parts = {
-            schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
+            'start-list': renderStart, schedule: renderSchedule, 'key-dates': renderKeyDates, modules: renderModules,
             contents: renderContents, 'reading-list': renderReadingList, 'starter-list': renderStarterList, weights: renderWeights,
         };
         // One bad entry must never stop the rest of the page, or the warning bar, from drawing.

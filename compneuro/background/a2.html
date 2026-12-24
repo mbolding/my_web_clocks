@@ -15,9 +15,10 @@
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="../start.html">Start here</a></li>
     <li><a href="../index.html">Home</a></li>
     <li><a href="../contents.html">Contents</a></li>
-    <li><a href="../modules.html" aria-current="true">Schedule and modules</a></li>
+    <li><a href="../modules.html" aria-current="true">Schedule</a></li>
     <li><a href="../readings.html">Readings</a></li>
     <li><a href="../grading.html">Grading</a></li>
     <li><a href="../tools.html">Computing and tools</a></li>
@@ -159,7 +160,7 @@
 
     <section class="prose">
         <h2 id="building-it">Building it</h2>
-        <p>Work in a Jupyter or MATLAB session on Cheaha, opened in the browser through Open OnDemand (see <a href="../cheaha.html">Setting up Cheaha</a>). The starter code, listed under Materials in the brief at the top of this page, has the model built for you, in Python and in MATLAB with the same names: <code>hh_deterministic</code>, the smooth model Euler-stepped as in <a href="a1.html">A1</a> but with a step ten times smaller, <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> = 0.01 ms; <code>hh_stochastic</code>, the same patch with random channels, which runs many trials side by side; the input protocol; <code>find_spikes</code>, which detects a spike as an upward crossing of 0 mV; and two plotting helpers. Run it once as it is. It checks the deterministic model, which should sit near −65 mV at rest and, after a step of 10 µA/cm², fire about 2 ms after the step and then keep firing at roughly 70 spikes per second, and it draws one stochastic trial over it.</p>
+        <p>Work on <a href="../cheaha.html">Cheaha</a> or on <a href="../cheaha.html#without">your own computer</a>. The starter code, listed under Materials in the brief at the top of this page, has the model built for you, in Python and in MATLAB with the same names: <code>hh_deterministic</code>, the smooth model Euler-stepped as in <a href="a1.html">A1</a> but with a step ten times smaller, <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> = 0.01 ms; <code>hh_stochastic</code>, the same patch with random channels, which runs many trials side by side; the input protocol; <code>find_spikes</code>, which detects a spike as an upward crossing of 0 mV; and two plotting helpers. Run it once as it is. It checks the deterministic model, which should sit near −65 mV at rest and, after a step of 10 µA/cm², fire about 2 ms after the step and then keep firing at roughly 70 spikes per second, and it draws one stochastic trial over it.</p>
         <p>It is worth knowing what <code>hh_stochastic</code> does, because your answers depend on it. It keeps a count of channels in each state (5 numbers for potassium, 8 for sodium) for each trial. In every time step, each channel in state <math><mi>i</mi></math> moves to a neighboring state <math><mi>j</mi></math> with probability</p>
         <div class="eq"><math display="block">
             <msub><mi>p</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi mathvariant="normal">Δ</mi><mi>t</mi>
@@ -185,13 +186,13 @@
             <li><b>Scaling the input with the area.</b> Inject current per unit area; a fixed total current would drive the small patch far harder.</li>
             <li><b>Spontaneous spikes counted as responses.</b> A small patch can fire before or between driven spikes. A trial that fired just before the step is refractory, so its first driven spike can come 10 ms late, and one such trial can inflate the standard deviation several times. This model has no fixed refractory period like the 2 ms of A1: its gates have to recover, and that takes several times longer. To see how far back a spike still matters, plot each trial&rsquo;s first-spike delay against the time since its last hold spike. Decide how to treat these trials, say so, and also report a robust spread (the interquartile range divided by 1.35).</li>
             <li><b>Too few trials.</b> A standard deviation from 20 trials is itself uncertain by about 16 percent. If two jitters are close, bootstrap before claiming they differ: draw 20 of your 20 spike times with replacement, take the spread, repeat 1,000 times, and use the middle 95 percent of the results as the interval.</li>
-            <li><b>Run time.</b> 150 ms at 0.01 ms is 15,000 steps per trial, each with 13 multinomial draws. The starter runs the trials together as arrays: 20 trials of one patch size take a few seconds in Python and about 20 s in Octave. For a sweep of many sizes, run the sizes as parallel jobs on Cheaha.</li>
+            <li><b>Run time.</b> 150 ms at 0.01 ms is 15,000 steps per trial, each with 13 multinomial draws. The starter runs the trials together as arrays: 20 trials of one patch size take a few seconds in Python and about 20 s in Octave. A sweep of about ten sizes, one after another, takes a few minutes.</li>
         </ul>
     </section>
 
     <section class="prose">
         <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
-        <p class="muted">Where this page already gives a number or an answer, use it as a check on your own model. In the report-out, show your own result and say how you got it.</p>
+        <p class="muted">Be ready to discuss these; what to show is in the brief above. Where this page already gives a number or an answer, use it as a check on your own model.</p>
         <ul>
             <li>At what patch size does the jitter stop mattering, and what did you compare it with to decide what &ldquo;mattering&rdquo; means? If you ran only two sizes, say what they can and cannot tell you, and use the demo&rsquo;s bottom panel for the sizes between.</li>
             <li>Does your jitter fall as <math><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></math>? If not, which channels near threshold are setting it?</li>
