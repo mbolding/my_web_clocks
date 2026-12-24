@@ -27,7 +27,7 @@ struct Smoke {
             for _ in 0..<30 { puffs.put(.spark, p, Puffs.spray(14, up: 14), 0.16, 0, 1.1) }
             for _ in 0..<8 { puffs.put(.smoke, p, Puffs.spray(3, up: 5), 1.0, 2, 2, Vec(0.16, 0.15, 0.16)) }
         case .killed(let p, let kind, _):
-            let big = kind.scale > 1 || kind == .tank(.landship) ? 2.3 : kind.walks ? 1.4 : 1
+            let big = kind.scale > 1 || kind == .tank(.landship) ? 2.3 : kind == .walker(.ram) ? 1.8 : kind.walks ? 1.4 : 1
             for _ in 0..<Int(46 * big) { puffs.put(.spark, p, Puffs.spray(20 * big, up: 26 * big), 0.17, 0, 1.6) }
             for _ in 0..<Int(20 * big) { puffs.put(.fire, p + Puffs.spray(2 * big, up: 1), Puffs.spray(5 * big, up: 9 * big), 1.5 * big, 3.4, 0.8) }
             for _ in 0..<Int(16 * big) { puffs.put(.smoke, p, Puffs.spray(3 * big, up: 9 * big), 1.6 * big, 2.2, 3.2, Vec(0.13, 0.12, 0.13)) }
@@ -37,6 +37,10 @@ struct Smoke {
                 puffs.put(.smoke, at, Puffs.spray(5, up: 5), 1.8, 2.8, 2.4, b.look.churned * light * 1.9)
                 puffs.put(.dirt, at + Vec(0, 0, 3), Puffs.spray(6, up: 9), 0.4, 0, 1.5, Vec(0.4, 0.36, 0.36) * light)
             }
+        case .blocked(let p):
+            for _ in 0..<7 { puffs.put(.spark, p, Puffs.spray(9, up: 9), 0.11, 0, 0.45) }
+        case .mended:
+            for _ in 0..<16 { puffs.put(.spark, b.eye + Vec(headed(b.you.turret).x, headed(b.you.turret).y, 0) * 4 + Puffs.spray(2, up: 0) - Vec(0, 0, 1.2), Puffs.spray(3, up: 6), 0.05, 0, 0.7) }
         case .landed(let hard):
             let dust = b.look.ground(8, 1, 0.5) * light
             for i in 0..<Int(10 + 24 * hard) {
@@ -44,7 +48,7 @@ struct Smoke {
                 puffs.put(.dust, Vec(b.you.at.x, b.you.at.y, b.you.z + 0.5), Vec(out.x, out.y, 1.5), 1, 2.4, 1.1, dust)
             }
         case .enemyFired(let p, let arm):
-            if arm == .repeater { return puffs.put(.fire, p, Vec(), 0.6, 2, 0.08) }
+            if arm == .repeater || arm == .scatter { return puffs.put(.fire, p, Vec(), 0.6, 2, 0.08) }
             for _ in 0..<5 { puffs.put(.fire, p, Puffs.spray(3, up: 2), 1.1, 3, 0.16) }
             if arm != .lance { for _ in 0..<6 { puffs.put(.smoke, p, Puffs.spray(3, up: 2.4), 0.9, 1.8, 1.4, Vec(0.7, 0.67, 0.65)) } }
         case .felled(let p):
@@ -78,7 +82,7 @@ struct Smoke {
                     if e.age < 14 || Int(e.age * 3) % 3 == 0 { puffs.put(.fire, e.middle + Puffs.spray(1.2, up: 1), Vec(0, 0, 3), 0.7, 0.2, 0.45) }
                 }
             } else {
-                if abs(e.speed) > 3 { puffs.put(.dust, Vec(e.at.x, e.at.y, e.z + 0.5) - Vec(e.forward.x, e.forward.y, 0) * e.body.x, Puffs.spray(1, up: 1.4), 0.8, 1.7, 1.3, dust) }
+                if abs(e.speed) > 3, !e.kind.flies { puffs.put(.dust, Vec(e.at.x, e.at.y, e.z + 0.5) - Vec(e.forward.x, e.forward.y, 0) * e.body.x, Puffs.spray(1, up: 1.4), 0.8, 1.7, 1.3, dust) }
                 if e.life < e.kind.life * 0.4 { puffs.put(.smoke, e.middle + Vec(0, 0, 1), Puffs.spray(0.5, up: 0) + Vec(0.6, 0, 3), 0.4, 0.8, 2, Vec(0.25, 0.24, 0.25)) }
             }
         }

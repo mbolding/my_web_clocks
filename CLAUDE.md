@@ -333,7 +333,9 @@ the lettering, the synthesiser, the Metal set-up and the rumble in
 `Shared/Pixels`, named in each app's `Sources.txt`),
 Tall Order (likewise, in `Tall/`: walkers and tanks from the cockpit of either,
 the left stick walking and the right one twisting the torso, with heat, plates
-that wear out a side at a time and houses to knock down; the voxel ground,
+that wear out a side at a time and houses to knock down, seven machines to
+drive, and a hangar between fields for upgrades (`Kit.swift`, `Hangar.swift`);
+the voxel ground,
 the drawing, the smoke and the treads are in `Shared/Voxel`, and the screen, the
 synthesiser and the rumble in `Shared/Pixels`; the rules are in
 `Battle.swift` and `Machine.swift`, the enemies in `Minds.swift`, and `Bot.swift`

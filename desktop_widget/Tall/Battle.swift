@@ -43,6 +43,8 @@ enum Event {
     case aimed, incoming, locked
     case hot, shutDown, restarted, coolant, smoke(Vec)
     case crate, group(Int), cleared, lost
+    /// Something that did no harm: on your shield, or on the great plate a Ram has for a front.
+    case blocked(Vec), shield, charge, boost, mended
 }
 
 struct Shell {
@@ -52,6 +54,8 @@ struct Shell {
     /// Who a rocket is after: nobody, or how sharply it turns.
     weak var prey: Machine?
     var steer = 0.0
+    /// Where one of their mortars is going to come down.
+    var mark: Point?
     var age = 0.0, passed = false
 }
 
@@ -76,9 +80,11 @@ struct Beam { var from: Vec, to: Vec, mine: Bool, age = 0.0 }
 final class Battle {
     static let step = 1.0 / 60
     static let gravity = 12.0, theirs = 95.0
-    static let belt = 50, fuel = 1.0
+    static let fuel = 1.0
 
-    let level: Level, field: Int, ride: Ride
+    let level: Level, field: Int, ride: Ride, kit: Kit
+    /// The machine's plates and what's under them when it's whole, as the hangar left it.
+    let full: [Double], fullCore: Double, most: Int
     let land: Land
     let you: Machine
     var enemies: [Machine] = []
@@ -99,10 +105,15 @@ final class Battle {
     /// How long until each gun is ready.
     private(set) var loads = [0.0, 0.0]
     /// Rounds left in a tank's belt, fuel for the jets, and how many tricks are left.
-    private(set) var belt = Battle.belt, fuel = Battle.fuel, tricks: Int
+    private(set) var belt: Int, fuel = Battle.fuel, tricks: Int
     /// How far, in radians, a shot can go astray.
     private(set) var wander = 0.01
     private(set) var zoom = 0.0
+    /// Seconds of shield left, and whether the charge or the boost is on.
+    private(set) var shield = 0.0, burning = false
+    private var spent = false
+    /// What has been won for the hangar.
+    private(set) var salvage = 0
     /// How well they have found the range of you, from 0 to 1, by your staying in one place.
     private(set) var ranged = 0.0
     private var stood = Point()
@@ -127,16 +138,18 @@ final class Battle {
     var pay: Int { min(5, 1 + streak / 4) }
     var left: Int { enemies.filter { !$0.dead }.count }
     /// All of your armour, from 0 to 1.
-    var whole: Double { (plates.reduce(0, +) + core) / (ride.plates.reduce(0, +) + ride.core) }
+    var whole: Double { (plates.reduce(0, +) + core) / (full.reduce(0, +) + fullCore) }
     /// How far the torso is twisted from the legs.
     var twisted: Double { turn(you.turret - you.heading) }
     var eye: Vec { Vec(you.at.x, you.at.y, you.z + ride.eye - (you.kind.walks ? you.sunk * 2 : 0)) }
     /// The way the sight points.
     var sight: Vec { let f = headed(you.turret); return Vec(f.x * cos(you.tilt), f.y * cos(you.tilt), sin(you.tilt)) }
 
-    init(level: Level, field: Int, ride: Ride, score: Int = 0, seed: UInt64 = .random(in: 0...9999)) {
-        (self.level, self.field, self.ride, self.score) = (level, field, ride, score)
-        (plates, core, tricks) = (ride.plates, ride.core, ride.tricks)
+    init(level: Level, field: Int, ride: Ride, score: Int = 0, kit: Kit = Kit(), seed: UInt64 = .random(in: 0...9999)) {
+        (self.level, self.field, self.ride, self.score, self.kit) = (level, field, ride, score, kit)
+        (full, fullCore) = (ride.plates.map { $0 * kit.armour }, ride.core * kit.armour)
+        most = ride.trick.burns ? 0 : ride.tricks + kit.tricks
+        (plates, core, tricks, belt) = (full, fullCore, most, kit.belt)
         dice = Dice(state: seed &* 31 &+ 5)
         let land = Land(Field.all[field], seed: seed &+ UInt64(field) &* 1000 &+ 50)
         self.land = land
@@ -181,6 +194,8 @@ final class Battle {
         for i in clouds.indices { clouds[i].age += dt }
         clouds.removeAll { $0.age > 9 }
         you.flash = max(0, you.flash - dt * 3)
+        shield = max(0, shield - dt)
+        you.age += dt
         cool(dt)
         var drive = drive
         if you.dead || stopped > 0 { drive = Drive(zoom: drive.zoom) }
@@ -203,7 +218,7 @@ final class Battle {
     private func cool(_ dt: Double) {
         if you.dead { return }
         // Cold air helps, and hot ground doesn't.
-        heat = max(0, heat - ride.cooling * (look.weather == .snow ? 1.35 : look.weather == .ash ? 0.8 : 1) * dt * (stopped > 0 ? 1.6 : 1))
+        heat = max(0, heat - ride.cooling * kit.cooling * (look.weather == .snow ? 1.35 : look.weather == .ash ? 0.8 : 1) * dt * (stopped > 0 ? 1.6 : 1))
         guard stopped > 0 else { return }
         stopped -= dt
         if stopped <= 0 {
@@ -226,7 +241,14 @@ final class Battle {
 
     private func move(_ drive: Drive, _ dt: Double) {
         let calm = 1 - 0.35 * zoom, was = you.heading
-        if you.kind.walks {
+        let best = ride.speed * kit.speed, spin = ride.spin * kit.speed
+        burn(drive, dt)
+        if you.kind.slides {
+            slide(drive, best * calm * (burning ? 1.7 : 1), spin, dt)
+        } else if burning, ride.trick == .charge {
+            // Head down and straight on, the way you're looking.
+            if you.walk(1, clamp(twisted * 3, -1, 1), best: best * 2.5, spin: spin * 2.5, dt, on: land, push: 5) { events.append(.step(1)) }
+        } else if you.kind.walks {
             var drive = drive, round = drive.walk.x * abs(drive.walk.x) * 0.5 + drive.walk.x * 0.5
             let following = drive.follow && drive.walk.length > 0
             if following { (drive.walk, round) = follow(drive.walk) }
@@ -240,7 +262,7 @@ final class Battle {
             }
             jump(drive, dt)
             let falling = you.lift, flying = you.aloft
-            if you.walk(drive.walk.y, round, best: ride.speed * calm, spin: ride.spin * (following ? 1.5 : 1), dt, on: land) { events.append(.step(you.pace)) }
+            if you.walk(drive.walk.y, round, best: best * calm, spin: spin * (following ? 1.5 : 1), dt, on: land) { events.append(.step(you.pace)) }
             if flying, !you.aloft { land(falling) }
             // The torso rides on the legs, so it goes round with them, unless it's they who follow it.
             if !(squaring || past || following) { you.turret = turn(you.turret + turn(you.heading - was)) }
@@ -251,7 +273,7 @@ final class Battle {
                 let (go, round) = follow(drive.walk)
                 (l, r) = (clamp(go.y + round, -1, 1), clamp(go.y - round, -1, 1))
             }
-            you.roll(l, r, best: ride.speed * calm, spin: ride.spin * (following ? 2 : 1), dt, on: land)
+            you.roll(l, r, best: best * calm, spin: spin * (following ? 2 : 1), dt, on: land)
             // A tank's turret stays on what it was on.
             let f = you.forward, side = Point(x: f.y, y: -f.x) * 1.9
             if Land.way(marked, you.at).length > 0.9 {
@@ -265,11 +287,56 @@ final class Battle {
         }
         if let crate, Land.way(you.at, crate).length < 6 {
             self.crate = nil
-            for i in plates.indices { plates[i] = min(ride.plates[i], plates[i] + ride.plates[i] * 0.45) }
-            core = min(ride.core, core + ride.core * 0.35)
-            if ride.tricks > 0 { tricks = min(ride.tricks, tricks + 1) }
+            mend(0.45)
+            tricks = min(most, tricks + 1)
             events.append(.crate)
         }
+    }
+
+    private func mend(_ part: Double) {
+        for i in plates.indices { plates[i] = min(full[i], plates[i] + full[i] * part) }
+        core = min(fullCore, core + fullCore * part * 0.8)
+    }
+
+    /// The charge and the boost, for as long as the trick is held and the fuel lasts.
+    private func burn(_ drive: Drive, _ dt: Double) {
+        guard ride.trick == .charge || ride.trick == .boost else { return }
+        // Once it runs dry it has to be let go of.
+        if !drive.trick { spent = false }
+        let on = drive.trick && !spent && fuel > (burning ? 0 : 0.2) && !you.dead
+        if on, !burning { events.append(ride.trick == .charge ? .charge : .boost) }
+        burning = on
+        if on {
+            fuel = max(0, fuel - (ride.trick == .charge ? 0.8 : 0.45) * kit.burn * dt)
+            if fuel == 0 { (burning, spent) = (false, true) }
+        } else { fuel = min(Battle.fuel, fuel + 0.2 * dt) }
+        guard burning, ride.trick == .charge else { return }
+        for e in enemies where !e.dead && !e.kind.flies && time - e.rammed > 0.8 {
+            let way = Land.way(you.at, e.at)
+            guard way.length < 4 + e.body.x, way.along(you.forward) > 0 else { continue }
+            e.rammed = time
+            events.append(.squashed)
+            damage(e, 95 * kit.punch(0), at: e.middle, side: 1, legs: false)
+        }
+    }
+
+    /// Goes the way the stick points at once, or with one stick, ahead with y and round with x.
+    private func slide(_ drive: Drive, _ best: Double, _ spin: Double, _ dt: Double) {
+        let was = you.heading, crawls = you.kind.walks
+        var want = Point(), way = you.heading
+        if drive.follow {
+            let much = min(1, drive.walk.length)
+            if much > 0 { want = headed(you.turret + atan2(drive.walk.x, drive.walk.y)) * (much * best) }
+            // The legs square up to the torso, and a hull points where it's going.
+            way = crawls ? you.turret : you.drift.length > 2 ? bearing(you.drift) : you.heading
+        } else {
+            way = you.heading + drive.walk.x * 0.5
+            want = you.forward * (drive.walk.y * best)
+        }
+        if burning, want.length < 1 { want = you.forward * best }
+        if you.dead { want = Point() }
+        if you.slide(want, facing: way, grip: crawls ? 40 : burning ? 30 : 15, spin: spin, dt, on: land) { events.append(.step(you.pace * 0.4)) }
+        if !drive.follow { you.turret = turn(you.turret + turn(you.heading - was)) }
     }
 
     /// What the legs or the hull do to go the way the stick points from where you're looking: how fast, and how
@@ -295,7 +362,7 @@ final class Battle {
                 events.append(.jet)
             }
             you.lift = min(13, you.lift + 34 * dt)
-            fuel = max(0, fuel - 0.62 * dt)
+            fuel = max(0, fuel - 0.62 * kit.burn * dt)
             // Some say in where it goes while the jets are on.
             let best = ride.speed * 1.15, speed = you.speed + clamp(drive.walk.y * best - you.speed, -8 * dt, 8 * dt)
             (you.left, you.right) = (speed, speed)
@@ -306,7 +373,7 @@ final class Battle {
     private func land(_ speed: Double) {
         events.append(.landed(min(1, -speed / 22)))
         guard speed < -6 else { return }
-        for e in enemies where !e.dead && !e.kind.walks && Land.way(you.at, e.at).length < 3 + e.body.x {
+        for e in enemies where !e.dead && (!e.kind.walks || e.kind == .walker(.tick)) && !e.kind.flies && Land.way(you.at, e.at).length < 3 + e.body.x {
             squashed += 1
             events.append(.squashed)
             damage(e, 60 - speed * 7, at: e.crown, side: 2, legs: false)
@@ -343,8 +410,11 @@ final class Battle {
     private func lay(_ dt: Double, _ drive: Drive) {
         // The target is whoever is nearest the sight.
         var least = 0.20, found: Machine?
-        for e in enemies where !e.dead && e.sees {
-            let way = Land.way(you.at, e.at), off = abs(turn(bearing(way) - you.turret)) * (e === target ? 0.7 : 1) + way.length * 0.00005
+        for e in enemies where !e.dead && (e.sees || ride == .mule) {
+            let way = Land.way(you.at, e.at)
+            // A mortar doesn't need to see them, but it only throws so far.
+            guard e.sees || way.length < 260 else { continue }
+            let off = abs(turn(bearing(way) - you.turret)) * (e === target ? 0.7 : 1) + way.length * 0.00005
             if off < least { (least, found) = (off, e) }
         }
         if found !== target { lock = 0 }
@@ -374,7 +444,7 @@ final class Battle {
 
         // How steady it is: a walker is much the same on the move, and a tank is not.
         let turning = abs(turn(you.turret - was)) / dt, going = abs(you.speed)
-        let steady = you.kind.walks ? 0.0035 + 0.004 * you.pace + (you.aloft ? 0.012 : 0) : 0.0015 + min(0.05, going * 0.0026 + turning * 0.012)
+        let steady = ride == .skate ? 0.004 + min(0.012, going * 0.0004) : you.kind.walks ? 0.0035 + 0.004 * you.pace + (you.aloft ? 0.012 : 0) : 0.0015 + min(0.05, going * 0.0026 + turning * 0.012)
         wander += (steady - wander) * min(1, dt * (steady > wander ? 7 : 3.6))
 
         // Where the sight falls.
@@ -391,8 +461,8 @@ final class Battle {
             // Near enough to somebody, it's laid for their range.
             let way = Land.way(you.at, target.at).length
             if far > way, abs(turn(bearing(Land.way(you.at, target.at)) - you.turret)) < 0.12 { far = way / max(0.3, cos(you.tilt)) }
-            if let arm = ride.arms.first(where: { $0.speed > 0 }) {
-                let ahead = target.velocity * (way / arm.speed)
+            if let arm = ride.arms.first(where: { $0.speed > 0 || $0 == .mortar }) {
+                let ahead = target.velocity * arm.flight(way)
                 lead = target.middle + Vec(ahead.x, ahead.y, 0)
             }
             if ride.arms.contains(.rockets) {
@@ -409,8 +479,9 @@ final class Battle {
     /// Where each gun's muzzle is: on the right arm, the left arm, or a tank's barrel.
     func muzzle(_ gun: Int) -> Vec {
         let f = headed(you.turret), side = Vec(f.y, -f.x, 0), ahead = Vec(f.x, f.y, 0)
-        guard you.kind.walks else { return eye + ahead * 5 + side * (gun == 0 ? 0 : -0.7) - Vec(0, 0, 0.6) }
-        return eye + ahead * 3.2 + side * (gun == 0 ? 2.6 : -2.6) - Vec(0, 0, 1.5)
+        guard ride.apart else { return eye + ahead * 5 + side * (gun == 0 ? 0 : -0.7) - Vec(0, 0, 0.6) }
+        let out = ride == .skate ? 2.0 : 2.6
+        return eye + ahead * 3.2 + side * (gun == 0 ? out : -out) - Vec(0, 0, ride == .skate ? 0.8 : 1.5)
     }
 
     private func shoot(_ drive: Drive, _ dt: Double) {
@@ -418,13 +489,22 @@ final class Battle {
             loads[gun] = max(0, loads[gun] - dt)
             if loads[gun] == 0 {
                 if ride.arms[gun] != .repeater { events.append(.loaded) }
-                if ride.arms[gun] == .repeater, belt == 0 { belt = Battle.belt }
+                if ride.arms[gun] == .repeater, belt == 0 { belt = kit.belt }
             }
         }
         // The tricks that are done once to a press.
         if drive.trick, !held, tricks > 0 {
             switch ride.trick {
-            case .jets: break
+            case .jets, .charge, .boost: break
+            case .shield:
+                tricks -= 1
+                shield = 4
+                events.append(.shield)
+            case .mend where whole < 0.95:
+                tricks -= 1
+                mend(0.35)
+                events.append(.mended)
+            case .mend: break
             case .coolant where heat > 15:
                 tricks -= 1
                 heat = max(0, heat - 65)
@@ -438,13 +518,16 @@ final class Battle {
             }
         }
         held = drive.trick
+        // Nobody can shoot with their head down.
+        if burning, ride.trick == .charge { return }
         if drive.right, loads[0] == 0 { fire(0) }
         if drive.left, loads[1] == 0, stopped == 0 { fire(1) }
     }
 
     private func fire(_ gun: Int) {
         let arm = ride.arms[gun], from = muzzle(gun)
-        loads[gun] = arm.load
+        loads[gun] = arm.load * kit.load(gun)
+        let punch = arm.punch * kit.punch(gun)
         if arm != .repeater { shots += 1 }
         let way = Land.way(from, aim), far = Point(x: way.x, y: way.y).length, heading = bearing(Point(x: way.x, y: way.y))
         let stray = Point(angle: dice.roll(0...2 * .pi), wander * dice.roll(0...1))
@@ -454,40 +537,53 @@ final class Battle {
         }
         switch arm {
         case .lance:
-            let hit = ray(from, going(atan2(way.z, far) + stray.y * 0.4))
+            let hit = ray(from, going(atan2(way.z, far) + stray.y * 0.4), punch)
             beams.append(Beam(from: from, to: hit, mine: true))
         case .rockets:
             for i in 0..<6 {
                 let fan = (Double(i) - 2.5) * 0.05
                 let dir = going(atan2(way.z, far) + 0.10 + abs(fan) * 0.5, fan)
-                shells.append(Shell(at: from + Vec(0, 0, 1.6) + dir * (1 + Double(i) * 0.8), going: dir * arm.speed, arm: arm, mine: true, punch: arm.punch,
+                shells.append(Shell(at: from + Vec(0, 0, 1.6) + dir * (1 + Double(i) * 0.8), going: dir * arm.speed, arm: arm, mine: true, punch: punch,
                                     prey: lock >= 1 ? target : nil, steer: lock >= 1 ? 2.6 : 0))
             }
+        case .scatter:
+            for _ in 0..<9 {
+                let fan = Point(angle: dice.roll(0...2 * .pi), 0.034 * dice.roll(0...1)), up = (Chassis.climb(far, way.z, arm.speed, Battle.gravity) ?? 0.05) + fan.y
+                shells.append(Shell(at: from, going: going(up, fan.x) * arm.speed, arm: arm, mine: true, punch: punch))
+            }
+        case .mortar:
+            shells.append(Shell(at: from, going: lob(from, headed(heading + stray.x) * clamp(far, 25, 270), way.z), arm: arm, mine: true, punch: punch))
         default:
             let up = (Chassis.climb(far, way.z, arm.speed, Battle.gravity) ?? 0.1) + stray.y * 0.4
-            shells.append(Shell(at: from, going: going(up) * arm.speed, arm: arm, mine: true, punch: arm.punch))
+            shells.append(Shell(at: from, going: going(up) * arm.speed, arm: arm, mine: true, punch: punch))
         }
         wander = min(0.06, wander + (arm == .repeater ? 0.0016 : arm == .cannon ? 0.03 : 0.008))
         if !you.kind.walks, arm == .repeater {
             belt -= 1
-            if belt == 0 { loads[gun] = 4 }
+            if belt == 0 { loads[gun] = kit.change }
         }
         events.append(.fired(arm, gun))
         warm(arm.heat)
     }
 
+    /// How a mortar's shell has to leave to come down that far off, and that much higher.
+    func lob(_ from: Vec, _ way: Point, _ up: Double) -> Vec {
+        let time = Arm.mortar.flight(way.length)
+        return Vec(way.x / time, way.y / time, Arm.mortar.gravity * time / 2 + up / time)
+    }
+
     /// Follows your lance to whatever it meets, and burns it.
-    private func ray(_ from: Vec, _ dir: Vec) -> Vec {
+    private func ray(_ from: Vec, _ dir: Vec, _ punch: Double) -> Vec {
         var far = 1.0
         while far < 360 {
             let p = from + dir * far
             for e in enemies where !e.dead && e.holds(p, 0.35) {
-                strike(e, Arm.lance.punch, at: p, going: dir)
+                strike(e, punch, at: p, going: dir)
                 return p
             }
             if let i = blocks.firstIndex(where: { $0.holds(p) }) {
                 streak = 0
-                batter(i, Arm.lance.punch, p)
+                batter(i, punch, p)
                 return p
             }
             if land.height(p.x, p.y) > p.z {
@@ -512,7 +608,7 @@ final class Battle {
             }
             for _ in 0..<4 {
                 shells[i].at += shells[i].going * (dt / 4)
-                if shells[i].arm != .rockets { shells[i].going.z -= Battle.gravity * dt / 4 }
+                shells[i].going.z -= shells[i].arm.gravity * dt / 4
                 if lands(&shells[i]) {
                     shells[i].age = 99
                     break
@@ -520,7 +616,7 @@ final class Battle {
             }
             shells[i].age += dt
         }
-        shells.removeAll { $0.age > ($0.arm == .rockets ? 4.5 : 6) }
+        shells.removeAll { $0.age > ($0.arm == .rockets ? 4.5 : $0.arm == .scatter ? 0.85 : 6) }
     }
 
     /// Whether a shell has hit something, and what came of it.
@@ -528,12 +624,12 @@ final class Battle {
         let p = s.at
         if s.mine {
             for e in enemies where e.holds(p, 0.35) {
-                if e.dead { burst(p, 1) } else { strike(e, s.punch, at: p, going: s.going) }
+                if e.dead { burst(p, 1) } else if s.arm == .mortar { blast(s, p) } else { strike(e, s.punch, at: p, going: s.going) }
                 return true
             }
         } else if !you.dead {
             if you.holds(p) {
-                wound(s.punch, going: s.going)
+                if s.arm == .mortar { blast(s, p) } else { wound(s.punch, going: s.going) }
                 return true
             }
             if !s.passed, s.arm != .repeater, Land.way(you.at, Point(x: p.x, y: p.y)).length < 10, abs(p.z - eye.z) < 9 {
@@ -542,8 +638,9 @@ final class Battle {
             }
         }
         if let i = blocks.firstIndex(where: { $0.holds(p) }) {
-            if s.mine, s.arm != .repeater { streak = 0 }
+            if s.mine, s.arm != .repeater, s.arm != .scatter { streak = 0 }
             batter(i, s.punch, p)
+            if s.arm == .mortar { blast(s, p) }
             return true
         }
         for i in plants.indices where plants[i].fell == nil {
@@ -553,14 +650,40 @@ final class Battle {
                 burst(p, s.arm.hole * 0.6)
                 return true
             }
-            if s.arm != .repeater { fell(i, bearing(Point(x: s.going.x, y: s.going.y))) }
+            if s.arm != .repeater, s.arm != .scatter { fell(i, bearing(Point(x: s.going.x, y: s.going.y))) }
         }
         if land.height(p.x, p.y) > p.z {
-            if s.mine, s.arm != .repeater { streak = 0 }
+            if s.arm == .mortar {
+                blast(s, p)
+                return true
+            }
+            if s.mine, s.arm != .repeater, s.arm != .scatter { streak = 0 }
             burst(p, s.arm.hole)
             return true
         }
         return false
+    }
+
+    /// A mortar's shell going off, which hurts whoever is near it.
+    private func blast(_ s: Shell, _ p: Vec) {
+        burst(p, s.arm.hole)
+        func share(_ m: Machine) -> Double {
+            let far = size(Land.way(p, m.middle)) - m.body.y
+            return far < Arm.splash ? 1 - max(0, far) / Arm.splash * 0.8 : 0
+        }
+        guard s.mine else {
+            let part = share(you), way = Land.way(p, you.middle)
+            if part > 0 { wound(s.punch * part, going: way) }
+            return
+        }
+        var any = false
+        for e in enemies where !e.dead {
+            let part = share(e)
+            guard part > 0 else { continue }
+            any = true
+            strike(e, s.punch * part, at: e.middle, going: Land.way(p, e.middle))
+        }
+        if !any { streak = 0 }
     }
 
     private func burst(_ p: Vec, _ radius: Double) {
@@ -591,8 +714,10 @@ final class Battle {
             hits += 1
             streak += 1
         } else if time - streaked > 0.5 { (streak, streaked) = (streak + 1, time) }
-        // Tanks are thick in front; anyone's back is thin.
-        let share = side == 2 ? 1.6 : side == 0 && !e.kind.walks ? 0.6 : 1
+        // Tanks are thick in front, a Ram is all but proof there, and anyone's back is thin.
+        let ram = e.kind == .walker(.ram) && side == 0 && !legs
+        if ram { events.append(.blocked(p)) }
+        let share = side == 2 ? 1.6 : ram ? 0.2 : side == 0 && !e.kind.walks ? (e.kind.slides ? 1 : 0.6) : 1
         damage(e, punch * share, at: p, side: side, legs: legs)
     }
 
@@ -614,6 +739,7 @@ final class Battle {
         (e.dead, e.age) = (true, 0)
         let paid = (e.kind.worth + (side == 2 ? 100 : 0)) * pay * level.pay
         score += paid
+        salvage += e.kind.worth / 10
         events.append(.killed(e.crown, e.kind, paid))
     }
 
@@ -621,7 +747,9 @@ final class Battle {
     func wound(_ punch: Double, going: Vec) {
         guard !you.dead else { return }
         let side = you.side(going)
-        var hurt = punch * level.hurt
+        if shield > 0 { return events.append(.blocked(you.middle)) }
+        // A Ram with its head down is all shield.
+        var hurt = punch * level.hurt * (burning && ride.trick == .charge && side == 0 ? 0.3 : 1)
         let held = min(plates[side], hurt)
         if plates[side] > 0, held == plates[side] { events.append(.stripped(side)) }
         plates[side] -= held
@@ -673,8 +801,8 @@ final class Battle {
             for j in all.indices where j > i {
                 let a = all[i], b = all[j], way = Land.way(a.at, b.at)
                 let reach = (a.body.x + a.body.y + b.body.x + b.body.y) / 2
-                guard way.length < reach, way.length > 0.01, !a.aloft, !b.aloft else { continue }
-                if a === you, !b.dead, abs(you.speed) > 3, b.kind == .tank(.scout) || (ride == .ox && b.kind == .tank(.medium)) {
+                guard way.length < reach, way.length > 0.01, !a.aloft, !b.aloft, !a.kind.flies, !b.kind.flies else { continue }
+                if a === you, !b.dead, abs(you.speed) > 3, ride != .skate, ride != .tick, b.kind.small || ((ride == .ox || ride == .ram) && b.kind == .tank(.medium)) {
                     squashed += 1
                     events.append(.squashed)
                     damage(b, 200, at: b.crown, side: 1, legs: false)
@@ -685,6 +813,8 @@ final class Battle {
                 b.at += push * (1 - share)
             }
             let m = all[i], r = m.body.y
+            if m.kind.flies { continue }
+            let bull = m === you && burning && ride.trick == .charge
             for k in blocks.indices where blocks[k].fell == nil {
                 let way = Land.way(blocks[k].at, m.at), b = blocks[k]
                 let deep = Point(x: b.half.x + r - abs(way.x), y: b.half.y + r - abs(way.y))
@@ -695,7 +825,7 @@ final class Battle {
                     if m.z < top, m.lift < -4 { topple(k) }
                     if m.z > top - 1 { continue }
                 }
-                if m.kind.walks, !m.dead, b.tall < 6.5 || m.kind.scale > 1, abs(m.speed) > 2 {
+                if m.kind.walks, !m.dead, b.tall < 6.5 && m.kind != .walker(.tick) || m.kind.scale > 1 || bull, abs(m.speed) > 2 {
                     topple(k)
                     continue
                 }
@@ -721,7 +851,8 @@ final class Battle {
                     p = you.at + headed(from + side * 0.32 + dice.roll(-0.2...0.2)) * dice.roll(150...215)
                 }
                 let e = Machine(kind, at: p, heading: from + side * 0.32 + .pi)
-                e.z = land.height(p)
+                e.z = land.height(p) + (kind.flies ? 30 : 0)
+                e.age = dice.roll(0...9)
                 e.load = kind.wait * dice.roll(0.8...1.5)
                 e.hand = dice.roll(0...1) < 0.5 ? -1 : 1
                 enemies.append(e)
@@ -732,6 +863,7 @@ final class Battle {
             if group == look.groups.count {
                 won = 0
                 score += Int(whole * 1000) * level.pay
+                salvage += Int(whole * 60)
                 events.append(.cleared)
             } else {
                 lull = 5

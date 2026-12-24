@@ -13,7 +13,7 @@ struct Held {
 }
 
 final class Game {
-    enum Phase { case title, playing, paused, cleared, over, won }
+    enum Phase { case title, playing, paused, cleared, over, hangar, won }
     enum Song: Hashable { case title, field(Int), none }
 
     private(set) var phase = Phase.title
@@ -22,7 +22,7 @@ final class Game {
     private(set) var ride: Ride
     private(set) var best: [Int]
     private(set) var events: [Event] = []
-    private(set) var ticked = false
+    private(set) var ticked = false, bought = false
     /// Whether pushing the right stick up looks down.
     var flipped: Bool { didSet { store.set(flipped, forKey: "flipped") } }
     var hasPad = false, hasSticks = false
@@ -37,6 +37,10 @@ final class Game {
     private var newBest = false, walked = 0.0, twisted = 0.0
     private var notes: [(text: String, age: Double, color: Ink)] = []
     private var choice = 0
+    /// What the hangar has done so far, which lasts until the title, and whether the field to come
+    /// is the one just lost.
+    private(set) var kit = Kit()
+    private var row = 0, again = false, stood: Machine?
     private let store = UserDefaults.standard
 
     init() {
@@ -52,7 +56,7 @@ final class Game {
 
     var song: Song {
         switch phase {
-        case .title, .won: .title
+        case .title, .won, .hangar: .title
         case .over: .none
         case .playing, .paused, .cleared: .field(battle.field)
         }
@@ -64,7 +68,7 @@ final class Game {
     }
 
     func start(field: Int = 0, score: Int = 0) {
-        battle = Battle(level: level, field: field, ride: ride, score: score)
+        battle = Battle(level: level, field: field, ride: ride, score: score, kit: kit)
         fresh()
         newBest = false
         go(.playing)
@@ -83,7 +87,22 @@ final class Game {
     func giveUp() {
         guard phase != .title else { return }
         stand(on: .random(in: 0..<Field.all.count))
+        kit = Kit()
         go(.title)
+    }
+    /// Into the hangar, after a field that was won or lost.
+    private func park(_ lost: Bool) {
+        (again, row) = (lost, Part.allCases.contains(where: kit.affords) ? 2 : 0)
+        view?.use(Hangar.field)
+        dress()
+        show()
+        go(.hangar)
+    }
+    /// Puts the machine you've picked on its spot.
+    private func show() {
+        let m = Machine(ride.kind, at: Hangar.spot, heading: 2.5)
+        m.z = 0
+        stood = m
     }
     private func stand(on field: Int) {
         battle = Battle(level: .easy, field: field, ride: ride)
@@ -94,6 +113,7 @@ final class Game {
         self.ride = ride
         store.set(ride.rawValue, forKey: "ride")
         if phase == .title { stand(on: battle.field) }
+        if phase == .hangar { show() }
     }
     func use(_ level: Level) {
         self.level = level
@@ -126,7 +146,7 @@ final class Game {
     func update(_ dt: Double, _ held: Held) {
         let was = before
         before = held
-        (events, ticked) = ([], false)
+        (events, ticked, bought) = ([], false, false)
         clock += dt
         shown += dt
         let press = (held.press && !was.press) || (held.one && !was.one), start = held.start && !was.start, back = held.back && !was.back
@@ -138,7 +158,7 @@ final class Game {
         func pick(_ side: Int) {
             guard side != 0 else { return }
             ticked = true
-            use(Ride(rawValue: (ride.rawValue + side + 3) % 3)!)
+            use(Ride(rawValue: (ride.rawValue + side + Ride.allCases.count) % Ride.allCases.count)!)
         }
         switch phase {
         case .title:
@@ -162,13 +182,20 @@ final class Game {
         case .cleared:
             run(dt) { _ in Drive() }
             events = []
-            pick(flick(\.x))
-            if shown > 1, press || start { self.start(field: battle.field + 1, score: battle.score) }
+            if shown > 1, press || start { park(false) }
         case .over:
             run(dt) { _ in Drive() }
             events = []
-            if shown > 0.4 { pick(flick(\.x)) }
-            if shown > 1.2 { if press || start { self.start(field: battle.field) } else if back { giveUp() } }
+            if shown > 1.2 { if press || start { park(true) } else if back { giveUp() } }
+        case .hangar:
+            stood?.heading += dt * 0.35
+            if let stood { stood.turret = stood.heading + sin(clock * 0.6) * 0.4 }
+            let up = flick(\.y), side = flick(\.x)
+            if up != 0 { (row, ticked) = ((row - up + Hangar.rows) % Hangar.rows, true) }
+            if row == 1 { pick(side) }
+            guard shown > 0.4, press || start else { break }
+            if start || row == 0 { self.start(field: battle.field + (again ? 0 : 1), score: again ? 0 : battle.score) }
+            else if row > 1 { if kit.buy(Part(rawValue: row - 2)!) { bought = true } else { ticked = true } }
         case .won:
             run(dt) { _ in Drive() }
             events = []
@@ -177,6 +204,8 @@ final class Game {
     }
 
     private func finish(_ next: Phase) {
+        // A field that was lost still leaves something to pick over.
+        kit.salvage += next == .over ? battle.salvage / 2 : battle.salvage
         if battle.score > best[level.rawValue] {
             best[level.rawValue] = battle.score
             newBest = true
@@ -216,7 +245,7 @@ final class Game {
         case .fired(let arm, let gun):
             kicks[gun] = 1
             if arm == .repeater { shake = max(shake, 0.12) } else { (shake, flash) = (max(shake, arm == .lance ? 0.2 : 0.6), 0.5) }
-        case .step(let pace): sag = max(sag, 0.25 + 0.4 * pace * (ride == .ox ? 1.4 : 1))
+        case .step(let pace): sag = max(sag, 0.25 + 0.4 * pace * (ride == .ox || ride == .ram ? 1.4 : 1))
         case .landed(let hard): (sag, shake) = (1 + hard, max(shake, hard * 1.4))
         case .hurt(_, let much): shake = max(shake, min(1.6, 0.3 + much / 14))
         case .stripped(let side): note("\(sides[side]) PLATE GONE", Dash.red)
@@ -227,8 +256,11 @@ final class Game {
         case .crate: note("PATCHED UP", Dash.green)
         case .hot: note("GETTING HOT", Dash.red)
         case .shutDown: note("TOO HOT, STOPPED", Dash.red)
+        case .blocked: if battle.shield == 0, !battle.burning, notes.last?.text != "ITS FRONT IS PROOF, GO ROUND" { note("ITS FRONT IS PROOF, GO ROUND", Dash.cream) }
+        case .shield: note("SHIELD UP", Dash.blue)
+        case .mended: note("PATCHED UP", Dash.green)
         case .coolant: note("COOLED OFF", Dash.blue)
-        case .incoming: note("ROCKETS COMING", Dash.red)
+        case .incoming: note("INCOMING", Dash.red)
         case .whizz: shake = max(shake, 0.4)
         case .dug(let p, let r): shake = max(shake, (r > 1.05 ? 1 : 0.2) - size(Land.way(battle.eye, p)) / 40)
         case .collapsed(let p, _): shake = max(shake, 1.2 - size(Land.way(battle.eye, p)) / 50)
@@ -248,6 +280,10 @@ final class Game {
         if phase == .title {
             parade(b, view, screen)
             return title(screen)
+        }
+        if phase == .hangar, let stood {
+            Hangar.draw(stood, models, view, clock)
+            return Hangar.bench(kit, ride, Field.all[battle.field + (again ? 0 : 1)].name, row, again: again, pad: hasPad, clock: clock, on: screen)
         }
         scene(b, view, screen)
         if phase == .playing || phase == .paused {
@@ -273,7 +309,15 @@ final class Game {
         view.plants(b.plants, b.time)
         for e in b.enemies { models.machine(e, view, b.land, clock) }
         if let crate = b.crate { view.crate(crate, b.land.height(crate), clock) }
-        for shell in b.shells { view.shell(shell) }
+        for shell in b.shells {
+            view.shell(shell)
+            guard let mark = shell.mark else { continue }
+            // A red ring where one of their mortars is about to land.
+            for i in 0..<18 {
+                let p = mark + Point(angle: Double(i) / 18 * 2 * .pi + clock, 7)
+                view.puff(Vec(p.x, p.y, b.land.height(p) + 0.5), 0.35, Dash.red, .solid, least: 1)
+            }
+        }
         for beam in b.beams { view.beam(beam) }
         smoke.draw(view)
         view.weather(clock)
@@ -299,6 +343,14 @@ final class Game {
         view.aim(c)
         world(b, view)
         if you.flash > 0.5 { screen.box(0, 0, Screen.width, Outlook.height, Dash.red, .veil(Int((you.flash - 0.5) * 170))) }
+        if b.shield > 0, b.shield > 0.8 || Int(clock * 12) % 2 == 0 {
+            // The shield, brightest at the edges.
+            for i in 0..<14 {
+                let c = ink(Vec(0.05, 0.20, 0.30) * (1 - Double(i) / 14))
+                screen.box(i * 2, 0, 2, Outlook.height, c, .light)
+                screen.box(Screen.width - 2 - i * 2, 0, 2, Outlook.height, c, .light)
+            }
+        }
         // The lights go out while it's stopped.
         if b.stopped > 0 { screen.box(0, 0, Screen.width, Outlook.height, 0xFF02060A, .veil(130)) }
     }
@@ -351,7 +403,7 @@ final class Game {
         if b.hits == 0, b.shots < 3 { return hasPad ? "A TRIGGER FOR EACH GUN" : "SPACE AND SHIFT FIRE" }
         if b.ranged > 0.8 { return "KEEP MOVING, THEY HAVE YOUR RANGE" }
         if b.heat > 60 { return "HOLD YOUR FIRE TO COOL" }
-        if foe.kind == .tank(.scout), walks { return "SMALL TANKS CAN BE TRODDEN ON" }
+        if foe.kind.small, walks, ride != .tick { return "SMALL ONES CAN BE TRODDEN ON" }
         return nil
     }
 
@@ -359,10 +411,6 @@ final class Game {
         s.box(0, 0, Screen.width, Screen.height, 0xFF060A10, .veil(158))
         let b = battle, go = hasPad ? "FIRE" : "SPACE", quit = hasPad ? "SELECT" : "ESC"
         func record(_ y: Int) { s.centre(newBest ? "YOUR BEST YET ON \(level.name)" : "BEST \(best[level.rawValue])", y, newBest ? hue(clock) : Dash.grey) }
-        func swap(_ y: Int) {
-            s.centre("< \(ride.name) >", y, Dash.cream)
-            s.centre(ride.about, y + 12, Dash.grey)
-        }
         switch phase {
         case .paused:
             s.centre("PAUSED", 24, size: 3, 0xFFFFFFFF)
@@ -372,21 +420,24 @@ final class Game {
             s.centre("FIELD WON", 34, size: 3, Dash.green)
             s.centre("SCORE \(b.score)", 72)
             s.centre("\(b.hits) HITS, \(Int(b.whole * 100))% ARMOUR LEFT", 86, Dash.grey)
-            s.centre("NEXT, \(Field.all[b.field + 1].name)", 108, Dash.cream)
-            s.centre("GO IN", 128, Dash.grey)
-            swap(140)
-            if shown > 1 { s.centre("\(go) TO GO ON", 178, Dash.amber) }
+            s.centre("SALVAGE +\(b.salvage)", 110, Dash.amber)
+            if shown > 1 { s.centre("\(go) FOR THE HANGAR", 150, Dash.amber) }
         case .over:
             s.centre("BROUGHT DOWN", 30, size: 3, Dash.red)
             s.centre("SCORE \(b.score)", 68)
             record(82)
-            let tips = ride.kind.walks ? ["TWIST AWAY TO SPARE A WORN PLATE", "A HOUSE HIDES YOU WHILE YOU COOL", "GO ACROSS THEM, NOT AT THEM", "SHOOT THE LEGS TO STOP A WALKER"]
-                : ["STAY BEHIND A RIDGE WHILE YOU LOAD", "KEEP YOUR HULL TOWARDS THEM", "STOP TO SHOOT, THEN MOVE", "SMOKE SPOILS THEIR AIM"]
-            s.centre(tips[b.shots % 4], 104, Dash.cream)
-            s.centre("GO IN", 126, Dash.grey)
-            swap(138)
+            let tips = switch ride {
+            case .terrapin: ["STAY BEHIND A RIDGE WHILE YOU LOAD", "KEEP YOUR HULL TOWARDS THEM", "STOP TO SHOOT, THEN MOVE", "SMOKE SPOILS THEIR AIM"]
+            case .skate: ["NEVER STOP, IT'S ALL YOU HAVE", "TURN EARLY, IT SLIDES", "BOOST OUT OF A RED RING", "GET BEHIND THEM"]
+            case .mule: ["HIT THEM FROM BEHIND A HOUSE", "AIM FOR THE BLINKING CROSS", "KEEP YOUR DISTANCE", "THE MORTAR CAN'T HIT A GUNSHIP"]
+            case .ram: ["CHARGE THROUGH THE HOUSES", "THE GREAT PLATE IS IN FRONT, SHOW IT", "HEAD DOWN, YOU CAN'T SHOOT", "TREAD ON THE SMALL ONES"]
+            case .tick: ["GET IN CLOSE WITH THE SCATTER", "SHIELD UP BEFORE THE ROCKETS LAND", "GO SIDEWAYS, YOU NEEDN'T TURN", "SHOOT THE LEGS TO STOP A WALKER"]
+            default: ["TWIST AWAY TO SPARE A WORN PLATE", "A HOUSE HIDES YOU WHILE YOU COOL", "GO ACROSS THEM, NOT AT THEM", "SHOOT THE LEGS TO STOP A WALKER"]
+            }
+            s.centre(tips[b.shots % tips.count], 104, Dash.cream)
+            s.centre("SALVAGE +\(b.salvage / 2)", 126, Dash.amber)
             if shown > 1.2 {
-                s.centre("\(go) TO TRY THIS FIELD AGAIN", 172, Dash.amber)
+                s.centre("\(go) FOR THE HANGAR", 172, Dash.amber)
                 s.centre("\(quit) FOR THE TITLE", 186, Dash.grey)
             }
         default:
@@ -408,7 +459,7 @@ final class Game {
             s.write(row.0, 96, top + i * 13, Dash.amber)
             s.write(row.1, 170, top + i * 13)
         }
-        s.centre(walks ? "TWIST TO SPARE A WORN PLATE" : "YOUR FRONT IS THICK, YOUR SIDES AREN'T", top + 100, Dash.grey)
+        s.centre(ride == .terrapin ? "YOUR FRONT IS THICK, YOUR SIDES AREN'T" : ride.about, top + 100, Dash.grey)
     }
 
     private func title(_ s: Screen) {

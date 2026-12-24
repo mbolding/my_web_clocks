@@ -37,7 +37,7 @@ extension Field {
               sunAt: (0.9, 0.42), sun: Vec(1, 0.98, 0.86), sunSize: 0.05,
               sunlight: Vec(1.0, 0.90, 0.74), shade: Vec(0.33, 0.39, 0.51),
               growth: .rock, plants: 190, plantColor: Vec(0.70, 0.48, 0.42), paint: Vec(0.86, 0.30, 0.16),
-              groups: [[.tank(.scout), .tank(.scout)], [.walker(.heron)], [.tank(.medium), .tank(.medium), .tank(.scout)]]),
+              groups: [[.tank(.scout), .tank(.scout)], [.walker(.heron)], [.tank(.medium), .car(.skate), .car(.skate)]]),
         Field(name: "STUBBLE", hour: "HARVEST",
               shape: { broad, fine in broad * broad * 40 + fine * 9 },
               ground: { h, level, grain in
@@ -52,7 +52,7 @@ extension Field {
               sunAt: (-0.8, 0.32), sun: Vec(1, 0.94, 0.70), sunSize: 0.07,
               sunlight: Vec(1.15, 0.92, 0.62), shade: Vec(0.34, 0.34, 0.46),
               growth: .pine, plants: 420, plantColor: Vec(0.72, 0.32, 0.12), paint: Vec(0.16, 0.42, 0.72),
-              groups: [[.tank(.medium), .tank(.scout), .tank(.scout)], [.walker(.heron), .tank(.medium)], [.walker(.ox)]]),
+              groups: [[.tank(.medium), .tank(.scout), .tank(.scout)], [.walker(.tick), .walker(.tick)], [.walker(.heron), .car(.mule)], [.walker(.ox)]]),
         Field(name: "LAMP STREET", hour: "EVENING",
               shape: { broad, fine in broad * 9 + fine * 2.5 },
               ground: { h, level, grain in blend(Vec(0.30, 0.29, 0.38), Vec(0.44, 0.40, 0.48), grain) },
@@ -62,7 +62,7 @@ extension Field {
               sunAt: (1.9, 0.14), sun: Vec(1, 0.70, 0.44), sunSize: 0.10,
               sunlight: Vec(1.35, 0.86, 0.74), shade: Vec(0.46, 0.42, 0.68),
               growth: .pine, plants: 120, plantColor: Vec(0.18, 0.28, 0.30), paint: Vec(0.90, 0.72, 0.20),
-              groups: [[.tank(.medium), .tank(.medium)], [.walker(.heron), .walker(.heron)], [.walker(.ox), .tank(.scout), .tank(.scout)]]),
+              groups: [[.tank(.medium), .tank(.medium)], [.car(.gunship), .walker(.heron)], [.walker(.tick), .walker(.tick), .car(.mule)], [.walker(.ram), .tank(.scout)]]),
         Field(name: "THE COLD SHELF", hour: "MOONLIGHT",
               shape: { broad, fine in
                   // Shelves of ice with steps between them.
@@ -79,7 +79,7 @@ extension Field {
               sunlight: Vec(0.60, 0.76, 0.86), shade: Vec(0.16, 0.24, 0.38),
               stars: true, aurora: true, weather: .snow,
               growth: .rock, plants: 230, plantColor: Vec(0.42, 0.62, 0.74), paint: Vec(1.0, 0.40, 0.20),
-              groups: [[.walker(.heron), .walker(.heron)], [.tank(.heavy), .tank(.medium), .tank(.scout)], [.walker(.ox), .walker(.heron)]]),
+              groups: [[.car(.skate), .car(.skate), .car(.skate)], [.tank(.heavy), .tank(.medium)], [.walker(.heron), .car(.gunship)], [.walker(.ox), .walker(.tick), .walker(.tick)]]),
         Field(name: "THE FOUNDRY", hour: "MIDNIGHT",
               shape: { broad, fine in broad * broad * 22 + fine * 5 },
               ground: { h, level, grain in
@@ -94,6 +94,6 @@ extension Field {
               sunlight: Vec(1.4, 0.84, 0.60), shade: Vec(0.50, 0.38, 0.46),
               weather: .ash,
               growth: .snag, plants: 160, plantColor: Vec(0.22, 0.17, 0.19), paint: Vec(0.50, 0.86, 0.60),
-              groups: [[.tank(.heavy), .walker(.heron)], [.walker(.ox), .tank(.medium), .tank(.medium)], [.walker(.colossus), .tank(.scout), .tank(.scout)]]),
+              groups: [[.tank(.heavy), .walker(.heron)], [.walker(.ram), .car(.mule), .car(.gunship)], [.walker(.ox), .tank(.medium)], [.walker(.colossus), .car(.skate), .car(.skate)]]),
     ]
 }
