@@ -11,7 +11,8 @@ delete it from `~/Applications`, and if you like, clear its saved settings with
 
 To bring one back, move its folder up into `desktop_widget/`, put its line back in the
 `CLOCKS` table in `build.sh`, and add it to the lists of apps again in this folder's
-parent `README.md`, the top `README.md`, `CLAUDE.md` and `GEMINI.md`. Build it before
+parent `README.md`, the top `README.md`, `CLAUDE.md` and `GEMINI.md`. If its `Sources.txt`
+names a folder that's in `Archive/Shared/`, move that back to `Shared/` too. Build it before
 anything else, in case `Shared/` has moved on without it.
 
 ## Hull Down
@@ -38,8 +39,9 @@ How it plays and how it's made:
 ## Reveal Codes
 
 A Markdown editor dressed as WordPerfect 5.1 for DOS, in `Codes/`. Archived in December
-2026. Pilcrow and Markdown Editor still open the same files. Its engine and file type are
-in `Shared/Markup`, which Pilcrow also uses, so that stays where it is.
+2026. Markdown Editor still opens the same files. Its engine and file type, which it
+shares with Pilcrow, are archived too, in `Shared/Markup/` here; its `Sources.txt` expects
+them back in `desktop_widget/Shared/Markup`.
 Installed, it is `~/Applications/RevealCodes.app`, with its settings in
 `com.mbolding.revealcodes`. Its line in the table was:
 
@@ -69,3 +71,34 @@ Still to do, if it comes back. `GridLayout.swift` and `ScreenView.swift` are the
 - **Links typed in.** A Link entry on the Font menu that asks for the address on the status line, as F2 asks for the search.
 - **Spell (Ctrl-F2)** through `NSSpellChecker`, word by word on the status line as WordPerfect did it.
 - **The CRT look**, optional: scanlines and a glow, as a Metal shader on the screen layer (build.sh would compile the `.metal` file with `xcrun metal`).
+
+## Pilcrow
+
+A Markdown editor dressed as Word 5.1a for the Macintosh, in `Pilcrow/`. Archived in
+December 2026, along with Reveal Codes. Markdown Editor still opens the same files. It needs `Shared/Markup/` back as well, as Reveal Codes does. Installed, it is
+`~/Applications/Pilcrow.app`, with its settings in `com.mbolding.pilcrow`. Its line in the
+table was:
+
+```
+  Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
+```
+
+How it works:
+
+- A Markdown editor dressed as Microsoft Word 5.1a for the Macintosh (1992): System 7's black and white, Times on a white page with 1" margins, and Word's Ribbon and Ruler across the top.
+- The Markdown is hidden and shown as formatting: bold, italic, strikethrough, code in Monaco, links underlined, headings in Helvetica Bold (heading 1 to 3, as Word named its styles), bullets, numbers, a quote indented with a bar beside it, a rule as a line and code blocks shaded. A dotted line marks where each 9" page would break, as in Word's Normal view, and the page box at the bottom left says which page the insertion point is on and the paragraph's style.
+- The cursor follows WordPerfect 5.1's rules, which the engine underneath (`Shared/Markup`) was written to: left and right step over the hidden markup, **⌘B** (or **B** on the Ribbon) turns bold on for what's typed next and off again, and inside bold text it turns bold off. The Ribbon's buttons go black while their formatting is on at the insertion point, and its style menu (or **Format → Style**, **⌥⌘0** to **⌥⌘3**) sets the paragraph's style.
+- Tables are drawn as Word 5.1 drew them: a grid of cells in thin black lines, equal columns across the page, the header in bold over a thick line, the columns aligned as the Markdown says, and long cells wrapping inside their column. **Tab** and **Shift-Tab** move from cell to cell, Tab in the last cell adds a row, Enter adds one below, and **Insert → Table** puts in a new table.
+- **Show ¶** (**⌘J**, the ¶ on the Ribbon) works like WordPerfect's Reveal Codes: the Markdown is drawn in grey where it is, with a dot in each space and ¶ at each return, and the cursor then stops on it like any text.
+- The Ruler shows inches from the left margin and the paragraph's indents. Markdown has no fonts or sizes, so the font and size boxes on the Ribbon only say what the page is set in.
+
+The engine: `MarkupEngine.swift` reads Markdown as a word processor's hidden codes and `MarkupEditor.swift` edits it by WordPerfect's rules, and neither knows how the text is drawn. Its tests (headless, in a scratch `main.swift` compiled with the two engine files) covered parsing, the cursor's stops, F6 on and off, blocks, Reveal Codes deletes, Enter in lists and bold, and styles.
+
+Still to do, if it comes back:
+
+- **Outline view** folds the document by heading level, which suits Markdown's headings exactly: a View menu item, with the outline's +/− markers in the margin and ⌃⇧↑/↓ to move a heading and its section.
+- **Page view** with the pages drawn as sheets, their edges and the gaps between, and printing them.
+- **Chicago.** The menu face isn't on today's Macs and can't be bundled; a free look-alike (ChiKareGo, say, if its licence allows) for the Ribbon and page box.
+- **The Ruler's indents** draggable, to nest a list item or set a quote's width, written back as Markdown indentation.
+- **Table glitches.** Reported 2026-11-19 without details. A read-through fixed what it found (up and down arrows stuck at a table's lines in Reveal Codes, cells shifted by spaces outside the pipes, blank lines in narrowed columns, new empty rows squashed flat in Pilcrow); anything still seen in use goes here. Known and left: a row with fewer cells than the table and no closing pipe has no lines round its missing cells in Pilcrow.
+- **Faster restyling.** Every edit restyles the whole document, which is fine for a few thousand words; past that, restyle only the paragraphs an edit touched.

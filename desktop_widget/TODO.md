@@ -14,19 +14,6 @@ Small apps that are a bit more than widgets: ordinary windowed apps with a menu 
 - **Fourier Epicycles.** Draw a closed curve, or drop an SVG path, and watch a chain of rotating circles trace it, with a slider for how many terms to keep, so the outline sharpens from an ellipse as terms are added. A discrete Fourier transform of the resampled points gives the circles, biggest first. Save the trace as SVG or PNG like Stipple.
 - **Orrery.** The planets where they are today, from Kepler's orbital elements (JPL's approximate elements, good to a fraction of a degree for 1800–2050), with a date scrubber and play speeds, and Polyhedra's turntable to tilt the view out of the ecliptic. Inner and outer planets want separate zooms, or a log scale for distance. The Moon and its phase would follow from the same maths.
 
-## Pilcrow
-
-Pilcrow (`Pilcrow/`) is a Markdown editor dressed as Word 5.1a. Its engine is in `Shared/Markup` (named in its `Sources.txt`): `MarkupEngine.swift` reads Markdown as a word processor's hidden codes and `MarkupEditor.swift` edits it by WordPerfect's rules, and neither knows how the text is drawn. The engine's tests (headless, in a scratch `main.swift` compiled with the two engine files) cover parsing, the cursor's stops, F6 on and off, blocks, Reveal Codes deletes, Enter in lists and bold, and styles. Its WordPerfect-style sibling, Reveal Codes, is archived, and its list of things to do is in `Archive/README.md`.
-
-Its first version has Word's Normal view, the Ribbon, the Ruler, the page box, the styles and Show ¶. Still to do:
-
-- **Outline view** folds the document by heading level, which suits Markdown's headings exactly: a View menu item, with the outline's +/− markers in the margin and ⌃⇧↑/↓ to move a heading and its section.
-- **Page view** with the pages drawn as sheets, their edges and the gaps between, and printing them.
-- **Chicago.** The menu face isn't on today's Macs and can't be bundled; a free look-alike (ChiKareGo, say, if its licence allows) for the Ribbon and page box.
-- **The Ruler's indents** draggable, to nest a list item or set a quote's width, written back as Markdown indentation.
-- **Table glitches.** Reported 2026-11-19 without details. A read-through fixed what it found (up and down arrows stuck at a table's lines in Reveal Codes, cells shifted by spaces outside the pipes, blank lines in narrowed columns, new empty rows squashed flat in Pilcrow); anything still seen in use goes here. Known and left: a row with fewer cells than the table and no closing pipe has no lines round its missing cells in Pilcrow.
-- **Faster restyling.** Every edit restyles the whole document, which is fine for a few thousand words; past that, restyle only the paragraphs an edit touched.
-
 ## Future ideas
 
 - **Replicants, after BeOS.** Drag part of a widget (Soma Player's now-playing line, the stopwatch readout) out onto the desktop to make it a small live window of its own, perhaps by a hand-like grip shown on hover; drop one on Widget Bar to dock it there, like the Deskbar's tray. Each piece would be another `DesktopPanel` in the same app, opened when a drag ends outside the window and restored at launch. Unlike Be's, a piece closes when its app quits, since macOS apps can't host each other's views.

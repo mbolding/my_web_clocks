@@ -66,7 +66,6 @@ CLOCKS=(
   Drawer  TextDrawer    com.mbolding.textdrawer    "Text Drawer"
   Offsite Offsite       com.mbolding.offsite       "Offsite"
   Panorama Panorama     com.mbolding.panorama      "Panorama"
-  Pilcrow Pilcrow       com.mbolding.pilcrow       "Pilcrow"
   Planner Planner       com.mbolding.planner       "Planner"
   Airwaves Airwaves     com.mbolding.airwaves      "Airwaves"
   Magpie  Magpie        com.mbolding.magpie        "Magpie"
