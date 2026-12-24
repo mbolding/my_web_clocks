@@ -222,7 +222,7 @@ final class Battle {
         looked -= dt
         if looked <= 0 {
             looked = 0.2
-            for e in enemies where !e.dead { 
+            for e in enemies where !e.dead {
                 e.sees = Land.way(you.at, e.at).length < 430 && open(e.crown, eye)
                 if e.giant { survey(e) }
             }
