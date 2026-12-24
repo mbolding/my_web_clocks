@@ -27,10 +27,14 @@ struct Smoke {
             for _ in 0..<30 { puffs.put(.spark, p, Puffs.spray(14, up: 14), 0.16, 0, 1.1) }
             for _ in 0..<8 { puffs.put(.smoke, p, Puffs.spray(3, up: 5), 1.0, 2, 2, Vec(0.16, 0.15, 0.16)) }
         case .killed(let p, let kind, _):
-            let big = kind.scale > 1 || kind == .tank(.landship) ? 2.3 : kind == .walker(.ram) ? 1.8 : kind.walks ? 1.4 : 1
+            let big = kind == .giant ? 4 : kind.scale > 1 || kind == .tank(.landship) ? 2.3 : kind == .walker(.ram) ? 1.8 : kind.walks ? 1.4 : 1
             for _ in 0..<Int(46 * big) { puffs.put(.spark, p, Puffs.spray(20 * big, up: 26 * big), 0.17, 0, 1.6) }
             for _ in 0..<Int(20 * big) { puffs.put(.fire, p + Puffs.spray(2 * big, up: 1), Puffs.spray(5 * big, up: 9 * big), 1.5 * big, 3.4, 0.8) }
             for _ in 0..<Int(16 * big) { puffs.put(.smoke, p, Puffs.spray(3 * big, up: 9 * big), 1.6 * big, 2.2, 3.2, Vec(0.13, 0.12, 0.13)) }
+        case .torn(let p, _, _):
+            for _ in 0..<60 { puffs.put(.spark, p, Puffs.spray(20, up: 24), 0.17, 0, 1.4) }
+            for _ in 0..<16 { puffs.put(.fire, p + Puffs.spray(1.4, up: 1), Puffs.spray(5, up: 9), 1.7, 3.4, 0.7) }
+            for _ in 0..<12 { puffs.put(.smoke, p, Puffs.spray(3, up: 8), 1.6, 2.2, 2.8, Vec(0.13, 0.12, 0.13)) }
         case .collapsed(let p, let wide):
             for _ in 0..<34 {
                 let at = p + Vec(.random(in: -wide...wide), .random(in: -wide...wide), .random(in: 0...3))
@@ -74,6 +78,18 @@ struct Smoke {
         guard clock > 0.07 else { return }
         clock = 0
         let dust = b.look.ground(8, 1, 0.5) * (b.look.shade + b.look.sunlight * 0.5)
+        for e in b.enemies where e.giant {
+            // Smoke from its funnels and from wherever something was, and once it's done for, fire all over.
+            let s = e.stance
+            if !e.dead { for y in [-3.9, 3.9] { puffs.put(.smoke, s(Vec(-6, y, 12.6)), Puffs.spray(0.4, up: 0) + Vec(0.8, 0, 4), 0.7, 1.1, 2.4, Vec(0.22, 0.21, 0.23)) } }
+            for m in e.mounts where m.gone && m.sort != .tread && Int.random(in: 0...2) == 0 { puffs.put(.smoke, s(m.spot), Puffs.spray(0.5, up: 0) + Vec(0.6, 0, 3.4), 0.6, 0.9, 2.6, Vec(0.15, 0.14, 0.15)) }
+            if e.dead, e.age < 7 {
+                let p = s(Vec(.random(in: -14...14), .random(in: -7...7), .random(in: 3...11)))
+                for _ in 0..<5 { puffs.put(.fire, p, Puffs.spray(4, up: 8), 2.2, 4, 0.6) }
+                for _ in 0..<12 { puffs.put(.spark, p, Puffs.spray(16, up: 22), 0.17, 0, 1.3) }
+                puffs.put(.smoke, p, Puffs.spray(2, up: 8), 2.4, 2.4, 3.4, Vec(0.13, 0.12, 0.13))
+            }
+        }
         for e in b.enemies {
             guard Land.way(b.you.at, e.at).length < 380 else { continue }
             if e.dead {
@@ -83,7 +99,7 @@ struct Smoke {
                 }
             } else {
                 if abs(e.speed) > 3, !e.kind.flies { puffs.put(.dust, Vec(e.at.x, e.at.y, e.z + 0.5) - Vec(e.forward.x, e.forward.y, 0) * e.body.x, Puffs.spray(1, up: 1.4), 0.8, 1.7, 1.3, dust) }
-                if e.life < e.kind.life * 0.4 { puffs.put(.smoke, e.middle + Vec(0, 0, 1), Puffs.spray(0.5, up: 0) + Vec(0.6, 0, 3), 0.4, 0.8, 2, Vec(0.25, 0.24, 0.25)) }
+                if e.life < e.kind.life * 0.4, !e.giant { puffs.put(.smoke, e.middle + Vec(0, 0, 1), Puffs.spray(0.5, up: 0) + Vec(0.6, 0, 3), 0.4, 0.8, 2, Vec(0.25, 0.24, 0.25)) }
             }
         }
         for block in b.blocks { if let fell = block.fell, b.time - fell < 10 { puffs.put(.smoke, Vec(block.at.x, block.at.y, block.z + 1) + Puffs.spray(3, up: 1), Vec(0.6, 0, 1.5), 1, 1, 2.5, dust * 0.7) } }

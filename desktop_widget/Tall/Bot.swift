@@ -61,7 +61,7 @@ struct Bot {
             }
             return out
         }
-        let way = Land.way(you.at, foe.at), far = way.length, main = blind && (foe.kind.flies || foe.sees && far < 110) ? b.ride.arms[1] : b.ride.arms[0]
+        let way = Land.way(you.at, foe.markAt), far = way.length, main = blind && (foe.kind.flies || foe.sees && far < 110) ? b.ride.arms[1] : b.ride.arms[0]
         let ahead = foe.velocity * main.flight(far)
         let miss = turn(bearing(way + ahead) + off.x - you.turret)
         // A moment to notice somebody.

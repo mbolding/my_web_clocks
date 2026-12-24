@@ -150,7 +150,11 @@ extension Rumble {
         case .hurt(_, let much): shake(Float(min(1, 0.3 + much / 15)), 0.8, much > 8 ? 0.3 : 0.08)
         case .stripped: shake(1, 1, 0.25)
         case .whizz: shake(0.35, 0.7, 0.1)
-        case .killed(_, let kind, _): shake(kind.scale > 1 ? 1 : 0.6, 0.2, kind.scale > 1 ? 1.4 : 0.35)
+        case .killed(_, let kind, _):
+            let big = kind.scale > 1 || kind == .giant
+            shake(big ? 1 : 0.6, 0.2, big ? 1.4 : 0.35)
+        case .torn: shake(0.9, 0.4, 0.4)
+        case .fallen: shake(1, 0.2, 1.4)
         case .collapsed: shake(0.5, 0.2, 0.4)
         case .squashed: shake(0.9, 0.7, 0.2)
         case .shutDown: shake(0.8, 0.1, 0.7)

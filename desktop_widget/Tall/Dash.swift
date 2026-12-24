@@ -106,8 +106,11 @@ enum Dash {
                 if q.y < Double(top) { s.plot(Int(q.x.rounded()), Int(q.y.rounded()), Double(i) / 19 <= part ? (part >= 1 ? green : amber) : 0xFF3A464C) }
             }
         }
-        if let t = b.target, let (q, w) = view.place(t.middle) {
-            let half = max(6, t.body.y * w * view.camera.reach * 1.3), tall = max(6, t.body.z * 0.5 * w * view.camera.reach * 1.1)
+        if let t = b.target, let (q, w) = view.place(t.mark) {
+            // Round the whole of it, or the part of a giant that's picked out.
+            let part = t.focus.map { t.mounts[$0] }, tread = part?.sort == .tread
+            let wide = t.giant ? (tread ? 4 : part?.half.x ?? 3) : t.body.y, high = t.giant ? part?.half.z ?? 3 : t.body.z * 0.5
+            let half = max(6, wide * w * view.camera.reach * 1.3), tall = max(6, high * w * view.camera.reach * 1.1)
             for sx in [-1.0, 1] {
                 for sy in [-1.0, 1] {
                     let c = Point(x: q.x + sx * half, y: q.y + sy * tall)
@@ -123,7 +126,8 @@ enum Dash {
                 s.write("\(Int(1 / w))", x, y, cream)
                 // What it has left, and its legs.
                 s.box(x, y + 9, 22, 3, dark)
-                s.box(x, y + 9, Int((22 * max(0, t.life / t.kind.life)).rounded(.up)), 3, red)
+                s.box(x, y + 9, Int((22 * max(0, part.map { $0.life / $0.full } ?? t.life / t.kind.life)).rounded(.up)), 3, red)
+                if let part { s.write(part.name, min(x, 380 - Screen.wide(part.name)), y + 15, amber) }
                 if t.kind.walks {
                     s.box(x, y + 13, 22, 2, dark)
                     s.box(x, y + 13, Int((22 * max(0, t.legs / (t.kind.life * 0.42))).rounded(.up)), 2, amber)
@@ -160,6 +164,10 @@ enum Dash {
             let off = turn(Double(i) * .pi / 12 - facing) * 80
             guard abs(off) < 76 else { continue }
             if i % 3 == 0 { s.write(names[i / 3], 192 + Int(off) - Screen.wide(names[i / 3]) / 2, 2, i % 6 == 0 ? cream : grey) } else { s.box(192 + Int(off), 3, 1, 4, grey) }
+        }
+        if let gate = b.gate, b.fallen == nil {
+            let off = turn(bearing(Land.way(b.you.at, gate)) - facing) * 80
+            s.box(191 + Int(clamp(off, -78, 78)), 8, 3, 3, green)
         }
         for e in b.enemies where !e.dead {
             let off = turn(bearing(Land.way(b.you.at, e.at)) - facing) * 80
@@ -256,9 +264,13 @@ enum Dash {
                 s.plot(Int(p.x.rounded()), Int(p.y.rounded()) + i, 0xFFFFFFFF)
             }
         }
+        if let gate = b.gate, b.fallen == nil {
+            let (p, _) = spot(gate)
+            s.box(Int(p.x.rounded()) - 1, Int(p.y.rounded()) - 1, 3, 3, green)
+        }
         for e in b.enemies {
             let (p, out) = spot(e.at)
-            if e.dead { s.plot(Int(p.x.rounded()), Int(p.y.rounded()), 0xFF2E5A58) } else { s.box(Int(p.x.rounded()), Int(p.y.rounded()), e.kind.life > 150 ? 3 : 2, 2, out ? 0xFF8A3028 : red) }
+            if e.dead { s.plot(Int(p.x.rounded()), Int(p.y.rounded()), 0xFF2E5A58) } else { s.box(Int(p.x.rounded()) - (e.giant ? 1 : 0), Int(p.y.rounded()), e.giant ? 5 : e.kind.life > 150 ? 3 : 2, 2, out ? 0xFF8A3028 : red) }
         }
         s.plot(192, 198, green)
     }

@@ -56,6 +56,15 @@ extension Tune {
              C6 - A#5 G#5 D#5 - G#5 - C6 - G#5 - F5 - C5 - C#5 - F5 - G#5 - C#6 - B5 - - - G5 - D5 -
              """,
              bass: "x.xxx.xxx.xxo.xo", kick: "x...x...x...x.x.", snare: "....x..x....x...", hat: "x.xxx.xxx.xxx.xx"),
+        // A slow tread, for something very big on its way.
+        Tune(tempo: 104,
+             chords: [["D2", "F", "A"], ["D2", "F", "A"], ["D#2", "G", "A#"], ["D2", "F", "A"],
+                      ["A#2", "D", "F"], ["G2", "A#", "D"], ["D#2", "G", "A#"], ["A2", "C#", "E"]],
+             lead: """
+             D4 - - - D4 - F4 - A4 - - - G#4 - A4 - A#4 - - - G4 - D#4 - A4 - - - F4 - D4 -
+             D5 - - - F5 - D5 - A#4 - - - D5 - G5 - D#5 - - - A#4 - G4 - A4 - C#5 - E5 - - .
+             """,
+             bass: "x.x.x.x.x.x.o.o.", kick: "x..x..x.x..x..x.", snare: "....x.......x.xx", hat: "x...x...x...x..."),
     ]
 }
 
@@ -107,7 +116,7 @@ enum Hum: CaseIterable {
 enum Noise: Hashable, CaseIterable {
     case gun, lance, rockets, repeater, theirs, theirLance, loaded, step, landed, jet, struck, lamed, killed, big, squashed
     case hurt, stripped, dug, tap, whizz, crack, collapsed, aimed, incoming, locked, hot, shutDown, restarted, coolant, smoke
-    case crate, group, cleared, lost, tick, scatter, thump, blocked, shield, charge, mended, bought
+    case crate, group, cleared, lost, tick, scatter, thump, blocked, shield, charge, mended, bought, torn
 
     init?(_ event: Event) {
         switch event {
@@ -119,7 +128,7 @@ enum Noise: Hashable, CaseIterable {
         case .jet: self = .jet
         case .struck: self = .struck
         case .lamed: self = .lamed
-        case .killed(_, let kind, _): self = kind.scale > 1 ? .big : .killed
+        case .killed(_, let kind, _): self = kind.scale > 1 || kind == .giant ? .big : .killed
         case .squashed: self = .squashed
         case .hurt: self = .hurt
         case .stripped: self = .stripped
@@ -143,6 +152,10 @@ enum Noise: Hashable, CaseIterable {
         case .shield: self = .shield
         case .charge, .boost: self = .charge
         case .mended: self = .mended
+        case .torn: self = .torn
+        case .halted: self = .shutDown
+        case .bared: self = .locked
+        case .fallen: self = .big
         }
     }
 
@@ -190,6 +203,7 @@ enum Noise: Hashable, CaseIterable {
         case .charge: (slides, volume) = ([(90, 420, 0.4, 0.6), (420, 260, 0.4, 0.75)], 0.7)
         case .mended: (slides, volume) = ((0..<3).flatMap { _ in [(1800.0, 900.0, 0.04, 0.5), (0, 0, 0.07, 0)] } + [(660, 660, 0.12, 0), (880, 880, 0.2, 0)], 0.4)
         case .bought: (slides, volume) = ([(1500, 400, 0.05, 0.6), (0, 0, 0.05, 0), (587, 587, 0.07, 0), (880, 880, 0.18, 0)], 0.45)
+        case .torn: (slides, volume) = ([(1600, 260, 0.10, 0.5), (420, 70, 0.35, 0.75), (120, 28, 0.9, 0.9)], 1)
         case .tick: (slides, volume) = ([(880, 880, 0.03, 0)], 0.25)
         }
         return Slides.play(slides, volume)

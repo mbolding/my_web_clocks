@@ -45,6 +45,8 @@ enum Event {
     case crate, group(Int), cleared, lost
     /// Something that did no harm: on your shield, or on the great plate a Ram has for a front.
     case blocked(Vec), shield, charge, boost, mended
+    /// A part shot off the giant: where, which, and what it paid; and it has stopped, its armour is open, or it's at the gate.
+    case torn(Vec, String, Int), halted, bared, fallen
 }
 
 struct Shell {
@@ -67,6 +69,8 @@ struct Block {
     var life: Double
     var style = 0
     var fell: Double?
+    /// The style of the gate, which only the giant can bring down.
+    static let fort = 9
 
     func holds(_ p: Vec) -> Bool {
         guard fell == nil, p.z < z + tall else { return false }
@@ -113,7 +117,7 @@ final class Battle {
     private(set) var shield = 0.0, burning = false
     private var spent = false
     /// What has been won for the hangar.
-    private(set) var salvage = 0
+    var salvage = 0
     /// How well they have found the range of you, from 0 to 1, by your staying in one place.
     private(set) var ranged = 0.0
     private var stood = Point()
@@ -122,12 +126,14 @@ final class Battle {
     /// Where to point to hit the target, given how it's moving.
     private(set) var lead: Vec?
 
-    private(set) var score: Int
+    var score: Int
     private(set) var streak = 0, shots = 0, hits = 0, squashed = 0
     private(set) var group = 0
     /// Seconds until the next group comes, or since the field was won.
     private(set) var lull: Double? = 3
     private(set) var won: Double?
+    /// What there is to defend, the way out from it, and how long since it was lost.
+    private(set) var gate: Point?, road = 0.0, fallen: Double?
     /// The way the last few hits came from, and how long ago.
     private(set) var wounds: [(from: Double, age: Double)] = []
     var dice: Dice
@@ -163,12 +169,18 @@ final class Battle {
         you = Machine(ride.kind, at: best, heading: dice.roll(-3...3))
         you.z = land.height(best)
         stood = best
+        if land.look.gated {
+            // The gate is behind you, and whatever is coming comes from ahead.
+            (road, gate) = (you.heading, best - headed(you.heading) * 46)
+            let at = gate!, low = (0..<8).map { land.height(at + Point(angle: Double($0) * .pi / 4, 8)) }.min()!
+            blocks.append(Block(at: at, z: low - 0.5, half: Point(x: 12, y: 5), tall: 18, life: .infinity, style: Block.fort))
+        }
         if let town = Town.all[field] {
             for _ in 0..<town.count {
                 // On a grid of streets, with gaps.
                 let p = Point(x: (dice.roll(0...1023) / town.street).rounded() * town.street, y: (dice.roll(0...1023) / town.street).rounded() * town.street)
                 let half = Point(x: dice.roll(town.wide), y: dice.roll(town.wide)), tall = dice.roll(town.tall)
-                guard Land.way(p, best).length > 28, !blocks.contains(where: { Land.way($0.at, p).length < 1 }) else { continue }
+                guard Land.way(p, best).length > 28, gate.map({ Land.way($0, p).length > 40 }) ?? true, !blocks.contains(where: { Land.way($0.at, p).length < 1 }) else { continue }
                 let low = [(-1.0, -1.0), (1, -1), (1, 1), (-1, 1)].map { land.height(p + Point(x: half.x * $0.0, y: half.y * $0.1)) }.min()!
                 blocks.append(Block(at: p, z: low - 0.4, half: half, tall: tall + 0.4, life: 40 + tall * 9, style: Int(dice.roll(0...2.99))))
             }
@@ -210,7 +222,10 @@ final class Battle {
         looked -= dt
         if looked <= 0 {
             looked = 0.2
-            for e in enemies where !e.dead { e.sees = Land.way(you.at, e.at).length < 430 && open(e.crown, eye) }
+            for e in enemies where !e.dead { 
+                e.sees = Land.way(you.at, e.at).length < 430 && open(e.crown, eye)
+                if e.giant { survey(e) }
+            }
         }
         muster(dt)
     }
@@ -313,10 +328,10 @@ final class Battle {
         guard burning, ride.trick == .charge else { return }
         for e in enemies where !e.dead && !e.kind.flies && time - e.rammed > 0.8 {
             let way = Land.way(you.at, e.at)
-            guard way.length < 4 + e.body.x, way.along(you.forward) > 0 else { continue }
+            guard e.giant ? e.gap(you.at) < 5 : way.length < 4 + e.body.x, way.along(you.forward) > 0 else { continue }
             e.rammed = time
             events.append(.squashed)
-            damage(e, 95 * kit.punch(0), at: e.middle, side: 1, legs: false)
+            damage(e, 95 * kit.punch(0), at: e.giant ? e.near(you.at, 2.5) : e.middle, side: 1, legs: false)
         }
     }
 
@@ -380,7 +395,7 @@ final class Battle {
         }
     }
 
-    private func fell(_ i: Int, _ way: Double) {
+    func fell(_ i: Int, _ way: Double) {
         (plants[i].fell, plants[i].way) = (time, way)
         events.append(.felled(Vec(plants[i].at.x, plants[i].at.y, plants[i].z)))
     }
@@ -414,17 +429,19 @@ final class Battle {
             let way = Land.way(you.at, e.at)
             // A mortar doesn't need to see them, but it only throws so far.
             guard e.sees || way.length < 260 else { continue }
-            let off = abs(turn(bearing(way) - you.turret)) * (e === target ? 0.7 : 1) + way.length * 0.00005
+            // Something as wide as a street is easy to be pointing at.
+            let off = max(0, abs(turn(bearing(way) - you.turret)) - (e.giant ? atan2(12, way.length) : 0)) * (e === target ? 0.7 : 1) + way.length * 0.00005
             if off < least { (least, found) = (off, e) }
         }
         if found !== target { lock = 0 }
         target = found
+        if let found, found.giant { pick(found) }
 
         // Slower in the hand down the sight, and while it passes over somebody.
         var slow = 1 - 0.62 * zoom
         if let target, level != .hard {
-            let way = Land.way(you.at, target.at)
-            if abs(turn(bearing(way) - you.turret)) < 0.02 + target.body.y / way.length { slow *= 0.55 }
+            let way = Land.way(you.at, target.markAt)
+            if abs(turn(bearing(way) - you.turret)) < 0.02 + min(3, target.body.y) / way.length { slow *= 0.55 }
         }
         let was = you.turret
         you.turret = turn(you.turret + drive.twist.x * ride.twist * slow * dt)
@@ -434,7 +451,7 @@ final class Battle {
         else if idle > 0.45, !you.dead {
             // Left alone, it levels itself: on the target, or on the ground ahead.
             var to = Vec(0, 0, 0)
-            if let target { to = Land.way(eye, target.middle) } else {
+            if let target { to = Land.way(eye, target.mark) } else {
                 let p = you.at + headed(you.turret) * 110
                 to = Vec(110, 0, clamp(land.height(p) + 2 - eye.z, -14, 14))
             }
@@ -459,14 +476,14 @@ final class Battle {
         }
         if let target {
             // Near enough to somebody, it's laid for their range.
-            let way = Land.way(you.at, target.at).length
-            if far > way, abs(turn(bearing(Land.way(you.at, target.at)) - you.turret)) < 0.12 { far = way / max(0.3, cos(you.tilt)) }
+            let way = Land.way(you.at, target.markAt).length
+            if far > way, abs(turn(bearing(Land.way(you.at, target.markAt)) - you.turret)) < 0.12 { far = way / max(0.3, cos(you.tilt)) }
             if let arm = ride.arms.first(where: { $0.speed > 0 || $0 == .mortar }) {
                 let ahead = target.velocity * arm.flight(way)
-                lead = target.middle + Vec(ahead.x, ahead.y, 0)
+                lead = target.mark + Vec(ahead.x, ahead.y, 0)
             }
             if ride.arms.contains(.rockets) {
-                let off = abs(turn(bearing(Land.way(you.at, target.at)) - you.turret)), had = lock
+                let off = abs(turn(bearing(Land.way(you.at, target.markAt)) - you.turret)), had = lock
                 lock = off < 0.13 && way < 330 ? min(1, lock + dt / 0.9) : max(0, lock - dt * 2)
                 if had < 1, lock == 1 { events.append(.locked) }
             }
@@ -602,7 +619,7 @@ final class Battle {
         for i in shells.indices {
             if let prey = shells[i].prey, !prey.dead, shells[i].age > 0.25 {
                 // Round towards its prey, but only so fast.
-                let speed = size(shells[i].going), want = unit(Land.way(shells[i].at, prey.middle)) * speed
+                let speed = size(shells[i].going), want = unit(Land.way(shells[i].at, prey.mark)) * speed
                 let gap = want - shells[i].going, most = shells[i].steer * speed * dt, by = size(gap)
                 shells[i].going = unit(shells[i].going + (by > most ? gap * (most / by) : gap)) * speed
             }
@@ -668,7 +685,7 @@ final class Battle {
     private func blast(_ s: Shell, _ p: Vec) {
         burst(p, s.arm.hole)
         func share(_ m: Machine) -> Double {
-            let far = size(Land.way(p, m.middle)) - m.body.y
+            let far = m.giant ? m.gap(Point(x: p.x, y: p.y)) : size(Land.way(p, m.middle)) - m.body.y
             return far < Arm.splash ? 1 - max(0, far) / Arm.splash * 0.8 : 0
         }
         guard s.mine else {
@@ -681,7 +698,7 @@ final class Battle {
             let part = share(e)
             guard part > 0 else { continue }
             any = true
-            strike(e, s.punch * part, at: e.middle, going: Land.way(p, e.middle))
+            if e.giant { chip(e, s.punch * part, at: p, going: Land.way(p, e.middle), reach: 4) } else { strike(e, s.punch * part, at: e.middle, going: Land.way(p, e.middle)) }
         }
         if !any { streak = 0 }
     }
@@ -703,7 +720,8 @@ final class Battle {
         if blocks[i].life <= 0 { topple(i) }
     }
 
-    private func topple(_ i: Int) {
+    func topple(_ i: Int, _ gate: Bool = false) {
+        guard gate || blocks[i].style != Block.fort else { return }
         blocks[i].fell = time
         events.append(.collapsed(Vec(blocks[i].at.x, blocks[i].at.y, blocks[i].z), max(blocks[i].half.x, blocks[i].half.y)))
     }
@@ -714,6 +732,7 @@ final class Battle {
             hits += 1
             streak += 1
         } else if time - streaked > 0.5 { (streak, streaked) = (streak + 1, time) }
+        if e.giant { return chip(e, punch, at: p, going: going) }
         // Tanks are thick in front, a Ram is all but proof there, and anyone's back is thin.
         let ram = e.kind == .walker(.ram) && side == 0 && !legs
         if ram { events.append(.blocked(p)) }
@@ -722,6 +741,7 @@ final class Battle {
     }
 
     private func damage(_ e: Machine, _ punch: Double, at p: Vec, side: Int, legs: Bool) {
+        if e.giant { return chip(e, punch, at: p, going: Vec(e.forward.y, -e.forward.x, 0), reach: 2) }
         e.flash = min(1, e.flash + punch / 30)
         if legs {
             let could = !e.lame
@@ -736,11 +756,17 @@ final class Battle {
             e.load = max(e.load, 1)
         }
         guard e.life <= 0 else { return events.append(.struck(p, side, legs)) }
+        finish(e, side)
+    }
+
+    func finish(_ e: Machine, _ side: Int) {
         (e.dead, e.age) = (true, 0)
         let paid = (e.kind.worth + (side == 2 ? 100 : 0)) * pay * level.pay
         score += paid
         salvage += e.kind.worth / 10
         events.append(.killed(e.crown, e.kind, paid))
+        // Whoever came with the giant has had enough.
+        if e.giant { for other in enemies where !other.dead { (other.dead, other.age) = (true, 0) } }
     }
 
     /// Takes a hit on whichever plate it came at, and what the plate can't hold goes through.
@@ -792,6 +818,12 @@ final class Battle {
         beams.append(Beam(from: from, to: to, mine: false))
     }
 
+    /// The gate is lost, and the field with it.
+    func fall() {
+        fallen = 0
+        events.append(.fallen)
+    }
+
     // MARK: Bumping
 
     /// Nobody walks through anybody else, or through a house, though a walker goes over small things.
@@ -801,7 +833,7 @@ final class Battle {
             for j in all.indices where j > i {
                 let a = all[i], b = all[j], way = Land.way(a.at, b.at)
                 let reach = (a.body.x + a.body.y + b.body.x + b.body.y) / 2
-                guard way.length < reach, way.length > 0.01, !a.aloft, !b.aloft, !a.kind.flies, !b.kind.flies else { continue }
+                guard way.length < reach, way.length > 0.01, !a.aloft, !b.aloft, !a.kind.flies, !b.kind.flies, !a.giant, !b.giant else { continue }
                 if a === you, !b.dead, abs(you.speed) > 3, ride != .skate, ride != .tick, b.kind.small || ((ride == .ox || ride == .ram) && b.kind == .tank(.medium)) {
                     squashed += 1
                     events.append(.squashed)
@@ -813,7 +845,14 @@ final class Battle {
                 b.at += push * (1 - share)
             }
             let m = all[i], r = m.body.y
-            if m.kind.flies { continue }
+            if m.kind.flies || m.giant { continue }
+            for g in enemies where g.giant {
+                // Out by the nearer side.
+                let way = Land.way(g.at, m.at), f = g.forward, x = way.along(f), y = way.x * f.y - way.y * f.x
+                let deep = Point(x: g.body.x + r - abs(x), y: g.body.y + r - abs(y))
+                guard deep.x > 0, deep.y > 0 else { continue }
+                if deep.x < deep.y { m.at += f * (x < 0 ? -deep.x : deep.x) } else { m.at += Point(x: f.y, y: -f.x) * (y < 0 ? -deep.y : deep.y) }
+            }
             let bull = m === you && burning && ride.trick == .charge
             for k in blocks.indices where blocks[k].fell == nil {
                 let way = Land.way(blocks[k].at, m.at), b = blocks[k]
@@ -838,6 +877,7 @@ final class Battle {
 
     private func muster(_ dt: Double) {
         if won != nil { return won! += dt }
+        if fallen != nil { return fallen! += dt }
         if let wait = lull {
             lull = wait - dt
             guard wait - dt <= 0 else { return }
@@ -845,17 +885,13 @@ final class Battle {
             // They come from ahead, more or less, so that there's something to see.
             let from = you.turret + dice.roll(-0.4...0.4)
             for (i, kind) in look.groups[group].enumerated() {
-                let side = Double(i) - Double(look.groups[group].count - 1) / 2
-                var p = you.at + headed(from + side * 0.32) * dice.roll(155...200)
-                for _ in 0..<20 where blocks.contains(where: { $0.fell == nil && Land.way($0.at, p).length < 16 }) {
-                    p = you.at + headed(from + side * 0.32 + dice.roll(-0.2...0.2)) * dice.roll(150...215)
-                }
-                let e = Machine(kind, at: p, heading: from + side * 0.32 + .pi)
-                e.z = land.height(p) + (kind.flies ? 30 : 0)
-                e.age = dice.roll(0...9)
-                e.load = kind.wait * dice.roll(0.8...1.5)
-                e.hand = dice.roll(0...1) < 0.5 ? -1 : 1
-                enemies.append(e)
+                if kind == .giant, let gate {
+                    // From a long way down the road.
+                    let e = Machine(kind, at: gate + headed(road) * 440, heading: road + .pi)
+                    e.z = land.height(e.at)
+                    for i in e.mounts.indices { e.mounts[i].load = dice.roll(2...8) }
+                    enemies.append(e)
+                } else { arrive(kind, from + (Double(i) - Double(look.groups[group].count - 1) / 2) * 0.32) }
             }
             group += 1
             events.append(.group(group))
@@ -867,14 +903,32 @@ final class Battle {
                 events.append(.cleared)
             } else {
                 lull = 5
-                if whole < 0.85, crate == nil {
-                    let p = you.at + headed(you.turret + dice.roll(-0.5...0.5)) * dice.roll(40...70)
-                    crate = Point(x: p.x - 1024 * (p.x / 1024).rounded(.down), y: p.y - 1024 * (p.y / 1024).rounded(.down))
-                    // Not inside a house.
-                    for i in blocks.indices where blocks[i].fell == nil && Land.way(blocks[i].at, crate!).length < 14 { topple(i) }
-                }
+                if whole < 0.85 { drop() }
             }
         }
+    }
+
+    /// Brings somebody on from that way.
+    func arrive(_ kind: Kind, _ from: Double) {
+        var p = you.at + headed(from) * dice.roll(155...200)
+        for _ in 0..<20 where blocks.contains(where: { $0.fell == nil && Land.way($0.at, p).length < 16 }) {
+            p = you.at + headed(from + dice.roll(-0.2...0.2)) * dice.roll(150...215)
+        }
+        let e = Machine(kind, at: p, heading: from + .pi)
+        e.z = land.height(p) + (kind.flies ? 30 : 0)
+        e.age = dice.roll(0...9)
+        e.load = kind.wait * dice.roll(0.8...1.5)
+        e.hand = dice.roll(0...1) < 0.5 ? -1 : 1
+        enemies.append(e)
+    }
+
+    /// Leaves a crate somewhere ahead of you, if there isn't one already.
+    func drop() {
+        guard crate == nil else { return }
+        let p = you.at + headed(you.turret + dice.roll(-0.5...0.5)) * dice.roll(40...70)
+        crate = Point(x: p.x - 1024 * (p.x / 1024).rounded(.down), y: p.y - 1024 * (p.y / 1024).rounded(.down))
+        // Not inside a house.
+        for i in blocks.indices where blocks[i].fell == nil && Land.way(blocks[i].at, crate!).length < 14 { topple(i) }
     }
 
     /// Straight to the last group, for a look at it.

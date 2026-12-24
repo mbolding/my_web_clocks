@@ -32,6 +32,8 @@ struct Field {
     var plantColor: Vec
     /// What the enemy paints its machines, to stand out here.
     var paint: Vec
+    /// Whether there's a gate to be held.
+    var gated = false
     /// Who comes, a group at a time. What a `Foe` is, each game says for itself.
     var groups: [[Foe]]
 
