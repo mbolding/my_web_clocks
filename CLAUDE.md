@@ -208,8 +208,8 @@ by everyone) and at most one `grad: true` (read by BME 550 students as well); th
 rest show as optional, under "Going further"; `readings.html` gathers them, with `generalReadings` for
 the course-wide books, and can show only the free ones. The site is public: no
 student names, rosters, grades or enrollment numbers, and the
-only contact details are the instructor's email address and texting
-number. It fetches nothing. It is listed under
+only contact details are the instructor's email address, texting
+number and web site (markbolding.com, where office hours are scheduled). It fetches nothing. It is listed under
 "Other Apps" and not counted as a clock. Don't apply the clock-file conventions
 to it.
 
