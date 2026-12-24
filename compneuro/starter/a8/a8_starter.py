@@ -27,6 +27,8 @@
 #     from the sound against the conflict, with the predicted slope), one
 #     panel per blur level, plus measured against predicted weights when the
 #     data have more than one blur level (the stretch).
+#   - bootstrap_cis: a 95% interval for every number, the prediction
+#     included, once your two functions work.
 #
 # What is left for you (the minimum)
 #   1. estimate_sigma: sigma_V and sigma_A from your vision-alone and
@@ -36,17 +38,14 @@
 #      (measured from the sound) at each conflict, the combined sigma_VA and
 #      the conflict slope, your empirical visual weight. Until you write it,
 #      it returns NaN.
-#   3. bootstrap_cis: 95% intervals for every number, including the
-#      prediction, by resampling trials within each condition. Until you
-#      write it, it returns NaN and the plots have no error bars.
 #   Then compare the measured combined sigma and slope with the prediction.
 #   Every place you need to write code is marked TODO.
 #
 # How to run it
 #   Jupyter:  %run a8_starter.py   (or run it cell by cell; cells start with "# %%")
 #   Terminal: python3 a8_starter.py
-#   It needs numpy, scipy and matplotlib only, and runs in a second or two;
-#   your bootstrap decides how long it takes after.
+#   It needs numpy, scipy and matplotlib only, and runs in a second or two,
+#   or a few seconds once your functions work and the bootstrap runs.
 #
 # Data it expects (in the same folder as this file, or the folder you run it from)
 #   - a8_localization.csv: your own trials, saved by the A8 task page
@@ -80,7 +79,7 @@ KEEP_PRACTICE = False                       # the practice block (block 0) is dr
 
 SIGMA_V_GIVEN = 1.0     # deg, placeholder visual noise (the page's sharp dot)
 SIGMA_A_GIVEN = 4.0     # deg, placeholder auditory noise (the page's worked example)
-N_BOOT = 1000           # bootstrap resamples, for your bootstrap_cis
+N_BOOT = 1000           # bootstrap resamples, for bootstrap_cis
 SEED = 1                # for simulate_observer and the bootstrap
 
 rng = np.random.default_rng(SEED)
@@ -263,27 +262,54 @@ def measure_combined(conflict, from_sound):
     g w_V + (1 - g) / 2, so correct it before comparing (see "What to watch
     for" on the background page). This function sees only the conflict and
     the response from the sound, so it cannot find g: return the slope as
-    measured and make the correction outside it.
+    measured and make the correction outside it. Compression biases
+    sigma_va from this function too: if g is well below 1, compare the
+    prediction with estimate_sigma run on the no-conflict trials instead
+    (fewer trials, so a wider interval).
     """
     levels = np.unique(np.round(conflict, 1))
     return levels, np.full(len(levels), np.nan), np.nan, np.nan
 
 
+# %% Error bars for every number, by the bootstrap (given)
 def bootstrap_cis(v_stim, v_resp, a_stim, a_resp, conflict, from_sound, n_boot, rng):
-    """95% percentile intervals, each a [low, high] pair.
+    """95% percentile intervals, each a [low, high] pair, by bootstrapping.
 
-    TODO: repeat n_boot times: resample the vision-alone trials, the
-    hearing-alone trials and the trials with both at each conflict level,
-    each with replacement and within its own group (rng.integers); recompute
-    sigma_V, sigma_A, the predicted w_V and sigma_VA (bayes_weights), the
-    measured sigma_VA, the slope and the mean at each level. Then take the
-    2.5th and 97.5th percentiles of each. The prediction gets an interval
-    too: it inherits the noise of your single-sense estimates.
+    Each of the n_boot repeats draws a new data set from your own trials, with
+    replacement and within its own group (vision alone, hearing alone, and
+    each conflict level of the trials with both), then runs your two functions
+    on it. The 2.5th and 97.5th percentiles of the answers are the interval.
+    The prediction is recomputed too, so it gets an interval of its own: it
+    inherits the noise of your single-sense estimates. The intervals are NaN
+    until estimate_sigma and measure_combined work. You write a bootstrap
+    yourself in A10, so read how this one works.
+
+    If the script stops with an error in here, check what your own functions
+    return first: sigma, sigma_va and slope must each be a single number, and
+    means one value per conflict level, with the levels rounded to 0.1 deg.
     """
-    nan2 = np.array([np.nan, np.nan])
-    n_levels = len(np.unique(np.round(conflict, 1)))
-    return {'sigma_v': nan2, 'sigma_a': nan2, 'sigma_va': nan2, 'sigma_va_pred': nan2,
-            'w_pred': nan2, 'slope': nan2, 'means': np.full((n_levels, 2), np.nan)}
+    group = np.round(conflict, 1)
+    levels = np.unique(group)
+    n_v, n_a = len(v_stim), len(a_stim)
+    draws = {k: np.full(n_boot, np.nan) for k in
+             ('sigma_v', 'sigma_a', 'sigma_va', 'sigma_va_pred', 'w_pred', 'slope')}
+    means = np.full((n_boot, len(levels)), np.nan)
+    written = (np.isfinite(estimate_sigma(v_stim, v_resp)[0])
+               or np.isfinite(measure_combined(conflict, from_sound)[2]))
+    for i in range(n_boot if written else 0):
+        # One index picks a whole trial, so its position and response stay together.
+        iv = rng.integers(0, n_v, n_v)
+        ia = rng.integers(0, n_a, n_a)
+        ib = np.concatenate([rng.choice(np.flatnonzero(group == lvl), np.sum(group == lvl)) for lvl in levels])
+        s_v = estimate_sigma(v_stim[iv], v_resp[iv])[0]
+        s_a = estimate_sigma(a_stim[ia], a_resp[ia])[0]
+        w, s_pred = bayes_weights(s_v, s_a)
+        _, means[i], s_va, slope = measure_combined(conflict[ib], from_sound[ib])
+        for k, value in zip(draws, (s_v, s_a, s_va, s_pred, w, slope)):
+            draws[k][i] = value
+    ci = {k: np.percentile(d, [2.5, 97.5]) for k, d in draws.items()}
+    ci['means'] = np.percentile(means, [2.5, 97.5], axis=0).T
+    return ci
 
 
 # %% Run the analysis for each blur level (given loop)
@@ -309,13 +335,17 @@ for b in blurs:
     print(f'Blur {b:g} deg: sigma_V {sig_v:.2f}, sigma_A {sig_a:.2f}, both {sig_va:.2f} deg measured, '
           f'{sva_pred:.2f} predicted; slope {slope:.2f} measured, w_V {w_pred:.2f} predicted'
           + (' (from the given sigmas)' if results[-1]['given'] else '') + '.')
+    for name, key in [('sigma_V', 'sigma_v'), ('sigma_A', 'sigma_a'), ('both, measured', 'sigma_va'),
+                      ('both, predicted', 'sigma_va_pred'), ('slope', 'slope'), ('w_V', 'w_pred')]:
+        if np.all(np.isfinite(ci[key])):
+            print(f'  95% interval for {name}: {ci[key][0]:.2f} to {ci[key][1]:.2f}')
 
 
 # %% Plots for the minimum and the stretch (given)
 def errbar(ax, x, y, ci, **kw):
     """A point with an asymmetric error bar from a [low, high] interval (no bar if NaN)."""
     lo, hi = ci
-    yerr = None if not (np.isfinite(lo) and np.isfinite(hi)) else [[y - lo], [hi - y]]
+    yerr = None if not (np.isfinite(lo) and np.isfinite(hi)) else [[max(y - lo, 0)], [max(hi - y, 0)]]
     ax.errorbar([x], [y], yerr=yerr, capsize=4, **kw)
 
 
@@ -359,8 +389,8 @@ def plot_weights(ax, results):
         x, y = r['w_pred'], r['slope']
         xe, ye = r['ci']['w_pred'], r['ci']['slope']
         ax.errorbar([x], [y],
-                    xerr=None if not np.all(np.isfinite(xe)) else [[x - xe[0]], [xe[1] - x]],
-                    yerr=None if not np.all(np.isfinite(ye)) else [[y - ye[0]], [ye[1] - y]],
+                    xerr=None if not np.all(np.isfinite(xe)) else [[max(x - xe[0], 0)], [max(xe[1] - x, 0)]],
+                    yerr=None if not np.all(np.isfinite(ye)) else [[max(y - ye[0], 0)], [max(ye[1] - y, 0)]],
                     marker='o', capsize=4, label=f'blur {r["blur"]:g} deg')
     ax.set_xlim(0, 1.05)
     ax.set_ylim(-0.1, 1.15)
@@ -388,10 +418,11 @@ if not np.isfinite(sig_a) or any(not np.isfinite(r['sigma_v']) for r in results)
     todo.append('write estimate_sigma (the prediction still uses the given sigmas)')
 if any(not np.isfinite(r['sigma_va']) or not np.isfinite(r['slope']) for r in results):
     todo.append('write measure_combined (no combined sigma or slope yet)')
-if any(not np.all(np.isfinite(r['ci']['sigma_va_pred'])) for r in results):
-    todo.append('write bootstrap_cis (no error bars yet)')
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('All three parts written. Run your code on the sample file first and check that it finds '
-          'the simulated observer\'s sigmas, then compare your own combined condition with the prediction.')
+    print('Both parts written. Check them on the sample file first (it is read when '
+          f'{DATA_FILE} is not in the folder). Your code should find the simulated observer\'s '
+          'single-sense sigmas, and since that observer combines optimally, the measured combined sigma '
+          'and slope should agree with the prediction within their intervals at every blur. If they do '
+          'not, look for a bug in measure_combined. Then compare your own data with the prediction.')

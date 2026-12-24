@@ -8,8 +8,8 @@
 % the pieces around it; the loop that joins them is yours.
 %
 % What it gives you (each function is its own .m file in this folder):
-%   - a12_params: the parameters in the table on the A12 background page
-%     (time step 0.1 ms, s = 0.1, T0 = 0.2 s, a 1.2 kg real hand against a
+%   - a12_params: the parameters from the A12 background page, its table
+%     and its text (time step 0.1 ms, s = 0.1, T0 = 0.2 s, a 1.2 kg real hand against a
 %     1 kg model of it, b = 5 N s/m, targets at +-10 cm with a 1 cm
 %     half-width, T = 0.5 s, motor noise k = 0.2 held for 10 ms, and the
 %     between-trial values beta, rho and delta a);
@@ -161,6 +161,7 @@ plot_endpoints(err_with, outcome_with, WIN);
 title(sprintf('The run, %d trials', N_TRIALS));
 ax_u = subplot(3, 1, 2);
 ax_r = subplot(3, 1, 3);
+% If your update moves the bound, plot bound_hist (label 'bound a') in place of 100 * amp_hist.
 plot_run(ax_u, ax_r, 100 * amp_hist, 'amplitude A (cm)', ok_with, ok_without, BLOCK);
 
 n_run = sum(isfinite(ok_with));
@@ -168,4 +169,6 @@ fprintf('Trials run in the loop: %d of %d.\n', n_run, N_TRIALS);
 if n_run == 0
     fprintf(['Still to do: the body of the loop (TODO 1 to 6): pick the target, decide, reach, score and ' ...
              'feed the outcome back; then replace decide with your A7 model.\n']);
+else
+    fprintf('If decide is still the placeholder, replace it with your own A7 model.\n');
 end

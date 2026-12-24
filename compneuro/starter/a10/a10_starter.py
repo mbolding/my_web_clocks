@@ -290,11 +290,12 @@ def cycle_peaks(t, a, starts, ends):
 
     TODO: for each cycle (a[starts[j]:ends[j]]) find its peak. Each cycle has
     two, a positive one at one end of the movement and a negative one at the
-    other. Decide whether to keep both (as two sets, or as magnitudes pooled
-    after checking that the two ends have the same mean) or one; taking the
-    larger of the two in each cycle biases the mean up and the spread down.
+    other. Keep both, as the brief asks. If the two ends have nearly the same
+    mean, pool them as magnitudes; if not, return one end, then the other,
+    in two runs of this file, and report both. Taking the larger of the two
+    in each cycle biases the mean up and the spread down.
     A peak caught between samples reads low: fit a parabola through the
-    sample at the peak and its two neighbours to refine it. Return the
+    sample at the peak and its two neighbors to refine it. Return the
     peaks' times (s) and values (m/s^2) as arrays; return the values as
     magnitudes (positive) if you pool the two ends.
     """
@@ -320,10 +321,11 @@ def fit_lines(means, sds, peaks_by_size, n_boot, rng):
     TODO: fit SD against mean by least squares, once as a line through the
     origin (one parameter, k: minimize the squared error to find it) and once
     as a line with an intercept; "The model" on the A10 page sets out both.
-    For the intervals, bootstrap: resample the peaks within each size with
-    replacement (with rng), recompute each size's mean and SD, refit, and
-    take the 2.5th and 97.5th percentiles. Is zero inside the intercept's
-    interval?
+    For the intervals, bootstrap. Repeat n_boot times: draw as many peaks as
+    each size has from its own peaks, with replacement (with rng), recompute
+    each size's mean and SD, refit, and keep the results. Then take the 2.5th
+    and 97.5th percentiles of each (bootstrap_cis in the A8 starter shows the
+    pattern). Is zero inside the intercept's interval?
     """
     nan2 = np.array([np.nan, np.nan])
     return {'k': np.nan, 'intercept': np.nan, 'slope': np.nan,
@@ -343,6 +345,14 @@ labels, means, sds, ses, peaks_by_size = [], [], [], [], []
 for key in sorted(groups):
     _, label, tempo = key
     peaks = np.concatenate([r['peaks_v'] for r in groups[key]])
+    if len(groups[key]) > 1 and len(peaks):
+        # Two recordings of one size are never quite the same size. Shift each to
+        # their shared mean, so the difference is not counted as noise.
+        for r in groups[key]:
+            if len(r['peaks_v']):
+                print(f'    block {r["block"]}, size {label}: mean peak {np.mean(r["peaks_v"]):.3f} m/s²')
+        peaks = np.concatenate([r['peaks_v'] - np.mean(r['peaks_v']) + np.mean(peaks)
+                                for r in groups[key] if len(r['peaks_v'])])
     m, s, se, npk = summarize(peaks)
     labels.append(label if len({k[2] for k in groups}) == 1 else f'{label} at {tempo:g}')
     means.append(m); sds.append(s); ses.append(se); peaks_by_size.append(peaks)
@@ -398,5 +408,7 @@ if len(groups) < 4:
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('All three parts written. Check that your code finds k near 0.07 and an intercept near 0 on the '
-          'sample file, then run it on your own recordings.')
+    print('All three parts written. On the sample file k should come out between about 0.065 and 0.08 '
+          '(95% interval from about 0.05 to 0.09), with '
+          f'zero inside the interval for the intercept (the sample is read when {DATA_FILE} is not in the '
+          'folder). Then run your code on your own recordings.')

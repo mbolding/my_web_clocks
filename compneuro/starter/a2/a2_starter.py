@@ -298,13 +298,18 @@ V_large = np.full((0, len(t)), np.nan)   # placeholder: replace with your run
 # TODO: for each patch size, find the spikes in each trial (find_spikes), the
 # first spike after the step (first_spike_after), and then the jitter: the
 # standard deviation of those times across trials (np.std(..., ddof=1)) and
-# the robust spread, the interquartile range divided by 1.35. Count the
-# trials that fired during the hold, too.
+# the robust spread, the interquartile range divided by 1.35. If you marked
+# a trial as left out with nan, remove the nans first, x = x[~np.isnan(x)],
+# and report how many trials are left. Count the trials that fired during
+# the hold, too.
 jitter_small = np.nan   # placeholder
 jitter_large = np.nan   # placeholder
 print('Jitter (SD of first spike after the step): small %s ms, large %s ms'
       % (jitter_small, jitter_large))
 
-print('Still to do: first_spike_after (TODO 1), the small and large patch runs '
-      'and their plots (TODO 2), and the jitter of each (TODO 3).')
+if np.isnan(jitter_small) or np.isnan(jitter_large):
+    print('Still to do: first_spike_after (TODO 1), the small and large patch runs '
+          'and their plots (TODO 2), and the jitter of each (TODO 3).')
+else:
+    print('Both jitters measured. Compare them with the ranges under "Measuring jitter" on the background page.')
 plt.show()

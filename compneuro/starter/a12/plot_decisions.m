@@ -14,5 +14,5 @@ plot(xl, [a a] / 2, ':', 'Color', [0.6 0.6 0.6]);
 hold off;
 xlabel('time from the stimulus (s)');
 ylabel('decision variable x');
-title('Decisions (placeholder model)');
+title('Decisions');
 end

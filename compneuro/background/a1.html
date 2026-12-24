@@ -61,7 +61,7 @@
             <msub><mi>τ</mi><mi>m</mi></msub><mi>ln</mi><mo>⁡</mo>
             <mfrac><mrow><mi>R</mi><mi>I</mi></mrow><mrow><mi>R</mi><mi>I</mi><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>th</mtext></msub><mo>−</mo><msub><mi>E</mi><mtext>L</mtext></msub><mo stretchy="false">)</mo></mrow></mfrac>
         </math></div>
-        <p>and the firing rate is <math><mn>1</mn><mo>/</mo><msub><mi>T</mi><mtext>ISI</mtext></msub></math>. This is a good first test of your code: run a constant input and check that the rate matches the formula.</p>
+        <p>and the firing rate is <math><mn>1</mn><mo>/</mo><msub><mi>T</mi><mtext>ISI</mtext></msub></math>. This is a good first test of your code: run a constant input and check that the rate matches the formula. At 16, 20 and 30 mV it should agree to within half a hertz; if the gap grows with the input, check your refractory period.</p>
         <div class="table-wrap"><table class="params">
             <caption>Starting values, the same as the demo below</caption>
             <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
@@ -128,7 +128,7 @@
             <msqrt><mfrac><mrow><mn>2</mn><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>τ</mi><mi>m</mi></msub></mfrac></msqrt>
             <msub><mi>ξ</mi><mi>n</mi></msub>
         </math></div>
-        <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal random number at every step and <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> sets the size of the intrinsic noise (about 0.4 mV, the value the demo uses, is plenty). The square root of <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> is what keeps the noise the same size when you change the time step. After each step, check the threshold, and if it was crossed, record the time and reset.</p>
+        <p>where <math><msub><mi>ξ</mi><mi>n</mi></msub></math> is a fresh standard normal random number at every step and <math><msub><mi>σ</mi><mtext>int</mtext></msub></math> sets the size of the intrinsic noise (about 0.4 mV, the value the demo uses, is plenty). The square root, which covers the whole fraction, is what keeps the noise the same size when you change the time step. After each step, check the threshold, and if it was crossed, record the time and reset.</p>
         <p>The starter then runs 20 trials of one second for each condition and draws the two rasters side by side: one row per trial, a tick at every spike. It also runs your neuron with the noise turned off on three constant inputs and prints its firing rate next to the formula above, so you can check your code before you trust a raster.</p>
         <h3 id="one-number-for-reliability">One number for reliability</h3>
         <p>A raster shows reliability at a glance, but a number lets you compare conditions and plot it against a parameter. A good one, from Schreiber and colleagues (2003), works like this. Turn each trial&rsquo;s spike train into a smooth curve by putting a narrow Gaussian bump (a width of about 2 ms) at every spike. Treat each curve as a long vector <math><msub><mi>s</mi><mi>i</mi></msub></math>. Two trials that spike at the same moments point in the same direction, so average the cosine of the angle between every pair of the <math><mi>N</mi></math> trials:</p>
@@ -146,9 +146,10 @@
         <h2 id="what-to-watch-for">What to watch for</h2>
         <ul>
             <li><b>The same seed in the wrong place.</b> Frozen input needs the same seed on every trial; intrinsic noise needs a different one. If constant input gives perfectly identical trials, your intrinsic noise is frozen too, or missing.</li>
-            <li><b>A time step that is too large.</b> Keep <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> well below <math><msub><mi>τ</mi><mi>m</mi></msub></math> and below the timescale of the input. Halve it and check that the rasters do not change.</li>
+            <li><b>Intrinsic noise of the wrong size.</b> The rate check runs with the noise off, so it cannot catch this. Compare your rasters with the demo&rsquo;s at its starting values: if your spikes are much more scattered, look at the square root in the noise term.</li>
+            <li><b>A time step that is too large.</b> Keep <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math> well below <math><msub><mi>τ</mi><mi>m</mi></msub></math> and below the timescale of the input. Halve it, with the intrinsic noise set to 0, and check that the spikes do not move. Do not only change <code>DT</code> in the starter, since that also draws a different frozen input: use each input value twice, with <code>np.repeat(I_frozen, 2)</code> in Python or <code>repelem(I_frozen, 2)</code> in MATLAB, and pass your neuron half the step.</li>
             <li><b>Spike times on a grid.</b> A spike is detected at the end of the step in which the threshold was crossed, so spike times can only be multiples of <math><mi mathvariant="normal">Δ</mi><mi>t</mi></math>. That is fine at 0.1 ms, but think about it before you claim sub-millisecond precision.</li>
-            <li><b>Mismatched firing rates.</b> If one condition fires much more than the other, the comparison is unfair, since more spikes line up by chance. Adjust the mean input so the two conditions fire at similar rates.</li>
+            <li><b>Mismatched firing rates.</b> If one condition fires much more than the other, the comparison is unfair, since more spikes line up by chance. Adjust the mean of one input until the two conditions fire at similar rates. In the starter <code>MU</code> sets both means, so give one of the two inputs its own number.</li>
             <li><b>Silent trials.</b> A trial with no spikes has no direction, so the cosine is undefined. Decide what to do with it and say so (the demo above counts it as 0).</li>
         </ul>
     </section>

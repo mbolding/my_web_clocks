@@ -159,11 +159,13 @@ def load_images(source=SOURCE):
     and a short description of where they came from."""
     mat = find_file('IMAGES_RAW.mat')
     photos = set()
-    for folder in (HERE, os.getcwd()):
+    for folder in {HERE, os.getcwd()}:
         d = os.path.join(folder, 'photos')
         if os.path.isdir(d):
             photos |= {os.path.join(d, n) for n in os.listdir(d)
                        if os.path.splitext(n)[1].lower() in ('.jpg', '.jpeg', '.png')}
+            if any(n.lower().endswith(('.heic', '.heif')) for n in os.listdir(d)):
+                print(f'  Skipping the HEIC files in {d}: export them as JPEG or PNG first.')
     photos = sorted(photos)
     if source in ('auto', 'mat') and mat:
         x = load_mat_images(mat)
@@ -331,7 +333,10 @@ plot_spectra(F_CENTERS, S_IN.mean(axis=0), S_OUT.mean(axis=0),
              f'Mean over {n_img} image(s): {source_label}', band)
 
 print(f'alpha = {alpha:.2f}; flat band = {band}')
-print('Still to do: power_spectrum (TODO 1), applying the filter and the '
-      'nonlinearity to every image (TODO 2), and the spectra before and after, '
-      'alpha and the flat band (TODO 3).')
+if np.isnan(alpha) or band is None:
+    print('Still to do: power_spectrum (TODO 1), applying the filter and the '
+          'nonlinearity to every image (TODO 2), and the spectra before and after, '
+          'alpha and the flat band (TODO 3).')
+else:
+    print('Alpha and the band are filled in. Report the band with the rule you used.')
 plt.show()

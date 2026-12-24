@@ -42,8 +42,8 @@
 %   2. The sweep: RMS error for every N in N_LIST, first with independent
 %      noise only (sigma_delta = 0) and then with SIGMA_DELTA_DEG.
 %   3. The plot: both curves against N, with the Cramer-Rao bound and the
-%      floor sqrt(sigma_delta^2 + 1 / I_F), and where and why the curve
-%      with input noise stops getting better.
+%      error to expect with input noise, sqrt(sigma_delta^2 + 1 / I_F),
+%      and where and why that curve stops getting better.
 %   The places to write code are marked TODO.
 %
 % How to run it: in MATLAB on Cheaha (or in GNU Octave), open this file
@@ -109,8 +109,10 @@ figure;
 h_indep = plot_error_curve(N_LIST, rms_indep, 'o-');
 h_input = plot_error_curve(N_LIST, rms_input, 's-');
 % TODO: add the Cramer-Rao bound, 1 / sqrt(I_F) in degrees, for every N
-% (fisher_information), and the floor you expect with input noise,
-% sqrt(sigma_delta^2 + 1 / I_F). For N of 8 or more I_F barely depends on
+% (fisher_information), and the error you expect with input noise,
+% sqrt(sigma_delta^2 + 1 / I_F), which flattens toward the floor,
+% sigma_delta. I_F is per radian squared, so keep sigma_delta in radians
+% until the end and convert the result to degrees. For N of 8 or more I_F barely depends on
 % the direction; below that it does, and at 0 deg it is 0 for N = 1 and 2,
 % which makes the bound infinite. Decide what to use there. Then mark where
 % the curve with input noise stops getting better, and say in your report

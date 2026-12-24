@@ -9,8 +9,8 @@
 # the pieces around it; the loop that joins them is yours.
 #
 # What it gives you:
-#   - the parameters in the table on the A12 background page (time step
-#     0.1 ms, s = 0.1, T0 = 0.2 s, a 1.2 kg real hand against a 1 kg model
+#   - the parameters from the A12 background page, its table and its text
+#     (time step 0.1 ms, s = 0.1, T0 = 0.2 s, a 1.2 kg real hand against a 1 kg model
 #     of it, b = 5 N s/m, targets at +-10 cm with a 1 cm half-width,
 #     T = 0.5 s, motor noise k = 0.2 held for 10 ms, and the between-trial
 #     values beta, rho and delta a);
@@ -194,7 +194,7 @@ def plot_decisions(ax, paths, a, dt=DT):
     ax.axhline(a / 2, color='0.6', lw=0.8, ls=':')
     ax.set_xlabel('time from the stimulus (s)')
     ax.set_ylabel('decision variable x')
-    ax.set_title('Decisions (placeholder model)')
+    ax.set_title('Decisions')
 
 
 def plot_reaches(ax, t, paths, target=TARGET, w=WIN, title=''):
@@ -249,15 +249,27 @@ def plot_trial(ax_x, ax_p, rec, upto=None):
 
 def replay_trial(fig, ax_x, ax_p, rec, step=0.015, pause=0.001):
     """Redraw one trial every step seconds of simulated time, for the live
-    demo. Run it with an interactive backend (in Jupyter: %matplotlib
-    widget or qt) to see it move."""
+    demo. It works in an ordinary Jupyter notebook (no %matplotlib widget
+    needed) and in a window from the terminal. In a cell of its own:
+      fig, ax = plt.subplots(2, 1, sharex=True)
+      replay_trial(fig, ax[0], ax[1], trial_rec)"""
     if not rec:
         return
+    handle = None
+    if 'inline' in plt.get_backend().lower():      # an ordinary notebook
+        from IPython.display import display
+        handle = display(fig, display_id=True)
+        step = max(step, 0.05)                     # each redraw takes about 0.1 s
     t_end = rec['t_dec'] + T0 + (len(rec['p']) - 1) * DT
     for upto in np.arange(step, t_end + step, step):
         plot_trial(ax_x, ax_p, rec, upto)
-        fig.canvas.draw_idle()
-        plt.pause(pause)
+        if handle is not None:
+            handle.update(fig)
+        else:
+            fig.canvas.draw_idle()
+            plt.pause(pause)
+    if handle is not None:
+        plt.close(fig)                             # or the notebook draws it a second time
 
 
 def plot_endpoints(ax, err, outcome):
@@ -388,6 +400,7 @@ fig2.tight_layout()
 
 fig3, ax3 = plt.subplots(3, 1, figsize=(8, 9), sharex=True)
 plot_endpoints(ax3[0], err_with, outcome_with)
+# If your update moves the bound, plot bound_hist (label 'bound a') in place of 100 * amp_hist.
 plot_run(ax3[1], ax3[2], 100 * amp_hist, 'amplitude A (cm)', ok_with, ok_without)
 ax3[0].set_title('The run, %d trials' % N_TRIALS)
 fig3.tight_layout()
@@ -397,4 +410,6 @@ print('Trials run in the loop: %d of %d.' % (n_run, N_TRIALS))
 if n_run == 0:
     print('Still to do: the body of the loop (TODO 1 to 6): pick the target, decide, reach, score and '
           'feed the outcome back; then replace decide with your A7 model.')
+else:
+    print('If decide is still the placeholder, replace it with your own A7 model.')
 plt.show()
