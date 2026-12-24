@@ -120,19 +120,19 @@
         <h2 id="building-it">Building it</h2>
         <p class="muted">New to coding? Sections 3 to 5 of the <a href="https://docs.python.org/3/tutorial/introduction.html">Python tutorial</a>, or the free <a href="https://matlabacademy.mathworks.com">MATLAB Onramp</a>, cover the basics. Allow a few hours, before you build. In Python, the starter shows the NumPy you need beyond that.</p>
         <p>Open the starter and find <code>simulate_lif</code>, the function that runs your neuron for one trial (in MATLAB it is a file of its own, <code>simulate_lif.m</code>). It goes through time in steps of 0.1 ms. At each step one line, which is given, moves the voltage a little, as the equation above says: toward rest, and up by the input. This is the Euler method. The same line adds the neuron&rsquo;s own noise. What is missing is the spike.</p>
-        <p>Work in three steps, and run the whole file after each one.</p>
+        <p>Work in three steps. After each one, save your file and run the whole of <code>a1_starter</code>.</p>
         <h3 id="step-1">Step 1: the spike</h3>
-        <p>Run the starter before you change anything. The first figure shows the voltage under a steady 20 mV input. It climbs past the dashed threshold and settles above it, because nothing tells it to spike. Then add the spike rule at the place marked step 1: if the voltage has reached threshold, add the time to the list of spike times and set the voltage back to reset.</p>
+        <p>Run the starter before you change anything. The first figure shows the voltage under a steady 20 mV input. It climbs past the dashed threshold and settles above it, because nothing tells it to spike. Then add the spike rule at the place marked step 1: if the voltage is at or above threshold, add the time to the list of spike times and set the voltage back to reset.</p>
         <p><b>Check:</b> run it again. The voltage is now a sawtooth, and the rasters fill up. The printed rates are too high, about 18, 36 and 72 Hz, because step 2 is still missing.</p>
         <h3 id="step-2">Step 2: the refractory period</h3>
         <p>After a spike a real neuron cannot fire again at once. Hold the voltage at reset for 2 ms, which is 20 steps. The starter has a counter for this, <code>wait</code>. A spike sets it to 20; while it is above 0, the voltage stays at reset and the counter goes down by one each step.</p>
         <p><b>Check:</b> the sawtooth now has a short flat stretch after every spike, and the three rates match the formula to within half a hertz.</p>
         <h3 id="one-number-for-reliability">Step 3: one number for reliability</h3>
         <p>The second figure shows the inputs, and below them 20 trials of each: one row per trial, a tick at every spike. A raster shows reliability at a glance, but a number lets you compare. Take the first spike on every trial, and work out the standard deviation of its time across the 20 trials, in milliseconds. A smaller spread means more reliable timing. This goes in <code>first_spike_spread</code>.</p>
-        <p><b>Check:</b> the last line the starter prints is now &ldquo;All three steps done&rdquo;, and each raster has its number above it. Look at the raster too: is the first spike the same event on every trial? Say in your README how you checked.</p>
-        <p>That is the minimum. The rest of this section is for the stretch goal.</p>
-        <h3 id="the-given-line">Writing the voltage step yourself</h3>
-        <p>The line the starter gives you is this equation. With intrinsic noise added, one step is</p>
+        <p><b>Check:</b> each raster now has its number above it, and the constant input&rsquo;s is roughly 4 to 10 ms. If it is 0 or in the hundreds, you have not taken one first spike from each trial. Look at the raster too: is the first spike the same event on every trial? Say in your README how you checked.</p>
+        <p>That is the minimum. The given line is explained next; what follows it is for the stretch goal.</p>
+        <h3 id="the-given-line">The given line</h3>
+        <p>The line that moves the voltage is one step of the model&rsquo;s equation, with intrinsic noise added:</p>
         <div class="eq"><math display="block">
             <msub><mi>V</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>n</mi></msub><mo>+</mo>
             <mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>τ</mi><mi>m</mi></msub></mfrac>

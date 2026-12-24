@@ -10,5 +10,5 @@ function spread = first_spike_spread(spike_trains)
 %     a trial with no spikes.
 %   - set spread to the standard deviation of that list (std)
 %   Then look at the raster: is the first spike the same event on every trial?
-spread = NaN;   % placeholder: not computed yet
+spread = NaN;   % placeholder: replace this line
 end

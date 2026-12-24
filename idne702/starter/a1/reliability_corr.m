@@ -14,5 +14,5 @@ function R = reliability_corr(spike_trains, t_max, width, dt)
 %   deviation width, then average the cosine of the angle between every pair
 %   of trials. Decide what to do with a trial that has no spikes, and say so
 %   in your report.
-R = NaN;   % placeholder: not computed yet
+R = NaN;   % placeholder: replace this line
 end

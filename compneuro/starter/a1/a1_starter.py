@@ -118,9 +118,9 @@ def simulate_lif(I, dt, tau_m, sigma_int, rng):
 
         # TODO step 2, the refractory period. (Do step 1, below, first.)
         #   Here: if wait is more than 0, set V to V_RESET and take 1 off wait.
-        #   Then, in step 1: after a spike, also set wait to n_ref.
+        #   Then, inside the if of step 1, also set wait to n_ref.
 
-        # TODO step 1, the spike. If V has reached V_TH:
+        # TODO step 1, the spike. If V is at or above V_TH:
         #   - add the time to the list, with spike_times.append((i + 1) * dt)
         #   - set V back to V_RESET
 
@@ -191,10 +191,11 @@ def first_spike_spread(spike_trains):
     """
     # TODO step 3:
     #   - make a list of the first spike time of every trial. If s is one
-    #     trial's spike times, s[0] is its first. Skip a trial with no spikes.
+    #     trial's spike times, s[0] is its first. Skip a trial with no
+    #     spikes (len(s) is 0).
     #   - return the standard deviation of that list (np.std)
     #   Then look at the raster: is the first spike the same event on every trial?
-    return np.nan   # placeholder: not computed yet
+    return np.nan   # placeholder: replace this line
 
 
 spread_const = first_spike_spread(spikes_const)
@@ -261,7 +262,7 @@ for col, (st, rate, spread, R, name) in enumerate(spikes):
     plot_raster(axes[1, col], st, label(name, rate, spread, R))
 fig.tight_layout()
 # To save this figure as a picture file, remove the # from the next line:
-# plt.savefig('a1.png', dpi=150)
+#plt.savefig('a1.png', dpi=150)
 plt.show()
 
 

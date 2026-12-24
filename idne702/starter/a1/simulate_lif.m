@@ -24,9 +24,9 @@ for i = 1:numel(I)
 
     % TODO step 2, the refractory period. (Do step 1, below, first.)
     %   Here: if wait is more than 0, set V to P.V_RESET and take 1 off wait.
-    %   Then, in step 1: after a spike, also set wait to n_ref.
+    %   Then, inside the if of step 1, also set wait to n_ref.
 
-    % TODO step 1, the spike. If V has reached P.V_TH:
+    % TODO step 1, the spike. If V is at or above P.V_TH:
     %   - add the time to the list, with spike_times(end + 1) = i * dt;
     %   - set V back to P.V_RESET
 
