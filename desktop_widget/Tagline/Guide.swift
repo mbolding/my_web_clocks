@@ -116,6 +116,7 @@ enum Guide {
     A SHELL IN A WINDOW
     Run win for a shell that stays open in a window of its own. Type after its prompt and press Return.
     Any text in that window, or its tag, runs in the same shell: sweep an old command to run it again. The right button opens the names it prints. The window's name follows the folder you cd to.
+    Tab finishes the name of a file, folder or command as you type it, or lists what it could be. It doesn't know your aliases or a command's options. In a program such as python3, Tab is just a tab.
     Control-C stops what's running, and Control-D ends its input. Passwords aren't shown or kept.
     \twin\t\t\ta shell in this window's folder
     \twin python3\tanother program to type to

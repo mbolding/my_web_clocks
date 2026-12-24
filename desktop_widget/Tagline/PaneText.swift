@@ -174,6 +174,10 @@ final class PaneText: NSTextView {
         super.insertText(string, replacementRange: replacementRange)
     }
 
+    override func insertTab(_ sender: Any?) {
+        if win?.tabbed(in: self) != true { super.insertTab(sender) }
+    }
+
     override func insertNewline(_ sender: Any?) {
         if let win, win.returned(in: self) { return }
         guard let pane, !isTag, pane.buffer.indents else { return super.insertNewline(sender) }

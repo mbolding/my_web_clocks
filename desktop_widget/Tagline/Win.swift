@@ -20,6 +20,8 @@ final class Win {
     private var folder: String
     private var size = (columns: 0, rows: 0)
     private var checking = false
+    /// The line whose choices Tab last listed.
+    private var listed = ""
 
     /// The most text a window holds before it forgets the oldest.
     private static let most = 2_000_000
@@ -164,17 +166,58 @@ final class Win {
         }
         guard view.selectedRange().location >= mark else { return false }
         let line = unsent + "\n"
+        listed = ""
         change(NSRange(location: buffer.storage.length, length: 0), to: "\n")
         sent(in: view)
         terminal.send(line)
         return true
     }
 
+    /// Tab: completes the file, folder or command being typed at the shell's prompt, or lists
+    /// what it could be. False where a Tab is only a tab: in the shell's text, at the start
+    /// of a line, and when something else, such as python3, is reading what you type.
+    func tabbed(in view: PaneText) -> Bool {
+        let cursor = view.selectedRange()
+        guard cursor.length == 0, cursor.location > mark, !hidesTyping, terminal.isShellWaiting else { return false }
+        let line = buffer.text.substring(with: NSRange(location: mark, length: cursor.location - mark))
+        guard line.last?.isNewline == false, !line.allSatisfy(\.isWhitespace) else { return false }
+        let environment = ProcessInfo.processInfo.environment
+        guard let found = Completion.of(line, folder: terminal.folder ?? folder, home: Names.home, environment: environment,
+                                        commandFolders: Completion.commandFolders(home: Names.home, environment: environment)) else {
+            NSSound.beep()
+            return true
+        }
+        if found.choices.isEmpty {
+            var text = found.text
+            // There may be a space there already.
+            if text.hasSuffix(" "), cursor.location < buffer.text.length, buffer.text.character(at: cursor.location) == 32 { text.removeLast() }
+            view.insertText(text, replacementRange: NSRange(location: cursor.location - found.back, length: found.back))
+        } else if listed == line {
+            NSSound.beep()
+        } else {
+            list(found.choices, after: line, in: view)
+            listed = line
+        }
+        return true
+    }
+
+    /// Writes the choices under the line, and then the prompt again above what's typed.
+    private func list(_ choices: [String], after line: String, in view: PaneText) {
+        let font = Look.font(fixed: buffer.fixed), most = 200
+        let tab = Double(Look.width(of: "0", in: font)) * Double(buffer.tab)
+        var names = Folder.columns(Array(choices.prefix(most)), width: Double(view.bounds.width) - 10, tab: tab) { Double(Look.width(of: $0, in: font)) }
+        if !names.hasSuffix("\n") { names += "\n" }
+        if choices.count > most { names += "and \(choices.count - most) more\n" }
+        let start = Lines.start(from: mark, in: buffer.text)
+        let prompt = buffer.text.substring(with: NSRange(location: start, length: mark - start))
+        insert(unsent + "\n" + names + prompt)
+    }
+
     /// A control character: C interrupts what's running, Z suspends it, D ends its input.
     func control(_ key: String, in view: PaneText) -> Bool {
         guard let code = ["c": "\u{3}", "d": "\u{4}", "z": "\u{1A}", "\\": "\u{1C}"][key] else { return false }
         let line = unsent
-        secret = ""
+        (secret, listed) = ("", "")
         sent(in: view)
         if key == "d", !line.isEmpty { terminal.send(line) }
         if key == "c" { terminal.interrupt() } else { terminal.send(code, echoed: false) }
