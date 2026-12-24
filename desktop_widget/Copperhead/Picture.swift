@@ -263,3 +263,7 @@ final class Picture {
         [0xFF3A62D8, 0xFF86B4F4, 0xFFE6F6FF, 0xFF5A2038, 0xFFB05A34, 0xFFF0A050, 0xFFFFE090][row]
     }
 }
+
+extension Screen {
+    static let width = 384, height = 216
+}

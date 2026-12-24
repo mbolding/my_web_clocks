@@ -1,7 +1,7 @@
-// Screen — a 384 x 216 picture in memory, and the few ways of drawing on it. The whole game,
-// words and all, is drawn here a pixel at a time, as a machine with no graphics chip would,
-// and only the finished picture goes to the Mac. It uses only Foundation, so the game can be
-// run, played by a bot and looked at without a Mac.
+// Screen — a small picture in memory, and the few ways of drawing on it. Copperhead and Pocket
+// Change draw all of a game here, words included, a pixel at a time, as a machine with no
+// graphics chip would, and only the finished picture goes to the Mac. It uses only Foundation,
+// so a game can be run, played by a bot and looked at without a Mac.
 
 import Foundation
 
@@ -62,17 +62,21 @@ struct Sprite {
 }
 
 final class Screen {
-    static let width = 384, height = 216
-    let pixels = UnsafeMutablePointer<Ink>.allocate(capacity: Screen.width * Screen.height)
+    let width: Int, height: Int
+    let pixels: UnsafeMutablePointer<Ink>
 
-    init() { pixels.initialize(repeating: 0xFF00_0000, count: Screen.width * Screen.height) }
+    init(width: Int, height: Int) {
+        (self.width, self.height) = (width, height)
+        pixels = .allocate(capacity: width * height)
+        pixels.initialize(repeating: 0xFF00_0000, count: width * height)
+    }
     deinit { pixels.deallocate() }
 
     enum Blend { case solid, light, veil(Int) }
 
     @inline(__always) func plot(_ x: Int, _ y: Int, _ ink: Ink, _ blend: Blend = .solid) {
-        guard x >= 0, y >= 0, x < Screen.width, y < Screen.height else { return }
-        put(y * Screen.width + x, ink, blend)
+        guard x >= 0, y >= 0, x < width, y < height else { return }
+        put(y * width + x, ink, blend)
     }
 
     @inline(__always) private func put(_ i: Int, _ ink: Ink, _ blend: Blend) {
@@ -85,14 +89,14 @@ final class Screen {
 
     /// A run of one row, from `from` up to but not including `to`.
     @inline(__always) func row(_ y: Int, _ from: Int, _ to: Int, _ ink: Ink, _ blend: Blend = .solid) {
-        guard y >= 0, y < Screen.height else { return }
-        let start = max(0, from), end = min(Screen.width, to)
+        guard y >= 0, y < height else { return }
+        let start = max(0, from), end = min(width, to)
         guard start < end else { return }
-        for i in (y * Screen.width + start)..<(y * Screen.width + end) { put(i, ink, blend) }
+        for i in (y * width + start)..<(y * width + end) { put(i, ink, blend) }
     }
 
     func box(_ x: Int, _ y: Int, _ width: Int, _ height: Int, _ ink: Ink, _ blend: Blend = .solid) {
-        for line in max(0, y)..<max(0, y, min(Screen.height, y + height)) { row(line, x, x + width, ink, blend) }
+        for line in max(0, y)..<max(0, y, min(self.height, y + height)) { row(line, x, x + width, ink, blend) }
     }
 
     func disc(_ at: Point, _ radius: Double, _ ink: Ink, _ blend: Blend = .solid) {
@@ -125,7 +129,7 @@ final class Screen {
     /// Fills a polygon with no dents in it.
     func fill(_ corners: [Point], _ ink: Ink, _ blend: Blend = .solid) {
         guard let top = corners.map(\.y).min(), let bottom = corners.map(\.y).max() else { return }
-        let first = max(0, Int((top - 0.5).rounded(.up))), last = min(Screen.height - 1, Int((bottom - 0.5).rounded(.up)) - 1)
+        let first = max(0, Int((top - 0.5).rounded(.up))), last = min(height - 1, Int((bottom - 0.5).rounded(.up)) - 1)
         guard first <= last else { return }
         for y in first...last {
             let middle = Double(y) + 0.5
@@ -147,11 +151,11 @@ final class Screen {
     func draw(_ sprite: Sprite, _ at: Point, flash: Int = 0, scale: Double = 1) {
         if scale != 1 { return draw(sprite, at, flash: flash, wide: scale) }
         let left = Int((at.x - Double(sprite.width) / 2).rounded()), top = Int((at.y - Double(sprite.height) / 2).rounded())
-        for y in max(0, -top)..<max(0, -top, min(sprite.height, Screen.height - top)) {
-            for x in max(0, -left)..<max(0, -left, min(sprite.width, Screen.width - left)) {
+        for y in max(0, -top)..<max(0, -top, min(sprite.height, height - top)) {
+            for x in max(0, -left)..<max(0, -left, min(sprite.width, width - left)) {
                 let ink = sprite.pixels[y * sprite.width + x]
                 guard ink >> 24 != 0 else { continue }
-                pixels[(top + y) * Screen.width + left + x] = flash > 0 ? mix(ink, 0xFFFFFFFF, flash) : ink
+                pixels[(top + y) * width + left + x] = flash > 0 ? mix(ink, 0xFFFFFFFF, flash) : ink
             }
         }
     }
@@ -176,7 +180,7 @@ final class Screen {
         var left = x
         for letter in text {
             defer { left += 8 * size }
-            guard left > -8 * size, left < Screen.width, let glyph = Letters.glyphs[letter] else { continue }
+            guard left > -8 * size, left < width, let glyph = Letters.glyphs[letter] else { continue }
             for pass in (shadow ? 0 : 1)..<2 {
                 let off = pass == 0 ? max(1, size / 2) : 0
                 for row in 0..<7 {
@@ -194,6 +198,6 @@ final class Screen {
     }
 
     func centre(_ text: String, _ y: Int, size: Int = 1, _ ink: Ink = 0xFFFFFFFF) {
-        write(text, (Screen.width - Screen.wide(text, size)) / 2, y, size: size, ink)
+        write(text, (width - Screen.wide(text, size)) / 2, y, size: size, ink)
     }
 }

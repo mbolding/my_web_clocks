@@ -455,15 +455,3 @@ final class Flight {
         for i in bullets.indices { bullets[i].gone = true }
     }
 }
-
-/// Dice that fall the same way every time from the same seed.
-struct Dice {
-    var state: UInt64
-    mutating func roll(_ range: ClosedRange<Double>) -> Double {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return range.lowerBound + Double((z ^ (z >> 31)) >> 11) / Double(1 << 53) * (range.upperBound - range.lowerBound)
-    }
-}

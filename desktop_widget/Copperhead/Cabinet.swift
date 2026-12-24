@@ -50,7 +50,8 @@ final class Cabinet: ObservableObject {
             if let noise = Noise(event), said.insert(noise).inserted { sound.play(noise) }
         }
         if game.ticked { sound.play(.tick) }
-        pads.rumble.hum(game.phase == .playing ? game.flight.beam : 0)
+        let beam = game.phase == .playing ? game.flight.beam : 0
+        pads.rumble.hum(beam > 0 ? 0.2 + beam / 40 : 0)
         sound.keep(game.song, paused: game.phase == .paused)
         stayAwake(game.phase == .playing)
     }
@@ -119,7 +120,7 @@ struct Tube: NSViewRepresentable {
 
 final class TubeView: NSView {
     private let cabinet: Cabinet
-    private let screen = Screen()
+    private let screen = Screen(width: Screen.width, height: Screen.height)
     private let glass: Glass?
     private let metal = CAMetalLayer()
     private var link: CADisplayLink?
@@ -127,7 +128,7 @@ final class TubeView: NSView {
 
     init(_ cabinet: Cabinet) {
         self.cabinet = cabinet
-        do { glass = try Glass() } catch {
+        do { glass = try Glass(Screen.width, Screen.height) } catch {
             NSLog("Copperhead: %@", String(describing: error))
             glass = nil
         }
