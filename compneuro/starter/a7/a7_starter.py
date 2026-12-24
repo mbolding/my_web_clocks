@@ -148,7 +148,7 @@ def load_rt(path, keep_practice=False):
 
 
 def clean_trials(T, rt_min=RT_MIN, rt_max=RT_MAX):
-    """A mask of the trials to analyse: answered, and RT_MIN <= rt <= RT_MAX."""
+    """A mask of the trials to analyze: answered, and RT_MIN <= rt <= RT_MAX."""
     rt = T['rt_ms'] / 1000
     none = T['response'] == 'none'
     fast = ~none & (rt < rt_min)

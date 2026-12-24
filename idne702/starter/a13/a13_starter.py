@@ -90,9 +90,10 @@
 #     a13_my_run.mat, and your neighbor's goes beside it as
 #     a13_neighbor_run.mat;
 #   - plot_timeline, one trial with every stage on a shared time axis;
-#   - three checks: every boundary of a run, the system with all noise off
-#     (right choice and on target every time), and a run repeated with the
-#     same seeds (identical).
+#   - five checks: every boundary of a run, the system with all noise off
+#     (right choice and on target every time), a run repeated with the same
+#     seeds (identical), a new seed for one stage at a time (the run must
+#     change), and evidence that starts late (no decision before it).
 #
 # What is left for you (the minimum): your layer, connected to its
 # neighbors. TODO 1: set MY_LAYER. TODO 2: write your layer from your own
@@ -605,7 +606,7 @@ if os.path.exists(NEIGHBOR_FILE) or MY_LAYER == 'parts':
     passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS)
 else:
     passed = None
-    todo.append("copy your neighbor's %s from their folder in the class repository and put it here as %s"
+    todo.append("copy your neighbor's %s from their folder in the class repository (or, until there is one, the one the untouched starter saves) and put it here as %s"
                 % (MY_RUN_FILE, NEIGHBOR_FILE))
 if passed is None:
     todo.append("write test_my_layer and run it on your neighbor's saved run (TODO 3)")

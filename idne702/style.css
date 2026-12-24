@@ -156,8 +156,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 1.6r
 .session { display: flex; flex-direction: column; gap: 0.1rem; }
 .session .date { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .session .what { font-weight: 600; }
-.session .what a { text-decoration: none; }
-.session .what a:hover { text-decoration: underline; }
 .session .note { font-size: 0.88rem; color: var(--muted); }
 .session.none .what { font-weight: 400; color: var(--muted); }
 .schedule tr.module-start td { border-top: 2px solid var(--line); }
@@ -195,7 +193,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 1.6r
 dl.template.card { margin-bottom: 1rem; }
 dl.template { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.45rem 1rem; margin: 0; }
 dl.template dt { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
-dl.template dd { margin: 0; }
+dl.template dd { margin: 0; min-width: 0; }
 @media (max-width: 560px) { dl.template { grid-template-columns: 1fr; gap: 0.1rem; } dl.template dd { margin-bottom: 0.5rem; } }
 .module-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
 .module-nav li { margin: 0; }
@@ -234,14 +232,15 @@ footer.site-footer p { margin: 0 0 0.3rem; }
     main { padding-top: 0.5rem; }
     a { color: inherit; text-decoration: none; }
     .card, .callout, .layers li { border-color: #bbb; break-inside: avoid; }
-    h2, h3 { break-after: avoid; }
+    h2, h3, .eyebrow, .module-head { break-after: avoid; }
+    h3, .module > p, .assignment .when { break-inside: avoid; break-after: avoid; }
     .schedule tr { break-inside: avoid; }
     .schedule tr.current td { background: none; }
     .schedule tr.current td.week b::after { content: none; }
     .draft-note { border: 1px solid #000; background: none; color: #000; }
     table.kv th { font-size: inherit; }
     footer.site-footer { width: auto; }
-    .assignment { break-inside: avoid; }
+    .assignment { break-inside: auto; }
 }
 
 /* Background pages: background/a1.html and so on */
@@ -566,6 +565,10 @@ ol.rhythm .day { text-transform: none; font-variant-caps: all-small-caps; letter
         color-scheme: light;
     }
     body { font-size: 10.5pt; line-height: 1.45; }
+    html { font-size: 10.5pt; }   /* so sizes in rem shrink with the body, and notes stay smaller than the text */
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }   /* a printed box cannot scroll */
+    .assignment .when, details > summary, details.challenges .muted { break-after: avoid; }
+    table.params { break-inside: avoid; }
     nav.site-nav { border: 0; }
     table { font-size: 9.5pt; }
     details.deeper { box-shadow: none; background: none; }
@@ -686,6 +689,10 @@ ul.book-index ul li { padding-left: 1.2em; }
 }
 @media (max-width: 34rem) {
     .toc-part-title .toc-label { display: block; margin: 0 0 0.1rem; }
+    table.notation th, table.notation td { padding-left: 0.3rem; padding-right: 0.3rem; }
+    table.notation td.sym { width: 3.2rem; }
+    table.notation th:nth-child(3) { width: 4.6rem; }
+    table.notation th:last-child { width: 4rem; }
     details.notation-chapter table.notation th:last-child, details.notation-chapter table.notation td.refs { display: none; }
 }
 .site-footer .footer-links a[aria-current="page"] { color: var(--ink); text-decoration: none; cursor: default; }
@@ -699,3 +706,5 @@ table.notation tr:target td { background: var(--soft); }
 .chapter-symbols { font-style: normal; font-size: 0.9rem; margin-left: 0.4rem; white-space: nowrap; }
 table.notation tr[id] { scroll-margin-top: 7rem; }
 p code, li code, dd code, td code { overflow-wrap: anywhere; }
+/* On a small phone a long inline formula scrolls inside its paragraph, not the whole page */
+@media (max-width: 26rem) { p:has(math) { overflow-x: auto; overflow-y: hidden; } }

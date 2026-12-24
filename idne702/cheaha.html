@@ -30,7 +30,7 @@
 
     <ul class="module-nav" aria-label="On this page">
         <li><a href="#before">By January 15</a></li>
-        <li><a href="#day">January 16 to 21</a></li>
+        <li><a href="#day">January 16 to 20</a></li>
         <li><a href="#account">Your account</a></li>
         <li><a href="#sign-in">Sign in</a></li>
         <li><a href="#jupyter">Start Jupyter</a></li>
@@ -62,7 +62,7 @@
     </section>
 
     <section class="prose" id="day">
-        <h2>January 16 to 21, building A1</h2>
+        <h2>January 16 to 20, building A1</h2>
         <p>A1 is due at 2:00 pm on Wednesday, January 20, and you report it in class that day. Dr. Bolding is away from January 19 to 21, so you run that class yourselves (<a href="index.html#first-cycle">First cycle only</a>). If something is still not working after January 15, sort it out with Dr. Bolding by Monday, January 18. That Monday is the Martin Luther King Jr. holiday, so UAB help desks may be closed.</p>
         <p>From January 19 to 21 Dr. Bolding can still be reached by text, email or Canvas, though replies may take a little longer than usual. If Cheaha will not cooperate, carry on with A1 on your own computer (<a href="#without">Working without Cheaha</a>) and come back to Cheaha later.</p>
     </section>
@@ -166,7 +166,7 @@ cd a1</code></pre>
         <p>In JupyterLab, go into your <code>a1</code> folder in the file panel on the left (<code>idne702</code>, then <code>idne702-2027</code>, <code>students</code>, your folder and <code>a1</code>), open a new notebook there with the <code>idne702</code> kernel, type this in the first cell and press Shift+Enter:</p>
 <pre><code>%run a1_starter.py</code></pre>
         <p>To write your neuron later, double-click <code>a1_starter.py</code> in the file panel, edit it, save it and run the same cell again. A working run draws the two inputs and two empty rasters, and prints:</p>
-<pre><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
+<pre style="white-space: pre-wrap"><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
 Mean rate: constant 0.0 Hz, frozen noise 0.0 Hz.
   constant 16.0 mV, no noise: your neuron   0.0 Hz, formula  17.4 Hz
   constant 20.0 mV, no noise: your neuron   0.0 Hz, formula  33.6 Hz
@@ -179,7 +179,7 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
         <p>With the current folder set to <code>a1</code>, type this at the prompt, or open the file and run it section by section:</p>
 <pre><code>a1_starter</code></pre>
         <p>The last line it prints should be:</p>
-<pre><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
+<pre style="white-space: pre-wrap"><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
         <p>The mean and spread of the frozen input on the first line differ a little from Python&rsquo;s, since the two languages draw different random numbers from the same seed.</p>
         <p><b>Next, push it.</b> Send your folder to GitHub, as in <a href="github.html#push">Put a file in it and push</a>.</p>
     </section>

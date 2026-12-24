@@ -296,8 +296,8 @@ def cycle_peaks(t, a, starts, ends):
     in each cycle biases the mean up and the spread down.
     A peak caught between samples reads low: fit a parabola through the
     sample at the peak and its two neighbors to refine it. Return the
-    peaks' times (s) and values (m/s^2) as arrays; return the values as
-    magnitudes (positive) if you pool the two ends.
+    peaks' times (s) and values (m/s^2) as arrays, with the values as
+    magnitudes (positive) for either end.
     """
     return np.array([]), np.array([])
 
