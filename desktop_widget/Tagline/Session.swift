@@ -82,7 +82,7 @@ extension Desk {
         removeAll()
         strip = Strip()
         // One you've changed is yours to keep as it is.
-        tagView.set(session.tag == Desk.formerTag ? Desk.startingTag : session.tag)
+        tagView.set(session.tag.trimmingCharacters(in: .whitespaces) == Desk.formerTag ? Desk.startingTag : session.tag)
         var problems = "", shared: [Int: Buffer] = [:], restored: [(PaneView, Session.Window)] = []
         for saved in session.columns {
             let column = ColumnView(desk: self, tag: saved.tag)
