@@ -93,17 +93,18 @@ V_small = NaN(0, numel(t));   % placeholder: replace with your run
 V_large = NaN(0, numel(t));   % placeholder: replace with your run
 
 % TODO: plot a few traces of each, small above large, with plot_traces
-% (deterministic on top), and a raster of each with plot_raster.
+% (deterministic on top).
 
 %% TODO 3: the jitter
-% TODO: for each patch size, find the spikes in each trial (find_spikes), the
-% first spike after the step (first_spike_after), and then the jitter: the
-% standard deviation of those times across trials (std) and the robust
-% spread, the interquartile range divided by 1.35 (sort the times and take
-% the 25th and 75th percentiles yourself, since prctile and iqr need the
-% Statistics Toolbox). If you marked a trial as left out with NaN, remove
-% the NaNs first, x = x(~isnan(x)), because sort puts them last, and report
-% how many trials are left. Count the trials that fired during the hold, too.
+% TODO: for each patch size, find the spikes in each trial (find_spikes) and
+% draw them as a raster (plot_raster). Then find the first spike after the
+% step (first_spike_after), and then the jitter: the standard deviation of
+% those times across trials (std) and the robust spread, the interquartile
+% range divided by 1.35 (sort the times and take the 25th and 75th
+% percentiles yourself, since prctile and iqr need the Statistics Toolbox).
+% If you marked a trial as left out with NaN, remove the NaNs first, x =
+% x(~isnan(x)), because sort puts them last, and report how many trials are
+% left. Count the trials that fired during the hold, too.
 jitter_small = NaN;   % placeholder
 jitter_large = NaN;   % placeholder
 fprintf('Jitter (SD of first spike after the step): small %g ms, large %g ms\n', ...

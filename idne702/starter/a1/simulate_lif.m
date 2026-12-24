@@ -29,6 +29,7 @@ for i = 1:numel(I)
     % TODO step 1, the spike. If V is at or above P.V_TH:
     %   - add the time to the list, with spike_times(end + 1) = i * dt;
     %   - set V back to P.V_RESET
+    %   and close the if with its own end
 
     V_trace(i) = V;
 end

@@ -546,12 +546,19 @@ print('One run, stimulus %+.1f deg: choice %+d at %.3f s, endpoint %.2f cm, %s, 
 # All noise off: the right target, on target, every time.
 P_quiet = dict(P, NOISE={k: 0 for k in P['NOISE']})
 quiet_ok = True
+quiet_same = True
 for stim in (P['STIM_HARD'], P['STIM_EASY'], -P['STIM_HARD']):
     tq = run_system(stim, seeds, core, P_quiet, LAYERS)
     quiet_ok = quiet_ok and bool(tq['outcome']['hit'])
+    # Other seeds must change nothing once every noise switch is off.
+    tr = run_system(stim, stage_seeds(2, P), core, P_quiet, LAYERS)
+    quiet_same = (quiet_same and tr['dec']['t_dec'] == tq['dec']['t_dec']
+                  and tr['move']['endpoint_cm'] == tq['move']['endpoint_cm'])
     print('Noise off, stimulus %+5.1f deg: choice %+d at %.3f s, endpoint %+.2f cm (%s)'
           % (stim, tq['dec']['choice'], tq['dec']['t_dec'], tq['move']['endpoint_cm'],
-             'right target, on it' if tq['outcome']['hit'] else 'WRONG: look at units and signs'))
+             'right target, on it' if tq['outcome']['hit'] else 'WRONG: look at your noise switch, units and signs'))
+print('Noise off, other seeds, same run: %s'
+      % ('yes' if quiet_same else "NO: a stage is still noisy with its switch in P['NOISE'] at 0"))
 
 # The same seeds twice: identical runs (so each stage can be frozen).
 again = run_system(P['STIM_HARD'], seeds, core, P, LAYERS)
@@ -578,7 +585,7 @@ late = dict(late, est=np.where(late['t'] < 0.5 - 1e-9, 0.0, late['est']))
 t_late = LAYERS['decide'](late, core, P_quiet, seeds['decision'])['t_dec']
 late_ok = t_late >= 0.5
 print('Evidence starting at 0.5 s: decision at %.3f s (%s)'
-      % (t_late, 'after it, as it should be' if late_ok else 'WRONG: before the evidence, look at your time base'))
+      % (t_late, 'after it, as it should be' if late_ok else 'WRONG: before the evidence, look at your noise switch and your time base'))
 
 if SAVE_RUN:
     save_boundaries(trial, MY_RUN_FILE)
@@ -599,7 +606,7 @@ else:
     standins = ('parts_layer', 'sensory_input', 'decide_standin', 'learn', 'plan_movement', 'move_arm')
     if all(getattr(LAYERS[k], '__name__', '') in standins for k in mine):
         todo.append('put your own functions in LAYERS (TODO 2): your layer is still the stand-in')
-if not (ok and quiet_ok and same and late_ok):
+if not (ok and quiet_ok and quiet_same and same and late_ok):
     todo.append('fix the checks marked PROBLEMS, WRONG or NO above')
 # The parts layer has no neighbor feeding it, so its test needs no file.
 if os.path.exists(NEIGHBOR_FILE) or MY_LAYER == 'parts':

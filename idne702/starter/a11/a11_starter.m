@@ -156,5 +156,9 @@ end
 if all(isnan(kf_est(:)))
     todo{end + 1} = 'write kalman_decode (it returns NaN)';
 end
-todo{end + 1} = 'compare the two decoders on the test reaches and choose the lag on validation reaches';
-fprintf('Still to do: %s.\n', strjoin(todo, '; '));
+if ~isempty(todo)
+    fprintf('Still to do: %s.\n', strjoin(todo, '; '));
+else
+    fprintf(['The filter runs. This file cannot check the last two parts: choosing the lag on ', ...
+        'validation reaches, and comparing the two decoders on the test reaches.\n']);
+end

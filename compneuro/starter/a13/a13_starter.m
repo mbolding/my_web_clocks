@@ -196,16 +196,26 @@ for k = 1:numel(fn)
     P_quiet.NOISE.(fn{k}) = 0;
 end
 quiet_ok = true;
+quiet_same = true;
 for stim = [P.STIM_HARD, P.STIM_EASY, -P.STIM_HARD]
     tq = run_system(stim, seeds, core, P_quiet, LAYERS);
     quiet_ok = quiet_ok && tq.outcome.hit == 1;
+    % Other seeds must change nothing once every noise switch is off.
+    tr = run_system(stim, stage_seeds(2, P), core, P_quiet, LAYERS);
+    quiet_same = quiet_same && isequaln(tr.dec.t_dec, tq.dec.t_dec) && ...
+        isequaln(tr.move.endpoint_cm, tq.move.endpoint_cm);
     if tq.outcome.hit
         word = 'right target, on it';
     else
-        word = 'WRONG: look at units and signs';
+        word = 'WRONG: look at your noise switch, units and signs';
     end
     fprintf('Noise off, stimulus %+5.1f deg: choice %+d at %.3f s, endpoint %+.2f cm (%s)\n', ...
             stim, tq.dec.choice, tq.dec.t_dec, tq.move.endpoint_cm, word);
+end
+if quiet_same
+    fprintf('Noise off, other seeds, same run: yes\n');
+else
+    fprintf('Noise off, other seeds, same run: NO: a stage is still noisy with its switch in P.NOISE at 0\n');
 end
 
 % The same seeds twice: identical runs (so each stage can be frozen).
@@ -247,7 +257,7 @@ late_ok = d_late.t_dec >= 0.5;
 if late_ok
     word = 'after it, as it should be';
 else
-    word = 'WRONG: before the evidence, look at your time base';
+    word = 'WRONG: before the evidence, look at your noise switch and your time base';
 end
 fprintf('Evidence starting at 0.5 s: decision at %.3f s (%s)\n', d_late.t_dec, word);
 
@@ -285,7 +295,7 @@ else
         todo{end + 1} = 'put your own functions in LAYERS (TODO 2): your layer is still the stand-in';
     end
 end
-if ~(all(ok) && quiet_ok && same && late_ok)
+if ~(all(ok) && quiet_ok && quiet_same && same && late_ok)
     todo{end + 1} = 'fix the checks marked PROBLEMS, WRONG or NO above';
 end
 % The parts layer has no neighbor feeding it, so its test needs no file.

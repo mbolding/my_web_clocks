@@ -417,12 +417,12 @@ todo = []
 if not np.isfinite(sig_a) or any(not np.isfinite(r['sigma_v']) for r in results):
     todo.append('write estimate_sigma (the prediction still uses the given sigmas)')
 if any(not np.isfinite(r['sigma_va']) or not np.isfinite(r['slope']) for r in results):
-    todo.append('write measure_combined (no combined sigma or slope yet)')
+    todo.append('finish measure_combined (its combined sigma or slope is still NaN at one blur or more)')
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
     print('Both parts written. Check them on the sample file first (it is read when '
           f'{DATA_FILE} is not in the folder). Your code should find the simulated observer\'s '
           'single-sense sigmas, and since that observer combines optimally, the measured combined sigma '
-          'and slope should agree with the prediction within their intervals at every blur. If they do '
-          'not, look for a bug in measure_combined. Then compare your own data with the prediction.')
+          'and slope should agree with the prediction within their intervals at every blur. The '
+          'combined sigmas should be 1.08, 2.01 and 3.25 deg; if yours are not, look for a bug in measure_combined. Then compare your own data with the prediction.')

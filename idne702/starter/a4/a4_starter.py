@@ -324,8 +324,7 @@ band = None                     # (f_low, f_high), where the output is flat
 # TODO: fit a line to log10 S against log10 f for the mean input spectrum
 #   between FIT_LO and FIT_HI; its slope is -alpha.
 # TODO: find the band where the output is flat: for example, where the local
-#   slope of log S_out against log f is between -0.5 and 0.5, or where S_out
-#   stays within a factor of 2 of its mean. Report it with the rule you used
+#   slope of log S_out against log f is between -0.5 and 0.5. Report it with the rule you used
 #   (the band depends on the rule and on the number of rings), and what sets
 #   each end.
 

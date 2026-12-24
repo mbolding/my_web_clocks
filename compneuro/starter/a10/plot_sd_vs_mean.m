@@ -15,7 +15,7 @@ if any(ok)
     for i = 1:numel(idx)
         text(means(idx(i)), sds(idx(i)), ['  ' labels{idx(i)}], 'FontSize', 8, 'Interpreter', 'none');
     end
-    xmax = 1.1 * max(means(ok));
+    xmax = max(1.1 * max(means(ok)), 0.1);
 else
     text(0.5, 0.5, 'No points yet: write cycle_peaks and summarize', 'Units', 'normalized', ...
         'HorizontalAlignment', 'center', 'Color', [0.5 0.5 0.5], 'Interpreter', 'none');

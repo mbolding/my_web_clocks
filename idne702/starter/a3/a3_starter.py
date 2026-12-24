@@ -274,8 +274,9 @@ def failure_fraction(K, spike_times, t_settle=T_SETTLE):
 # %% TODO 3: failures against the number of synapses, at 5 Hz and at 50 Hz
 # TODO: for each rate in (RATE_SLOW, RATE_FAST), make a regular train long
 # enough to count N_COUNT spikes after T_SETTLE, and for each N in N_LIST
-# measure the failure fraction with depression (TAU_REC). Store it, with its
-# standard error, in results[(rate, 'depression')] below. (Faster: one run of
+# measure the failure fraction with depression (TAU_REC). Below the
+# placeholder loop, store it in results[(rate, 'depression')]['f'][i], and its
+# standard error in ...['se'][i], for the i-th N in N_LIST. (Faster: one run of
 # N_MAX synapses gives every N at once, if you keep which synapses released
 # on each spike.)
 # Check (recommended, not required): do the same without depression

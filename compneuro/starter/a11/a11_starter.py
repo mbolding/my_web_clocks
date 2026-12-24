@@ -254,9 +254,12 @@ def fit_kalman(X_train, Yk_train):
     # TODO: fit the movement model x_k = A x_(k-1) + w_k, w_k ~ N(0, W), and the
     #   encoding model y_k = H x_k + q_k, q_k ~ N(0, Q), by least squares as in
     #   "Fitting it" on the A11 page. Subtract the training means first, pair
-    #   bins within each reach only, and consider a diagonal Q. The page puts
+    #   bins within each reach only, and consider a diagonal Q, np.diag(np.diag(Q)). The page puts
     #   bins in columns; these arrays are (reaches, bins, variables), so pick
-    #   the bins to pair first, then flatten and transpose.
+    #   the bins to pair first, then flatten and transpose. Print the shapes: from
+    #   the 100 training reaches X should be 4 by 2200 and Y neurons by 2200.
+    #   In NumPy @ is the matrix product and .T the transpose; "Singular matrix"
+    #   here usually means rows and columns are swapped.
     return None
 
 
@@ -345,5 +348,8 @@ if kf is None:
     todo.append('write fit_kalman (it returns None)')
 if np.isnan(kf_est).all():
     todo.append('write kalman_decode (it returns NaN)')
-todo.append('compare the two decoders on the test reaches and choose the lag on validation reaches')
-print('Still to do: ' + '; '.join(todo) + '.')
+if todo:
+    print('Still to do: ' + '; '.join(todo) + '.')
+else:
+    print('The filter runs. This file cannot check the last two parts: choosing the lag on '
+          'validation reaches, and comparing the two decoders on the test reaches.')

@@ -139,8 +139,9 @@ for update = [true false]        % the run with your update, then the same trial
         % TODO 2, decide: run decide (your A7 model, once it replaces the
         %   placeholder).
         % TODO 3, reach: plan, command and arm, toward the chosen target.
-        % TODO 4, score: the endpoint error and the outcome code, then fill
-        %   this trial's entries in the arrays above.
+        % TODO 4, score: the endpoint error along the reach (negative when
+        %   the hand stops short, on the left as on the right) and the
+        %   outcome code, then fill this trial's entries in the arrays above.
         % TODO 5, feed back, only when update is true: one or both of the
         %   page's rules, with each kind of failure sent to the part it
         %   should fix.
