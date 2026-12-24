@@ -1,5 +1,5 @@
 // Rumble — shakes the controller, on pads whose motors macOS can drive, such as an 8BitDo
-// Pro 2 or an Xbox pad. The raster beam hums in the right trigger if there is a motor there.
+// Pro 2 or an Xbox pad. What shakes it, and how hard, is up to each game.
 
 import CoreHaptics
 import GameController
@@ -15,7 +15,7 @@ final class Rumble {
     /// Players still going: one let go of too soon can be cut off before it starts.
     private var playing: [(player: CHHapticPatternPlayer, ends: Date)] = []
     private var hummed = Date.distantPast
-    private let log = Logger(subsystem: "com.mbolding.copperhead", category: "rumble")
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "game", category: "rumble")
     var works: Bool { body != nil }
 
     func attach(_ controller: GCController?) {
@@ -56,30 +56,16 @@ final class Rumble {
         trigger?.stop()
     }
 
-    func play(_ event: Event) {
-        switch event {
-        case .killed(_, let kind) where kind == .cube || kind == .eye: shake(0.6, 0.4, 0.15)
-        case .beam: shake(0.9, 0.7, 0.15)
-        case .full: shake(0.35, 0.9, 0.08)
-        case .disk: shake(0.3, 0.6, 0.06)
-        case .broke: shake(0.7, 0.8, 0.12)
-        case .warning: shake(0.5, 0.1, 0.8)
-        case .lost: shake(1, 0.4, 0.5)
-        case .bossDied: shake(1, 0.2, 1.4)
-        default: break
-        }
-    }
-
-    /// Keeps up a hum for as long as the raster beam is on, stronger the taller it is.
-    func hum(_ beam: Double) {
-        guard beam > 0 else { return hummed = .distantPast }
+    /// Keeps up a hum for as long as it is called, in the right trigger if there is a motor there.
+    func hum(_ strength: Double) {
+        guard strength > 0 else { return hummed = .distantPast }
         let now = Date()
         guard now.timeIntervalSince(hummed) > 0.1 else { return }
         hummed = now
-        shake(Float(0.2 + beam / 40), 0.2, 0.12, at: trigger ?? body)
+        shake(Float(strength), 0.2, 0.12, at: trigger ?? body)
     }
 
-    private func shake(_ strength: Float, _ sharpness: Float, _ length: Double, at place: CHHapticEngine? = nil) {
+    func shake(_ strength: Float, _ sharpness: Float, _ length: Double, at place: CHHapticEngine? = nil) {
         guard !off, let engine = place ?? body else { return }
         let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [
             CHHapticEventParameter(parameterID: .hapticIntensity, value: strength),

@@ -117,3 +117,19 @@ final class Pads: ObservableObject {
         return now
     }
 }
+
+extension Rumble {
+    func play(_ event: Event) {
+        switch event {
+        case .killed(_, let kind) where kind == .cube || kind == .eye: shake(0.6, 0.4, 0.15)
+        case .beam: shake(0.9, 0.7, 0.15)
+        case .full: shake(0.35, 0.9, 0.08)
+        case .disk: shake(0.3, 0.6, 0.06)
+        case .broke: shake(0.7, 0.8, 0.12)
+        case .warning: shake(0.5, 0.1, 0.8)
+        case .lost: shake(1, 0.4, 0.5)
+        case .bossDied: shake(1, 0.2, 1.4)
+        default: break
+        }
+    }
+}
