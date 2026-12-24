@@ -148,7 +148,7 @@ private struct TagField: NSViewRepresentable {
 
 final class TagTextView: MouseTextView {
     weak var model: EditorModel?
-    /// Where typing began since the last click.
+    /// Where typing began since the last click or Return.
     private var typedFrom: Int?
 
     override func makeTouchBar() -> NSTouchBar? { nil }
@@ -166,6 +166,8 @@ final class TagTextView: MouseTextView {
     /// Return runs the selection, or what was just typed, or the command at the cursor.
     func runAtCursor() {
         let text = string as NSString, selection = selectedRange()
+        // What's typed next is another command.
+        defer { typedFrom = nil }
         if selection.length > 0 {
             model?.run(text.substring(with: selection))
         } else if let from = typedFrom, from < selection.location {
