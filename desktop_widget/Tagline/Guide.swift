@@ -42,7 +42,7 @@ enum Guide {
 
     EDIT
     Edit changes text by pattern, in the language of the sam editor. It's where, then what: 3,5d is lines 3 to 5, delete. With no where, it works on the selection.
-    Write one of these in a window's tag and sweep it with the middle button. Everything one Edit does undoes together, so try things and Undo.
+    Write one of these in a window's tag and sweep it with the middle button. Swept in the window itself, or here in the guide, it changes that text, the example too. Everything one Edit does undoes together, so try things and Undo.
 
     Where:
     \tEdit 5\tgo to line 5
@@ -63,7 +63,7 @@ enum Guide {
     \tEdit $a/The end\\n/\tadd after the last line
     \tEdit 3m0\tmove line 3 to the top
     \tEdit 3t3\tcopy line 3 below itself
-    In a replacement, & is what was found, \\1 is the first part in brackets, and \\n and \\t are a new line and a tab.
+    In a replacement, & is what was found, \\1 is the first part in brackets, and \\n and \\t are a new line and a tab. Any other mark can stand in for the slashes, as in Edit ,s|/usr/|/opt/|g
 
     Over and over, which is the best of it. x finds every match and runs a command on each. By itself it takes every line. g goes on only if the piece has a match, and v only if it hasn't:
     \tEdit ,x/colou?r/c/hue/\tchange every one
@@ -71,8 +71,8 @@ enum Guide {
     \tEdit ,x v/\\S/d\tdelete blank lines
     \tEdit ,x s/^/> /\tquote every line
     \tEdit ,x g/^#/ s/cat/dog/g\tonly in lines that start with #
-    \tEdit ,y/"[^"]*"/ s/cat/dog/g\ty takes what's between matches: every cat not in quotes
-    Read it from left to right: each step narrows down what the last one found. For several commands on the same piece, sweep all the lines of something like this:
+    \tEdit ,y/"[^"]*"/ s/cat/dog/g\ty works between matches: cats not in quotes
+    Read it from left to right: each step narrows down what the last one found. For several commands on the same piece, put something like this in the tag and sweep all of it:
     \tEdit ,x g/cat/ {
     \t\ts/cat/dog/
     \t\ts/sat/ran/
