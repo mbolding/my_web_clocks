@@ -54,7 +54,7 @@
             <li><math><mi>α</mi></math>, the exponent, near 2 for most natural scenes. It varies from image to image.</li>
             <li><math><mi>A</mi></math>, a constant set by the image&rsquo;s overall contrast.</li>
         </ul>
-        <p>A power law has no preferred scale, so you can work in pixels without knowing how much visual field a pixel covers. And almost all the variance is at low frequencies. The correlation between pixels as a function of distance is the Fourier transform of the power spectrum, so a steep spectrum means strong correlations that fall off slowly. That is the redundancy.</p>
+        <p>A power law has no preferred scale, so you can work in pixels without knowing how much visual field a pixel covers. And the power is far higher at low frequencies than at high ones. The correlation between pixels as a function of distance is the Fourier transform of the power spectrum, so a steep spectrum means strong correlations that fall off slowly. That is the redundancy.</p>
 
         <h3 id="the-linear-nonlinear-model">The linear-nonlinear model</h3>
         <p>A linear filter <math><mi>k</mi></math>, convolved with the contrast image, gives the drive <math><mi>g</mi></math> to a ganglion cell centered at each pixel position <math><mi>x</mi></math> (the sum runs over all pixels <math><msup><mi>x</mi><mo>′</mo></msup></math>); a static nonlinearity <math><mi>F</mi></math> turns drive into firing rate:</p>

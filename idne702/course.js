@@ -88,7 +88,7 @@ window.COURSE = {
         { date: '2027-02-10', note: 'Your review paper topic is due by 2:00 pm: a short paragraph and two or three starting papers, in review.md in your folder.' },
         { date: '2027-03-10', note: 'Your review paper outline is due by 2:00 pm: the argument, the sections and the papers behind each, in review.md.' },
         { date: '2027-03-31', note: 'Your review paper is due by 2:00 pm, as review.pdf in your folder in the class repository.' },
-        { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class agrees the contract for each boundary between layers.' },
+        { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class settles the contract for each boundary between layers. Push a first saved run of your layer by Sunday, Apr 18, so your neighbors can test against it.' },
         { date: '2027-04-21', title: 'Last class' },
     ],
 
@@ -329,7 +329,7 @@ window.COURSE = {
                     readings: [
                         { required: true, authors: "Georgopoulos AP, Schwartz AB, Kettner RE", year: 1986, title: "Neuronal population coding of movement direction",
                           source: "Science 233:1416-1419", url: "https://doi.org/10.1126/science.3749885",
-                          note: "The original population vector: broadly tuned motor cortex cells, each adding an arrow along its preferred direction weighted by its change in firing, together point where the arm moves, which is the first decoder you will build." },
+                          note: "The original population vector: broadly tuned motor cortex cells, each adding an arrow along its preferred direction weighted by its change in firing, together point where the arm moves, which is the decoder the starter gives you." },
                         { authors: "Seung HS, Sompolinsky H", year: 1993, title: "Simple models for reading neuronal population codes",
                           source: "Proceedings of the National Academy of Sciences of the USA 90:10749-10753", url: "https://doi.org/10.1073/pnas.90.22.10749", free: true,
                           note: "Uses maximum likelihood and Fisher information as the benchmark for reading a population and shows the population vector is clearly worse for narrow tuning but close for broad tuning, which is the comparison in the stretch goal." },
@@ -583,9 +583,9 @@ window.COURSE = {
                     id: 'A13', launch: '2027-04-14', due: '2027-04-21',
                     title: 'Connect the class system and prepare for demo day',
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
-                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class agrees on Apr 14, when A13 launches, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
+                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class settles on Apr 14, when A13 launches, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
                     minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5 (Apr 14). Two students can share a layer, each building their own version to the same contract. Your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
-                    stretch: 'Find where noise is amplified or cancelled as it passes through the system.',
+                    stretch: 'Find where noise is amplified or canceled as it passes through the system.',
                     show: 'The whole system running, and your part in it.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], zip: "starter/a13/a13_matlab.zip", note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers: keep your latest in your own folder in the class repository, and copy a neighbor’s from theirs to put beside yours as a13_neighbor_run.mat." },
                     challenges: [

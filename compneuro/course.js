@@ -78,7 +78,7 @@ window.COURSE = {
         { date: '2027-01-21', title: 'No class meeting: finish A1', noReport: true, noClass: true,
           note: 'Dr. Bolding is away and the class does not meet. Finish A1 and push your code and README to your folder in the class repository (see Setting up GitHub, under Computing and tools). Dr. Bolding is reachable by text, email or Canvas.' },
         { date: '2027-01-26', note: 'First report-outs: A1, as one whole-class session. A1 is graded as it stands in your folder in the class repository at 3:30 pm (if you added the course on Jan 19 or 20, you may hand it in by 3:30 pm on Tuesday, Feb 2 instead, with no penalty; A2 is still due that day). Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due too. Normal rhythm from here: launch on Thursday, report on Tuesday.' },
-        { date: '2027-04-22', title: 'Last class', note: 'A13 launches, and the class agrees the contract for each boundary between layers. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
+        { date: '2027-04-22', title: 'Last class', note: 'A13 launches, and the class settles the contract for each boundary between layers. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
     ],
 
     // Demo day sits in the final exam week, outside the regular classes.
@@ -318,7 +318,7 @@ window.COURSE = {
                     readings: [
                         { required: true, authors: "Georgopoulos AP, Schwartz AB, Kettner RE", year: 1986, title: "Neuronal population coding of movement direction",
                           source: "Science 233:1416-1419", url: "https://doi.org/10.1126/science.3749885",
-                          note: "The original population vector: broadly tuned motor cortex cells, each adding an arrow along its preferred direction weighted by its change in firing, together point where the arm moves, which is the first decoder you will build." },
+                          note: "The original population vector: broadly tuned motor cortex cells, each adding an arrow along its preferred direction weighted by its change in firing, together point where the arm moves, which is the decoder the starter gives you." },
                         { authors: "Seung HS, Sompolinsky H", year: 1993, title: "Simple models for reading neuronal population codes",
                           source: "Proceedings of the National Academy of Sciences of the USA 90:10749-10753", url: "https://doi.org/10.1073/pnas.90.22.10749", free: true,
                           note: "Uses maximum likelihood and Fisher information as the benchmark for reading a population and shows the population vector is clearly worse for narrow tuning but close for broad tuning, which is the comparison in the stretch goal." },
@@ -572,9 +572,9 @@ window.COURSE = {
                     id: 'A13', launch: '2027-04-22', due: 'demo',
                     title: 'Connect the class system and prepare for demo day',
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
-                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class agrees at the last class, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
+                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class settles at the last class, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
                     minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
-                    stretch: 'Find where noise is amplified or cancelled as it passes through the system.',
+                    stretch: 'Find where noise is amplified or canceled as it passes through the system.',
                     show: 'The whole system running, and your part in it.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], zip: "starter/a13/a13_matlab.zip", note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers: keep your latest in your own folder in the class repository, and copy a neighbor’s from theirs to put beside yours as a13_neighbor_run.mat." },
                     challenges: [

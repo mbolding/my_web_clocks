@@ -93,9 +93,10 @@
 %     and your neighbor's goes beside it as a13_neighbor_run.mat;
 %   - plot_timeline, one trial with every stage on a shared time axis;
 %   - spike_bin_counts, hold_values and min_jerk;
-%   - three checks: every boundary of a run, the system with all noise off
-%     (right choice and on target every time), and a run repeated with the
-%     same seeds (identical).
+%   - five checks: every boundary of a run, the system with all noise off
+%     (right choice and on target every time), a run repeated with the same
+%     seeds (identical), a new seed for one stage at a time (the run must
+%     change), and evidence that starts late (no decision before it).
 %
 % What is left for you (the minimum): your layer, connected to its
 % neighbors. TODO 1: set MY_LAYER. TODO 2: write your layer from your own

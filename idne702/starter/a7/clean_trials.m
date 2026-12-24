@@ -1,5 +1,5 @@
 function keep = clean_trials(T, rt_min, rt_max)
-% CLEAN_TRIALS  A logical mask of the trials to analyse: answered, and
+% CLEAN_TRIALS  A logical mask of the trials to analyze: answered, and
 %   rt_min <= rt <= rt_max (seconds). Prints how many were dropped.
 rt = T.rt_ms / 1000;
 none = strcmp(T.response, 'none');
