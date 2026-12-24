@@ -212,6 +212,10 @@ cp -n README_template.md students/YOUR-GITHUB-USERNAME/a1/README.md</code></pre>
         <p><b>A README for each assignment.</b> It says what you built and how to run it, under the headings of the class repository&rsquo;s <code>README_template.md</code> (<a href="#weekly">Every week</a> shows how to copy it).</p>
         <p><b>Only your own folder.</b> Do not change anyone else&rsquo;s; only Dr. Bolding changes <code>system/</code>.</p>
         <p><b>What not to put in:</b> open datasets you downloaded, such as A4&rsquo;s images (link to them in your README instead), large output files, your token, and anything about another student. GitHub refuses any file over 100 MB, and the repository is shared by the whole class.</p>
+        <p id="recordings"><b>Recordings of yourself can stay out,</b> at no cost to your grade. A5, A7, A8 and A10 use data you record from yourself: <code>a5_voice.wav</code>, <code>a7_rt.csv</code>, <code>a8_localization.csv</code> and <code>a10_motion.csv</code>. To keep one out, open a terminal before you push that assignment for the first time and run this, with your username, and the file&rsquo;s name in place of <code>a5_voice.wav</code>:</p>
+<pre><code>cd ~/idne702/idne702-2027/students/YOUR-GITHUB-USERNAME &amp;&amp;
+echo "a5_voice.wav" &gt;&gt; .gitignore</code></pre>
+        <p>The five lines you use every week then skip that file. If you hand in on the GitHub website, just do not upload it. Leave the starter&rsquo;s sample file in the folder, so that your code still runs for anyone else, and say in your README that you left the recording out, with your own figures and numbers there instead.</p>
     </section>
 </main>
 
