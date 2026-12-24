@@ -29,7 +29,9 @@
  * { title, text }: optional, ungraded extensions beyond the stretch goal.
  *
  * Dates are written 'YYYY-MM-DD'. If a date lands on a day with no class, or
- * inside a break, the site shows a yellow warning bar naming it.
+ * inside a break, the site shows a yellow warning bar naming it. An
+ * assignment's `due` can also be 'demo', which means it is reported at demo
+ * day (demoDay below) rather than at a class.
  *
  * The site is public: no student names, no rosters, no grades, and no
  * contact details other than the instructor's email address and texting number.
@@ -42,8 +44,6 @@ window.COURSE = {
     meetingDays: [2, 4],
     meetingTime: '3:30 to 4:45 pm',
     room: 'Gorrie Hall 2215',
-    // When the TAs meet to plan each week.
-    taMeeting: 'Wednesday, 2:00 to 4:30 pm',
     firstClass: '2027-01-12',
     lastClass: '2027-04-22',
     // BME 550 students hand in their Specific Aims page at this class, the
@@ -67,20 +67,23 @@ window.COURSE = {
     ],
 
     // Special classes. `title` replaces the class's heading, `note` is added
-    // under it, and `noReport: true` says no one reports that day.
+    // under it, `noReport: true` says no one reports that day, and
+    // `noClass: true` marks a class day on which the class does not meet (so
+    // nothing can launch or be reported that day).
     sessions: [
         { date: '2027-01-12', title: 'Kickoff', noReport: true,
-          note: 'How the course runs, the overarching question, Cheaha accounts, the class repository, first mentor pairings, and how you and the TAs will reach each other. No report. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the course’s GitHub organization, which holds the class repository; if you have no GitHub account, make a free one at github.com first.' },
-        { date: '2027-01-19', title: 'TA-led build session', noReport: true,
-          note: 'Cheaha setup, cloning the class repository and handing in from your own folder, debugging. Run by the TAs; Dr. Bolding is away. Bring a charged laptop, your BlazerID and Duo device, and your GitHub username. Before class, create your Cheaha account and accept the invitation to the course’s GitHub organization (see Setting up Cheaha, under Computing and tools). A1 is not due today: bring your code, however far it got, and your questions.' },
-        { date: '2027-01-21', note: 'First report-outs, in small groups and shorter than usual: about 4 minutes each to show your two rasters and your two reliability numbers. A1 code and README pushed to your folder in the class repository by 3:30 pm; fixes are accepted without penalty until 3:30 pm on Tuesday, January 26. Then a shorter launch of A2, so bring a laptop with your Cheaha sign-in working.' },
-        { date: '2027-01-26', note: 'Normal rhythm from here: launch on Thursday, report on Tuesday. Fixes to A1 close at 3:30 pm today, and your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due.' },
-        { date: '2027-04-22', title: 'Last class', note: 'Integration and demo rehearsal. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
+          note: 'How the course runs, the overarching question, Cheaha accounts and the class repository. No report. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the course’s GitHub organization, which holds the class repository; if you have no GitHub account, make a free one at github.com first.' },
+        { date: '2027-01-19', title: 'No class meeting: self-guided setup', noReport: true, noClass: true,
+          note: 'Dr. Bolding is away and the class does not meet. Work through Setting up Cheaha (under Computing and tools) on your own: start a Cheaha session, get the A1 starter running, clone the class repository and make your first push to your own folder. If you get stuck, Dr. Bolding is reachable by text, email or Canvas.' },
+        { date: '2027-01-21', title: 'No class meeting: finish A1', noReport: true, noClass: true,
+          note: 'Dr. Bolding is away and the class does not meet. Finish A1 and push your code and README to your folder in the class repository. Dr. Bolding is reachable by text, email or Canvas.' },
+        { date: '2027-01-26', note: 'First report-outs: A1, as one whole-class session. A1 is graded as it stands in your folder in the class repository at 3:30 pm (if you added the course on Jan 19 or 20, you may hand it in by 3:30 pm on Tuesday, Feb 2 instead, with no penalty). Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due too. Normal rhythm from here: launch on Thursday, report on Tuesday.' },
+        { date: '2027-04-22', title: 'Last class', note: 'A13 launches, and the class agrees the contract for each boundary between layers. BME 550 students: your Specific Aims page is due at 3:30 pm.' },
     ],
 
     // Demo day sits in the final exam week, outside the regular classes.
     demoDay: { start: '2027-04-26', end: '2027-04-30', title: 'Demo day',
-               note: 'In the final exam slot, date to be confirmed. Your final learning log is due by then.' },
+               note: 'In the final exam slot, date to be confirmed. A13 is reported here: the whole class system running, and your part in it. Your final learning log is due by then.' },
 
     // The overarching question the whole course works on.
     question: 'How does a noisy, unreliable brain produce reliable behavior?',
@@ -116,8 +119,8 @@ window.COURSE = {
             summary: 'How a membrane and its channels turn current into spikes, how a synapse turns spikes back into current, and how much of the noise in a neuron is in the parts themselves.',
             assignments: [
                 {
-                    id: 'A1', launch: '2027-01-14', due: '2027-01-21',
-                    scheduleNote: 'First cycle adjusted: due Thursday, not Tuesday.',
+                    id: 'A1', launch: '2027-01-14', due: '2027-01-26',
+                    scheduleNote: 'A longer first cycle: the class does not meet on Jan 19 or 21.',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
                     start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',
@@ -149,7 +152,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A2', launch: '2027-01-21', due: '2027-01-26',
+                    id: 'A2', launch: '2027-01-28', due: '2027-02-02',
                     title: 'Hodgkin-Huxley with stochastic channels on Cheaha',
                     question: 'When ion channels open and close at random, how big does a patch of membrane need to be before its spikes become dependable?',
                     start: 'A Hodgkin-Huxley model with a stochastic channel option, set up as a Jupyter or MATLAB session on Cheaha through Open OnDemand.',
@@ -184,7 +187,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A3', launch: '2027-01-28', due: '2027-02-02',
+                    id: 'A3', launch: '2027-02-04', due: '2027-02-09',
                     title: 'A probabilistic synapse with short-term depression',
                     question: 'A single synapse often fails to release anything. How many synapses does it take to make transmission reliable?',
                     start: 'A model synapse with a release probability and a vesicle pool that runs down with use and recovers, in starter code that also makes regular and Poisson spike trains.',
@@ -227,7 +230,7 @@ window.COURSE = {
             summary: 'How eyes and ears turn the world into spikes, what a good code would look like, and how much of the world a noisy population of neurons can tell you.',
             assignments: [
                 {
-                    id: 'A4', launch: '2027-02-04', due: '2027-02-09',
+                    id: 'A4', launch: '2027-02-11', due: '2027-02-16',
                     title: 'A retina-style linear-nonlinear model on natural images',
                     question: 'Why does the retina throw so much of the image away, and could that be the efficient thing to do?',
                     start: 'Olshausen and Field’s ten unwhitened natural images (IMAGES_RAW.mat, linked below) or photos from your own phone, and starter code that loads them and builds a center-surround filter followed by a nonlinearity.',
@@ -263,7 +266,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A5', launch: '2027-02-11', due: '2027-02-16',
+                    id: 'A5', launch: '2027-02-18', due: '2027-02-23',
                     title: 'A cochlear filter bank, phase locking and a Jeffress circuit',
                     question: 'How does the auditory system time sounds finely enough to tell where they come from?',
                     start: 'Recordings of your own voice from a phone or laptop microphone, and starter code that runs a gammatone filter bank on your recording and draws the result as a cochleagram, and that places a sound at the two ears with the time difference its direction gives.',
@@ -299,7 +302,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A6', launch: '2027-02-18', due: '2027-02-23',
+                    id: 'A6', launch: '2027-02-25', due: '2027-03-02',
                     title: 'Decoding a stimulus from a noisy population',
                     question: 'Single neurons are noisy. How many does it take to read out a stimulus reliably?',
                     start: 'A population of model neurons with tuning curves and noisy spike counts, and a population vector decoder that already decodes one trial, to build on.',
@@ -339,7 +342,7 @@ window.COURSE = {
             summary: 'How noisy evidence becomes a choice, how two senses are combined, and how a brain learns what to expect.',
             assignments: [
                 {
-                    id: 'A7', launch: '2027-02-25', due: '2027-03-02',
+                    id: 'A7', launch: '2027-03-04', due: '2027-03-09',
                     title: 'Your own reaction times and a drift-diffusion model',
                     question: 'Can one simple model explain both how fast and how accurately you decide?',
                     start: 'A short browser reaction-time task to run on yourself, and starter code for a drift-diffusion model.',
@@ -375,7 +378,8 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A8', launch: '2027-03-04', due: '2027-03-09',
+                    id: 'A8', launch: '2027-03-11', due: '2027-03-23', light: true,
+                    scheduleNote: 'Light assignment, due after spring break.',
                     title: 'Bayesian combination of vision and hearing',
                     question: 'When your eyes and ears disagree about where something is, do you weigh them the way a Bayesian observer would?',
                     start: 'A browser task that flashes a light and plays a sound at nearby places, and starter code for a Bayesian observer.',
@@ -414,8 +418,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A9', launch: '2027-03-11', due: '2027-03-23', light: true,
-                    scheduleNote: 'Light assignment, due after spring break.',
+                    id: 'A9', launch: '2027-03-25', due: '2027-03-30',
                     title: 'A temporal-difference learning agent and the dopamine prediction error',
                     question: 'How can a learner predict reward from noisy experience, and what would its error signal look like in the brain?',
                     start: 'Starter code for a task with a cue and a delayed reward, a random interval between trials, and a tapped delay line that marks each time step since the cue. The temporal-difference learning rule is yours to write.',
@@ -464,7 +467,7 @@ window.COURSE = {
             summary: 'How a noisy brain still moves a body accurately: noise in movement, decoding intended movement, and closing the loop from a decision to an action.',
             assignments: [
                 {
-                    id: 'A10', launch: '2027-03-25', due: '2027-03-30',
+                    id: 'A10', launch: '2027-04-01', due: '2027-04-06',
                     title: 'Your own movement noise with a phone accelerometer',
                     question: 'Does the noise in a movement grow with the force behind it? Test the idea of Harris and Wolpert (1998) on yourself.',
                     start: 'The course’s motion-logging page (linked below), which records your phone’s acceleration in time with a metronome and saves it as a CSV file, and starter code that reads the recording and splits it into movement cycles.',
@@ -494,7 +497,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A11', launch: '2027-04-01', due: '2027-04-06',
+                    id: 'A11', launch: '2027-04-08', due: '2027-04-13',
                     title: 'A Kalman-filter reach decoder',
                     question: 'How well can intended movement be read out of a noisy population of motor cortex neurons?',
                     start: 'Simulated motor cortex activity during reaches, or an open reaching dataset from DANDI, and starter code for a linear decoder.',
@@ -526,7 +529,7 @@ window.COURSE = {
                     ],
                 },
                 {
-                    id: 'A12', launch: '2027-04-08', due: '2027-04-13',
+                    id: 'A12', launch: '2027-04-15', due: '2027-04-20',
                     title: 'Closing the loop from a decision to a simulated body',
                     question: 'Can a decision model drive a simulated body to act reliably, even with noise at every stage?',
                     start: 'Your drift-diffusion model from A7, and starter code for a simple simulated arm: a hand that moves along one line, driven by a noisy motor command.',
@@ -566,11 +569,11 @@ window.COURSE = {
             summary: 'Connect the four layers into one class system, and prepare for demo day.',
             assignments: [
                 {
-                    id: 'A13', launch: '2027-04-15', due: '2027-04-20',
+                    id: 'A13', launch: '2027-04-22', due: 'demo',
                     title: 'Connect the class system and prepare for demo day',
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
-                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that the TAs keep, with the contract agreed in class for each boundary, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in.',
-                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run, with one run of the whole system end to end through it. The TAs assign each student a layer at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
+                    start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class agrees at the last class, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
+                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run, with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
                     stretch: 'Find where noise is amplified or cancelled as it passes through the system.',
                     show: 'The whole system running, and your part in it.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], zip: "starter/a13/a13_matlab.zip", note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers: keep your latest in your own folder in the class repository, and copy a neighbor’s from theirs to put beside yours as a13_neighbor_run.mat." },

@@ -26,23 +26,38 @@
 <main>
     <p class="eyebrow">Computing and tools</p>
     <h1>Setting up Cheaha</h1>
-    <p class="lede">A step-by-step guide to running the course code on UAB&rsquo;s cluster from a web browser. Work through it at the TA-led build session on Tuesday, January 19, 2027, and come back to it whenever you need it.</p>
+    <p class="lede">A step-by-step guide to running the course code on UAB&rsquo;s cluster from a web browser. Work through it on your own on Tuesday, January 19, 2027, when there is no class meeting, and come back to it whenever you need it.</p>
 
     <ul class="module-nav" aria-label="On this page">
+        <li><a href="#day">January 19</a></li>
         <li><a href="#what">What it is</a></li>
-        <li><a href="#before">Before the session</a></li>
+        <li><a href="#before">Before January 19</a></li>
         <li><a href="#sign-in">Sign in</a></li>
         <li><a href="#jupyter">Start Jupyter</a></li>
         <li><a href="#python">Set up Python</a></li>
         <li><a href="#matlab">Or MATLAB</a></li>
         <li><a href="#a1">Run the A1 starter</a></li>
+        <li><a href="#push">First push</a></li>
         <li><a href="#save">Save your work</a></li>
         <li><a href="#trouble">When something goes wrong</a></li>
         <li><a href="#without">Without Cheaha</a></li>
         <li><a href="#help">Help</a></li>
     </ul>
 
-    <p class="callout">Items marked <span class="tbc">To be confirmed</span> are still being checked, most of them with Research Computing. Follow them for now, and expect small changes before the session.</p>
+    <p class="callout">Items marked <span class="tbc">To be confirmed</span> are still being checked, most of them with Research Computing. Follow them for now, and expect small changes before January 19.</p>
+
+    <section class="prose" id="day">
+        <h2>January 19, on your own</h2>
+        <p>There is no class meeting on Tuesday, January 19, or on Thursday, January 21. Dr. Bolding is away both days, so you set up on your own, at home or wherever suits you, by following this page from top to bottom. By the end of January 19 you should have:</p>
+        <ol>
+            <li>a Cheaha session running, Jupyter or MATLAB (<a href="#jupyter">Start Jupyter</a>, <a href="#matlab">Or MATLAB</a>);</li>
+            <li>the A1 starter running there, as it is (<a href="#a1">Run the A1 starter</a>);</li>
+            <li>a clone of the class repository, with your own folder in it (<a href="#clone">Clone the class repository</a>);</li>
+            <li>your folder pushed to GitHub once (<a href="#push">Make your first push</a>).</li>
+        </ol>
+        <p>Use January 21 to finish A1. It is reported at the first report-outs, in class on Tuesday, January 26.</p>
+        <p>If you get stuck, Dr. Bolding is away but can still be reached: by text at <a href="sms:+12056411398">205-641-1398</a>, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or through Canvas. Send the error message, or a screenshot of it, and say which step you were on. Replies may take a little longer than usual on those days, so start early, and if Cheaha will not cooperate, carry on with A1 on your own computer (<a href="#without">Working without Cheaha</a>) and come back to Cheaha later.</p>
+    </section>
 
     <section class="prose" id="what">
         <h2>What Cheaha and Open OnDemand are</h2>
@@ -50,13 +65,13 @@
     </section>
 
     <section class="prose" id="before">
-        <h2>Before the session</h2>
+        <h2>Before January 19</h2>
         <p>Do these before January 19. Accounts are set up in the first class on January 12, so most of you will have done the first step already.</p>
         <ol>
             <li><strong>Create your Research Computing account.</strong> Go to <a href="https://rc.uab.edu">rc.uab.edu</a> and sign in with your BlazerID. The first time, a form appears with your BlazerID, name and campus email filled in. Give a reason for access (for example, &ldquo;BME 450/550 Computational Neuroscience, spring 2027&rdquo;), agree to the UAB IT policies and click <b>Create Account</b>. It should take no more than five minutes, and then it takes you into Open OnDemand. All UAB students can create their own account this way.</li>
             <li><strong>Check the reason you give.</strong> Research Computing asks that use be research or in direct support of research. Whether coursework counts, and what to write, is being checked <span class="tbc">To be confirmed</span>. Until then, name the course as above.</li>
             <li><strong>Have Duo working.</strong> Every Research Computing service needs Duo two-factor sign-in, the same Duo you use for other UAB services. Have your phone or token with you.</li>
-            <li><strong>Off campus, set up the UAB VPN.</strong> Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Older Research Computing pages still say the VPN is not needed, so check this again at the session. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a> and test it once from home. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you. On campus you do not need it.</li>
+            <li><strong>Off campus, set up the UAB VPN.</strong> Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Older Research Computing pages still say the VPN is not needed, so check this again before January 19. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a> and test it once from home. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you. On campus you do not need it.</li>
         </ol>
         <p>Accounts must be certified again once a year to keep using Cheaha.</p>
         <p>Monday, January 18 is the Martin Luther King Jr. holiday, so UAB help desks may be closed. Do these as well, by Friday, January 15, so there is time to fix anything that fails:</p>
@@ -65,9 +80,9 @@
             <li><strong>Get on GitHub.</strong> Make a GitHub account if you do not have one, and accept the invitation to the course&rsquo;s GitHub organization, which holds the class repository.</li>
             <li><strong>Run the A1 starter once</strong>, on Cheaha or on your own computer, until it prints its &ldquo;Still to do&rdquo; line, and keep a copy on your own computer as well.</li>
             <li><strong>Set up a fallback if you can:</strong> Python with NumPy, SciPy and Matplotlib, or GNU Octave, on your own computer, as in <a href="#without">Working without Cheaha</a>. If Cheaha or the network fails on Tuesday, you can keep working.</li>
-            <li><strong>If anything fails,</strong> take a screenshot of the error and come to the room at 3:15 pm on Tuesday. A TA will be there early <span class="tbc">To be confirmed</span>.</li>
+            <li><strong>If anything fails,</strong> take a screenshot of the error and send it to Dr. Bolding by text or email straight away, or bring it to class on Thursday, January 14, so there is time to sort it out before January 19.</li>
         </ol>
-        <p><b>Bring on Tuesday:</b> a charged laptop, your BlazerID password, your Duo device and your GitHub username. If you do not have a laptop that can run a web browser well, tell Dr. Bolding through Canvas before Tuesday. A1 is not due on Tuesday: bring your code, however far it got, and your questions.</p>
+        <p><b>Have ready on Tuesday:</b> a computer with a good web browser, your BlazerID password, your Duo device and your GitHub username. If you do not have a computer that can run a web browser well, tell Dr. Bolding through Canvas by Thursday, January 14. A1 is not due on Tuesday: keep working on it, however far it got, until the report-outs on January 26.</p>
     </section>
 
     <section class="prose" id="sign-in">
@@ -137,14 +152,22 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
         <h2>Get the A1 starter onto Cheaha and run it</h2>
         <p>The first assignment&rsquo;s starter code makes the inputs and draws the rasters for a leaky integrate-and-fire neuron that you write yourself. The goal today is only to see it run as it is.</p>
 
-        <h3>Clone the class repository and make your folder</h3>
-        <p>You do this once. Your work lives in your own folder inside a copy (a clone) of the class repository, so handing it in later is one push (see <a href="tools.html#hand-in">Handing in your work</a>). The class repository is <a href="https://github.com/uab-bme450/bme450-2027">github.com/uab-bme450/bme450-2027</a>, also linked from <a href="tools.html">Computing and tools</a>. In JupyterLab open a terminal (<b>File</b>, <b>New</b>, <b>Terminal</b>); if you use MATLAB, open <b>Cheaha Shell Access</b> under Open OnDemand&rsquo;s <b>Clusters</b> menu, which is fine for git since it is light work. Then run:</p>
+        <h3 id="token">Make a GitHub token</h3>
+        <p>You do this once, before you clone. The class repository is private, so accept the course organization&rsquo;s invitation on GitHub first. Cloning it, and later pushing your work back, then needs a GitHub personal access token (or an SSH key, below). Use a fine-grained token that reaches only the class repository: on GitHub, <b>Settings</b>, <b>Developer settings</b>, <b>Personal access tokens</b>, <b>Fine-grained tokens</b>, <b>Generate new token</b>; choose the course organization as the resource owner, <b>Only select repositories</b> and the class repository, set <b>Contents</b> to <b>Read and write</b>, and make it expire after the end of the term. GitHub shows the token only once, so copy it straight away and keep it somewhere safe, such as a password manager, and never put it in the repository. If GitHub says the token is waiting for approval, text or email Dr. Bolding.</p>
+
+        <h3 id="clone">Clone the class repository and make your folder</h3>
+        <p>You do this once, with your token ready. Your work lives in your own folder inside a copy (a clone) of the class repository, so handing it in later is one push (see <a href="tools.html#hand-in">Handing in your work</a>). The class repository is <a href="https://github.com/uab-bme450/bme450-2027">github.com/uab-bme450/bme450-2027</a>, also linked from <a href="tools.html">Computing and tools</a>. In JupyterLab open a terminal (<b>File</b>, <b>New</b>, <b>Terminal</b>); if you use MATLAB, open <b>Cheaha Shell Access</b> under Open OnDemand&rsquo;s <b>Clusters</b> menu, which is fine for git since it is light work. Then run:</p>
 <pre><code>cd ~/bme450
 git clone https://github.com/uab-bme450/bme450-2027.git
 mkdir -p bme450-2027/students/YOUR-GITHUB-USERNAME
 git config --global user.name "YOUR-GITHUB-USERNAME"
 git config --global user.email "YOUR-NOREPLY-ADDRESS"</code></pre>
-        <p>Replace <code>YOUR-GITHUB-USERNAME</code> with your GitHub username. The two <code>git config</code> lines say who made each commit. For <code>YOUR-NOREPLY-ADDRESS</code>, use the private address GitHub gives you under <b>Settings</b>, <b>Emails</b>, which ends in <code>users.noreply.github.com</code>, so that no personal email address goes into the class history. Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. The class repository is private, so accept the course organization&rsquo;s invitation on GitHub first. Cloning it, and later pushing your work back, then needs a GitHub personal access token or an SSH key; the TAs go through setting one up at the session. For a token, use a fine-grained one that reaches only the class repository: on GitHub, <b>Settings</b>, <b>Developer settings</b>, <b>Personal access tokens</b>, <b>Fine-grained tokens</b>, <b>Generate new token</b>; choose the course organization as the resource owner, <b>Only select repositories</b> and the class repository, set <b>Contents</b> to <b>Read and write</b>, and make it expire after the end of the term. If GitHub says the token is waiting for approval, tell a TA. With a token, git asks for your GitHub username and then a password: paste the token there (Ctrl+Shift+V, or right-click, choosing Paste if a menu appears). Nothing appears as you paste, which is normal, so press Enter. Git asks again at each push unless the TAs help you save it, so keep the token somewhere safe, and never put it in the repository. If it is not working yet, do the next steps in <code>bme450</code> itself in place of your folder, which puts the A1 files in <code>~/bme450/a1</code>. Once the clone works, move them across in a terminal with <code>mv ~/bme450/a1 ~/bme450/bme450-2027/students/YOUR-GITHUB-USERNAME/</code>.</p>
+        <p>Replace <code>YOUR-GITHUB-USERNAME</code> with your GitHub username. The two <code>git config</code> lines say who made each commit. For <code>YOUR-NOREPLY-ADDRESS</code>, use the private address GitHub gives you under <b>Settings</b>, <b>Emails</b>, which ends in <code>users.noreply.github.com</code>, so that no personal email address goes into the class history. Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. When <code>git clone</code> asks for your GitHub username and then a password, paste the token as the password (Ctrl+Shift+V, or right-click, choosing Paste if a menu appears). Nothing appears as you paste, which is normal, so press Enter.</p>
+        <p>Git asks for the token again at each push. To have it remember the token, run this once; the next time you paste the token, git saves it in a file in your home directory that only you can read, and stops asking:</p>
+<pre><code>git config --global credential.helper store</code></pre>
+        <p>If the token stops working, for example after it expires, make a new one and run <code>rm ~/.git-credentials</code> so git asks for it again.</p>
+        <p><b>Or an SSH key.</b> If you prefer, make a key in the terminal with <code>ssh-keygen -t ed25519</code>, pressing Enter at each question, show it with <code>cat ~/.ssh/id_ed25519.pub</code>, and paste that line into GitHub under <b>Settings</b>, <b>SSH and GPG keys</b>, <b>New SSH key</b>. Then clone with <code>git clone git@github.com:uab-bme450/bme450-2027.git</code> instead, or, if you have already cloned, run <code>git remote set-url origin git@github.com:uab-bme450/bme450-2027.git</code> inside <code>bme450-2027</code>. Whether Cheaha lets git reach GitHub over SSH is being checked <span class="tbc">To be confirmed</span>; if it does not, use the token.</p>
+        <p>If the clone is not working yet, carry on: do the next steps in <code>bme450</code> itself in place of your folder, which puts the A1 files in <code>~/bme450/a1</code>, and text or email Dr. Bolding the error message. Once the clone works, move them across in a terminal with <code>mv ~/bme450/a1 ~/bme450/bme450-2027/students/YOUR-GITHUB-USERNAME/</code>.</p>
 
         <h3>Put the A1 starter in your folder</h3>
         <ol>
@@ -166,12 +189,23 @@ Mean rate: constant 0.0 Hz, frozen noise 0.0 Hz.
   constant 30.0 mV, no noise: your neuron   0.0 Hz, formula  63.0 Hz
 Reliability: constant nan, frozen noise nan.
 Still to do: write simulate_lif (the rasters are empty); write reliability_corr, or your own simpler number (no reliability number yet).</code></pre>
-        <p>The zeros, the <code>nan</code> and the <b>Still to do</b> line are what you want to see. They mean the code ran from start to finish and is waiting for your neuron. An error message instead is something to fix now, with a TA.</p>
+        <p>The zeros, the <code>nan</code> and the <b>Still to do</b> line are what you want to see. They mean the code ran from start to finish and is waiting for your neuron. An error message instead is something to fix now: check <a href="#trouble">When something goes wrong</a>, and if that does not cover it, text or email Dr. Bolding the message.</p>
 
         <h3>Run it in MATLAB</h3>
         <p>With the current folder set to <code>a1</code>, type <code>a1_starter</code> at the prompt, or open the file and run it section by section. The last line it prints should be:</p>
 <pre><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
         <p>The mean and spread of the frozen input on the first line differ a little from Python&rsquo;s, since the two languages draw different random numbers from the same seed.</p>
+    </section>
+
+    <section class="prose" id="push">
+        <h2>Make your first push</h2>
+        <p>Last, send your folder to GitHub once, so you know handing in works before anything depends on it. In a terminal on Cheaha, with your own username:</p>
+<pre><code>cd ~/bme450/bme450-2027
+git add students/YOUR-GITHUB-USERNAME
+git commit -m "A1: starter running"
+git pull --rebase
+git push</code></pre>
+        <p>Then open the class repository on GitHub, go into <code>students</code>, and check that your folder and its <code>a1</code> files are there. That is the whole of handing in: each week you do the same from your folder (see <a href="tools.html#hand-in">Handing in your work</a>). If the push fails, text or email Dr. Bolding the error message, and in the meantime hand in through GitHub&rsquo;s website, as described there.</p>
     </section>
 
     <section class="prose" id="save">
@@ -180,7 +214,7 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
             <li><strong>Save as you go.</strong> In JupyterLab use <b>File</b>, <b>Save</b> (or Ctrl+S, Cmd+S on a Mac). In MATLAB save each file you change. Files saved in your home directory stay there after the session ends. Anything only in memory, such as variables and plots you have not saved, is lost.</li>
             <li><strong>Download a copy.</strong> In <b>Files</b>, select the files you want and click <b>Download</b>. In JupyterLab you can also right-click a file in the left panel and choose <b>Download</b> <span class="tbc">To be confirmed</span>.</li>
             <li><strong>Hand it in.</strong> Commit and push your folder, as in <a href="tools.html#hand-in">Handing in your work</a>. Each push is also the best backup.</li>
-            <li><strong>Get back a file you broke.</strong> Your home directory keeps read-only snapshots, daily for the last 14 days and weekly for the last four Saturdays, in a hidden folder called <code>.snapshots</code> inside it. Each snapshot is a folder named by the date and time it was taken. Copy the old version out of it with <code>cp</code>, or ask a TA. Snapshots are not a backup: keep your own copy too.</li>
+            <li><strong>Get back a file you broke.</strong> Your home directory keeps read-only snapshots, daily for the last 14 days and weekly for the last four Saturdays, in a hidden folder called <code>.snapshots</code> inside it. Each snapshot is a folder named by the date and time it was taken. Copy the old version out of it with <code>cp</code>, or ask Dr. Bolding. Snapshots are not a backup: keep your own copy too.</li>
         </ul>
     </section>
 
@@ -188,7 +222,7 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
         <h2>When something goes wrong</h2>
         <dl class="template card">
             <dt>The session stays gray</dt>
-            <dd>It is waiting in the queue. There is no published wait time. Smaller requests start sooner: 1 CPU starts faster than 4, and 2 hours faster than 10. Stop it and launch it again with less. Jobs whose hours would run into a maintenance window are held until the maintenance ends, so check the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> for planned work. If you are stuck at the session, work on your laptop (<a href="#without">see below</a>) and move to Cheaha later.</dd>
+            <dd>It is waiting in the queue. There is no published wait time. Smaller requests start sooner: 1 CPU starts faster than 4, and 2 hours faster than 10. Stop it and launch it again with less. Jobs whose hours would run into a maintenance window are held until the maintenance ends, so check the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> for planned work. If it stays stuck, work on your own computer (<a href="#without">see below</a>) and move to Cheaha later.</dd>
 
             <dt>The session ended in the middle</dt>
             <dd>It reached its hours. Saved files are safe in your home directory; start a new session and run the code again. Ask for more hours next time, staying within the partition&rsquo;s limit, or the job waits in the queue indefinitely. If a session fails to launch at all, click the <b>Session ID</b> link on its card, which opens the session&rsquo;s log folder, download the files there, and send them to Research Computing support with &ldquo;OOD&rdquo; in the subject (see <a href="#help">Where to get help</a>).</dd>
@@ -227,8 +261,8 @@ python3 a1_starter.py</code></pre>
     <section class="prose" id="help">
         <h2>Where to get help</h2>
         <ul>
-            <li><strong>At the build session:</strong> the TAs. Bring the error message, or a screenshot of it.</li>
-            <li><strong>Afterwards, for the course:</strong> ask the TAs first, in whatever way you and they agree at the start of the term; they bring Dr. Bolding in when needed. You can reach Dr. Bolding through Canvas, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or by text at <a href="sms:+12056411398">205-641-1398</a>.</li>
+            <li><strong>On January 19 and 21:</strong> there is no class meeting and Dr. Bolding is away, but can be reached by text at <a href="sms:+12056411398">205-641-1398</a>, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or through Canvas. Send the error message, or a screenshot of it, and say which step you were on.</li>
+            <li><strong>The rest of the term, for the course:</strong> Dr. Bolding, through Canvas, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>, by text at <a href="sms:+12056411398">205-641-1398</a>, or in office hours <span class="tbc">To be confirmed</span>.</li>
             <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 am to noon Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
             <li><strong>Is Cheaha down?</strong> Planned maintenance and outages are posted on the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> page.</li>
         </ul>
@@ -238,7 +272,7 @@ python3 a1_starter.py</code></pre>
 <footer class="site-footer">
     <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
-    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a> &middot; <a href="tas.html">For TAs</a></p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
 </footer>
 <script src="course.js"></script>
 <script src="site.js"></script>

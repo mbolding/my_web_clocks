@@ -31,7 +31,7 @@
     <section class="prose">
         <h2>Cheaha, through Open OnDemand</h2>
         <p>Cheaha is UAB&rsquo;s research computing cluster. Sign in at <a href="https://rc.uab.edu">rc.uab.edu</a> with your UAB credentials and open Jupyter, MATLAB or RStudio in the browser. There is nothing to install on your own computer, apart, possibly, from the UAB VPN client if you work off campus (see <a href="cheaha.html">Setting up Cheaha</a>).</p>
-        <p>Accounts are set up in the first class, and a TA-led build session early in the term practices the setup. <a href="cheaha.html">Setting up Cheaha</a> walks through it step by step, from the account to running the first starter, with what to do when something goes wrong. Cheaha is large enough that big simulations are within reach, such as the whole fly brain model built from the FlyWire connectome.</p>
+        <p>Accounts are set up in the first class, on January 12, and on Tuesday, January 19, when there is no class meeting, you work through the rest of the setup on your own. <a href="cheaha.html">Setting up Cheaha</a> walks through it step by step, from the account to running the first starter, with what to do when something goes wrong. Cheaha is large enough that big simulations are within reach, such as the whole fly brain model built from the FlyWire connectome.</p>
     </section>
 
     <section class="prose">
@@ -48,7 +48,7 @@
 
     <section class="prose">
         <h2>The class repository</h2>
-        <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build, each student in their own folder (see <a href="#hand-in">Handing in your work</a>). It is private to the class and belongs to the course&rsquo;s GitHub organization: you join by accepting the organization&rsquo;s invitation, sent to your GitHub username. By the end of the semester it holds the whole class system, built by the class, put together in a <code>system/</code> folder the TAs keep (see <a href="background/a13.html#building-it">A13</a>).</p>
+        <p>One shared GitHub repository holds everyone&rsquo;s code, with a short README for each build, each student in their own folder (see <a href="#hand-in">Handing in your work</a>). It is private to the class and belongs to the course&rsquo;s GitHub organization: you join by accepting the organization&rsquo;s invitation, sent to your GitHub username. By the end of the semester it holds the whole class system, built by the class, put together in a <code>system/</code> folder Dr. Bolding keeps (see <a href="background/a13.html#building-it">A13</a>).</p>
         <p>The class repository is <a href="https://github.com/uab-bme450/bme450-2027">github.com/uab-bme450/bme450-2027</a>. The link opens only once you have accepted the organization&rsquo;s invitation; before that GitHub shows &ldquo;page not found&rdquo;.</p>
     </section>
 
@@ -60,9 +60,9 @@
     a1/        A1 code, README.md
     a2/        A2, and so on
     aims.pdf   BME 550, end of term</code></pre>
-        <p>Change only your own folder; only the TAs change <code>system/</code>. What is on GitHub at the deadline, 3:30 pm on a class day unless the schedule says otherwise, is what gets graded, so push before class, not during it. For A1, fixes count until its fixes window closes (see the <a href="modules.html#schedule-heading">schedule</a>).</p>
+        <p>Change only your own folder; only Dr. Bolding changes <code>system/</code>. What is on GitHub at the deadline, 3:30 pm on a class day unless the schedule says otherwise, is what gets graded, so push before class, not during it. That holds for A1 as well; if you add the course late, the <a href="modules.html#schedule-heading">schedule</a> gives your A1 deadline.</p>
         <h3>Once, at the start of the term</h3>
-        <p>Accept the invitation to the course&rsquo;s GitHub organization, then on Cheaha tell git your name and email, clone the repository and make your folder, as in <a href="cheaha.html#a1">Setting up Cheaha</a>. Pushing to a private repository from Cheaha needs a GitHub personal access token that reaches only the class repository, or an SSH key; the TAs help you set one up at the build session.</p>
+        <p>Accept the invitation to the course&rsquo;s GitHub organization, then on Cheaha tell git your name and email, clone the repository and make your folder, as in <a href="cheaha.html#a1">Setting up Cheaha</a>. Pushing to a private repository from Cheaha needs a GitHub personal access token that reaches only the class repository, or an SSH key; set one up yourself by following <a href="cheaha.html#token">Setting up Cheaha</a>.</p>
         <h3>Each week</h3>
         <p>Work inside your folder in the clone. To hand in, open a terminal on Cheaha as in <a href="cheaha.html#a1">Setting up Cheaha</a> (in JupyterLab, <b>File</b>, <b>New</b>, <b>Terminal</b>) and run, with your own username and assignment:</p>
 <pre><code>cd ~/bme450/bme450-2027
@@ -70,11 +70,9 @@ git add students/YOUR-GITHUB-USERNAME
 git commit -m "A1: first version"
 git pull --rebase
 git push</code></pre>
-        <p><code>git pull --rebase</code> brings in what classmates have pushed since your last pull, so your push goes through; since everyone works in their own folder, it rarely needs anything from you. If it stops with <code>You have unstaged changes</code>, you have changed a file outside your folder: run <code>git stash</code>, then <code>git pull --rebase</code> and <code>git push</code> again. If it stops with <code>CONFLICT</code>, run <code>git rebase --abort</code>, which puts everything back as it was, and ask a TA. If <code>git commit</code> says <code>nothing to commit</code>, your work is already committed: carry on with the last two lines. Then open the repository on GitHub and check that your files are there. You can commit and push as often as you like: each push is also a backup.</p>
+        <p><code>git pull --rebase</code> brings in what classmates have pushed since your last pull, so your push goes through; since everyone works in their own folder, it rarely needs anything from you. If it stops with <code>You have unstaged changes</code>, you have changed a file outside your folder: run <code>git stash</code>, then <code>git pull --rebase</code> and <code>git push</code> again. If it stops with <code>CONFLICT</code>, run <code>git rebase --abort</code>, which puts everything back as it was, and ask Dr. Bolding (see <a href="cheaha.html#help">Where to get help</a>). If <code>git commit</code> says <code>nothing to commit</code>, your work is already committed: carry on with the last two lines. Then open the repository on GitHub and check that your files are there. You can commit and push as often as you like: each push is also a backup.</p>
         <h3>If git will not cooperate</h3>
-        <p>Hand in through GitHub&rsquo;s website instead. First download your files from Cheaha (<b>Files</b>, select them, <b>Download</b>). On GitHub, open <code>students</code>. If your folder or its assignment folder is not there yet, choose <b>Add file</b>, <b>Create new file</b> there and type the path as the name, such as <code>YOUR-GITHUB-USERNAME/a1/README.md</code> (each <code>/</code> makes a folder), write your README and click <b>Commit changes</b>. Then open the assignment folder, choose <b>Add file</b>, <b>Upload files</b>, drag in your files and click <b>Commit changes</b>. Then ask a TA to help sort out git before the next week.</p>
-        <h3>Pairs</h3>
-        <p>A pair hands in once, in one partner&rsquo;s folder, with both names at the top of the README. Only that partner commits and pushes the shared work; if you both push changes to the same files, git can stop with a conflict. The other partner puts a file <code>PAIR.md</code> in the same assignment folder of their own, with one line naming where the work is.</p>
+        <p>Hand in through GitHub&rsquo;s website instead. First download your files from Cheaha (<b>Files</b>, select them, <b>Download</b>). On GitHub, open <code>students</code>. If your folder or its assignment folder is not there yet, choose <b>Add file</b>, <b>Create new file</b> there and type the path as the name, such as <code>YOUR-GITHUB-USERNAME/a1/README.md</code> (each <code>/</code> makes a folder), write your README and click <b>Commit changes</b>. Then open the assignment folder, choose <b>Add file</b>, <b>Upload files</b>, drag in your files and click <b>Commit changes</b>. Then ask Dr. Bolding to help sort out git before the next week.</p>
         <h3>What not to put in</h3>
         <p>Open datasets you downloaded, such as A4&rsquo;s images (link to them in your README instead), large output files, and anything about another student. GitHub refuses any file over 100 MB, and the repository is shared by the whole class.</p>
     </section>
@@ -109,7 +107,7 @@ git push</code></pre>
 <footer class="site-footer">
     <p>BME 450/550 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
     <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
-    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a> &middot; <a href="tas.html">For TAs</a></p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
 </footer>
 <script src="course.js"></script>
 <script src="site.js"></script>
