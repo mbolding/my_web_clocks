@@ -41,12 +41,52 @@ enum Guide {
     Left goes back and right goes on, further the lower down you press. Middle goes straight there.
 
     EDIT
-    Sweep one of these with the middle button to run it on this window's text:
+    Edit changes text by pattern, in the language of the sam editor. It's where, then what: 3,5d is lines 3 to 5, delete. With no where, it works on the selection.
+    Write one of these in a window's tag and sweep it with the middle button. Everything one Edit does undoes together, so try things and Undo.
+
+    Where:
+    \tEdit 5\tgo to line 5
+    \tEdit 3,5d\tdelete lines 3 to 5
+    \tEdit 3,$d\tfrom line 3 to the end
+    \tEdit ,d\ta comma by itself is the whole text
+    \tEdit /cat/d\tthe next cat; ?cat? is the one before
+    \tEdit /start/;/stop/d\tfrom start to the stop after it
+    \tEdit /cat/+1d\tthe line after the next cat; -1 is the one before
+    An address goes there with the right button too, like :12 or, swept, :/BOX/
+
+    What:
+    \tEdit s/cat/dog/\tswap the first cat in the selection for a dog
+    \tEdit ,s/cat/dog/g\tevery cat in the text
+    \tEdit ,s/(\\w+), (\\w+)/\\2 \\1/g\tLovelace, Ada to Ada Lovelace
+    \tEdit c/new words/\tchange the selection to this
+    \tEdit 1i/Title\\n/\tinsert before line 1
+    \tEdit $a/The end\\n/\tadd after the last line
+    \tEdit 3m0\tmove line 3 to the top
+    \tEdit 3t3\tcopy line 3 below itself
+    In a replacement, & is what was found, \\1 is the first part in brackets, and \\n and \\t are a new line and a tab.
+
+    Over and over, which is the best of it. x finds every match and runs a command on each. By itself it takes every line. g goes on only if the piece has a match, and v only if it hasn't:
     \tEdit ,x/colou?r/c/hue/\tchange every one
-    \tEdit ,s/^\\t/    /g\ttabs to spaces
-    \tEdit 3,5d\tdelete some lines
+    \tEdit ,x g/TODO/d\tdelete lines with TODO in them
+    \tEdit ,x v/\\S/d\tdelete blank lines
+    \tEdit ,x s/^/> /\tquote every line
+    \tEdit ,x g/^#/ s/cat/dog/g\tonly in lines that start with #
+    \tEdit ,y/"[^"]*"/ s/cat/dog/g\ty takes what's between matches: every cat not in quotes
+    Read it from left to right: each step narrows down what the last one found. For several commands on the same piece, sweep all the lines of something like this:
+    \tEdit ,x g/cat/ {
+    \t\ts/cat/dog/
+    \t\ts/sat/ran/
+    \t}
+
+    With the shell, and to look without changing anything:
+    \tEdit ,|sort\tsort all the lines
+    \tEdit 3,9|sort\tor only some
+    \tEdit ,>wc -l\tcount them
+    \tEdit ,x g/TODO/p\tprint lines with TODO in +Errors
+    \tEdit ,x/TODO/=\tlist where they are, to open with the right button
     \tEdit u\tundo
-    An address by itself goes there with the right button, like :12 or, swept, :/BOX/
+
+    Patterns are the Mac's own regular expressions: . is any character but a new line, \\w a letter or digit, \\d a digit, \\S anything but a space, and ^ and $ the ends of a line. Start one with (?i) to ignore capitals.
 
     THE KEYBOARD
     Escape selects what you just typed. Command-Return runs the selection or the word at the cursor, and Command-L finds it. Command-F goes to the tag, to type something to find. Command-E starts an Edit there.
