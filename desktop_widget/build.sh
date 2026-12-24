@@ -55,7 +55,7 @@ CLOCKS=(
   Load    DockLoad      com.mbolding.dockload     "Dock Load"
   Maps    MapBrowser    com.mbolding.mapbrowser   "Map Browser"
   Extractor TextExtractor com.mbolding.textextractor "Text Extractor"
-  Markdown MarkdownEditor com.mbolding.markdowneditor "Markdown Editor"
+  Manicule Manicule     com.mbolding.markdowneditor "Manicule"
   Dicom   DicomViewer   com.mbolding.dicomviewer   "DICOM Viewer"
   Stipple Stipple       com.mbolding.stipple       "Stipple"
   Polyhedra Polyhedra   com.mbolding.polyhedra     "Polyhedra"
@@ -77,6 +77,12 @@ CLOCKS=(
   Thin    ThinAir       com.mbolding.thinair       "Thin Air"
   Tagline Tagline       com.mbolding.tagline       "Tagline"
   Raster  RasterTime    com.mbolding.rastertime    "Raster Time"
+)
+
+# Renamed apps, by folder, with the executable they had before. The bundle id stays as it
+# was, which keeps an app's settings and what's chosen to open in it.
+typeset -A FORMER=(
+  Manicule MarkdownEditor
 )
 
 is_saver() { [[ -f $1/Saver.swift ]] }
@@ -323,6 +329,13 @@ for dir exe id name in $CLOCKS; do
     pkill -ax $exe || true
     while pgrep -aqx $exe; do sleep 0.1; done
   fi
+  # An app that has been renamed: quit the one with its old name too, and put this in its place.
+  old=${FORMER[$dir]}
+  if [[ $action == --install && -n $old && -d ~/Applications/$old.app ]]; then
+    pgrep -aqx $old && running=1
+    pkill -ax $old || true
+    while pgrep -aqx $old; do sleep 0.1; done
+  fi
 
   [[ -n $running ]] && step "Reopening $name…" || step "Installing $name…"
   case $action in
@@ -339,6 +352,10 @@ for dir exe id name in $CLOCKS; do
       # Forget the copy left in build/, which Launch Services may have seen, so links and
       # Open With go to the installed one rather than a stale build.
       $lsregister -u build/$exe.app 2>/dev/null || true
+      if [[ -n $old && -d ~/Applications/$old.app ]]; then
+        $lsregister -u ~/Applications/$old.app 2>/dev/null || true
+        rm -rf ~/Applications/$old.app
+      fi
       /System/Library/CoreServices/pbs -update
       # Reopen what was running, and open what was asked for by name; installing them
       # all doesn't launch them all.

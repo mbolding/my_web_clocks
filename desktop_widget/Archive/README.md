@@ -39,7 +39,7 @@ How it plays and how it's made:
 ## Reveal Codes
 
 A Markdown editor dressed as WordPerfect 5.1 for DOS, in `Codes/`. Archived in December
-2026. Markdown Editor still opens the same files. Its engine and file type, which it
+2026. Manicule still opens the same files. Its engine and file type, which it
 shares with Pilcrow, are archived too, in `Shared/Markup/` here; its `Sources.txt` expects
 them back in `desktop_widget/Shared/Markup`.
 Installed, it is `~/Applications/RevealCodes.app`, with its settings in
@@ -75,7 +75,7 @@ Still to do, if it comes back. `GridLayout.swift` and `ScreenView.swift` are the
 ## Pilcrow
 
 A Markdown editor dressed as Word 5.1a for the Macintosh, in `Pilcrow/`. Archived in
-December 2026, along with Reveal Codes. Markdown Editor still opens the same files. It needs `Shared/Markup/` back as well, as Reveal Codes does. Installed, it is
+December 2026, along with Reveal Codes. Manicule still opens the same files. It needs `Shared/Markup/` back as well, as Reveal Codes does. Installed, it is
 `~/Applications/Pilcrow.app`, with its settings in `com.mbolding.pilcrow`. Its line in the
 table was:
 

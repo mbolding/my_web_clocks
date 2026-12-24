@@ -42,7 +42,7 @@ enum Updater {
             Pulls the latest code into \((folder as NSString).abbreviatingWithTildeInPath), then rebuilds \
             the apps whose code changed and installs any that aren't in ~/Applications yet, which \
             can take a minute or two. Rebuilt apps that are running \
-            quit and reopen: Markdown Editor closes without saving, so save your work first.
+            quit and reopen: Manicule closes without saving, so save your work first.
             """
         alert.addButton(withTitle: "Update")
         alert.addButton(withTitle: "Cancel")

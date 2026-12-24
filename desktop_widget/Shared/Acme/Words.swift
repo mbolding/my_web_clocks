@@ -14,10 +14,10 @@ struct Words {
         case problem(String)
     }
 
-    /// The file they're kept in, Tagline's own, which Markdown Editor reads too.
+    /// The file they're kept in, Tagline's own, which Manicule reads too.
     static let path = Names.home + "/Library/Application Support/Tagline/words"
 
-    /// Tagline's built-in commands, which Markdown Editor mostly doesn't have.
+    /// Tagline's built-in commands, which Manicule mostly doesn't have.
     static let builtIn: Set<String> = [
         "Cut", "Snarf", "Copy", "Paste", "Undo", "Redo", "New", "Newcol", "Del", "Delete", "Delcol", "Sort", "Zerox",
         "Get", "Put", "Putall", "Look", "Edit", "Font", "Tab", "Indent", "ID", "Kill", "Dump", "Load", "Help", "Exit",

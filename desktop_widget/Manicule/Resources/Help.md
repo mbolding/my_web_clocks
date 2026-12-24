@@ -1,4 +1,4 @@
-# Markdown Editor Help
+# Manicule Help
 
 Type as in any editor. The rest is here if you want it: commands are just text, and a click runs them.
 

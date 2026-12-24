@@ -33,7 +33,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── idne702/                   # IDNE 702 Topics in Neuroengineering II: a close copy of compneuro/ for a separate weekly graduate class, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Manicule, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -261,7 +261,7 @@ Engineers' campgrounds; the county, trail and campground data is generated into
 `Maps/AlabamaData.swift` and `Maps/CorpsData.swift` by `Maps/tools/build_layers.py`),
 Text Extractor (another ordinary windowed app: drop a PDF or Word document on it
 for its plain text),
-Markdown Editor (a Markdown text editor with light syntax colouring and no
+Manicule (a Markdown text editor with light syntax colouring and no
 preview, likewise an ordinary app, built on SwiftUI's `DocumentGroup`, with a
 tag line and mouse buttons after Tagline's, for its Edit language, the shell and sums; `Syntax`,
 `Prompt` and `Pointing` use only Foundation, so they can be tested without a Mac;
@@ -270,7 +270,7 @@ Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
 `Files`, `Shell`, `Words` (your own commands, from a file), `Terminal`, the pty behind its `win` windows, and `Completion`, their Tab, uses only
-Foundation, so it can be tested without a Mac, and the parts Markdown Editor also
+Foundation, so it can be tested without a Mac, and the parts Manicule also
 uses are in `Shared/Acme`, named in each app's `Sources.txt`; keep it that way, and keep shell
 commands to what the user explicitly runs),
 DICOM Viewer (another ordinary windowed app: open or drop DICOM files or folders
