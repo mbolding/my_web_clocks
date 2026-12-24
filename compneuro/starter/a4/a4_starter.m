@@ -118,6 +118,10 @@ else
     band_text = sprintf('%.3f to %.3f cycles per pixel', band(1), band(2));
 end
 fprintf('alpha = %.2f; flat band = %s\n', alpha, band_text);
-fprintf(['Still to do: power_spectrum (TODO 1), applying the filter and the ', ...
-         'nonlinearity to every image (TODO 2), and the spectra before and after, ', ...
-         'alpha and the flat band (TODO 3).\n']);
+if isnan(alpha) || isempty(band)
+    fprintf(['Still to do: power_spectrum (TODO 1), applying the filter and the ', ...
+             'nonlinearity to every image (TODO 2), and the spectra before and after, ', ...
+             'alpha and the flat band (TODO 3).\n']);
+else
+    fprintf('Alpha and the band are filled in. Report the band with the rule you used.\n');
+end

@@ -165,7 +165,7 @@
         <p>(both terms in radians squared, with <math><msub><mi>I</mi><mi>F</mi></msub></math> the information of the independent population). The second term shrinks as <math><mn>1</mn><mo>/</mo><mi>N</mi></math> and the first does not, so the RMS error flattens at <math><msub><mi>σ</mi><mi>δ</mi></msub></math> however many neurons you add. The bend comes where the two terms are equal, where the bound for independent noise reaches <math><msub><mi>σ</mi><mi>δ</mi></msub></math>: at about 400 neurons for 2° with the table&rsquo;s values, and about 60 for 5°. The Going deeper section below derives this, and shows why it is exactly the kind of correlation Moreno-Bote and colleagues found to cap the information.</p>
         <p>For the stretch, you can try other correlations with a line or two each, and ask which ones set a floor:</p>
         <ul>
-            <li><b>Shared gain.</b> On each trial, multiply every neuron&rsquo;s rate by the same random gain <math><mi>g</mi></math> (for example from a gamma distribution with mean 1 and standard deviation 0.2) before drawing the counts. All pairs become correlated, but scaling the hill of activity does not move its peak, so the estimate should suffer little.</li>
+            <li><b>Shared gain.</b> On each trial, multiply every neuron&rsquo;s rate by the same random gain <math><mi>g</mi></math> (for example from a gamma distribution with mean 1 and standard deviation 0.2, or, with no toolbox in MATLAB, <code>max(0, 1 + 0.2 * randn)</code>) before drawing the counts. All pairs become correlated, but scaling the hill of activity does not move its peak, so the estimate should suffer little.</li>
             <li><b>Zohary&rsquo;s uniform correlation.</b> Give every pair the same correlation, for example by adding one shared Gaussian fluctuation to every count, or by making the correlation fall off with the difference in preferred direction, as it does in cortex. Then decide, from your curves, whether a correlation that every pair shares has to limit what the population can tell you.</li>
         </ul>
     </section>
@@ -201,9 +201,9 @@
         <h2 id="questions-for-the-report-out">Questions for the report-out</h2>
         <p class="muted">Where this page already gives a number or an answer, use it as a check on your own model. In the report-out, show your own result and say how you got it.</p>
         <ul>
-            <li>Where does your error curve with input noise stop improving, and what sets that floor? With independent noise, is there a floor at all? How much input noise would put the floor where a monkey&rsquo;s threshold is?</li>
+            <li>Where does your error curve with input noise stop improving, and what sets that floor? With independent noise, is there a floor at all? If a monkey&rsquo;s error in judging direction were 5°, how much input noise would explain it, and how would you tell that from having too few neurons?</li>
             <li>If a thousand independent model neurons get within about a degree, how does a noisy brain ever fall short of reliable behavior, and why might a monkey do no better than one MT neuron?</li>
-            <li>When did your two decoders disagree, and which of them could a layer of real neurons compute?</li>
+            <li>Which of the two decoders on this page could a layer of real neurons compute? If you built the second one, when did the two disagree?</li>
             <li>Your decoder recovers the stimulus from the population. Does that explain how the brain reads out MT, or only predict how well some reader could do? What experiment would tell the two apart?</li>
         </ul>
     </section>

@@ -11,6 +11,10 @@ function passed = test_my_layer(filename, P, LAYERS)
 %       against what the inputs layer needs instead, with no file),
 %     run your layer on it with fresh seeds from stage_seeds,
 %     and check its output with check_boundary for the boundary it feeds.
+%   A saved run holds every stage, so one file, from the neighbor before you
+%   in the chain, is enough (for the core, the inputs student). No boundary
+%   check covers learn: start it from struct('V', P.V0, 'rpe', 0), give it a
+%   hit and a miss, and check that V and rpe go the way they should.
 %   Return true if it passes, false if not. Returns [] until written.
 passed = [];
 end

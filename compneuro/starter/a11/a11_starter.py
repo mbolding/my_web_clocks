@@ -254,7 +254,9 @@ def fit_kalman(X_train, Yk_train):
     # TODO: fit the movement model x_k = A x_(k-1) + w_k, w_k ~ N(0, W), and the
     #   encoding model y_k = H x_k + q_k, q_k ~ N(0, Q), by least squares as in
     #   "Fitting it" on the A11 page. Subtract the training means first, pair
-    #   bins within each reach only, and consider a diagonal Q.
+    #   bins within each reach only, and consider a diagonal Q. The page puts
+    #   bins in columns; these arrays are (reaches, bins, variables), so pick
+    #   the bins to pair first, then flatten and transpose.
     return None
 
 
@@ -265,7 +267,8 @@ def kalman_decode(kf, Yk):
     """
     if kf is None:
         return np.full((Yk.shape[0], 4), np.nan)   # not written yet: nothing to draw
-    # TODO: run the filter as in "Running it" on the A11 page: start from the
+    # TODO: subtract the training mean counts from Yk, as fit_kalman did, then
+    #   run the filter as in "Running it" on the A11 page: start from the
     #   training mean state with a small P0, and in each bin predict with the
     #   movement model, then correct with the counts through the encoding model.
     #   Add the state means back before returning.

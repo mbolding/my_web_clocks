@@ -5,7 +5,9 @@ function [itd, az] = estimate_direction(total, delays, a, c)
 % TODO: find the detector with the largest total, refine its delay with a
 %   parabola through it and its two neighbors (see "Spike times on a grid" on
 %   the background page), and turn the ITD into an azimuth by inverting
-%   itd_of_azimuth from a table.
+%   itd_of_azimuth from a table. An estimate can land just past the largest
+%   ITD in the table, where interp1 returns NaN: treat it as 90 degrees on
+%   that side.
 itd = NaN;   % placeholder: not estimated yet
 az = NaN;
 end

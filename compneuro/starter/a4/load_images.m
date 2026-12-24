@@ -24,6 +24,8 @@ for k = 1:numel(folders)
         [~, ~, ext] = fileparts(d(j).name);
         if ~d(j).isdir && any(strcmpi(ext, {'.jpg', '.jpeg', '.png'}))
             photos{end + 1} = fullfile(folders{k}, 'photos', d(j).name);
+        elseif any(strcmpi(ext, {'.heic', '.heif'}))
+            fprintf('  Skipping photos/%s: export it as JPEG or PNG first.\n', d(j).name);
         end
     end
 end

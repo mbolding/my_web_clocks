@@ -82,7 +82,7 @@ i1 = find(rewarded, 1);                 % the first rewarded trial
 if ~isempty(i1) && i1 < N_TRIALS
     others = E(i1, [1:REW_COL - 1, REW_COL + 1:end]);
     ok1 = abs(E(i1, REW_COL) - R_SIZE) < 1e-12 && max(abs(others)) < 1e-12;
-    verdict = 'not yet (write run_td)';
+    verdict = 'not right yet (write or check run_td)';
     if ok1
         verdict = 'right';
     end
@@ -90,7 +90,7 @@ if ~isempty(i1) && i1 < N_TRIALS
             i1, E(i1, REW_COL), max(abs(others)), verdict);
     step_before = E(i1 + 1, REW_COL - 1);
     ok2 = abs(step_before - GAMMA * ALPHA * R_SIZE) < 1e-12;
-    verdict = 'not yet (write run_td)';
+    verdict = 'not right yet (write or check run_td)';
     if ok2
         verdict = 'right';
     end
@@ -134,6 +134,10 @@ fprintf(['After learning: cue %.3f (sd %.3f, predicted %.3f), reward time %.3f w
         after.cue, after.cue_sd, predicted.cue, after.rew_yes, ...
         predicted.rew_yes, after.rew_no, predicted.rew_no);
 
-fprintf(['Still to do: the TD rule in run_td (TODO 1), and the error at the cue and ' ...
-         'the reward before and after learning, plotted and compared with the ' ...
-         'predictions (TODO 2).\n']);
+if any(isnan([cell2mat(struct2cell(after)); cell2mat(struct2cell(predicted))]))
+    fprintf(['Still to do: the TD rule in run_td (TODO 1), and the error at the cue and ' ...
+             'the reward before and after learning, plotted and compared with the ' ...
+             'predictions (TODO 2).\n']);
+else
+    fprintf('All the numbers are filled in. Compare each with its prediction, and with the checks above.\n');
+end

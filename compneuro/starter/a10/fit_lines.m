@@ -9,10 +9,13 @@ function fit = fit_lines(means, sds, peaks_by_size, n_boot)
 %   TODO: fit SD against mean by least squares, once as a line through the
 %   origin (one parameter, k: minimize the squared error to find it) and
 %   once as a line with an intercept; "The model" on the A10 page sets out
-%   both. For the intervals, bootstrap: resample the peaks within each size
-%   with replacement, recompute each size's mean and SD, refit, and take
-%   the 2.5th and 97.5th percentiles (sort the values and index; prctile
-%   needs a toolbox in MATLAB). Is zero inside the intercept's interval?
+%   both. For the intervals, bootstrap. Repeat n_boot times: draw as many
+%   peaks as each size has from its own peaks, with replacement (randi),
+%   recompute each size's mean and SD, refit, and keep the results. Then
+%   take the 2.5th and 97.5th percentiles of each. bootstrap_cis.m in the
+%   A8 starter shows the pattern; copy percentile_95 from the end of it
+%   (prctile needs a toolbox in MATLAB). Is zero inside the intercept's
+%   interval?
 fit.k = NaN;
 fit.intercept = NaN;
 fit.slope = NaN;

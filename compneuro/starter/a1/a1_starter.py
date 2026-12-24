@@ -60,6 +60,8 @@ MU = 16.0          # mean input R*I, mV (threshold is reached at V_TH - E_L = 15
 SIGMA_IN = 10.0    # size of the input fluctuation, mV
 TAU_S = 5.0        # correlation time of the input fluctuation, ms
 KERNEL_WIDTH = 2.0 # width (standard deviation) of the Gaussian bump for reliability, ms
+NUMBER_NAME = 'R'  # the raster titles' name for your reliability number; if you use the
+                   # first spike's spread, change it to 'first-spike SD in ms' (smaller is better)
 
 SEED_INPUT = 20270114   # the frozen input: the same on every trial
 SEED_INTRINSIC = 1      # the neuron's own noise: one generator, drawn from afresh on every trial
@@ -197,7 +199,7 @@ def plot_raster(ax, spike_trains, title):
 
 
 def label(name, rate, R):
-    rtxt = 'R not computed yet' if np.isnan(R) else f'R = {R:.2f}'
+    rtxt = 'R not computed yet' if np.isnan(R) else f'{NUMBER_NAME} = {R:.2f}'
     return f'{name}: {rate:.1f} Hz, {rtxt}'
 
 
@@ -214,6 +216,7 @@ spikes = [(spikes_const, rate_const, R_const, 'Constant input'),
 for col, (st, rate, R, name) in enumerate(spikes):
     plot_raster(axes[1, col], st, label(name, rate, R))
 fig.tight_layout()
+# To keep the figure for your README and report: fig.savefig('a1_rasters.png', dpi=150)
 plt.show()
 
 
