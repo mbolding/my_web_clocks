@@ -15,9 +15,10 @@
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
     <li><a href="index.html">Home</a></li>
     <li><a href="contents.html">Contents</a></li>
-    <li><a href="modules.html">Schedule and modules</a></li>
+    <li><a href="modules.html">Schedule</a></li>
     <li><a href="readings.html">Readings</a></li>
     <li><a href="grading.html">Grading</a></li>
     <li><a href="tools.html" aria-current="true">Computing and tools</a></li>
@@ -26,11 +27,9 @@
 <main>
     <p class="eyebrow">Computing and tools</p>
     <h1>Setting up Cheaha</h1>
-    <p class="lede">A step-by-step guide to running the course code on UAB&rsquo;s cluster from a web browser. Do the first list by Friday, January 15, and the second on your own on Tuesday, January 19, 2027, when there is no class meeting. Each item links to the section that explains it.</p>
+    <p class="lede">How to do each step on UAB&rsquo;s computing cluster, from a web browser. <a href="start.html">Start here</a> says which steps to do, and when; come to this page for the how.</p>
 
     <ul class="module-nav" aria-label="On this page">
-        <li><a href="#before">Before January 19</a></li>
-        <li><a href="#day">January 19</a></li>
         <li><a href="#account">Your account</a></li>
         <li><a href="#sign-in">Sign in</a></li>
         <li><a href="#jupyter">Start Jupyter</a></li>
@@ -43,34 +42,7 @@
         <li><a href="#help">Help</a></li>
     </ul>
 
-    <p class="callout">Items marked <span class="tbc">To be confirmed</span> are still being checked, most of them with Research Computing. Follow them for now, and expect small changes before January 19.</p>
-
-    <section class="prose" id="before">
-        <h2>Before January 19</h2>
-        <p><b>Finish this list by Friday, January 15,</b> so there is time to fix anything that fails. Monday, January 18 is the Martin Luther King Jr. holiday, so UAB help desks may be closed.</p>
-        <ol>
-            <li><strong>Create your Research Computing account</strong> and check that Duo works (<a href="#account">Your account</a>). Most of you will have done this in class on January 12.</li>
-            <li><strong>Set up the UAB VPN</strong> if you will work off campus, and test it once from home (<a href="#vpn">Off campus, the UAB VPN</a>).</li>
-            <li><strong>Accept the GitHub invitation</strong> the day it arrives by email, since it lapses after 7 days. Make a GitHub account first if you do not have one (<a href="github.html#start">Setting up GitHub</a>).</li>
-            <li><strong>Start one session,</strong> <a href="#jupyter">Jupyter</a> or <a href="#matlab">MATLAB</a>. If you use Python, make the <code>bme450</code> environment while you are there (<a href="#python">Set up Python</a>): it takes a few minutes and is one less thing to wait for on Tuesday.</li>
-            <li><strong>Run the A1 starter once</strong>, on Cheaha (<a href="#a1">Run the A1 starter</a>) or on your own computer (<a href="#without">Working without Cheaha</a>), until it prints its &ldquo;Still to do&rdquo; line, and keep a copy on your own computer as well.</li>
-            <li><strong>Set up a fallback if you can:</strong> Python or GNU Octave on your own computer (<a href="#without">Working without Cheaha</a>), so you can keep working if Cheaha or the network fails on Tuesday.</li>
-        </ol>
-        <p><b>If anything fails,</b> take a screenshot of the error and send it to Dr. Bolding by text or email straight away, or bring it to class on Thursday, January 14. If you do not have a computer that can run a web browser well, tell Dr. Bolding through Canvas by that day too.</p>
-    </section>
-
-    <section class="prose" id="day">
-        <h2>January 19, on your own</h2>
-        <p>There is no class meeting on Tuesday, January 19, or on Thursday, January 21, since Dr. Bolding is away both days. Set up at home or wherever suits you. Have ready a computer with a good web browser, your BlazerID password, your Duo device and your GitHub username. By the end of January 19 you should have:</p>
-        <ol>
-            <li>a Cheaha session running, <a href="#jupyter">Jupyter</a> or <a href="#matlab">MATLAB</a>;</li>
-            <li id="clone">a GitHub token, a clone of the class repository and your own folder in it (<a href="github.html#terminal">Setting up GitHub</a>, from Open a terminal to Make your folder);</li>
-            <li>the A1 starter in that folder, running as it is (<a href="#a1">Run the A1 starter</a>);</li>
-            <li id="push">your folder pushed to GitHub once, so you know handing in works before anything depends on it (<a href="github.html#push">Put a file in it and push</a>).</li>
-        </ol>
-        <p>A1 is not due that day. Keep working on it, however far it got, and use January 21 to finish it. It is reported at the first report-outs, in class on Tuesday, January 26.</p>
-        <p>If you get stuck, Dr. Bolding can still be reached: by text at <a href="sms:+12056411398">205-641-1398</a>, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or through Canvas. Send the error message, or a screenshot of it, and say which step you were on. Replies may take a little longer than usual on those days, so start early. If Cheaha will not cooperate, carry on with A1 on your own computer (<a href="#without">Working without Cheaha</a>) and come back to Cheaha later.</p>
-    </section>
+    <p class="callout">Items marked <span class="tbc">To be confirmed</span> are still being checked, most of them with Research Computing. Follow them for now.</p>
 
     <section class="prose" id="account">
         <h2>Your account</h2>
@@ -143,23 +115,21 @@ print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre>
             <li>Under <b>Interactive Apps</b>, choose <b>MATLAB</b>.</li>
             <li>MATLAB needs more memory than Python: jobs with less than 20 GB in total tend to fail. Ask for 2 hours on <code>express</code>, 2 CPUs and 10 GB per CPU <span class="tbc">To be confirmed</span>.</li>
             <li>Launch it, wait for the card to turn green, and click the button on the card that opens it. MATLAB opens in a desktop in your browser <span class="tbc">To be confirmed</span>.</li>
-            <li>In MATLAB, use the Current Folder panel to go to your folder in the class repository, once you have made it (<a href="github.html#folder">Setting up GitHub</a>).</li>
+            <li>In MATLAB, use the Current Folder panel to go to your <code>bme450</code> folder.</li>
         </ol>
         <p>The MATLAB starters need no toolboxes.</p>
     </section>
 
     <section class="prose" id="a1">
         <h2>Get the A1 starter onto Cheaha and run it</h2>
-        <p>The first assignment&rsquo;s starter code makes the inputs and draws the rasters for a leaky integrate-and-fire neuron that you write yourself. The goal for now is only to see it run as it is.</p>
+        <p>The A1 starter makes the inputs and draws the rasters for a neuron that you write yourself. The goal for now is only to see it run as it is.</p>
 
-        <p id="token"><b>First, get your folder.</b> Your work lives in your own folder inside a clone of the class repository, so handing it in later is one push. <a href="github.html">Setting up GitHub</a> takes you from the token to your folder. If you have not done that yet, or it is not working, carry on here: use <code>bme450</code> itself in place of your folder below, which puts the A1 files in <code>~/bme450/a1</code>. Once you have your folder, move them across in a terminal, with your own username in the line: <code>mv ~/bme450/a1 ~/bme450/bme450-2027/students/YOUR-GITHUB-USERNAME/</code>.</p>
-
-        <h3>Put the A1 starter in your folder</h3>
+        <h3>Put the A1 starter on Cheaha</h3>
         <ol>
             <li>On your own computer, download the A1 files from <a href="tools.html#starter">Computing and tools</a>. For Python you need only <code>a1_starter.py</code>. For MATLAB you need <code>a1_starter.m</code> and all seven helper files beside it, since it calls them; the simplest way is <code>a1_matlab.zip</code>, which holds all eight in a folder named <code>a1</code>.</li>
-            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>, then <code>bme450-2027</code>, then <code>students</code> and your folder.</li>
+            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into <code>bme450</code>.</li>
             <li>For Python, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose <code>a1_starter.py</code>.</li>
-            <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to your folder, run these lines once. They make the <code>a1</code> folder, delete the zip and go into <code>a1</code>.
+            <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to <code>bme450</code>, run these lines once. They make the <code>a1</code> folder, delete the zip and go into <code>a1</code>.
 <pre><code>unzip('a1_matlab.zip')
 delete('a1_matlab.zip')
 cd a1</code></pre>
@@ -168,7 +138,7 @@ cd a1</code></pre>
         <p>Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</p>
 
         <h3>Run it in Python</h3>
-        <p>In JupyterLab, go into your <code>a1</code> folder in the file panel on the left (<code>bme450</code>, then <code>bme450-2027</code>, <code>students</code>, your folder and <code>a1</code>), open a new notebook there with the <code>bme450</code> kernel, type this in the first cell and press Shift+Enter:</p>
+        <p>In JupyterLab, go into <code>bme450</code> and then <code>a1</code> in the file panel on the left, open a new notebook there with the <code>bme450</code> kernel, type this in the first cell and press Shift+Enter:</p>
 <pre><code>%run a1_starter.py</code></pre>
         <p>To write your neuron later, double-click <code>a1_starter.py</code> in the file panel, edit it, save it and run the same cell again. A working run draws the two inputs and two empty rasters, and prints:</p>
 <pre style="white-space: pre-wrap"><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
@@ -186,15 +156,15 @@ Still to do: write simulate_lif (the rasters are empty); write reliability_corr,
         <p>The last line it prints should be:</p>
 <pre style="white-space: pre-wrap"><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
         <p>The mean and spread of the frozen input on the first line differ a little from Python&rsquo;s, since the two languages draw different random numbers from the same seed.</p>
-        <p><b>Next, push it.</b> Send your folder to GitHub, as in <a href="github.html#push">Put a file in it and push</a>.</p>
+        <p><b>That is the setup done.</b> For A1 itself, go to <a href="background/a1.html">the A1 page</a>.</p>
     </section>
 
     <section class="prose" id="save">
         <h2>Save and download your work</h2>
         <ul>
             <li><strong>Save as you go.</strong> In JupyterLab use <b>File</b>, <b>Save</b> (or Ctrl+S, Cmd+S on a Mac). In MATLAB save each file you change. Files saved in your home directory stay there after the session ends. Anything only in memory, such as variables and plots you have not saved, is lost.</li>
-            <li><strong>Download a copy.</strong> In <b>Files</b>, select the files you want and click <b>Download</b>. In JupyterLab you can also right-click a file in the left panel and choose <b>Download</b> <span class="tbc">To be confirmed</span>.</li>
-            <li><strong>Hand it in.</strong> Commit and push your folder, as in <a href="github.html#weekly">Setting up GitHub</a>. Each push is also the best backup.</li>
+            <li><strong>Download a copy.</strong> In <b>Files</b>, select the files you want and click <b>Download</b>. A whole folder downloads as a zip file, which you unzip on your own computer. In JupyterLab you can also right-click a file in the left panel and choose <b>Download</b> <span class="tbc">To be confirmed</span>.</li>
+            <li><strong>Hand it in.</strong> Download your code and your figure, then upload them to your folder on GitHub (<a href="github.html#weekly">Handing in, every week</a>). That also gives you a second copy.</li>
             <li><strong>Get back a file you broke.</strong> Your home directory keeps read-only snapshots, daily for the last 14 days and weekly for the last four Saturdays, in a hidden folder called <code>.snapshots</code> inside it. Each snapshot is a folder named by the date and time it was taken. Copy the old version out of it with <code>cp</code>, or ask Dr. Bolding. Snapshots are not a backup: keep your own copy too.</li>
         </ul>
     </section>
@@ -226,15 +196,13 @@ conda install -y -n bme450 scipy</code></pre>
             <dt>rc.uab.edu does not load off campus</dt>
             <dd>Connect the UAB VPN first, then try again. If the VPN client will not install or connect, contact AskIT, and meanwhile do A1 on your own computer (<a href="#without">see below</a>).</dd>
 
-            <dt>git prints an error</dt>
-            <dd>The common ones, such as <code>Repository not found</code>, <code>Authentication failed</code> and <code>not a git repository</code>, are in <a href="github.html#trouble">When git complains</a>.</dd>
         </dl>
     </section>
 
     <section class="prose" id="without">
         <h2>Working without Cheaha</h2>
-        <p>Every starter also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. To hand in work done on a laptop, set up git there, which takes the same steps as on Cheaha (<a href="github.html">Setting up GitHub</a>), or use GitHub&rsquo;s website (<a href="github.html#website">Handing in without git</a>).</p>
-        <p id="editor"><b>Which editor to use.</b> Write your code, your READMEs and your log in a plain text editor made for code, not in Word, Pages or TextEdit. IDLE comes with Python from python.org, Octave has its own, and <a href="https://code.visualstudio.com">VS Code</a> is free. Open the file from inside the editor with <b>File</b>, <b>Open</b>, and save it before you run it or hand it in.</p>
+        <p>Every starter also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. You hand in the same way from either.</p>
+        <p id="editor"><b>Which editor to use.</b> Write your code in a plain text editor made for code, not in Word, Pages or TextEdit. IDLE comes with Python from python.org, Octave has its own, and <a href="https://code.visualstudio.com">VS Code</a> is free. Open the file from inside the editor with <b>File</b>, <b>Open</b>, and save it before you run it or hand it in.</p>
         <h3>Python</h3>
         <p>Install Python 3 (from <a href="https://www.python.org">python.org</a>, or Anaconda or Miniforge if you prefer conda), then open a terminal in the folder with the starter. On Windows, open that folder in File Explorer, click the address bar, type <code>cmd</code> and press Enter. On a Mac, open Terminal, type <code>cd</code> and a space, drag the folder onto the window and press Enter. Then type:</p>
 <pre><code>python3 -m pip install numpy scipy matplotlib

@@ -708,3 +708,14 @@ table.notation tr[id] { scroll-margin-top: 7rem; }
 p code, li code, dd code, td code { overflow-wrap: anywhere; }
 /* On a small phone a long inline formula scrolls inside its paragraph, not the whole page */
 @media (max-width: 26rem) { p:has(math) { overflow-x: auto; overflow-y: hidden; } }
+
+/* ---------- Start here ---------- */
+.start-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0 0 1.4rem; }
+.start-button { display: inline-block; padding: 0.55rem 1.5rem; background: var(--accent); color: var(--on-accent); border-radius: 4px; text-decoration: none; font-weight: 600; }
+.start-button:hover { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--on-accent); }
+.stage { border-left: 2px solid var(--line); padding: 0 0 0.4rem 1.1rem; margin: 0 0 1.1rem; }
+.stage.now { border-left-color: var(--accent); }
+.stage .when { margin: 0; color: var(--muted); }
+.stage h3 { margin: 0 0 0.35rem; font-style: normal; font-weight: 600; }
+.stage ol { margin-bottom: 0.4rem; padding-left: 1.4rem; }
+@media print { .start-button { display: none; } .stage { break-inside: avoid; } }

@@ -76,20 +76,47 @@ window.COURSE = {
         { date: '2027-04-26', end: '2027-04-30', title: 'Final exams' },
     ],
 
+    // The checklist on the Start here page, in order. `on` is one or more class
+    // days, `by` a deadline, with an optional `time`. A step or a `note`, here and
+    // in sessions below, can hold links written [text](page.html#place).
+    start: [
+        { on: '2027-01-13', title: 'Kickoff and A1, in class', steps: [
+            'Bring a laptop, your BlazerID password, your Duo device and your GitHub username. No GitHub account? Make a free one at [github.com](https://github.com) first.',
+            '[Create your Cheaha account](cheaha.html#account) in class. Cheaha is UAB’s computing cluster, where your code will run.',
+            'If you do not have a computer that can run a web browser well, tell Dr. Bolding in class.',
+            'Sign up for the weeks you will [lead a paper critique](grading.html#critiques).',
+        ] },
+        { by: '2027-01-15', title: 'Get set up', note: 'A1 is due the next Wednesday, so do this straight after the first class. Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
+            '[Accept the GitHub invitation](github.html#start) the day it arrives by email, since it lapses after 7 days, and check that you can open the class repository.',
+            '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
+            '[Start Jupyter](cheaha.html#jupyter) on Cheaha and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
+            '[Run the A1 starter](cheaha.html#a1) as it is, until it prints its “Still to do” line.',
+        ] },
+        { by: '2027-01-20', time: '2:00 pm', title: 'Build A1, hand it in and report on it', steps: [
+            'Read the two required papers on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
+            '[Hand in](github.html#weekly) your code and a README.',
+            'Report on A1 in class. Dr. Bolding is away, so [you run this class yourselves](start.html#student-run). If your build does not work yet, come anyway and show what failed: saying so clearly earns credit.',
+        ] },
+        { by: '2027-01-27', time: '2:00 pm', title: 'Hand in A2 and report on it', steps: [
+            'Hand in A2 the same way, with your first learning log entry, covering weeks 1 and 2.',
+            'Come with one question about the paper for the first [critique](grading.html#critiques).',
+        ] },
+    ],
+
     // Special classes. `title` replaces the class's heading, `note` is added
     // under it, `noReport: true` says no one reports that day, and
     // `noClass: true` marks a class day on which the class does not meet (so
     // nothing can launch or be reported that day).
     sessions: [
         { date: '2027-01-13', title: 'Kickoff', noReport: true,
-          note: 'How the course runs, the overarching question, Cheaha accounts and the class repository, then the launch of A1. No report. You also sign up for the weeks you will lead a paper critique. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the course’s GitHub organization, which holds the class repository; if you have no GitHub account, make a free one at github.com first. The class also chooses one volunteer to keep time next week and one to take the notes.' },
+          note: 'How the course runs, the overarching question and setting up your accounts, then the launch of A1. You sign up for the weeks you will lead a paper critique, and the class chooses one volunteer to keep time next week and one to take the notes. What to bring is on [Start here](start.html).' },
         { date: '2027-01-20', title: 'Class run by the students',
-          note: 'Dr. Bolding is away Jan 19 to 21, and the class still meets. Report A1 to each other in the usual format, then launch A2 together from its page: the background, the starter demo and what is due. The volunteers chosen at the kickoff keep time and take the notes, and afterwards the note taker sends Dr. Bolding short notes: who reported what, and the questions left open. Dr. Bolding is reachable by text, email or Canvas. A1 is graded as it stands in your folder in the class repository at 2:00 pm (if you added the course on Jan 14 or later, you may hand it in by 2:00 pm on Wednesday, Jan 27 instead, with no penalty; A2 is still due that day).' },
+          note: 'Dr. Bolding is away, and the class still meets: [you run it yourselves](start.html#student-run). A1 is due at 2:00 pm. [Joined late?](start.html#joined-late)' },
         { date: '2027-01-27', note: 'Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due by 2:00 pm. From then on, add an entry before class each Wednesday.' },
         { date: '2027-02-10', note: 'Your review paper topic is due by 2:00 pm: a short paragraph and two or three starting papers, in review.md in your folder.' },
         { date: '2027-03-10', note: 'Your review paper outline is due by 2:00 pm: the argument, the sections and the papers behind each, in review.md.' },
         { date: '2027-03-31', note: 'Your review paper is due by 2:00 pm, as review.pdf in your folder in the class repository.' },
-        { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class settles the contract for each boundary between layers. Push a first saved run of your layer by Sunday, Apr 18, so your neighbors can test against it.' },
+        { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class settles the contract for each boundary between layers. Put a first saved run of your layer in your folder by Sunday, Apr 18, so your neighbors can test against it.' },
         { date: '2027-04-21', title: 'Last class' },
     ],
 
@@ -132,7 +159,7 @@ window.COURSE = {
             assignments: [
                 {
                     id: 'A1', launch: '2027-01-13', due: '2027-01-20',
-                    scheduleNote: 'By Friday, Jan 15, work through Setting up Cheaha and Setting up GitHub (both under Computing and tools), so that everything works before you build.',
+                    scheduleNote: 'Get set up by Friday, Jan 15: see [Start here](start.html).',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
                     start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',

@@ -151,8 +151,13 @@ linked to the headings of the background pages that use them) and
 are linked from every footer. There is no link back to the clock gallery.
 `schedule.html`, `rhythm.html` and `tas.html` are forwarding stubs for old links
 (the course has no TAs: Dr. Bolding runs every class and is the only source of help). It
-also has a Cheaha setup guide (`cheaha.html`) and a guide to GitHub and handing in
-(`github.html`), both linked from the tools page rather than the nav, and a background page for each assignment in
+also has `start.html` (Start here), the one link to give students: the first
+weeks as a dated checklist (the `start` list in `course.js`), the weekly routine
+and where to get help. **First-weeks instructions live only there**; other pages
+link to it instead of repeating dates or steps. `cheaha.html` (how to use Cheaha),
+`github.html` (handing in through GitHub's website, the course's default) and
+`git.html` (git from a terminal, optional) are how-to reference, linked from the
+tools page rather than the nav. There is a background page for each assignment in
 `background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts
 set as a modest textbook, serif text on warm paper with small-caps labels and
 numbered equations, while the nav, tables and controls stay sans; one accent

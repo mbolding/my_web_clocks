@@ -15,9 +15,10 @@
     </div>
 </header>
 <nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
     <li><a href="index.html" aria-current="page">Home</a></li>
     <li><a href="contents.html">Contents</a></li>
-    <li><a href="modules.html">Schedule and modules</a></li>
+    <li><a href="modules.html">Schedule</a></li>
     <li><a href="readings.html">Readings</a></li>
     <li><a href="grading.html">Grading</a></li>
     <li><a href="tools.html">Computing and tools</a></li>
@@ -33,6 +34,7 @@
         <p class="cover-author">Mark Bolding</p>
         <p class="cover-draft">Draft</p>
     </section>
+    <p class="start-line"><a class="start-button" href="start.html">Start here</a> <span>New to the course? One page says what to do first, and when.</span></p>
     <p class="lede">Learn how the nervous system computes by building and simulating the models yourself. Each week you build something, in code or with hardware or real data, and then show it and explain it to the class.</p>
     <noscript><p class="warning">Parts of this page, such as the course question and the meeting time, are filled in from one data file and need JavaScript.</p></noscript>
     <section class="catalog-box">
@@ -63,7 +65,7 @@
 
     <section class="prose">
         <h2 id="rhythm">How a week works</h2>
-        <p>The same rhythm repeats every week: on Wednesday, report on last week&rsquo;s assignment, critique a paper and launch the next assignment; from Thursday to Tuesday, build. You work in Python or MATLAB, your choice, on UAB&rsquo;s Cheaha cluster in the browser, so there is nothing to install, except possibly the UAB VPN client if you work off campus (see <a href="cheaha.html">Setting up Cheaha</a>).</p>
+        <p>The same rhythm repeats every week: on Wednesday, report on last week&rsquo;s assignment, critique a paper and launch the next assignment; from Thursday to Tuesday, build. You work in Python or MATLAB, your choice, on UAB&rsquo;s Cheaha cluster in the browser, so there is nothing to install.</p>
     </section>
     <ol class="rhythm">
         <li class="card">
@@ -84,18 +86,18 @@
             </div>
             <p class="small muted">Context 10 min, demo 10 min, what is due 5 min, then building with any time left.</p>
             <p>About 10 minutes of context: why the problem matters, a classic result, and the link to the overarching question. Then a 10-minute demo of the starter code or kit, and 5 minutes on what is due. Any time left is for building in class, so you can get something running before you leave.</p>
-            <p>Dr. Bolding leads every launch except the one on January 20 (see <a href="#first-cycle">First cycle only</a>).</p>
+            <p>Dr. Bolding leads every launch except the one on January 20 (see <a href="start.html#student-run">you run that one</a>).</p>
         </li>
         <li class="card">
             <span class="day">Thursday to Tuesday</span>
             <h3>Build</h3>
-            <p>You build on your own, read the week&rsquo;s two required papers, and add a short entry to your learning log. Your code and a short README go into your folder in the class repository by 2:00 pm on Wednesday, when class starts (see <a href="github.html#weekly">Setting up GitHub</a>). If you get stuck between classes, ask Dr. Bolding: a message in Canvas, an email to <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> or a text to <a href="sms:+12056411398">205-641-1398</a>, or come to office hours on Friday mornings, 8:00 to 11:00 am (schedule a time at <a href="https://markbolding.com">markbolding.com</a>).</p>
+            <p>You build on your own, read the week&rsquo;s two required papers, and add a short entry to your learning log. Your code and a short README go into <a href="github.html#weekly">your folder on GitHub</a> by 2:00 pm on Wednesday, when class starts. If you <a href="start.html#stuck">get stuck</a>, ask.</p>
         </li>
     </ol>
 
     <section class="prose">
         <h2 id="wednesday">What to bring on Wednesday</h2>
-        <p>Your code and a short README are pushed to your folder in the class repository before class starts. Your report-out takes about 12 to 15 minutes, questions and discussion included. Cover:</p>
+        <p><a href="github.html#weekly">Hand in</a> your code and a short README before class starts. Your report-out takes about 12 to 15 minutes, questions and discussion included. Cover:</p>
         <ol>
             <li><b>The question</b> you were trying to answer.</li>
             <li><b>What you built</b>, shown live. If it runs on Cheaha, start your session before class, and have a saved picture of your figure in case it does not start.</li>
@@ -105,16 +107,7 @@
             <li><b>What it says</b> about the overarching question.</li>
         </ol>
         <p>Then the floor is open. Expect questions from the class and from Dr. Bolding: they are how the course checks understanding, so it helps to know why your model is built the way it is.</p>
-        <div class="callout" id="first-cycle">
-            <p><b>First cycle only.</b> The first class, on January 13, is both the kickoff and the launch of A1. Set up on your own straight after it, following <a href="cheaha.html#before">Setting up Cheaha</a> and <a href="github.html">Setting up GitHub</a>, and have everything working by Friday, January 15, so that the rest of the time goes to A1. Dr. Bolding is away from January 19 to 21, but the class still meets on Wednesday, January 20, at the usual time, and you run it yourselves:</p>
-            <ul>
-                <li>report A1 to each other, in the usual format;</li>
-                <li>launch A2 together from <a href="background/a2.html">its page</a>: the background, the starter demo and what is due;</li>
-                <li>afterwards, send Dr. Bolding short notes: who reported what, and which questions were left open.</li>
-            </ul>
-            <p>Two volunteers are chosen at the kickoff, one to keep time and one to take the notes and send them. Dr. Bolding can still be reached by text, email or Canvas.</p>
-            <p>Have your A1 code and a short README in your folder in the class repository by 2:00 pm that day: the version there then is the one that is graded. A report that says clearly what did not work still scores under Honest, so come with what you have, even if it is broken. Dr. Bolding&rsquo;s feedback on A1 reaches you as comments in Canvas within about a week. Your first learning log entry is due a week later, on Wednesday, January 27, and from then on the usual rhythm holds. If you added the course on January 14 or later, see <a href="modules.html#joined-late">Joined the course late?</a> for your A1 deadline.</p>
-        </div>
+        <p class="callout"><b>The first two weeks are different:</b> A1 is due a week after the first class, and you run the class yourselves on January 20, while Dr. Bolding is away. <a href="start.html">Start here</a> has the list.</p>
     </section>
 
     <section class="prose">
@@ -171,7 +164,7 @@
             <tr><th scope="row">Office hours</th><td>Fridays, 8:00 to 11:00 am. Schedule a time at <a href="https://markbolding.com">markbolding.com</a>.</td></tr>
             <tr><th scope="row">Languages</th><td>Python or MATLAB, each student&rsquo;s choice</td></tr>
             <tr><th scope="row">Computing</th><td>UAB&rsquo;s Cheaha cluster through Open OnDemand at rc.uab.edu: Jupyter, MATLAB and RStudio in the browser</td></tr>
-            <tr><th scope="row">Joining late</th><td>You can add the course until Wednesday, January 20. <a href="modules.html#joined-late">How to catch up</a></td></tr>
+            <tr><th scope="row">Joining late</th><td>You can add the course until Wednesday, January 20. <a href="start.html#joined-late">How to catch up</a></td></tr>
             <tr><th scope="row">Prerequisites</th><td>None listed</td></tr>
         </table></div>
     </section>
