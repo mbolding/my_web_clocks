@@ -103,9 +103,10 @@ final class Game {
 
     // MARK: Time
 
-    /// Whether there's something to aim with besides what walks. If so a walker goes the way it's
-    /// pushed from where you're looking, and if not the torso stays with the legs, which steer.
-    private var follows: Bool { ride.kind.walks && (!hasPad || hasSticks) }
+    /// Whether there's something to aim with besides what walks. If so it goes the way it's
+    /// pushed from where you're looking, and if not the torso or turret stays with what's under it,
+    /// which steers.
+    private var follows: Bool { !hasPad || hasSticks }
 
     /// Says what the sticks mean: the left one walks and the right one twists.
     func drive(_ held: Held) -> Drive {
@@ -400,8 +401,8 @@ final class Game {
     private func controls(_ top: Int, _ s: Screen) {
         let walks = ride.kind.walks, arms = ride.arms.map(\.name)
         var rows = hasPad
-            ? [("L STICK", follows ? "WALK" : walks ? "WALK AND TURN" : "DRIVE AND TURN"), ("R STICK", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("R", arms[0]), ("L", arms[1]), ("R1 OR A", ride.trickName), ("L1", "ZOOM")]
-            : [("W A S D", walks ? "WALK" : "DRIVE AND TURN"), ("ARROWS", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("SPACE", arms[0]), ("SHIFT", arms[1]), ("C", ride.trickName), ("Z", "ZOOM")]
+            ? [("L STICK", (walks ? "WALK" : "DRIVE") + (follows ? "" : " AND TURN")), ("R STICK", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("R", arms[0]), ("L", arms[1]), ("R1 OR A", ride.trickName), ("L1", "ZOOM")]
+            : [("W A S D", walks ? "WALK" : "DRIVE"), ("ARROWS", walks ? "TWIST AND AIM" : "TURRET AND AIM"), ("SPACE", arms[0]), ("SHIFT", arms[1]), ("C", ride.trickName), ("Z", "ZOOM")]
         if walks, !follows { rows.append((hasPad ? "STICK IN" : "F", "LEGS TO MATCH TORSO")) }
         for (i, row) in rows.enumerated() {
             s.write(row.0, 96, top + i * 13, Dash.amber)

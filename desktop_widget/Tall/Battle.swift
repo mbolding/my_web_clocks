@@ -22,8 +22,8 @@ enum Level: Int, CaseIterable {
 struct Drive {
     /// The legs or the treads: ahead with y, round with x.
     var walk = Point()
-    /// Whether a walker takes `walk` from where you're looking, so that ahead is the way the sight
-    /// points and the legs see to the rest, or from its legs, with x steering them.
+    /// Whether `walk` is taken from where you're looking, so that ahead is the way the sight points
+    /// and the legs or the hull see to the rest, or from the legs or hull, with x steering them.
     var follow = false
     /// The torso or the turret: round with x, up with y.
     var twist = Point()
@@ -245,8 +245,13 @@ final class Battle {
             // The torso rides on the legs, so it goes round with them, unless it's they who follow it.
             if !(squaring || past || following) { you.turret = turn(you.turret + turn(you.heading - was)) }
         } else {
-            let (l, r) = Chassis.mixed(drive.walk.x, drive.walk.y)
-            you.roll(l, r, best: ride.speed * calm, spin: ride.spin, dt, on: land)
+            var (l, r) = Chassis.mixed(drive.walk.x, drive.walk.y)
+            let following = drive.follow && drive.walk.length > 0
+            if following {
+                let (go, round) = follow(drive.walk)
+                (l, r) = (clamp(go.y + round, -1, 1), clamp(go.y - round, -1, 1))
+            }
+            you.roll(l, r, best: ride.speed * calm, spin: ride.spin * (following ? 2 : 1), dt, on: land)
             // A tank's turret stays on what it was on.
             let f = you.forward, side = Point(x: f.y, y: -f.x) * 1.9
             if Land.way(marked, you.at).length > 0.9 {
@@ -267,14 +272,17 @@ final class Battle {
         }
     }
 
-    /// What the legs do to go the way the stick points from where you're looking: how fast, and how
-    /// hard they turn. The torso stays where it is, and they go backwards for the half behind it.
+    /// What the legs or the hull do to go the way the stick points from where you're looking: how fast, and how
+    /// hard they turn. The torso or turret stays where it is, and they go backwards for the half
+    /// behind it.
     private func follow(_ stick: Point) -> (walk: Point, round: Double) {
         let much = min(1, stick.length)
         // Some slack, so that going straight sideways doesn't dither between the two.
         backing = stick.y < (backing ? -0.1 : -0.35) * much
         let way = backing ? stick * -1 : stick, most = min(ride.most - 0.1, .pi / 2)
-        let off = clamp(atan2(way.x, way.y), -most, most) + twisted
+        let bent = clamp(atan2(way.x, way.y), -most, most) + twisted
+        // Legs can't pass behind the torso, but a hull goes whichever way round is shorter.
+        let off = you.kind.walks ? bent : turn(bent)
         // They don't set off until they face more or less the right way.
         return (Point(x: 0, y: much * max(0, cos(off)) * (backing ? -1 : 1)), clamp(off * 3, -1, 1))
     }
