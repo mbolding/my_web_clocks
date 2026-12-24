@@ -47,9 +47,10 @@ window.COURSE = {
     room: 'GH 3209',
     firstClass: '2027-01-13',
     lastClass: '2027-04-21',
-    // Every student hands in the Specific Aims page at this class, the last
-    // before finals week. Keep it in step with the 2027-04-21 session below.
-    aimsDue: '2027-04-21',
+    // The review paper every student writes: when the topic, the outline and
+    // the finished paper are due. All three are class days. Keep them in step
+    // with the notes on those days under sessions below.
+    reviewPaper: { topic: '2027-02-10', outline: '2027-03-10', due: '2027-03-31' },
     // Every student reads the reading marked grad: true as well as the required one.
     gradForAll: true,
 
@@ -79,8 +80,11 @@ window.COURSE = {
         { date: '2027-01-20', title: 'Class run by the students',
           note: 'Dr. Bolding is away Jan 19 to 21, and the class still meets. Report A1 to each other in the usual format, then launch A2 together from its page: the background, the starter demo and what is due. The volunteers chosen at the kickoff keep time and take the notes, and afterwards the note taker sends Dr. Bolding short notes: who reported what, and the questions left open. Dr. Bolding is reachable by text, email or Canvas. A1 is graded as it stands in your folder in the class repository at 2:00 pm (if you added the course on Jan 14 or later, you may hand it in by 2:00 pm on Wednesday, Jan 27 instead, with no penalty).' },
         { date: '2027-01-27', note: 'Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due by 2:00 pm. From then on, add an entry before class each Wednesday.' },
+        { date: '2027-02-10', note: 'Your review paper topic is due by 2:00 pm: a short paragraph and two or three starting papers, in review.md in your folder.' },
+        { date: '2027-03-10', note: 'Your review paper outline is due by 2:00 pm: the argument, the sections and the papers behind each, in review.md.' },
+        { date: '2027-03-31', note: 'Your review paper is due by 2:00 pm, as review.pdf in your folder in the class repository.' },
         { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class agrees the contract for each boundary between layers.' },
-        { date: '2027-04-21', title: 'Last class', note: 'Your Specific Aims page (aims.pdf in your folder in the class repository) is due at 2:00 pm.' },
+        { date: '2027-04-21', title: 'Last class' },
     ],
 
     // Demo day sits in the final exam week, outside the regular classes.
@@ -122,6 +126,7 @@ window.COURSE = {
             assignments: [
                 {
                     id: 'A1', launch: '2027-01-13', due: '2027-01-20',
+                    scheduleNote: 'By Friday, Jan 15, work through Setting up Cheaha and Setting up GitHub (both under Computing and tools), so that everything works before you build.',
                     title: 'An integrate-and-fire neuron and spike-timing reliability',
                     question: 'Does a neuron fire at the same moments every time it gets the same input? Compare constant input with a frozen, fluctuating input, after Mainen and Sejnowski (1995).',
                     start: 'Starter code in Python or MATLAB that makes the two inputs (a constant current and a frozen noisy current) and plots a spike raster, plus the live demo on the home page of this site. The neuron itself is yours to write.',
@@ -137,12 +142,12 @@ window.COURSE = {
                     readings: [
                         { required: true, authors: 'Mainen ZF, Sejnowski TJ', year: 1995, title: 'Reliability of spike timing in neocortical neurons',
                           source: 'Science 268:1503-1506', url: 'https://doi.org/10.1126/science.7770778',
-                          note: 'The experiment A1 repeats in a model. Four pages; read it before you build.' },
+                          note: 'The experiment A1 repeats in a model. Four pages; read it before you build. If the link asks you to pay, find the title on the UAB Libraries website and sign in with your BlazerID.' },
                         { authors: 'Gerstner W, Kistler WM, Naud R, Paninski L', year: 2014, title: 'Neuronal Dynamics, section 1.3: Integrate-and-fire models',
                           source: 'Cambridge University Press', url: 'https://neuronaldynamics.epfl.ch/online/Ch1.S3.html', free: true,
                           note: 'The leaky integrate-and-fire model derived step by step, in a textbook that is free to read online.' },
                         { grad: true, authors: 'Schreiber S, Fellous JM, Whitmer D, Tiesinga P, Sejnowski TJ', year: 2003, title: 'A new correlation-based measure of spike timing reliability',
-                          source: 'Neurocomputing 52-54:925-931', url: 'https://doi.org/10.1016/S0925-2312(02)00838-X',
+                          source: 'Neurocomputing 52-54:925-931', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2926980/', free: true,
                           note: 'Where the reliability number on the A1 background page comes from.' },
                         { authors: 'Abbott LF', year: 1999, title: 'Lapicque\u2019s introduction of the integrate-and-fire model neuron (1907)',
                           source: 'Brain Research Bulletin 50:303-304', url: 'https://doi.org/10.1016/S0361-9230(99)00161-6',
@@ -472,7 +477,7 @@ window.COURSE = {
                     title: 'Your own movement noise with a phone accelerometer',
                     question: 'Does the noise in a movement grow with the force behind it? Test the idea of Harris and Wolpert (1998) on yourself.',
                     start: 'The course’s motion-logging page (linked below), which records your phone’s acceleration in time with a metronome and saves it as a CSV file, and starter code that reads the recording and splits it into movement cycles.',
-                    minimum: 'Recordings of your hand moving the phone back and forth in time with the metronome at four or more sizes of movement, at one tempo, holding the phone the same way throughout, and the spread of the peak accelerations at each size (every stroke, both ends of the movement) against their mean. With the moving mass and the tempo fixed, acceleration is proportional to force, so this tests the idea without having to know the mass.',
+                    minimum: 'Recordings of your hand moving the phone back and forth in time with the metronome at four or more sizes of movement, at one tempo, holding the phone the same way throughout, and the spread of the peak accelerations at each size (every stroke, both ends of the movement) against their mean, with a line through zero and a line with an intercept fitted to the points and a 95% interval for each. With the moving mass and the tempo fixed, acceleration is proportional to force, so this tests the idea without having to know the mass.',
                     stretch: 'Show what signal-dependent noise implies about the best way to move to a target.',
                     show: 'Your plot of the spread of peak acceleration against its mean, and whether it is a straight line through zero.',
                     task: { label: 'The motion-logging page', href: 'tasks/a10.html' },
@@ -502,7 +507,7 @@ window.COURSE = {
                     title: 'A Kalman-filter reach decoder',
                     question: 'How well can intended movement be read out of a noisy population of motor cortex neurons?',
                     start: 'Simulated motor cortex activity during reaches, or an open reaching dataset from DANDI, and starter code for a linear decoder.',
-                    minimum: 'A Kalman filter that decodes hand position or velocity from population activity, compared with a simpler decoder.',
+                    minimum: 'A Kalman filter that decodes hand velocity and position from population activity, with its lag chosen on validation reaches, compared with a simpler decoder on test reaches.',
                     stretch: 'Train on one day and test on another, or test with fewer neurons.',
                     show: 'Decoded against true reach paths.',
                     starter: { files: ["starter/a11/a11_starter.py", "starter/a11/a11_starter.m", "starter/a11/simulate_reaches.m", "starter/a11/minjerk.m", "starter/a11/poisson_counts.m", "starter/a11/counts_at_lag.m", "starter/a11/stack_lags.m", "starter/a11/fit_ridge.m", "starter/a11/integrate_velocity.m", "starter/a11/r2_score.m", "starter/a11/fit_kalman.m", "starter/a11/kalman_decode.m", "starter/a11/show_reaches.m", "starter/a11/plot_population.m", "starter/a11/plot_paths.m", "starter/a11/plot_velocity.m"], zip: "starter/a11/a11_matlab.zip", note: "No data files: the starter simulates seeded center-out reaches and 100 cosine-tuned neurons, and fits the regression decoder for you. The MATLAB helper functions, including the two you fill in (fit_kalman.m and kalman_decode.m), sit beside a11_starter.m." },
@@ -601,9 +606,10 @@ window.COURSE = {
 
     // Grading weights, in percent. They should add up to 100.
     grading: [
-        { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 40 },
+        { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 30 },
         { component: 'Wednesday report-outs', detail: 'The live demo, the figure and the explanation', weight: 20 },
-        { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 20 },
-        { component: 'Demo day and the final class system', detail: 'Your Specific Aims page, due at the last class, is graded here', weight: 20 },
+        { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 10 },
+        { component: 'Review paper', detail: 'On a topic you choose, with a topic and an outline along the way', weight: 20 },
+        { component: 'Demo day and the final class system', detail: 'Your layer, and what you show on demo day', weight: 20 },
     ],
 };

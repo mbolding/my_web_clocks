@@ -606,7 +606,7 @@
             t += `Velocity R² (x and y averaged): Kalman filter ${fx(k.r2, 2)} ${model}, linear regression ${fx(g.r2, 2)}. `;
             t += `On their own training reaches: ${fx(r.skTrain.r2, 2)} and ${fx(r.srTrain.r2, 2)}. `;
             t += `Mean distance from the true hand: Kalman ${k.perr.toFixed(1)} cm, regression ${g.perr.toFixed(1)} cm; at the end of the reach ${k.endErr.toFixed(1)} cm and ${g.endErr.toFixed(1)} cm (the filter’s own covariance predicts ${r.endPred.toFixed(1)} cm). `;
-            t += `Kalman lag ${p.lag} ms; on validation reaches the best lag is ${r.bestLag} ms. `;
+            t += `Kalman lag ${p.lag} ms. `;
             if (curve && curve.done) {
                 const a = n80('kal'), b = n80('reg');
                 const kn = p.model === 'weak' ? 'the Kalman filter with its fitted movement model' : 'the Kalman filter';

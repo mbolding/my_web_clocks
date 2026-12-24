@@ -263,7 +263,10 @@ def measure_combined(conflict, from_sound):
     g w_V + (1 - g) / 2, so correct it before comparing (see "What to watch
     for" on the background page). This function sees only the conflict and
     the response from the sound, so it cannot find g: return the slope as
-    measured and make the correction outside it.
+    measured and make the correction outside it. Compression biases
+    sigma_va from this function too: if g is well below 1, compare the
+    prediction with estimate_sigma run on the no-conflict trials instead
+    (fewer trials, so a wider interval).
     """
     levels = np.unique(np.round(conflict, 1))
     return levels, np.full(len(levels), np.nan), np.nan, np.nan
@@ -274,7 +277,8 @@ def bootstrap_cis(v_stim, v_resp, a_stim, a_resp, conflict, from_sound, n_boot, 
 
     TODO: repeat n_boot times: resample the vision-alone trials, the
     hearing-alone trials and the trials with both at each conflict level,
-    each with replacement and within its own group (rng.integers); recompute
+    each with replacement and within its own group (rng.integers), keeping
+    each trial's position (or conflict) and response together; recompute
     sigma_V, sigma_A, the predicted w_V and sigma_VA (bayes_weights), the
     measured sigma_VA, the slope and the mean at each level. Then take the
     2.5th and 97.5th percentiles of each. The prediction gets an interval
@@ -315,7 +319,9 @@ for b in blurs:
 def errbar(ax, x, y, ci, **kw):
     """A point with an asymmetric error bar from a [low, high] interval (no bar if NaN)."""
     lo, hi = ci
-    yerr = None if not (np.isfinite(lo) and np.isfinite(hi)) else [[y - lo], [hi - y]]
+    if np.isfinite(lo) and np.isfinite(hi) and not lo <= y <= hi:
+        print(f'An interval ({lo:.2f} to {hi:.2f}) misses its own estimate ({y:.2f}): check bootstrap_cis.')
+    yerr = None if not (np.isfinite(lo) and np.isfinite(hi)) else [[max(y - lo, 0)], [max(hi - y, 0)]]
     ax.errorbar([x], [y], yerr=yerr, capsize=4, **kw)
 
 
@@ -393,5 +399,8 @@ if any(not np.all(np.isfinite(r['ci']['sigma_va_pred'])) for r in results):
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('All three parts written. Run your code on the sample file first and check that it finds '
-          'the simulated observer\'s sigmas, then compare your own combined condition with the prediction.')
+    print('All three parts written. Check them on the sample file first (it is read when '
+          f'{DATA_FILE} is not in the folder). Your code should find the simulated observer\'s '
+          'single-sense sigmas, and since that observer combines optimally, the measured combined sigma '
+          'and slope should agree with the prediction within their intervals at every blur. If they do '
+          'not, look for a bug in measure_combined. Then compare your own data with the prediction.')

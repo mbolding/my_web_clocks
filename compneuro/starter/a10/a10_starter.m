@@ -157,6 +157,18 @@ for g = 1:ng
         peaks = [peaks; R(i).peaks_v];
     end
     label = R(members(1)).label;
+    if numel(members) > 1 && ~isempty(peaks)
+        % Two recordings of one size are never quite the same size. Shift each to
+        % their shared mean, so the difference is not counted as noise.
+        shared = mean(peaks);
+        peaks = zeros(0, 1);
+        for i = members'
+            if ~isempty(R(i).peaks_v)
+                fprintf('    block %d, size %s: mean peak %.3f m/s^2\n', R(i).block, label, mean(R(i).peaks_v));
+                peaks = [peaks; R(i).peaks_v - mean(R(i).peaks_v) + shared];
+            end
+        end
+    end
     [means(g), sds(g), ses(g), npk] = summarize(peaks);
     if numel(tempos) == 1
         labels{g} = label;
@@ -228,5 +240,7 @@ end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));
 else
-    fprintf('All three parts written. Check that your code finds k near 0.07 and an intercept near 0 on the sample file, then run it on your own recordings.\n');
+    fprintf(['All three parts written. On the sample file k should come out between about 0.065 and 0.08, with ', ...
+        'zero inside the interval for the intercept (the sample is read when %s is not in the ', ...
+        'folder). Then run your code on your own recordings.\n'], DATA_FILE);
 end

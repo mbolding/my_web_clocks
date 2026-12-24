@@ -518,6 +518,10 @@ def test_my_layer(filename, P, LAYERS):
         against what the inputs layer needs instead, with no file),
       run your layer on it with fresh seeds from stage_seeds,
       and check its output with check_boundary for the boundary it feeds.
+    A saved run holds every stage, so one file, from the neighbor before you
+    in the chain, is enough (for the core, the inputs student). No boundary
+    check covers learn: start it from {'V': P['V0'], 'rpe': 0.0}, give it a hit
+    and a miss, and check that V and rpe go the way they should.
     Return True if it passes, False if not. Returns None until written."""
     return None
 
@@ -540,8 +544,10 @@ print('One run, stimulus %+.1f deg: choice %+d at %.3f s, endpoint %.2f cm, %s, 
 
 # All noise off: the right target, on target, every time.
 P_quiet = dict(P, NOISE={k: 0 for k in P['NOISE']})
+quiet_ok = True
 for stim in (P['STIM_HARD'], P['STIM_EASY'], -P['STIM_HARD']):
     tq = run_system(stim, seeds, core, P_quiet, LAYERS)
+    quiet_ok = quiet_ok and bool(tq['outcome']['hit'])
     print('Noise off, stimulus %+5.1f deg: choice %+d at %.3f s, endpoint %+.2f cm (%s)'
           % (stim, tq['dec']['choice'], tq['dec']['t_dec'], tq['move']['endpoint_cm'],
              'right target, on it' if tq['outcome']['hit'] else 'WRONG: look at units and signs'))
@@ -552,6 +558,26 @@ same = (again['dec']['t_dec'] == trial['dec']['t_dec']
         and again['move']['endpoint_cm'] == trial['move']['endpoint_cm']
         and np.array_equal(again['sens']['counts'], trial['sens']['counts']))
 print('Same seeds, same run: %s' % ('yes' if same else 'NO: a stage is using a random state it was not given'))
+
+# A new seed for one stage at a time must change the run. (parts is left out:
+# its stand-in draws no random numbers.)
+ignored = []
+for stage in STAGES[1:]:
+    t2 = run_system(P['STIM_HARD'], dict(seeds, **{stage: stage_seeds(2, P)[stage]}), core, P, LAYERS)
+    if (np.array_equal(t2['sens']['counts'], trial['sens']['counts'])
+            and np.array_equal(t2['dec']['x'], trial['dec']['x'])
+            and t2['move']['endpoint_cm'] == trial['move']['endpoint_cm']):
+        ignored.append(stage)
+print('A new seed gives new noise: %s' % ('yes' if not ignored else
+      'NO for %s: it ignores its seed, unless you left its noise out on purpose' % ', '.join(ignored)))
+
+# Evidence that arrives late: no signal for 0.5 s, then the easy stimulus.
+late = run_system(P['STIM_EASY'], seeds, core, P_quiet, LAYERS)['sens']
+late = dict(late, est=np.where(late['t'] < 0.5 - 1e-9, 0.0, late['est']))
+t_late = LAYERS['decide'](late, core, P_quiet, seeds['decision'])['t_dec']
+late_ok = t_late >= 0.5
+print('Evidence starting at 0.5 s: decision at %.3f s (%s)'
+      % (t_late, 'after it, as it should be' if late_ok else 'WRONG: before the evidence, look at your time base'))
 
 if SAVE_RUN:
     save_boundaries(trial, MY_RUN_FILE)
@@ -567,6 +593,13 @@ fig1.tight_layout()
 todo = []
 if MY_LAYER is None:
     todo.append('set MY_LAYER and put your layer in LAYERS (TODO 1 and 2)')
+else:
+    mine = {'parts': ['parts'], 'inputs': ['inputs'], 'core': ['decide', 'learn'], 'output': ['plan', 'move']}[MY_LAYER]
+    standins = ('parts_layer', 'sensory_input', 'decide_standin', 'learn', 'plan_movement', 'move_arm')
+    if all(getattr(LAYERS[k], '__name__', '') in standins for k in mine):
+        todo.append('put your own functions in LAYERS (TODO 2): your layer is still the stand-in')
+if not (ok and quiet_ok and same and late_ok):
+    todo.append('fix the checks marked PROBLEMS, WRONG or NO above')
 # The parts layer has no neighbor feeding it, so its test needs no file.
 if os.path.exists(NEIGHBOR_FILE) or MY_LAYER == 'parts':
     passed = test_my_layer(NEIGHBOR_FILE, P, LAYERS)

@@ -151,8 +151,8 @@ linked to the headings of the background pages that use them) and
 are linked from every footer. There is no link back to the clock gallery.
 `schedule.html`, `rhythm.html` and `tas.html` are forwarding stubs for old links
 (the course has no TAs: Dr. Bolding runs every class and is the only source of help). It
-also has a Cheaha setup guide (`cheaha.html`, linked from the tools page rather
-than the nav) and a background page for each assignment in
+also has a Cheaha setup guide (`cheaha.html`) and a guide to GitHub and handing in
+(`github.html`), both linked from the tools page rather than the nav, and a background page for each assignment in
 `background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts
 set as a modest textbook, serif text on warm paper with small-caps labels and
 numbered equations, while the nav, tables and controls stay sans; one accent
@@ -219,7 +219,8 @@ of `compneuro/`, with the same assignments, demos, starters and code, its own
 `course.js` dates and its own class repository. Each Wednesday reports on last
 week's assignment and then launches the next. `gradForAll: true` in its
 `course.js` makes the `grad: true` readings required for everyone, and every
-student writes the Specific Aims page. The two sites never mention or link to
+student writes a review paper (dates in `reviewPaper`) in place of the Specific
+Aims page. The two sites never mention or link to
 each other. A fix to anything they share (background pages, demos, starters,
 tasks, `site.js`, the Cheaha guide) goes into both; the repository names, folder
 names (`~/idne702`) and dates are what differ. It is listed under "Other Apps"

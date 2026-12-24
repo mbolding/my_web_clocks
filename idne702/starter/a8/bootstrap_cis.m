@@ -6,7 +6,8 @@ function ci = bootstrap_cis(v_stim, v_resp, a_stim, a_resp, conflict, from_sound
 %
 % TODO: repeat n_boot times: resample the vision-alone trials, the
 % hearing-alone trials and the trials with both at each conflict level, each
-% with replacement and within its own group (randi); recompute sigma_V,
+% with replacement and within its own group (randi), keeping each trial's
+% position (or conflict) and response together; recompute sigma_V,
 % sigma_A, the predicted w_V and sigma_VA (bayes_weights), the measured
 % sigma_VA, the slope and the mean at each level. Then take the 2.5th and
 % 97.5th percentiles of each (sort the values and index into them; prctile

@@ -61,6 +61,8 @@ MU = 16;            % mean input R*I, mV (threshold is reached at V_TH - E_L = 1
 SIGMA_IN = 10;      % size of the input fluctuation, mV
 TAU_S = 5;          % correlation time of the input fluctuation, ms
 KERNEL_WIDTH = 2;   % width (standard deviation) of the Gaussian bump for reliability, ms
+NUMBER_NAME = 'R';  % the raster titles' name for your reliability number; if you use the
+                    % first spike's spread, change it to 'first-spike SD in ms' (smaller is better)
 
 SEED_INPUT = 20270114;   % the frozen input: the same on every trial
 SEED_INTRINSIC = 1;      % the neuron's own noise: one stream, drawn from afresh on every trial
@@ -124,11 +126,12 @@ for col = 1:2
     if isnan(Rs(col))
         rtxt = 'R not computed yet';
     else
-        rtxt = sprintf('R = %.2f', Rs(col));
+        rtxt = sprintf('%s = %.2f', NUMBER_NAME, Rs(col));
     end
     subplot(2, 2, col + 2);
     plot_raster(trains{col}, T_MAX, sprintf('%s: %.1f Hz, %s', names{col}, rates(col), rtxt));
 end
+% To keep the figure for your README and report: saveas(gcf, 'a1_rasters.png')
 
 %% What is left
 todo = {};

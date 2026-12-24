@@ -194,8 +194,10 @@ fn = fieldnames(P.NOISE);
 for k = 1:numel(fn)
     P_quiet.NOISE.(fn{k}) = 0;
 end
+quiet_ok = true;
 for stim = [P.STIM_HARD, P.STIM_EASY, -P.STIM_HARD]
     tq = run_system(stim, seeds, core, P_quiet, LAYERS);
+    quiet_ok = quiet_ok && tq.outcome.hit == 1;
     if tq.outcome.hit
         word = 'right target, on it';
     else
@@ -214,6 +216,39 @@ if same
 else
     fprintf('Same seeds, same run: NO: a stage is using a random state it was not given\n');
 end
+
+% A new seed for one stage at a time must change the run. (parts is left out:
+% its stand-in draws no random numbers.)
+other = stage_seeds(2, P);
+ignored = {};
+for stage = {'sensors', 'decision', 'plan', 'muscles', 'feedback'}
+    s2 = seeds;
+    s2.(stage{1}) = other.(stage{1});
+    t2 = run_system(P.STIM_HARD, s2, core, P, LAYERS);
+    if isequal(t2.sens.counts, trial.sens.counts) && isequal(t2.dec.x, trial.dec.x) ...
+            && t2.move.endpoint_cm == trial.move.endpoint_cm
+        ignored{end + 1} = stage{1};
+    end
+end
+if isempty(ignored)
+    fprintf('A new seed gives new noise: yes\n');
+else
+    fprintf('A new seed gives new noise: NO for %s: it ignores its seed, unless you left its noise out on purpose\n', ...
+            strjoin(ignored, ', '));
+end
+
+% Evidence that arrives late: no signal for 0.5 s, then the easy stimulus.
+tq = run_system(P.STIM_EASY, seeds, core, P_quiet, LAYERS);
+late = tq.sens;
+late.est(late.t < 0.5 - 1e-9) = 0;
+d_late = LAYERS.decide(late, core, P_quiet, seeds.decision);
+late_ok = d_late.t_dec >= 0.5;
+if late_ok
+    word = 'after it, as it should be';
+else
+    word = 'WRONG: before the evidence, look at your time base';
+end
+fprintf('Evidence starting at 0.5 s: decision at %.3f s (%s)\n', d_late.t_dec, word);
 
 if SAVE_RUN
     save_boundaries(trial, MY_RUN_FILE);
@@ -237,6 +272,20 @@ title(sprintf('One trial through the class system (stand-ins: %s); sensor counts
 todo = {};
 if isempty(MY_LAYER)
     todo{end + 1} = 'set MY_LAYER and put your layer in LAYERS (TODO 1 and 2)';
+else
+    fields = struct('parts', {{'parts'}}, 'inputs', {{'inputs'}}, 'core', {{'decide', 'learn'}}, 'output', {{'plan', 'move'}});
+    mine = fields.(MY_LAYER);
+    standins = {'parts_layer', 'sensory_input', 'decide_standin', 'learn', 'plan_movement', 'move_arm'};
+    still = true;
+    for k = 1:numel(mine)
+        still = still && any(strcmp(strrep(func2str(LAYERS.(mine{k})), '@', ''), standins));
+    end
+    if still
+        todo{end + 1} = 'put your own functions in LAYERS (TODO 2): your layer is still the stand-in';
+    end
+end
+if ~(all(ok) && quiet_ok && same && late_ok)
+    todo{end + 1} = 'fix the checks marked PROBLEMS, WRONG or NO above';
 end
 % The parts layer has no neighbor feeding it, so its test needs no file.
 if exist(NEIGHBOR_FILE, 'file') || strcmp(MY_LAYER, 'parts')

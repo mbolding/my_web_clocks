@@ -56,7 +56,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 DT = 0.1             # time step, s
-D = 15               # steps from the cue to the reward (1.5 s)
+D = 15               # steps from the cue to the reward (1.5 s); keep D below K, raising K if you need to
 K = 30               # features in the delay line: steps 0 to 29 after the cue (3 s)
 R_SIZE = 1.0         # reward size (arbitrary units)
 P_REWARD = 0.75      # fraction of trials with the reward
@@ -228,11 +228,11 @@ if rewarded[i1] and i1 + 1 < N_TRIALS:
     others = np.delete(E[i1], REW_COL)
     ok1 = abs(E[i1, REW_COL] - R_SIZE) < 1e-12 and np.max(np.abs(others)) < 1e-12
     print('Check, trial %d (the first rewarded): error %.3f at the reward, largest elsewhere %.3f: %s'
-          % (i1 + 1, E[i1, REW_COL], np.max(np.abs(others)), 'right' if ok1 else 'not yet (write run_td)'))
+          % (i1 + 1, E[i1, REW_COL], np.max(np.abs(others)), 'right' if ok1 else 'not right yet (write or check run_td)'))
     step_before = E[i1 + 1, REW_COL - 1]
     ok2 = abs(step_before - GAMMA * ALPHA * R_SIZE) < 1e-12
     print('Check, trial %d (the next): error %.3f one step before the reward time, should be %.3f: %s'
-          % (i1 + 2, step_before, GAMMA * ALPHA * R_SIZE, 'right' if ok2 else 'not yet (write run_td)'))
+          % (i1 + 2, step_before, GAMMA * ALPHA * R_SIZE, 'right' if ok2 else 'not right yet (write or check run_td)'))
 else:
     print('Checks skipped: they need a rewarded trial before the last one, and this session has none.')
 

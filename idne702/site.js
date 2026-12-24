@@ -505,7 +505,12 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
             fill('[data-course="count"]', String(assignments.length));
             fill('[data-course="status"]', C.status);
             fill('[data-course="term"]', C.term);
-            if (C.aimsDue) { const d = parse(C.aimsDue, 'aimsDue'); if (d) { if (!classByKey.has(key(d))) warn(`aimsDue (${fmt(d)}) is not a class day.`); fill('[data-course="aims-due"]', fmtLong(d)); } }
+            for (const [k, s] of Object.entries(C.reviewPaper || {})) {
+                const d = parse(s, `reviewPaper.${k}`);
+                if (!d) continue;
+                if (!classByKey.has(key(d))) warn(`reviewPaper.${k} (${fmt(d)}) is not a class day.`);
+                fill(`[data-course="paper-${k}"]`, fmtLong(d));
+            }
         });
         safely('links', carryPreview);
         // A link to a folded box (such as #joined-late) opens it.

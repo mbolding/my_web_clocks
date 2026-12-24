@@ -9,6 +9,9 @@ function kf = fit_kalman(X_train, Yk_train)
 % TODO: fit the movement model x_k = A x_(k-1) + w_k, w_k ~ N(0, W), and the
 %   encoding model y_k = H x_k + q_k, q_k ~ N(0, Q), by least squares as in
 %   "Fitting it" on the A11 page. Subtract the training means first, pair
-%   bins within each reach only, and consider a diagonal Q.
+%   bins within each reach only, and consider a diagonal Q. The page puts
+%   bins in columns; these arrays are (reaches, bins, variables), and
+%   reshape(X_train, [], 4) lists bin 1 of every reach first, so pick the
+%   bins to pair first, then flatten and transpose.
 kf = [];
 end
