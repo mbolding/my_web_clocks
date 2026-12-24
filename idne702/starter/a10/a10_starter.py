@@ -321,10 +321,11 @@ def fit_lines(means, sds, peaks_by_size, n_boot, rng):
     TODO: fit SD against mean by least squares, once as a line through the
     origin (one parameter, k: minimize the squared error to find it) and once
     as a line with an intercept; "The model" on the A10 page sets out both.
-    For the intervals, bootstrap: resample the peaks within each size with
-    replacement (with rng), recompute each size's mean and SD, refit, and
-    take the 2.5th and 97.5th percentiles. Is zero inside the intercept's
-    interval?
+    For the intervals, bootstrap. Repeat n_boot times: draw as many peaks as
+    each size has from its own peaks, with replacement (with rng), recompute
+    each size's mean and SD, refit, and keep the results. Then take the 2.5th
+    and 97.5th percentiles of each (bootstrap_cis in the A8 starter shows the
+    pattern). Is zero inside the intercept's interval?
     """
     nan2 = np.array([np.nan, np.nan])
     return {'k': np.nan, 'intercept': np.nan, 'slope': np.nan,
@@ -407,6 +408,7 @@ if len(groups) < 4:
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('All three parts written. On the sample file k should come out between about 0.065 and 0.08, with '
+    print('All three parts written. On the sample file k should come out between about 0.065 and 0.08 '
+          '(95% interval from about 0.05 to 0.09), with '
           f'zero inside the interval for the intercept (the sample is read when {DATA_FILE} is not in the '
           'folder). Then run your code on your own recordings.')

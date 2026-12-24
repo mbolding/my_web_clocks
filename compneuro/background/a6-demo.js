@@ -365,7 +365,7 @@
             if (r.silent[k] > 0) text += ` (${Math.round(r.silent[k] * 100)}% of trials silent)`;
             if (k !== last) text += `; with 1,024: ${deg(r.pv[last])}, ${deg(r.ml[last])}, bound ${deg(crDeg(1024))}`;
             text += '.';
-            if (P.mode === 'input') text += ` Floor from the input noise: ${deg(Math.sqrt(P.delta * P.delta + crDeg(1024) ** 2))} at 1,024 neurons, ${P.delta}° as N grows without limit.`;
+            if (P.mode === 'input') text += ` Expected with input noise: ${deg(Math.sqrt(P.delta * P.delta + crDeg(1024) ** 2))} at 1,024 neurons, falling toward the floor, ${P.delta}°, as N grows.`;
             if (P.mode !== 'independent' && shownRef) text += ` Independent noise at 1,024: ${deg(shownRef.ml[last])}.`;
             return text;
         }

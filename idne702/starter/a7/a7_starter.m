@@ -70,8 +70,10 @@
 %     added), as in real data, so you can test your cutoffs and your fit
 %     against known values. Expect close, not exact: the lapses that RT_MAX
 %     keeps throw the EZ estimates off, and with 100 trials per level the
-%     fitted bound is uncertain by up to about 0.01. Report results from
-%     your own data.
+%     fitted bound is uncertain by up to about 0.01 and a drift by more: a
+%     correct fit can put the easy drift under speed instructions 0.05 or
+%     more from its true value, because it rests on a handful of errors.
+%     Report results from your own data.
 %   Columns: block (0 is practice), instruction (neutral, speed or accuracy),
 %   level (percent of the dots on the correct side), stim_side and response
 %   (left or right; response is none if you did not answer in time), correct
@@ -216,5 +218,5 @@ end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));
 else
-    fprintf('Everything runs. Now check the fit: parameter recovery, and where the model misses your data.\n');
+    fprintf('Everything runs. Now check the fit: see where the model misses your data. For the stretch, add parameter recovery.\n');
 end

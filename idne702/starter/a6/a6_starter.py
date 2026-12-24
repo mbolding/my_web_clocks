@@ -41,8 +41,8 @@
 #   2. The sweep: RMS error for every N in N_LIST, first with independent
 #      noise only (sigma_delta = 0) and then with SIGMA_DELTA_DEG.
 #   3. The plot: both curves against N, with the Cramer-Rao bound and the
-#      floor sqrt(sigma_delta^2 + 1 / I_F), and where and why the curve
-#      with input noise stops getting better.
+#      error to expect with input noise, sqrt(sigma_delta^2 + 1 / I_F),
+#      and where and why that curve stops getting better.
 #   The places to write code are marked TODO.
 #
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
@@ -94,6 +94,8 @@ def draw_counts(theta_encoded, prefs, rng, kappa=KAPPA, r0=R0, rmax=RMAX, t=T_CO
     radians. Without input noise it is the true direction; with input
     noise it is the true direction plus that trial's shift delta.
     """
+    if np.size(theta_encoded) != 1:
+        raise ValueError('draw_counts makes one trial: give it one direction, and loop over trials.')
     rates = tuning_curves(theta_encoded, prefs, kappa, r0, rmax)[0]
     return rng.poisson(rates * t)
 
@@ -125,8 +127,11 @@ def fisher_information(theta, prefs, kappa=KAPPA, r0=R0, rmax=RMAX, t=T_COUNT):
 
     I_F(theta) = T sum_i f_i'(theta)^2 / f_i(theta), so the Cramer-Rao bound
     on the RMS error is 1 / sqrt(I_F) radians. With evenly spaced preferred
-    directions and N of 8 or more it hardly depends on theta.
+    directions and N of 8 or more it hardly depends on theta. theta is one
+    direction: call it once for each direction.
     """
+    if np.size(theta) != 1:
+        raise ValueError('fisher_information takes one direction at a time.')
     d = theta - np.asarray(prefs)
     g = np.exp(kappa * (np.cos(d) - 1))
     f = r0 + rmax * g
@@ -221,8 +226,8 @@ def decode_trials(n, n_trials, sigma_delta, rng):
         what to do, for example guess at random, and count these trials;
       - keep the error wrap_angle(estimate - theta), measured from the
         TRUE direction, not from theta + delta.
-    Return the n_trials errors. Until it is written it returns NaN, so the
-    curves below stay empty.
+    Return the n_trials errors, and print the count of trials with no answer.
+    Until it is written it returns NaN, so the curves below stay empty.
     """
     return np.full(n_trials, np.nan)   # placeholder
 
@@ -242,8 +247,10 @@ fig, ax = plt.subplots(figsize=(6, 4.5))
 plot_error_curve(ax, N_LIST, rms_indep, 'o-', 'independent noise')
 plot_error_curve(ax, N_LIST, rms_input, 's-', 'input noise, %.0f deg' % SIGMA_DELTA_DEG)
 # TODO: add the Cramer-Rao bound, 1 / sqrt(I_F) in degrees, for every N
-# (fisher_information), and the floor you expect with input noise,
-# sqrt(sigma_delta^2 + 1 / I_F). For N of 8 or more I_F barely depends on
+# (fisher_information), and the error you expect with input noise,
+# sqrt(sigma_delta^2 + 1 / I_F), which flattens toward the floor,
+# sigma_delta. I_F is per radian squared, so keep sigma_delta in radians
+# until the end and convert the result to degrees. For N of 8 or more I_F barely depends on
 # the direction; below that it does, and at 0 deg it is 0 for N = 1 and 2,
 # which makes the bound infinite. Decide what to use there. Then mark where
 # the curve with input noise stops getting better, and say in your report

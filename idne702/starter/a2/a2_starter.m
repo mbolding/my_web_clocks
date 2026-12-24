@@ -101,10 +101,16 @@ V_large = NaN(0, numel(t));   % placeholder: replace with your run
 % standard deviation of those times across trials (std) and the robust
 % spread, the interquartile range divided by 1.35 (sort the times and take
 % the 25th and 75th percentiles yourself, since prctile and iqr need the
-% Statistics Toolbox). Count the trials that fired during the hold, too.
+% Statistics Toolbox). If you marked a trial as left out with NaN, remove
+% the NaNs first, x = x(~isnan(x)), because sort puts them last, and report
+% how many trials are left. Count the trials that fired during the hold, too.
 jitter_small = NaN;   % placeholder
 jitter_large = NaN;   % placeholder
 fprintf('Jitter (SD of first spike after the step): small %g ms, large %g ms\n', ...
         jitter_small, jitter_large);
 
-fprintf('Still to do: first_spike_after (TODO 1), the small and large patch runs and their plots (TODO 2), and the jitter of each (TODO 3).\n');
+if isnan(jitter_small) || isnan(jitter_large)
+    fprintf('Still to do: first_spike_after (TODO 1), the small and large patch runs and their plots (TODO 2), and the jitter of each (TODO 3).\n');
+else
+    fprintf('Both jitters measured. Compare them with the ranges under "Measuring jitter" on the background page.\n');
+end

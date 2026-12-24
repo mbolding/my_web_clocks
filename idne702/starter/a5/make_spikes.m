@@ -13,7 +13,8 @@ function spikes = make_spikes(Y, fs, n_fibers, P)
 n_ch = size(Y, 1);
 % TODO: write the fibers here, following stage 2 of the background page.
 %   For each channel: half-wave rectify the output, low-pass it with
-%   P.LP_STAGES first-order stages at P.LP_FC each (the hair cell membrane),
+%   P.LP_STAGES first-order stages at P.LP_FC each (the hair cell membrane;
+%   the time constant of a stage is 1 / (2 pi P.LP_FC), not 1 / P.LP_FC),
 %   and turn it into a rate r = P.R_SP + P.GAIN * (low-passed), clipped at
 %   P.R_MAX. Then for each fiber, fire in a time step with probability
 %   r * dt, and not at all for P.T_REF after a spike. Draw fresh random

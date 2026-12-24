@@ -197,10 +197,11 @@ for i = 1:numel(AZIMUTHS)
     c = coincidence_counts(sL, sR, fs, DELAYS, W);
     [~, est_az(i)] = estimate_direction(sum(c, 1), DELAYS, HEAD_A, SOUND_C);
 end
+sweep_rms = NaN;
 if ~all(isnan(est_az))
     ok = ~isnan(est_az);
-    fprintf('Sweep: RMS error %.1f deg over %d directions.\n', ...
-            sqrt(mean((est_az(ok) - AZIMUTHS(ok)) .^ 2)), numel(AZIMUTHS));
+    sweep_rms = sqrt(mean((est_az(ok) - AZIMUTHS(ok)) .^ 2));
+    fprintf('Sweep: RMS error %.1f deg over %d of %d directions.\n', sweep_rms, sum(ok), numel(AZIMUTHS));
 end
 
 %% Plots (given)
@@ -253,6 +254,10 @@ if ~isempty(todo)
         msg = [msg, '; ', todo{i}];
     end
     fprintf('Still to do: %s.\n', msg);
+elseif N_FIBERS >= 20 && sweep_rms > 10
+    fprintf(['All four parts return something, but the sweep is off by more than 10 degrees RMS. Check the ', ...
+             'vector strength first (about 0.65 at low frequencies), then the sign of the shift, then that ', ...
+             'each ear draws its own random numbers.\n']);
 else
     fprintf('All four parts written. Check the sign of your estimates with a source you know, then try fewer fibers.\n');
 end

@@ -40,7 +40,8 @@
 # Recommended checks, not required (marked "Check" in TODO 3): the points
 # without depression, the formula (1 - p x*)^N over each set, and a Poisson
 # train in place of the regular one. The comparison without depression is
-# also where the stretch starts.
+# also where the stretch starts, and you need at least its formula,
+# (1 - p)^N, on the plot to show what depression changes.
 #
 # How to run it: in Jupyter on Cheaha, put this file beside your notebook
 # and run  %run a3_starter.py , or open it and run it cell by cell (each
@@ -195,7 +196,7 @@ def plot_failures(ax, n_list, frac, se=None, style='o', label='', tol=EPS):
     ax.set_ylim(1e-4, 1.2)
     ax.set_xlabel('number of synapses, N')
     ax.set_ylabel('failure fraction')
-    if label:
+    if ax.get_legend_handles_labels()[0]:
         ax.legend(loc='upper right', fontsize=8)
 
 
@@ -253,7 +254,10 @@ def release_counts(spike_times, n_syn, p, tau_rec, rng):
     TODO: write this. Every synapse sees the same spike_times, and each
     has its own random numbers (they are independent). You can call
     synapse once per synapse, or, faster, write the same steps for all
-    n_syn sites at once with arrays, as "Building it" suggests.
+    n_syn sites at once with arrays, as "Building it" suggests. Read the
+    faster route in TODO 3 first: it needs to know which synapses released
+    on each spike, so you may want a function of your own that returns
+    that, for release_counts to add up.
     """
     return np.zeros(len(spike_times), dtype=int)   # placeholder: no releases counted yet
 
@@ -299,14 +303,17 @@ fig3, ax3 = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 for k, rate in enumerate((RATE_SLOW, RATE_FAST)):
     r_dep = results[(rate, 'depression')]
     r_none = results[(rate, 'none')]
-    plot_failures(ax3[k], N_LIST, r_dep['f'], r_dep['se'], style='o')
-    plot_failures(ax3[k], N_LIST, r_none['f'], r_none['se'], style='s')
+    plot_failures(ax3[k], N_LIST, r_dep['f'], r_dep['se'], style='o', label='with depression')
+    plot_failures(ax3[k], N_LIST, r_none['f'], r_none['se'], style='s', label='no depression')
     ax3[k].set_title('Regular train at %g Hz' % rate)
 fig3.tight_layout()
 
 print('Synapses needed for 1 percent failures: %s at %g Hz, %s at %g Hz'
       % (n_needed[RATE_SLOW], RATE_SLOW, n_needed[RATE_FAST], RATE_FAST))
-print('Still to do: one synapse\'s response and expected_release (TODO 1), '
-      'release_counts and failure_fraction (TODO 2), and the failures against N '
-      'with depression and the synapses needed at 5 and 50 Hz (TODO 3).')
+if np.any(np.isnan(list(n_needed.values()))):
+    print('Still to do: one synapse\'s response and expected_release (TODO 1), '
+          'release_counts and failure_fraction (TODO 2), and the failures against N '
+          'with depression and the synapses needed at 5 and 50 Hz (TODO 3).')
+else:
+    print('Both counts filled in. Check them against the formula on the background page.')
 plt.show()

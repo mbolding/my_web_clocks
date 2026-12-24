@@ -18,7 +18,8 @@ function fit = fit_ddm(conds, start, seed, s, dt)
 %        simulate_ddm and compare its bin proportions with yours by the
 %        chi-square score on the page. Decide how to keep the score from
 %        jumping between calls with the same parameters, and what to do
-%        when the model puts nothing in a bin.
+%        when the model puts nothing in a bin. Before you search, call the
+%        score twice with the same parameters: the two must be identical.
 %     3. Minimize it with a simplex search, keeping every parameter in a
 %        sensible range, and do not trust a single starting point.
 %   Until you write it, it returns NaN and the plots show the starting

@@ -275,7 +275,8 @@ def make_spikes(Y, fs, n_fibers, rng):
     n_ch = Y.shape[0]
     # TODO: write the fibers here, following stage 2 of the background page.
     #   For each channel: half-wave rectify the output, low-pass it with
-    #   LP_STAGES first-order stages at LP_FC each (the hair cell membrane),
+    #   LP_STAGES first-order stages at LP_FC each (the hair cell membrane;
+    #   the time constant of a stage is 1 / (2 pi LP_FC), not 1 / LP_FC),
     #   and turn it into a rate r = R_SP + GAIN * (low-passed), clipped at
     #   R_MAX. Then for each fiber, fire in a time step with probability
     #   r * dt, and not at all for T_REF after a spike. Draw fresh random
@@ -345,7 +346,8 @@ def estimate_direction(total, delays):
     # TODO: find the detector with the largest total, refine its delay with a
     #   parabola through it and its two neighbors (see "Spike times on a
     #   grid" on the background page), and turn the ITD into an azimuth by
-    #   inverting itd_of_azimuth from a table.
+    #   inverting itd_of_azimuth from a table. An estimate can land just past
+    #   the largest ITD in the table: treat it as 90 degrees on that side.
     return np.nan, np.nan   # placeholder: not estimated yet
 
 
@@ -366,8 +368,10 @@ for i, az in enumerate(AZIMUTHS):
     sR = make_spikes(YR, fs, N_FIBERS, rng)
     c = coincidence_counts(sL, sR, fs, DELAYS, W)
     est_az[i] = estimate_direction(c.sum(axis=0), DELAYS)[1]
+sweep_rms = np.nan
 if not np.all(np.isnan(est_az)):
-    print(f'Sweep: RMS error {np.sqrt(np.nanmean((est_az - AZIMUTHS) ** 2)):.1f} deg over {len(AZIMUTHS)} directions.')
+    sweep_rms = np.sqrt(np.nanmean((est_az - AZIMUTHS) ** 2))
+    print(f'Sweep: RMS error {sweep_rms:.1f} deg over {np.sum(~np.isnan(est_az))} of {len(AZIMUTHS)} directions.')
 
 
 # %% Plots (given)
@@ -476,5 +480,9 @@ if np.isnan(itd_est):
     todo.append('write estimate_direction (no direction yet)')
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
+elif N_FIBERS >= 20 and sweep_rms > 10:
+    print('All four parts return something, but the sweep is off by more than 10 degrees RMS. Check the '
+          'vector strength first (about 0.65 at low frequencies), then the sign of the shift, then that '
+          'each ear draws its own random numbers.')
 else:
     print('All four parts written. Check the sign of your estimates with a source you know, then try fewer fibers.')

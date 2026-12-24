@@ -39,7 +39,8 @@
 % Recommended checks, not required (marked "Check" in TODO 3): the points
 % without depression, the formula (1 - p x*)^N over each set, and a Poisson
 % train in place of the regular one. The comparison without depression is
-% also where the stretch starts.
+% also where the stretch starts, and you need at least its formula,
+% (1 - p)^N, on the plot to show what depression changes.
 %
 % How to run it: in MATLAB on Cheaha (or in GNU Octave), open this file
 % with the folder that holds it as the current folder, and run it section
@@ -138,9 +139,13 @@ for k = 1:2
     plot_failures(N_LIST, f_dep(k, :), se_dep(k, :), 'o', EPS);
     plot_failures(N_LIST, f_none(k, :), se_none(k, :), 's', EPS);
     hold off
-    title(sprintf('Regular train at %g Hz', rates(k)));
+    title({sprintf('Regular train at %g Hz', rates(k)), 'circles: depression, squares: none'});
 end
 
 fprintf('Synapses needed for 1 percent failures: %g at %g Hz, %g at %g Hz\n', ...
         n_needed(1), RATE_SLOW, n_needed(2), RATE_FAST);
-fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
+if any(isnan(n_needed))
+    fprintf('Still to do: one synapse''s response and expected_release (TODO 1), release_counts and failure_fraction (TODO 2), and the failures against N with depression and the synapses needed at 5 and 50 Hz (TODO 3).\n');
+else
+    fprintf('Both counts filled in. Check them against the formula on the background page.\n');
+end

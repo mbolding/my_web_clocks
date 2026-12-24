@@ -28,6 +28,8 @@
 %     from the sound against the conflict, with the predicted slope), one
 %     panel per blur level, plus measured against predicted weights when the
 %     data have more than one blur level (the stretch).
+%   - bootstrap_cis.m: a 95% interval for every number, the prediction
+%     included, once your two functions work.
 %
 % What is left for you (the minimum)
 %   1. estimate_sigma.m: sigma_V and sigma_A from your vision-alone and
@@ -37,9 +39,6 @@
 %      (measured from the sound) at each conflict, the combined sigma_VA and
 %      the conflict slope, your empirical visual weight. Until you write it,
 %      it returns NaN.
-%   3. bootstrap_cis.m: 95% intervals for every number, including the
-%      prediction, by resampling trials within each condition. Until you
-%      write it, it returns NaN and the plots have no error bars.
 %   Then compare the measured combined sigma and slope with the prediction.
 %   Every place you need to write code is marked TODO.
 %
@@ -50,7 +49,8 @@
 %   simulate_observer.m, estimate_sigma.m, measure_combined.m,
 %   bootstrap_cis.m, plot_raw.m, plot_spreads.m, plot_conflict.m,
 %   plot_weights.m, errbar_ci.m, blur_colors.m) in the same folder. No
-%   toolboxes are needed. As given it runs in a few seconds.
+%   toolboxes are needed. As given it runs in a few seconds,
+%   and longer once your functions work and the bootstrap runs.
 %
 % Data it expects (in the folder you run it from)
 %   - a8_localization.csv: your own trials, saved by the A8 task page
@@ -78,7 +78,7 @@ KEEP_PRACTICE = false;                       % the practice block (block 0) is d
 
 SIGMA_V_GIVEN = 1.0;    % deg, placeholder visual noise (the page's sharp dot)
 SIGMA_A_GIVEN = 4.0;    % deg, placeholder auditory noise (the page's worked example)
-N_BOOT = 1000;          % bootstrap resamples, for your bootstrap_cis
+N_BOOT = 1000;          % bootstrap resamples, for bootstrap_cis
 SEED = 1;               % for simulate_observer and the bootstrap
 rng(SEED);
 
@@ -130,8 +130,8 @@ figure('Position', [100 100 1300 420]);
 plot_raw(T, blurs, SIGMA_V_GIVEN, SIGMA_A_GIVEN);
 
 %% Your analysis: the noise in each sense and in both (TODO, the minimum)
-% TODO: open estimate_sigma.m, measure_combined.m and bootstrap_cis.m and
-% write them. This section and the next call them for every blur level.
+% TODO: open estimate_sigma.m and measure_combined.m and write them. The
+% next section calls them for every blur level.
 
 %% Run the analysis for each blur level (given loop)
 % The hearing-alone trials are shared by every blur level.
@@ -174,6 +174,14 @@ for i = 1:numel(blurs)
     end
     fprintf('Blur %g deg: sigma_V %.2f, sigma_A %.2f, both %.2f deg measured, %.2f predicted; slope %.2f measured, w_V %.2f predicted%s.\n', ...
         blurs(i), sig_v, sig_a, sig_va, sva_pred, slope, w_pred, note);
+    show = {'sigma_V', 'sigma_v'; 'sigma_A', 'sigma_a'; 'both, measured', 'sigma_va'; ...
+        'both, predicted', 'sigma_va_pred'; 'slope', 'slope'; 'w_V', 'w_pred'};
+    for j = 1:size(show, 1)
+        q = ci.(show{j, 2});
+        if all(isfinite(q))
+            fprintf('  95%% interval for %s: %.2f to %.2f\n', show{j, 1}, q(1), q(2));
+        end
+    end
 end
 
 %% Plots for the minimum and the stretch (given: plot_spreads.m, plot_conflict.m, plot_weights.m)
@@ -200,17 +208,10 @@ end
 if any(~isfinite([R.sigma_va])) || any(~isfinite([R.slope]))
     todo{end + 1} = 'write measure_combined.m (no combined sigma or slope yet)';
 end
-ci_pred = [];
-for i = 1:n
-    ci_pred = [ci_pred, R(i).ci.sigma_va_pred];
-end
-if any(~isfinite(ci_pred))
-    todo{end + 1} = 'write bootstrap_cis.m (no error bars yet)';
-end
 if ~isempty(todo)
     fprintf('Still to do: %s.\n', strjoin(todo, '; '));
 else
-    fprintf(['All three parts written. Check them on the sample file first (it is read when %s ', ...
+    fprintf(['Both parts written. Check them on the sample file first (it is read when %s ', ...
         'is not in the folder). Your code should find the simulated observer''s single-sense sigmas, ', ...
         'and since that observer combines optimally, the measured combined sigma and slope should ', ...
         'agree with the prediction within their intervals at every blur. If they do not, look for a ', ...

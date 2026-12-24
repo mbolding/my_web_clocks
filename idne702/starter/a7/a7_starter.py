@@ -68,8 +68,10 @@
 #     added), as in real data, so you can test your cutoffs and your fit
 #     against known values. Expect close, not exact: the lapses that RT_MAX
 #     keeps throw the EZ estimates off, and with 100 trials per level the
-#     fitted bound is uncertain by up to about 0.01. Report results from
-#     your own data.
+#     fitted bound is uncertain by up to about 0.01 and a drift by more: a
+#     correct fit can put the easy drift under speed instructions 0.05 or
+#     more from its true value, because it rests on a handful of errors.
+#     Report results from your own data.
 #   Columns: block (0 is practice), instruction (neutral, speed or accuracy),
 #   level (percent of the dots on the correct side), stim_side and response
 #   (left or right; response is none if you did not answer in time), correct
@@ -361,7 +363,8 @@ def fit_ddm(conds, start, seed=SEED, s=S, dt=DT_FIT):
          simulate_ddm and compare its bin proportions with yours by the
          chi-square score on the page. Decide how to keep the score from
          jumping between calls with the same parameters, and what to do
-         when the model puts nothing in a bin.
+         when the model puts nothing in a bin. Before you search, call the
+         score twice with the same parameters: the two must be identical.
       3. Minimize it with a simplex search, keeping every parameter in a
          sensible range, and do not trust a single starting point.
     Return dict(v=array per level, a=..., ter=..., chi2=...). Until you write
@@ -430,6 +433,7 @@ if not all(np.isfinite(f['a']) for f in fits.values()):
 if todo:
     print('Still to do: ' + '; '.join(todo) + '.')
 else:
-    print('Everything runs. Now check the fit: parameter recovery, and where the model misses your data.')
+    print('Everything runs. Now check the fit: see where the model misses your data. '
+          'For the stretch, add parameter recovery.')
 
 plt.show()

@@ -12,7 +12,8 @@ function err = decode_trials(n, n_trials, sigma_delta, P)
 %     what to do, for example guess at random, and count these trials;
 %   - keep the error wrap_angle(estimate - theta), measured from the TRUE
 %     direction, not from theta + delta.
-% Return the n_trials errors. Until it is written it returns NaN, so the
+% Return the n_trials errors; print the count, or return it as a second
+% output. Until it is written it returns NaN, so the
 % curves in a6_starter stay empty.
 if nargin < 4, P = a6_params(); end
 err = NaN(1, n_trials);   % placeholder
