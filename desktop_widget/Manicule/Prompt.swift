@@ -62,7 +62,7 @@ enum Prompt {
         guard let (first, rest) = split(line) else { return nil }
         if first == "Edit" { return rest.isEmpty ? .problem("Edit needs a command after it, as in Edit ,x/colour/c/color/, all of it selected or dragged over. Help has a section on it.") : .edit(rest) }
         if commands.contains(first) { return .command(first, rest) }
-        if Words.builtIn.contains(first) { return .problem("\(first) is one of Tagline's commands; Markdown Editor doesn't have it") }
+        if Words.builtIn.contains(first) { return .problem("\(first) is one of Tagline's commands; Manicule doesn't have it") }
         if line.first == ":" { return .go(String(line.dropFirst())) }
         if line.allSatisfy({ $0.isASCII && $0.isNumber }) { return .go(line) }
         if isEdit(line) { return .edit(line) }

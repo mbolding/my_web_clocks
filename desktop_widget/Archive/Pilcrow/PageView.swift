@@ -427,7 +427,7 @@ final class PageTextView: NSTextView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    // As Markdown Editor learned on this Touch Bar Mac: a text view's own Touch Bar items
+    // As Manicule learned on this Touch Bar Mac: a text view's own Touch Bar items
     // walk every attribute run, which stalls on a heavily styled document.
     override func makeTouchBar() -> NSTouchBar? { nil }
 

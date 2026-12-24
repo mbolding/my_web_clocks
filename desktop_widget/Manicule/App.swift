@@ -1,11 +1,11 @@
-// Markdown Editor — a plain text editor for Markdown files, with light syntax colouring
+// Manicule — a plain text editor for Markdown files, with light syntax colouring
 // and no preview. An ordinary document app, like Map Browser is an ordinary app: New,
 // Open, Save, Revert, recent files and window tabs all come from DocumentGroup.
 
 import SwiftUI
 
 @main
-struct MarkdownEditorApp: App {
+struct ManiculeApp: App {
     init() { Reopening.start() }
 
     var body: some Scene {
@@ -18,7 +18,7 @@ struct MarkdownEditorApp: App {
             TextSizeCommands()
             TagLineCommands()
             CommandGroup(replacing: .help) {
-                Button("Markdown Editor Help") { Help.open() }
+                Button("Manicule Help") { Help.open() }
                     .keyboardShortcut("?", modifiers: .command)
             }
         }

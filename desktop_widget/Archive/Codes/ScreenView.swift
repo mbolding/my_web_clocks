@@ -69,7 +69,7 @@ final class ScreenView: NSView, NSTextInputClient {
     // The text system's Touch Bar items would need a real text view; a template of
     // WordPerfect's function keys belongs there later.
     // The template's keys, which change with the modifier held. (No text-view items: the
-    // screen isn't a text view, so there's none of Markdown Editor's Touch Bar trouble.)
+    // screen isn't a text view, so there's none of Manicule's Touch Bar trouble.)
     override func makeTouchBar() -> NSTouchBar? {
         let bar = TemplateTouchBar(shift: heldShift) { [weak self] action in
             MainActor.assumeIsolated { self?.perform(action) }

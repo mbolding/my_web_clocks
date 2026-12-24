@@ -1,7 +1,7 @@
 // Reveal Codes — a Markdown editor that looks and works like WordPerfect 5.1 for DOS: the
 // blue screen, the status line, F6 for bold and Alt-F3 to reveal the codes. The file is
 // plain Markdown, and the Markdown is the codes: `**` is [BOLD], `# ` is [Head 1]. An
-// ordinary document app, like Markdown Editor, with New, Open, Save, Revert and recent files
+// ordinary document app, like Manicule, with New, Open, Save, Revert and recent files
 // from DocumentGroup. The engine (MarkupEngine, MarkupEditor) and the file (MarkdownFile) are
 // in Shared/Markup, which Pilcrow, the Word 5.1-style editor, builds on too.
 

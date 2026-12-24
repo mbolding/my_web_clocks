@@ -6,7 +6,7 @@ import AppKit
 @MainActor
 enum Help {
     private static let copy = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Markdown Editor/Markdown Editor Help.md")
+        .appendingPathComponent("Manicule/Manicule Help.md")
 
     static func open() {
         guard let guide = Bundle.main.url(forResource: "Help", withExtension: "md"),
