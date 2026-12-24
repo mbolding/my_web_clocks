@@ -30,7 +30,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── phosphorus31/              # 31P Carrier Calculator: single-file Prisma 31P MRS carrier frequency calculator, listed under "Other Apps"
 ├── galaxy_mri/                # Galaxy Traveling-Subject MRI: interactive multi-site MRI teaching case (index.html + style.css + app.js + img/), listed under "Other Apps"
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
-├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (six main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
+├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
 ├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Hull Down, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
@@ -138,18 +138,18 @@ under "Other Apps" and not counted as a clock. Don't apply the clock-file
 conventions to it.
 
 `compneuro/` is the course site for BME 450/550 Computational Neuroscience at
-UAB, Spring 2027, a first draft. It has six main pages: `index.html` (the
+UAB, Spring 2027, a first draft. It has five main pages: `index.html` (the
 home page, which opens with a book-style cover and a preface and also holds how
 a week works), `modules.html` (the schedule week by week, then the modules and
-assignment briefs), `readings.html`, `grading.html`, `tools.html` and `tas.html`
-(linked from the footer, not the nav). The site is laid out like a textbook:
+assignment briefs), `readings.html`, `grading.html` and `tools.html`. The site is laid out like a textbook:
 `contents.html` is a table of contents built from `course.js` (front matter, the
 modules as Parts I to V and the assignments as Chapters 1 to 13, end matter), and
 the end matter is the readings, `glossary.html` (terms and a notation table, each
 linked to the headings of the background pages that use them) and
-`book-index.html` (an index and a colophon). Contents, Glossary, Index and For TAs
+`book-index.html` (an index and a colophon). Contents, Glossary and Index
 are linked from every footer. There is no link back to the clock gallery.
-`schedule.html` and `rhythm.html` are forwarding stubs for old links. It
+`schedule.html`, `rhythm.html` and `tas.html` are forwarding stubs for old links
+(the course has no TAs: Dr. Bolding runs every class and is the only source of help). It
 also has a Cheaha setup guide (`cheaha.html`, linked from the tools page rather
 than the nav) and a background page for each assignment in
 `background/` (`a1.html` to `a13.html`), all sharing `style.css` (system fonts
@@ -157,9 +157,10 @@ set as a modest textbook, serif text on warm paper with small-caps labels and
 numbered equations, while the nav, tables and controls stay sans; one accent
 colour, light and dark, print styles) and the same header and top navigation. Every date, module, assignment, grading weight and reading lives in
 `compneuro/course.js`, a plain object on `window.COURSE`, and `site.js` renders
-the schedule, modules, TA rotation, weights and reading list from it: the
+the schedule, modules, weights and reading list from it: the
 schedule is derived by walking the class days from `firstClass` to `lastClass`,
-placing each assignment's `launch` and `due`, merging the special `sessions` and
+placing each assignment's `launch` and `due` (A13's `due: 'demo'` means demo day),
+merging the special `sessions` (`noClass: true` marks a day with no meeting) and
 dropping `breaks`. So a date changes in `course.js` and nowhere else; `site.js`
 shows a warning bar if a date lands on a day with no class or in a break, and
 `?today=YYYY-MM-DD` previews the highlighted week. `site.js` finds the site root
@@ -205,7 +206,7 @@ PubMed or the publisher. Each assignment marks exactly one `required: true` (rea
 by everyone) and at most one `grad: true` (read by BME 550 students as well); the
 rest show as optional, under "Going further"; `readings.html` gathers them, with `generalReadings` for
 the course-wide books, and can show only the free ones. The site is public: no
-student names, rosters or grades, the TAs are named only as "the TAs" (never by name), and the
+student names, rosters, grades or enrollment numbers, and the
 only contact details are the instructor's email address and texting
 number. It fetches nothing. It is listed under
 "Other Apps" and not counted as a clock. Don't apply the clock-file conventions

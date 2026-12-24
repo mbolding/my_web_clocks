@@ -3,9 +3,10 @@
 # BME 450/550 Computational Neuroscience, Spring 2027
 #
 # What it is for: A13 asks whether the parts, inputs, core and output,
-# put together, make a system that behaves reliably. The TAs
-# assign each student one layer at the start of Module 5, built from the
-# student's own work in that module. This file is the frame they plug into:
+# put together, make a system that behaves reliably. Dr. Bolding
+# assigns each student one layer at the start of Module 5, built from the
+# student's own work in that module; a layer with no student keeps its
+# stand-in. This file is the frame they plug into:
 # one function per layer, each with a simple stand-in so the whole system
 # already runs end to end, a stimulus in and a reach out. You replace the
 # stand-in for your layer with your own model and keep its interface.
@@ -483,7 +484,7 @@ def plot_timeline(trial, P, fig=None):
 
 
 # %% TODO 1: your layer
-MY_LAYER = None   # TODO 1: 'parts', 'inputs', 'core' or 'output', as the TAs assigned
+MY_LAYER = None   # TODO 1: 'parts', 'inputs', 'core' or 'output', as Dr. Bolding assigned
 
 
 # %% TODO 2: put your layer in
