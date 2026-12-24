@@ -157,6 +157,18 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
     for (const s of specials.values()) {
         if (!classByKey.has(key(s.d))) warn(`The session on ${fmt(s.d)} (${s.title || s.note || 'no title'}) is not on a class day.`);
     }
+    // The weekly critique is of the second required paper (grad: true) of the
+    // assignment reported that day, from course.js's critiquesFrom on.
+    const critiquesFrom = C.critiquesFrom ? parse(C.critiquesFrom, 'critiquesFrom') : null;
+    if (critiquesFrom && !classByKey.has(key(critiquesFrom))) warn(`critiquesFrom (${fmt(critiquesFrom)}) is not a class day.`);
+    const critiquePaper = a => (a.readings || []).find(r => r.grad);
+    // "Schneidman E, Freedman B, Segev I" (1998) as "Schneidman and colleagues (1998)".
+    function shortCite(r) {
+        const names = String(r.authors).split(', ').map(n => n.replace(/ [A-Z-]+$/, ''));
+        const who = names.length === 1 ? names[0] : names.length === 2 && !/^et al/.test(names[1]) ? names.join(' and ') : `${names[0]} and colleagues`;
+        return `${who} (${r.year})`;
+    }
+
     if (C.grading) {
         const sum = C.grading.reduce((t, g) => t + (+g.weight || 0), 0);
         if (sum !== 100) warn(`The grading weights add up to ${sum}%, not 100%.`);
@@ -199,6 +211,10 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         const what = s.title ? esc(s.title) : (derived || 'Class');
         const notes = [];
         if (s.title && derived) notes.push(derived);
+        if (critiquesFrom && c.d >= critiquesFrom) for (const a of reports) {
+            const r = critiquePaper(a);
+            if (r) notes.push(`Critique: <a href="${bgHref(a)}#readings">${esc(shortCite(r))}</a>, the second required paper for ${esc(a.id)}`);
+        }
         for (const a of c.launches) {
             notes.push(`<b>${esc(a.id)}</b>: ${esc(a.title || 'Title to come')}. Due ${dueText(a)}.${a.light ? ' <span class="tag">light</span>' : ''}`);
             if (a.scheduleNote) notes.push(esc(a.scheduleNote));

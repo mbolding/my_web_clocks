@@ -51,6 +51,11 @@ window.COURSE = {
     // the finished paper are due. All three are class days. Keep them in step
     // with the notes on those days under sessions below.
     reviewPaper: { topic: '2027-02-10', outline: '2027-03-10', due: '2027-03-31' },
+
+    // The weekly paper critique: at every class with a report-out from this
+    // date on, one or two students lead a critique of the grad: true reading
+    // of the assignment reported that day. The schedule names the paper.
+    critiquesFrom: '2027-01-27',
     // Every student reads the reading marked grad: true as well as the required one.
     gradForAll: true,
 
@@ -76,7 +81,7 @@ window.COURSE = {
     // nothing can launch or be reported that day).
     sessions: [
         { date: '2027-01-13', title: 'Kickoff', noReport: true,
-          note: 'How the course runs, the overarching question, Cheaha accounts and the class repository, then the launch of A1. No report. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the course’s GitHub organization, which holds the class repository; if you have no GitHub account, make a free one at github.com first. The class also chooses one volunteer to keep time next week and one to take the notes.' },
+          note: 'How the course runs, the overarching question, Cheaha accounts and the class repository, then the launch of A1. No report. You also sign up for the weeks you will lead a paper critique. Bring a laptop, your BlazerID password and your Duo device, so you can create your Cheaha account in class. Bring your GitHub username too, so you can be invited to the course’s GitHub organization, which holds the class repository; if you have no GitHub account, make a free one at github.com first. The class also chooses one volunteer to keep time next week and one to take the notes.' },
         { date: '2027-01-20', title: 'Class run by the students',
           note: 'Dr. Bolding is away Jan 19 to 21, and the class still meets. Report A1 to each other in the usual format, then launch A2 together from its page: the background, the starter demo and what is due. The volunteers chosen at the kickoff keep time and take the notes, and afterwards the note taker sends Dr. Bolding short notes: who reported what, and the questions left open. Dr. Bolding is reachable by text, email or Canvas. A1 is graded as it stands in your folder in the class repository at 2:00 pm (if you added the course on Jan 14 or later, you may hand it in by 2:00 pm on Wednesday, Jan 27 instead, with no penalty; A2 is still due that day).' },
         { date: '2027-01-27', note: 'Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due by 2:00 pm. From then on, add an entry before class each Wednesday.' },
@@ -607,7 +612,7 @@ window.COURSE = {
     // Grading weights, in percent. They should add up to 100.
     grading: [
         { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 30 },
-        { component: 'Wednesday report-outs', detail: 'The live demo, the figure and the explanation', weight: 20 },
+        { component: 'Wednesday report-outs', detail: 'The live demo, the figure and the explanation, and the paper critiques you lead', weight: 20 },
         { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 10 },
         { component: 'Review paper', detail: 'On a topic you choose, with a topic and an outline along the way', weight: 20 },
         { component: 'Demo day and the final class system', detail: 'Your layer, and what you show on demo day', weight: 20 },

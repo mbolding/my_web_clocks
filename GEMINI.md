@@ -220,7 +220,8 @@ of `compneuro/`, with the same assignments, demos, starters and code, its own
 week's assignment and then launches the next. `gradForAll: true` in its
 `course.js` makes the `grad: true` readings required for everyone, and every
 student writes a review paper (dates in `reviewPaper`) in place of the Specific
-Aims page. The two sites never mention or link to
+Aims page. From `critiquesFrom` on, the schedule names each week's `grad: true` paper
+for a student-led critique. The two sites never mention or link to
 each other. A fix to anything they share (background pages, demos, starters,
 tasks, `site.js`, the Cheaha guide) goes into both; the repository names, folder
 names (`~/idne702`) and dates are what differ. It is listed under "Other Apps"
