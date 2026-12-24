@@ -1,7 +1,7 @@
 // Session — the whole desk written to a file: the columns, windows and tags, and any text
 // that isn't saved anywhere else. It's kept as you work and read back when the app opens,
 // so quitting loses nothing. Dump and Load do the same with a file of your choosing.
-// Reading one back never runs anything.
+// Reading one back never runs anything, so a win window comes back without its shell.
 
 import AppKit
 
@@ -81,7 +81,8 @@ extension Desk {
     func restore(_ session: Session) {
         removeAll()
         strip = Strip()
-        tagView.set(session.tag)
+        // One you've changed is yours to keep as it is.
+        tagView.set(session.tag.trimmingCharacters(in: .whitespaces) == Desk.formerTag ? Desk.startingTag : session.tag)
         var problems = "", shared: [Int: Buffer] = [:], restored: [(PaneView, Session.Window)] = []
         for saved in session.columns {
             let column = ColumnView(desk: self, tag: saved.tag)

@@ -147,12 +147,35 @@ final class PaneText: NSTextView {
         return layout.boundingRect(forGlyphRange: glyphs, in: container).offsetBy(dx: origin.x, dy: origin.y)
     }
 
+    /// Puts the selection back after a change in the text before `place`, or at it, that
+    /// wasn't typed here.
+    func moved(_ selection: NSRange, from place: Int, by growth: Int) {
+        func now(_ old: Int) -> Int { min(max(0, old >= place ? old + growth : old), text.length) }
+        let start = now(selection.location)
+        setSelectedRange(NSRange(location: start, length: max(0, now(selection.upperBound) - start)))
+        typedFrom = typedFrom.map(now)
+    }
+
+    /// The shell in this window, if it's a win one and not its tag.
+    private var win: Win? { isTag ? nil : pane?.buffer.win }
+
+    /// Everything typed, pasted or dropped comes by here first, so a password stops here.
+    override func shouldChangeText(in range: NSRange, replacementString new: String?) -> Bool {
+        if let new, win?.hides(new) == true { return false }
+        return super.shouldChangeText(in: range, replacementString: new)
+    }
+
+    override func deleteBackward(_ sender: Any?) {
+        if win?.hidesBackspace() != true { super.deleteBackward(sender) }
+    }
+
     override func insertText(_ string: Any, replacementRange: NSRange) {
         if typedFrom == nil { typedFrom = selectedRange().location }
         super.insertText(string, replacementRange: replacementRange)
     }
 
     override func insertNewline(_ sender: Any?) {
+        if let win, win.returned(in: self) { return }
         guard let pane, !isTag, pane.buffer.indents else { return super.insertNewline(sender) }
         // Start the new line under the old one.
         let cursor = selectedRange().location, start = Lines.start(from: cursor, in: text)
@@ -170,6 +193,8 @@ final class PaneText: NSTextView {
             }
             return
         }
+        if let win, event.modifierFlags.intersection([.control, .command, .option]) == .control, !hasMarkedText(),
+           win.control(event.charactersIgnoringModifiers?.lowercased() ?? "", in: self) { return }
         super.keyDown(with: event)
     }
 
@@ -286,8 +311,10 @@ final class PaneText: NSTextView {
     /// Pastes and leaves what was pasted selected, so a cut and paste chord copies.
     func pasteSelecting() {
         guard let new = NSPasteboard.general.string(forType: .string) else { return }
-        let start = selectedRange().location
+        let start = selectedRange().location, version = pane?.buffer.version
         replace(selectedRange(), with: new)
+        // Nothing changed if it was a password.
+        if !isTag, pane?.buffer.version == version { return }
         setSelectedRange(NSRange(location: start, length: (new as NSString).length))
     }
 
