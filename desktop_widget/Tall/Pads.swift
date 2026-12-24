@@ -143,6 +143,8 @@ extension Rumble {
             case .repeater: shake(0.35, 0.9, 0.04)
             case .lance: shake(0.55, 1, 0.12)
             case .rockets: shake(0.7, 0.4, 0.3)
+            case .scatter: shake(0.8, 0.8, 0.12)
+            case .mortar: shake(1, 0.2, 0.25)
             case .hammer, .cannon: shake(1, 0.5, 0.18)
             }
         case .hurt(_, let much): shake(Float(min(1, 0.3 + much / 15)), 0.8, much > 8 ? 0.3 : 0.08)
@@ -155,6 +157,9 @@ extension Rumble {
         case .restarted: shake(0.4, 0.5, 0.15)
         case .crate: shake(0.4, 0.8, 0.1)
         case .lost: shake(1, 0.3, 0.9)
+        case .blocked: shake(0.35, 1, 0.05)
+        case .shield, .mended: shake(0.4, 0.6, 0.2)
+        case .charge, .boost: shake(0.8, 0.3, 0.5)
         default: break
         }
     }

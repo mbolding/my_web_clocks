@@ -56,6 +56,7 @@ final class Cabinet: ObservableObject {
             if let noise = Noise(event), said.insert(noise).inserted { sound.play(noise) }
         }
         if game.ticked { sound.play(.tick) }
+        if game.bought { sound.play(.bought) }
         // The machine running, felt through the floor in a tank; a walker is felt a step at a time.
         let engine = game.engine
         sound.run(engine)

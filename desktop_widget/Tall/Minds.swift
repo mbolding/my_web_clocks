@@ -7,14 +7,18 @@ extension Battle {
     func think(_ e: Machine, _ dt: Double) {
         e.age += dt
         e.flash = max(0, e.flash - dt * 3)
+        let way = Land.way(e.at, you.at), far = way.length, toYou = bearing(way)
+        var want = e.heading, gas = 0.0
         func go(_ gas: Double, _ bend: Double) {
-            if e.kind.walks { _ = e.walk(e.lame || e.dead ? 0 : gas, e.lame || e.dead ? 0 : bend, best: e.kind.speed, spin: e.kind.spin, dt, on: land) }
+            if e.kind.slides {
+                let out = e.lame || e.dead ? 0 : gas
+                _ = e.slide(headed(want) * (out * e.kind.speed), facing: e.kind == .car(.skate) && e.drift.length > 1 ? bearing(e.drift) : toYou,
+                            grip: e.kind.walks ? 30 : 9, spin: e.dead ? 0 : e.kind.spin, dt, on: land)
+            } else if e.kind.walks { _ = e.walk(e.lame || e.dead ? 0 : gas, e.lame || e.dead ? 0 : bend, best: e.kind.speed, spin: e.kind.spin, dt, on: land) }
             else { e.roll(clamp(gas + bend, -1, 1), clamp(gas - bend, -1, 1), best: e.kind.speed, spin: e.kind.spin, dt, on: land) }
         }
         if e.dead { return go(0, 0) }
-        let way = Land.way(e.at, you.at), far = way.length, toYou = bearing(way)
         e.clock -= dt
-        var want = e.heading, gas = 0.0
         func circle(_ near: Double, _ out: Double) {
             if e.clock <= 0 {
                 e.clock = dice.roll(4...9)
@@ -25,6 +29,16 @@ extension Battle {
         }
         switch e.kind {
         case .tank(.scout): circle(60, 140)
+        case .car(.skate): circle(45, 120)
+        case .car(.gunship): circle(75, 130)
+        case .walker(.tick):
+            // In close, from side to side, and out again after a shot.
+            circle(e.load > 1.4 ? 60 : 32, 80)
+        case .walker(.ram): (want, gas) = (toYou, far > 40 ? 1 : 0.3)
+        case .car(.mule):
+            // Keeps its distance, and out of sight if it can.
+            if far < 120 { (want, gas) = (toYou + .pi + 0.4 * e.hand, 1) } else if far > 230 { (want, gas) = (toYou, 1) }
+            else if e.sees { (want, gas) = (toYou + e.hand * 1.6, 0.7) }
         case .walker(.heron): circle(85, 150)
         case .tank(.medium):
             // Goes to a place, stops to fire once or twice, and goes to another.
@@ -50,7 +64,7 @@ extension Battle {
             let gap = Land.way(e.at, other.at)
             if gap.length < 20, abs(turn(bearing(gap) - want)) < 0.8 { want += turn(bearing(gap) - want) > 0 ? -0.9 : 0.9 }
         }
-        if gas > 0, e.kind.scale == 1 {
+        if gas > 0, e.kind.scale == 1, !e.kind.flies {
             for b in blocks where b.fell == nil {
                 let gap = Land.way(e.at, b.at)
                 guard gap.length < 26, abs(turn(bearing(gap) - want)) < 0.75 else { continue }
@@ -59,20 +73,20 @@ extension Battle {
             }
             // Held up by a bank: try round it.
             let ahead = (land.height(e.at + e.forward * 6) - land.height(e.at)) / 6
-            e.stuck = ahead > (e.kind.walks ? 1.3 : 0.8) ? 1.4 : max(0, e.stuck - dt)
+            e.stuck = !e.kind.slides && ahead > (e.kind.walks ? 1.3 : 0.8) ? 1.4 : max(0, e.stuck - dt)
             if e.stuck > 0 { want = e.heading + 1.2 * e.hand }
         }
         let off = turn(want - e.heading)
-        go(gas * max(0, 1 - abs(off) * 0.8), clamp(off * 2.4, -1, 1))
+        if e.kind.slides { go(gas, 0) } else { go(gas * max(0, 1 - abs(off) * 0.8), clamp(off * 2.4, -1, 1)) }
 
         // The guns follow where you will be, more or less.
         let arm = e.kind.arms[e.turnAbout % e.kind.arms.count]
-        let flight = arm == .lance ? 0 : far / Battle.theirs, ahead = you.dead ? Point() : you.velocity * (arm == .rockets ? 0 : flight)
+        let flight = arm == .lance ? 0 : arm == .mortar ? arm.flight(far) * 0.7 : far / Battle.theirs, ahead = you.dead ? Point() : you.velocity * (arm == .rockets ? 0 : flight)
         let spot = way + ahead + e.error
-        let swing = turn(bearing(spot) - e.turret), most = (e.kind == .tank(.heavy) ? 0.8 : e.kind.scale > 1 ? 0.9 : 1.4) * dt
+        let swing = turn(bearing(spot) - e.turret), most = (e.kind == .tank(.heavy) || e.kind == .walker(.ram) ? 0.8 : e.kind.scale > 1 ? 0.9 : 1.4) * dt
         e.turret = turn(e.turret + clamp(swing, -most, most))
         // A walker's torso only goes so far round.
-        if e.kind.walks { e.turret = turn(e.heading + clamp(turn(e.turret - e.heading), -1.9, 1.9)) }
+        if e.kind.walks, !e.kind.slides { e.turret = turn(e.heading + clamp(turn(e.turret - e.heading), -1.9, 1.9)) }
         e.tilt += (atan2(eye.z - 2 - e.crown.z, max(5, far)) - e.tilt) * min(1, dt * 3)
         guard !you.dead, won == nil else { return (e.windup, e.burst) = (0, 0) }
         if e.burst > 0 {
@@ -95,18 +109,18 @@ extension Battle {
             if arm == .repeater { (e.burst, e.load) = (6, 0) } else { loose(e, arm, spot.length) }
             return
         }
-        e.load -= dt * (e.sees ? 1 : 0.4)
+        e.load -= dt * (e.sees || arm == .mortar ? 1 : 0.4)
         let still = e.kind != .tank(.medium) || e.goal == nil
-        if e.load <= 0, e.sees, still, far < 300, abs(swing) < 0.05 {
+        if e.load <= 0, e.sees || arm == .mortar, still, far < (arm == .scatter ? 75 : arm == .mortar ? 250 : 300), abs(swing) < 0.05 {
             // Only so many at once, so that a crowd is a danger and not a wall.
             guard enemies.filter({ !$0.dead && ($0.windup > 0 || $0.burst > 0) }).count < 2 else { return }
             e.windup = arm == .rockets ? 1.1 : 0.85
             // Going fast spoils their aim, and standing about lets them find the range.
-            let astray = (1.6 + far * 0.026 + you.velocity.length * 0.24) * (1.15 - 0.85 * ranged) * level.miss * (e.kind == .tank(.scout) ? 1.4 : 1)
+            let astray = (1.6 + far * 0.026 + min(4.6, you.velocity.length * 0.24)) * (1.15 - 0.85 * ranged) * level.miss * (e.kind == .tank(.scout) || e.kind == .car(.skate) ? 1.4 : 1)
             // A lance is slow to follow, so it's thrown off by going fast across it.
             let late = arm == .lance ? you.velocity * -0.28 : Point()
             e.error = Point(angle: dice.roll(0...2 * .pi), astray * dice.roll(0...1)) + late
-            events.append(arm == .rockets ? .incoming : .aimed)
+            events.append(arm == .rockets || arm == .mortar ? .incoming : .aimed)
         }
     }
 
@@ -149,6 +163,14 @@ extension Battle {
                 shells.append(Shell(at: from + Vec(0, 0, 1.5) + d * (out + Double(i) * 0.8), going: d * 62, arm: arm, mine: false, punch: e.kind.hurt(arm),
                                     prey: you, steer: 0.55))
             }
+        case .scatter:
+            for _ in 0..<7 {
+                let d = going((Chassis.climb(far, up, 130, Battle.gravity) ?? 0.05) + dice.roll(-0.03...0.03), dice.roll(-0.03...0.03))
+                shells.append(Shell(at: from + d * out, going: d * 130, arm: arm, mine: false, punch: e.kind.hurt(arm)))
+            }
+        case .mortar:
+            let to = e.at + dir * far, off = Land.way(Point(x: from.x, y: from.y), to)
+            shells.append(Shell(at: from, going: lob(from, off, land.height(to) - from.z), arm: arm, mine: false, punch: e.kind.hurt(arm), mark: to))
         default:
             let speed = arm == .repeater ? 130 : Battle.theirs
             let climb = Chassis.climb(far, up, speed, Battle.gravity) ?? 0.2, d = going(climb + (arm == .repeater ? dice.roll(-0.012...0.012) : 0), arm == .repeater ? dice.roll(-0.014...0.014) : 0)

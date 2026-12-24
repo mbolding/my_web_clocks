@@ -43,6 +43,41 @@ struct WalkerParts {
                 torso.slab((-0.6, 2.9, 0.24, 1.1), (-0.6, 2.9, 0.24, 1.6), y: y, dark)
             }
             torso.slab((-0.6, -0.5, 0.05, 2.4), (-0.6, -0.5, 0.05, 4.1), y: 0.7, steel)
+        case .tick:
+            (bones, hips, ankle) = ((2.3, 3.6), 1.2, 0.1)
+            pelvis.slab((-1.3, 1.3, 1.3, -0.35), (-1.0, 1.0, 1.0, 0.35), steel)
+            limb(&thigh, 2.3, 0.38, 0.30, paint * 0.85)
+            limb(&shin, 3.6, 0.30, 0.10, dark)
+            // A low dome with a row of eyes, and a gun at each cheek.
+            torso.slab((-1.9, 1.7, 1.5, 0.3), (-1.7, 1.2, 1.4, 1.2), paint)
+            torso.slab((-1.7, 1.2, 1.4, 1.2), (-0.9, 0.3, 0.7, 2.1), paint * 1.1)
+            for y in [-0.75, -0.25, 0.25, 0.75] { torso.slab((1.5, 1.68, 0.16, 0.75), (1.35, 1.5, 0.16, 1.05), y: y, glass, glows: true) }
+            torso.slab((-1.95, -1.88, 0.9, 0.5), (-1.95, -1.8, 0.9, 0.9), Vec(1, 0.5, 0.15), glows: true)
+            for y in [-1.75, 1.75] {
+                torso.slab((-0.8, 1.0, 0.35, 0.4), (-0.8, 1.0, 0.35, 1.1), y: y, steel)
+                torso.slab((1.0, 2.6, 0.2, 0.55), (1.0, 2.6, 0.2, 0.95), y: y, dark)
+            }
+        case .ram:
+            (bones, hips) = ((2.3, 2.3), 1.5)
+            pelvis.slab((-1.0, 1.0, 1.4, -0.6), (-0.8, 0.8, 1.2, 0.6), steel)
+            limb(&thigh, 2.3, 0.75, 0.70, paint * 0.8)
+            limb(&shin, 2.3, 0.62, 0.80, paint)
+            foot.slab((-1.1, 1.6, 0.95, -0.5), (-0.7, 0.8, 0.7, 0.2), dark)
+            // Hunched behind a great plate like the front of a ship, with a slit to look through.
+            torso.slab((-1.9, 1.2, 1.7, 0.5), (-1.3, 1.0, 1.6, 3.6), paint * 0.85)
+            for s in [-1.0, 1.0] {
+                // Each half slopes back from the middle.
+                let edge = [Vec(3.0, 0, -0.9), Vec(1.5, s * 3.1, -0.5), Vec(1.1, s * 3.0, 3.5), Vec(2.2, 0, 4.2)], back = edge.map { $0 - Vec(0.5, 0, 0) }
+                torso.add(s > 0 ? edge : edge.reversed(), paint * 1.12)
+                torso.add(s > 0 ? back.reversed() : back, dark)
+                torso.add(s > 0 ? [edge[3], edge[2], back[2], back[3]] : [back[3], back[2], edge[2], edge[3]], steel)
+                torso.add(s > 0 ? [edge[2], edge[1], back[1], back[2]] : [back[2], back[1], edge[1], edge[2]], steel)
+                torso.add(s > 0 ? [edge[1], edge[0], back[0], back[1]] : [back[1], back[0], edge[0], edge[1]], steel)
+                torso.slab((-1.95, -1.88, 0.35, 1.2), (-1.8, -1.7, 0.35, 2.4), y: s * 0.8, Vec(1, 0.5, 0.15), glows: true)
+            }
+            torso.slab((2.3, 2.62, 0.8, 2.75), (2.3, 2.5, 0.8, 3.1), glass, glows: true)
+            torso.slab((-0.8, 1.4, 0.45, 1.2), (-0.8, 1.4, 0.45, 2.2), y: 2.3, steel)
+            torso.slab((1.0, 4.0, 0.28, 1.4), (1.0, 4.0, 0.28, 2.0), y: 2.3, dark)
         case .ox, .colossus:
             (bones, hips) = ((2.4, 2.4), 1.55)
             pelvis.slab((-1.0, 1.0, 1.4, -0.6), (-0.8, 0.8, 1.2, 0.6), steel)
