@@ -92,6 +92,7 @@ final class Game {
     }
     /// Into the hangar, after a field that was won or lost.
     private func park(_ lost: Bool) {
+        kit.settle()
         (again, row) = (lost, Part.allCases.contains(where: kit.affords) ? 2 : 0)
         view?.use(Hangar.field)
         dress()
@@ -175,8 +176,8 @@ final class Game {
             let facing = battle.you.turret
             run(dt) { _ in self.drive(held) }
             twisted += (min(1, abs(turn(battle.you.turret - facing)) / max(dt, 0.001) / 1.6) - twisted) * min(1, dt * 12)
-            if battle.dead, battle.wounds.isEmpty { finish(.over) }
-            if (battle.won ?? 0) > 3 { battle.field == Field.all.count - 1 ? finish(.won) : finish(.cleared) }
+            if battle.dead && battle.wounds.isEmpty || (battle.fallen ?? 0) > 3 { finish(.over) }
+            if (battle.won ?? 0) > (battle.look.gated ? 6 : 3) { battle.field == Field.all.count - 1 ? finish(.won) : finish(.cleared) }
         case .paused:
             if press || start { go(.playing) } else if back { giveUp() }
         case .cleared:
@@ -193,6 +194,7 @@ final class Game {
             let up = flick(\.y), side = flick(\.x)
             if up != 0 { (row, ticked) = ((row - up + Hangar.rows) % Hangar.rows, true) }
             if row == 1 { pick(side) }
+            if row > 1, up == 0, side < 0, kit.undo(Part(rawValue: row - 2)!) { ticked = true }
             guard shown > 0.4, press || start else { break }
             if start || row == 0 { self.start(field: battle.field + (again ? 0 : 1), score: again ? 0 : battle.score) }
             else if row > 1 { if kit.buy(Part(rawValue: row - 2)!) { bought = true } else { ticked = true } }
@@ -224,6 +226,8 @@ final class Game {
         smoke.update(dt, battle)
         for i in 0...1 { kicks[i] = max(0, kicks[i] - dt * (ride.arms[i] == .repeater ? 9 : 3.2)) }
         shake = max(0, shake - dt * 5)
+        // Something that size is felt coming.
+        if let e = battle.enemies.first(where: { $0.giant && !$0.dead }), abs(e.speed) > 0.3 { shake = max(shake, 0.22 * (1 - e.gap(battle.you.at) / 110)) }
         flash = max(0, flash - dt * 6)
         bolt = max(0, bolt - dt * 3)
         sag = max(0, sag - dt * 2.4)
@@ -256,6 +260,14 @@ final class Game {
         case .crate: note("PATCHED UP", Dash.green)
         case .hot: note("GETTING HOT", Dash.red)
         case .shutDown: note("TOO HOT, STOPPED", Dash.red)
+        case .blocked where battle.target?.giant == true:
+            if battle.shield == 0, notes.last?.text != "SHOOT ITS GUNS AND TREADS" { note("SHOOT ITS GUNS AND TREADS", Dash.cream) }
+        case .torn(let p, let name, let paid):
+            shake = max(shake, 1.2 - size(Land.way(battle.eye, p)) / 120)
+            note("\(name) GONE, +\(paid)", Dash.amber)
+        case .halted: note("IT CAN'T MOVE", Dash.green)
+        case .bared: note("ITS ARMOUR IS OPEN, FINISH IT", Dash.green)
+        case .fallen: shake = 1.6
         case .blocked: if battle.shield == 0, !battle.burning, notes.last?.text != "ITS FRONT IS PROOF, GO ROUND" { note("ITS FRONT IS PROOF, GO ROUND", Dash.cream) }
         case .shield: note("SHIELD UP", Dash.blue)
         case .mended: note("PATCHED UP", Dash.green)
@@ -290,6 +302,7 @@ final class Game {
             Dash.cockpit(b, kicks, bob, on: screen)
             Dash.sight(b, view, clock: clock, on: screen)
             Dash.compass(b, on: screen)
+            Dash.behemoth(b, clock: clock, on: screen)
         }
         Dash.panel(b, clock: clock, on: screen)
         if phase == .playing { words(screen) } else { card(screen) }
@@ -383,7 +396,12 @@ final class Game {
         } else if let lull = b.lull, b.group > 0 {
             if lull > 2.6 { s.centre("ALL CLEAR", 56, Dash.green) } else if Int(lull * 5) % 2 == 0 { s.centre("MORE ON THE WAY", 56, Dash.red) }
         }
-        if b.won != nil { s.centre("FIELD WON", 56, size: 2, hue(clock * 0.5)) }
+        if let e = b.enemies.first(where: { $0.giant }), !e.dead, e.age < 5 {
+            s.centre("BEHEMOTH", 48, size: 3, Int(clock * 5) % 4 == 0 ? Dash.cream : Dash.red)
+            s.centre("SHOOT OFF ITS TREADS TO SLOW IT", 78, Dash.cream)
+        } else if b.threat.map({ $0 < 90 }) ?? false, b.fallen == nil, Int(clock * 3) % 3 > 0 { s.centre("IT'S NEARLY AT THE GATE", 40, Dash.red) }
+        if b.fallen != nil { s.centre("THE GATE IS GONE", 56, size: 2, Dash.red) }
+        if b.won != nil { s.centre(b.look.gated ? "THE GATE STANDS" : "FIELD WON", 56, size: 2, hue(clock * 0.5)) }
         if b.dead { s.centre("BROUGHT DOWN", 56, size: 2, Dash.red) }
         if b.stopped > 0, !b.dead { s.centre("STARTING AGAIN", 66, Int(clock * 4) % 2 == 0 ? Dash.amber : Dash.grey) }
         if let hint, b.won == nil, !b.dead { s.centre(hint, 134, Dash.cream) }
@@ -423,7 +441,7 @@ final class Game {
             s.centre("SALVAGE +\(b.salvage)", 110, Dash.amber)
             if shown > 1 { s.centre("\(go) FOR THE HANGAR", 150, Dash.amber) }
         case .over:
-            s.centre("BROUGHT DOWN", 30, size: 3, Dash.red)
+            s.centre(b.fallen == nil ? "BROUGHT DOWN" : "THE GATE IS GONE", 30, size: b.fallen == nil ? 3 : 2, Dash.red)
             s.centre("SCORE \(b.score)", 68)
             record(82)
             let tips = switch ride {
@@ -434,7 +452,8 @@ final class Game {
             case .tick: ["GET IN CLOSE WITH THE SCATTER", "SHIELD UP BEFORE THE ROCKETS LAND", "GO SIDEWAYS, YOU NEEDN'T TURN", "SHOOT THE LEGS TO STOP A WALKER"]
             default: ["TWIST AWAY TO SPARE A WORN PLATE", "A HOUSE HIDES YOU WHILE YOU COOL", "GO ACROSS THEM, NOT AT THEM", "SHOOT THE LEGS TO STOP A WALKER"]
             }
-            s.centre(tips[b.shots % tips.count], 104, Dash.cream)
+            let last = ["ITS TREADS FIRST, IF IT'S CLOSE", "GO FOR ONE GUN AT A TIME", "EACH SIDE HAS ITS OWN GUNS, PICK ONE", "WITH EVERY GUN GONE IT'S OPEN"]
+            s.centre(b.look.gated ? last[b.shots % last.count] : tips[b.shots % tips.count], 104, Dash.cream)
             s.centre("SALVAGE +\(b.salvage / 2)", 126, Dash.amber)
             if shown > 1.2 {
                 s.centre("\(go) FOR THE HANGAR", 172, Dash.amber)
@@ -442,7 +461,7 @@ final class Game {
             }
         default:
             s.centre("A TALL ORDER, FILLED", 40, size: 2, hue(clock * 0.3))
-            s.centre("ALL FIVE FIELDS ARE YOURS", 68)
+            s.centre("THE BEHEMOTH IS DOWN AND THE GATE STANDS", 68)
             s.centre("SCORE \(b.score)", 92, Dash.cream)
             record(106)
             if level != .hard { s.centre("NOW TRY IT ON \(Level(rawValue: level.rawValue + 1)!.name)", 134, Dash.amber) }

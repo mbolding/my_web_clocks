@@ -13,13 +13,15 @@ struct Models {
     private var walkers: [Frame: WalkerParts] = [:], cars: [Car: Solid.Parts] = [:]
     /// Your own tank, for the title.
     private var yours: Solid.Parts?
+    private var giant: BehemothParts?
     private var houses: [Solid] = [], rubble: [Solid] = []
 
     init(_ b: Battle) {
         for f in [Frame.heron, .ox, .colossus, .ram, .tick] { walkers[f] = WalkerParts(f, b.look.paint) }
         for c in [Car.skate, .mule, .gunship] { cars[c] = c.parts(b.look.paint) }
+        if b.look.gated { giant = BehemothParts(b.look.paint) }
         if let town = Town.all[b.field] {
-            houses = b.blocks.map(town.house)
+            houses = b.blocks.map { $0.style == Block.fort ? Solid.gate($0) : town.house($0) }
             rubble = b.blocks.map(town.rubble)
         }
     }
@@ -34,6 +36,7 @@ struct Models {
     func machine(_ m: Machine, _ view: Outlook, _ land: Land, _ clock: Double) {
         switch m.kind {
         case .tank(let make): tank(m, make, view, clock)
+        case .giant: if let giant { behemoth(m, giant, view, clock) }
         case .car(let car): if let parts = cars[car] { self.car(m, parts, view, clock) }
         case .walker(.tick): if let parts = walkers[.tick] { crawler(m, parts, view, land) }
         case .walker(let frame): if let parts = walkers[frame] { walker(m, parts, view, land, clock) }

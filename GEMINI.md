@@ -326,7 +326,9 @@ the lettering, the synthesiser, the Metal set-up and the rumble in
 Tall Order (likewise, in `Tall/`: walkers and tanks from the cockpit of either,
 the left stick walking and the right one twisting the torso, with heat, plates
 that wear out a side at a time and houses to knock down, seven machines to
-drive, and a hangar between fields for upgrades (`Kit.swift`, `Hangar.swift`);
+drive, a hangar between fields for upgrades (`Kit.swift`, `Hangar.swift`), and a
+giant crawler to stop at the end, shot apart a gun and a tread at a time
+(`Behemoth.swift`);
 the voxel ground,
 the drawing, the smoke and the treads are in `Shared/Voxel`, and the screen, the
 synthesiser and the rumble in `Shared/Pixels`; the rules are in

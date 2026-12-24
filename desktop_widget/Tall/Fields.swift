@@ -1,4 +1,4 @@
-// Fields — the five places to fight over: the shape and colour of the ground, the sky, the houses
+// Fields — the six places to fight over: the shape and colour of the ground, the sky, the houses
 // that stand there, and who is waiting.
 
 import Foundation
@@ -19,6 +19,7 @@ struct Town {
         1: Town(count: 70, street: 34, wide: 3.5...5.5, tall: 4.5...7.5, walls: [Vec(0.86, 0.80, 0.68), Vec(0.72, 0.34, 0.26), Vec(0.80, 0.72, 0.62)], roof: Vec(0.42, 0.24, 0.20), pitched: true),
         2: Town(count: 330, street: 36, wide: 6...9.5, tall: 8...26, walls: [Vec(0.36, 0.33, 0.44), Vec(0.44, 0.34, 0.38), Vec(0.30, 0.34, 0.46)], roof: Vec(0.22, 0.21, 0.30), lit: true),
         4: Town(count: 130, street: 44, wide: 5...10, tall: 7...19, walls: [Vec(0.40, 0.30, 0.28), Vec(0.32, 0.30, 0.34), Vec(0.46, 0.34, 0.26)], roof: Vec(0.20, 0.17, 0.19), lit: true),
+        5: Town(count: 90, street: 40, wide: 4...7, tall: 4.5...11, walls: [Vec(0.72, 0.62, 0.58), Vec(0.58, 0.54, 0.60), Vec(0.80, 0.70, 0.58)], roof: Vec(0.34, 0.30, 0.36), pitched: true),
     ]
 }
 
@@ -95,5 +96,19 @@ extension Field {
               weather: .ash,
               growth: .snag, plants: 160, plantColor: Vec(0.22, 0.17, 0.19), paint: Vec(0.50, 0.86, 0.60),
               groups: [[.tank(.heavy), .walker(.heron)], [.walker(.ram), .car(.mule), .car(.gunship)], [.walker(.ox), .tank(.medium)], [.walker(.colossus), .car(.skate), .car(.skate)]]),
+        Field(name: "THE LAST GATE", hour: "DAYBREAK",
+              shape: { broad, fine in broad * broad * 16 + fine * 4 },
+              ground: { h, level, grain in
+                  // Frosted grass, with the earth showing on the banks.
+                  let grass = blend(Vec(0.38, 0.52, 0.42), Vec(0.66, 0.72, 0.62), h / 14 + (grain - 0.5) * 0.7)
+                  return blend(grass, Vec(0.44, 0.34, 0.34), (0.94 - level) * 8)
+              },
+              churned: Vec(0.26, 0.19, 0.18),
+              sky: [Vec(1.0, 0.80, 0.52), Vec(0.96, 0.56, 0.50), Vec(0.60, 0.42, 0.60), Vec(0.28, 0.32, 0.60), Vec(0.14, 0.20, 0.46)],
+              haze: Vec(0.86, 0.60, 0.54), clear: 390,
+              sunAt: (0.5, 0.16), sun: Vec(1, 0.92, 0.66), sunSize: 0.09,
+              sunlight: Vec(1.25, 0.88, 0.66), shade: Vec(0.38, 0.40, 0.58),
+              growth: .pine, plants: 260, plantColor: Vec(0.24, 0.40, 0.36), paint: Vec(0.66, 0.14, 0.16), gated: true,
+              groups: [[.tank(.medium), .walker(.heron)], [.giant]]),
     ]
 }
