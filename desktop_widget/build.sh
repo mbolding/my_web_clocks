@@ -75,6 +75,7 @@ CLOCKS=(
   Rails   CatOnTheRails com.mbolding.catontherails "Cat on the Rails"
   Copperhead Copperhead com.mbolding.copperhead   "Copperhead"
   Pocket  PocketChange  com.mbolding.pocketchange  "Pocket Change"
+  HullDown HullDown     com.mbolding.hulldown      "Hull Down"
   Tagline Tagline       com.mbolding.tagline       "Tagline"
   Raster  RasterTime    com.mbolding.rastertime    "Raster Time"
 )
