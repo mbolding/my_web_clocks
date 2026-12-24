@@ -14,6 +14,16 @@ struct Words {
         case problem(String)
     }
 
+    /// The file they're kept in, Tagline's own, which Markdown Editor reads too.
+    static let path = Names.home + "/Library/Application Support/Tagline/words"
+
+    /// Tagline's built-in commands, which Markdown Editor mostly doesn't have.
+    static let builtIn: Set<String> = [
+        "Cut", "Snarf", "Copy", "Paste", "Undo", "Redo", "New", "Newcol", "Del", "Delete", "Delcol", "Sort", "Zerox",
+        "Get", "Put", "Putall", "Look", "Edit", "Font", "Tab", "Indent", "ID", "Kill", "Dump", "Load", "Help", "Exit",
+        "win", "Local", "Words", "Timer", "Alarm", "Mail", "Share",
+    ]
+
     static let argument = "TAGLINE_ARG"
     /// Holds the selected text's place until it's known what the line is for.
     private static let place = "\u{E000}"

@@ -5,13 +5,9 @@ import AppKit
 
 extension Desk {
     /// Every built-in command that takes plain text after it.
-    static let builtIn: Set<String> = [
-        "Cut", "Snarf", "Copy", "Paste", "Undo", "Redo", "New", "Newcol", "Del", "Delete", "Delcol", "Sort", "Zerox",
-        "Get", "Put", "Putall", "Look", "Edit", "Font", "Tab", "Indent", "ID", "Kill", "Dump", "Load", "Help", "Exit",
-        "win", "Local", "Words", "Timer", "Alarm", "Mail", "Share",
-    ]
+    static let builtIn = Words.builtIn
 
-    static let wordsPath = (Session.path as NSString).deletingLastPathComponent + "/words"
+    static let wordsPath = Words.path
 
     /// Your words as last saved.
     var words: Words { Words((try? String(contentsOfFile: Desk.wordsPath, encoding: .utf8)) ?? "") }

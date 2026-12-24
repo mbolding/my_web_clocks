@@ -6,14 +6,21 @@ import SwiftUI
 
 @main
 struct MarkdownEditorApp: App {
+    init() { Reopening.start() }
+
     var body: some Scene {
         DocumentGroup(newDocument: { MarkdownDocument() }) { file in
-            EditorView(document: file.document)
+            EditorView(document: file.document, file: file.fileURL)
         }
         .defaultSize(width: 760, height: 820)
         .commands {
             TextEditingCommands()
             TextSizeCommands()
+            TagLineCommands()
+            CommandGroup(replacing: .help) {
+                Button("Markdown Editor Help") { Help.open() }
+                    .keyboardShortcut("?", modifiers: .command)
+            }
         }
 
         Settings {
@@ -38,10 +45,32 @@ struct TextSizeCommands: Commands {
     }
 }
 
+struct TagLineCommands: Commands {
+    @FocusedObject private var model: EditorModel?
+    @AppStorage(TagLine.shownKey) private var isShown = true
+
+    var body: some Commands {
+        CommandGroup(before: .toolbar) {
+            Toggle("Tag Line", isOn: $isShown)
+            Button("Go to Tag Line") { model?.focusTag() }
+                .keyboardShortcut("l", modifiers: .command)
+                .disabled(model == nil)
+            Button("Run Selection or Code") { model?.runAtCursor() }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(model == nil)
+            Button("Stop Command") { model?.stop() }
+                .keyboardShortcut(".", modifiers: .command)
+                .disabled(model?.running == nil)
+            Divider()
+        }
+    }
+}
+
 struct SettingsView: View {
     @AppStorage("fontSize") private var fontSize = 13.0
     @AppStorage("monospaced") private var monospaced = true
     @AppStorage("accent", store: Accent.defaults) private var accent = Accent.orange
+    @AppStorage(Reopening.key) private var reopens = true
 
     var body: some View {
         Form {
@@ -59,6 +88,7 @@ struct SettingsView: View {
                         .tag(accent)
                 }
             }
+            Toggle("Reopen documents after quitting", isOn: $reopens)
         }
         .formStyle(.grouped)
         .frame(width: 380)

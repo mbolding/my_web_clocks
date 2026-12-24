@@ -1,4 +1,4 @@
-// Shell — runs a command you clicked on, in the window's folder, with your login shell so
+// Shell — runs a command you asked for, in the window's folder, with your login shell so
 // it finds what Terminal would. Nothing else in the app starts a program.
 
 import Foundation
@@ -123,5 +123,23 @@ final class ShellCommand: @unchecked Sendable {
     static func plain(_ text: String) -> String {
         guard text.contains("\u{1B}") else { return text }
         return escapes.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "")
+    }
+}
+
+/// What a command wrote, gathered from the threads reading it.
+final class Collected: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pieces = ""
+
+    func add(_ text: String) {
+        lock.lock()
+        pieces += text
+        lock.unlock()
+    }
+
+    var text: String {
+        lock.lock()
+        defer { lock.unlock() }
+        return pieces
     }
 }

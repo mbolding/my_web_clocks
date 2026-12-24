@@ -262,12 +262,16 @@ Engineers' campgrounds; the county, trail and campground data is generated into
 Text Extractor (another ordinary windowed app: drop a PDF or Word document on it
 for its plain text),
 Markdown Editor (a Markdown text editor with light syntax colouring and no
-preview, likewise an ordinary app, built on SwiftUI's `DocumentGroup`),
+preview, likewise an ordinary app, built on SwiftUI's `DocumentGroup`, with a
+tag line and mouse buttons after Tagline's, for its Edit language, the shell and sums; `Syntax`,
+`Prompt` and `Pointing` use only Foundation, so they can be tested without a Mac;
+keep them that way, and keep it so that a click in ordinary prose runs nothing),
 Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
 `Files`, `Shell`, `Words` (your own commands, from a file), `Terminal`, the pty behind its `win` windows, and `Completion`, their Tab, uses only
-Foundation, so it can be tested without a Mac; keep it that way, and keep shell
+Foundation, so it can be tested without a Mac, and the parts Markdown Editor also
+uses are in `Shared/Acme`, named in each app's `Sources.txt`; keep it that way, and keep shell
 commands to what the user explicitly runs),
 DICOM Viewer (another ordinary windowed app: open or drop DICOM files or folders
 for their series, window and level, and tags, with a Swift port of the parser in
