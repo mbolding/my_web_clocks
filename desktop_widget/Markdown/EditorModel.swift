@@ -108,8 +108,8 @@ final class EditorModel: ObservableObject {
     private func builtIn(_ name: String, _ rest: String) {
         guard let text else { return }
         switch name {
-        case "Undo": if text.undoManager?.canUndo == true { text.undoManager?.undo() }
-        case "Redo": if text.undoManager?.canRedo == true { text.undoManager?.redo() }
+        case "Undo": if text.undoManager?.canUndo == true { text.undoManager?.undo() } else { say("Nothing to undo") }
+        case "Redo": if text.undoManager?.canRedo == true { text.undoManager?.redo() } else { say("Nothing to redo") }
         case "Cut": text.cut(nil)
         case "Snarf", "Copy": text.copy(nil)
         case "Paste": text.pasteAsPlainText(nil)
@@ -126,7 +126,8 @@ final class EditorModel: ObservableObject {
     }
 
     private func find(_ wanted: String, backward: Bool = false) {
-        guard let text, !wanted.isEmpty else { return }
+        guard let text else { return }
+        if wanted.isEmpty { return say("Select some text to look for, or put it after Look") }
         let ns = text.string as NSString
         guard let found = Search.literal(wanted, in: ns, from: text.selectedRange(), backward: backward) else {
             return say("\(wanted) isn't here")

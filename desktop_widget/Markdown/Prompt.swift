@@ -25,7 +25,7 @@ enum Prompt {
 
     /// The command at an index of the tag line: the word there, or the whole of an Edit
     /// script or a sum with no spaces in it, since part of one could mean something else.
-    static func command(at index: Int, in tag: String) -> String? {
+    static func command(at index: Int, in tag: String) -> NSRange? {
         let ns = tag as NSString
         guard index <= ns.length else { return nil }
         let blank = CharacterSet.whitespacesAndNewlines
@@ -33,11 +33,11 @@ enum Prompt {
         let after = ns.rangeOfCharacter(from: blank, range: NSRange(location: index, length: ns.length - index))
         let start = before.location == NSNotFound ? 0 : NSMaxRange(before)
         let end = after.location == NSNotFound ? ns.length : after.location
-        let run = ns.substring(with: NSRange(location: start, length: end - start))
+        let range = NSRange(location: start, length: end - start), run = ns.substring(with: range)
         // The bar by itself only divides the line.
         if run.isEmpty || run == "|" { return nil }
-        if isEdit(run) || run.hasPrefix(":") { return run }
-        return Plumb.command(at: index, in: ns).map(ns.substring)
+        if isEdit(run) || run.hasPrefix(":") { return range }
+        return Plumb.command(at: index, in: ns)
     }
 
     /// These can't be the start of a shell command, so Edit can go without saying.

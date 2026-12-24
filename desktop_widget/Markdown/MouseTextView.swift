@@ -9,6 +9,9 @@ class MouseTextView: NSTextView {
     /// Called when a button comes up. The range is what it was dragged over, empty for a click.
     func swept(_ button: MouseButton, _ range: NSRange, from down: NSEvent) {}
 
+    /// What a click with a button would act on, to show while it's down.
+    func preview(_ button: MouseButton, from down: NSEvent) -> NSRange? { nil }
+
     override func otherMouseDown(with event: NSEvent) {
         if event.buttonNumber == 2 { sweep(.middle, event) } else { super.otherMouseDown(with: event) }
     }
@@ -23,6 +26,10 @@ class MouseTextView: NSTextView {
         func gap(_ event: NSEvent) -> Int { characterIndexForInsertion(at: convert(event.locationInWindow, from: nil)) }
         let start = gap(down), color: NSColor = button == .middle ? .systemRed : .systemGreen
         var range = NSRange(location: start, length: 0), cancelled = false
+        // A hand moves the mouse a little in clicking, which isn't a drag.
+        var isDrag = false
+        let clicked = preview(button, from: down)
+        highlight(clicked, color)
         defer { highlight(nil, color) }
         let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp,
                                              .rightMouseDragged, .otherMouseDown, .otherMouseUp, .otherMouseDragged, .keyDown]
@@ -31,10 +38,13 @@ class MouseTextView: NSTextView {
             case (.leftMouseUp, .leftMouseDown), (.rightMouseUp, .rightMouseDown), (.otherMouseUp, .otherMouseDown):
                 break following
             case (.leftMouseDragged, .leftMouseDown), (.rightMouseDragged, .rightMouseDown), (.otherMouseDragged, .otherMouseDown):
+                isDrag = isDrag || hypot(event.locationInWindow.x - down.locationInWindow.x,
+                                         event.locationInWindow.y - down.locationInWindow.y) >= 4
+                guard isDrag else { continue }
                 autoscroll(with: event)
                 let end = gap(event)
                 range = NSRange(location: min(start, end), length: abs(end - start))
-                highlight(cancelled ? nil : range, color)
+                highlight(cancelled ? nil : range.length > 0 ? range : clicked, color)
             case (.leftMouseDown, _), (.rightMouseDown, _), (.otherMouseDown, _):
                 cancelled = true
                 highlight(nil, color)

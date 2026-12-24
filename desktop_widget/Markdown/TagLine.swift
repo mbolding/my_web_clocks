@@ -173,7 +173,7 @@ final class TagTextView: MouseTextView {
         } else if let from = typedFrom, from < selection.location {
             model?.run(text.substring(with: NSRange(location: from, length: selection.location - from)))
         } else if let command = Prompt.command(at: selection.location, in: string) {
-            model?.run(command)
+            model?.run(text.substring(with: command))
         }
     }
 
@@ -185,16 +185,17 @@ final class TagTextView: MouseTextView {
         super.mouseDown(with: event)
     }
 
+    override func preview(_ button: MouseButton, from down: NSEvent) -> NSRange? {
+        let (index, onText) = character(under: down)
+        guard onText else { return nil }
+        if NSLocationInRange(index, selectedRange()) { return selectedRange() }
+        // A click for looking wants a file name or link, which a command's characters cover.
+        return button == .middle ? Prompt.command(at: index, in: string) : Plumb.command(at: index, in: string as NSString)
+    }
+
     override func swept(_ button: MouseButton, _ range: NSRange, from down: NSEvent) {
-        let text = string as NSString, (index, onText) = character(under: down), selection = selectedRange()
-        var wanted: String?
-        if range.length > 0 { wanted = text.substring(with: range) }
-        else if onText, NSLocationInRange(index, selection) { wanted = text.substring(with: selection) }
-        else if onText {
-            // A click for looking wants a file name or link, which a command's characters cover.
-            wanted = button == .middle ? Prompt.command(at: index, in: string) : Plumb.command(at: index, in: text).map(text.substring)
-        }
-        guard let wanted else { return }
+        guard let target = range.length > 0 ? range : preview(button, from: down) else { return }
+        let wanted = (string as NSString).substring(with: target)
         if button == .middle { model?.run(wanted) } else {
             model?.clearOutput()
             model?.look(for: wanted, backward: down.modifierFlags.contains(.shift))
