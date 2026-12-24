@@ -181,7 +181,7 @@ in each app's `Sources.txt`, which build.sh reads),
 Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
-`Files`, `Shell` and `Terminal`, the pty behind its `win` windows, uses only
+`Files`, `Shell`, `Words` (your own commands, from a file) and `Terminal`, the pty behind its `win` windows, uses only
 Foundation, so it can be tested without a Mac; keep it that way, and keep shell
 commands to what the user explicitly runs),
 DICOM Viewer (another ordinary windowed app: open or drop DICOM files or folders
