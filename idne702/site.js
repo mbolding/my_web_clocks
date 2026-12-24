@@ -357,7 +357,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
         el.innerHTML = modules.map(m => {
             const as = assignments.filter(a => a.module === m);
             return `<li class="toc-part"><h3 class="toc-part-title"><a href="${ROOT}modules.html#module-${esc(m.number)}"><span class="toc-label">Part ${roman(m.number)}</span> <span class="toc-part-name">${esc(partName(m))}</span></a></h3>
-                <ol class="toc-chapters">${as.map(a => `${a.primer ? `<li class="toc-primer"><a href="${ROOT}${esc(a.primer.href)}"><span class="toc-num"></span><span class="toc-title">${esc(a.primer.title)}</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date"></span></a></li>` : ''}<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)}&nbsp;<span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
+                <ol class="toc-chapters">${as.map(a => `${a.primer ? `<li class="toc-primer"><a href="${ROOT}${esc(a.primer.href)}"><span class="toc-num"></span><span class="toc-title">${esc(a.primer.title)}&nbsp;<span class="toc-id">before ${esc(a.id)}</span></span></a></li>` : ''}<li><a href="${bgHref(a)}"><span class="toc-num">${chapterNo(a)}</span><span class="toc-title">${esc(a.title || a.id)}&nbsp;<span class="toc-id">${esc(a.id)}</span></span><span class="toc-leader" aria-hidden="true"></span><span class="toc-date">${a.L ? fmtShort(a.L) : ''}</span></a></li>`).join('')}</ol></li>`;
         }).join('');
     }
     function renderBackgroundHead(el) {
