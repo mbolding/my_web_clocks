@@ -5,6 +5,7 @@ import Foundation
 
 extension Battle {
     func think(_ e: Machine, _ dt: Double) {
+        if e.giant { return loom(e, dt) }
         e.age += dt
         e.flash = max(0, e.flash - dt * 3)
         let way = Land.way(e.at, you.at), far = way.length, toYou = bearing(way)
@@ -56,6 +57,7 @@ extension Battle {
             }
         case .tank(.heavy): (want, gas) = (toYou, !e.sees || far > 150 ? 1 : 0)
         case .walker(.ox): (want, gas) = (far > 75 ? toYou + 0.5 * e.hand : toYou + 1.4 * e.hand, !e.sees || far > 100 ? 1 : 0.55)
+        case .giant: break
         case .tank(.landship), .walker(.colossus): (want, gas) = (far > 100 ? toYou : toYou + 0.9 * e.hand, far > 75 ? 1 : 0.5)
         }
 
@@ -88,7 +90,7 @@ extension Battle {
         // A walker's torso only goes so far round.
         if e.kind.walks, !e.kind.slides { e.turret = turn(e.heading + clamp(turn(e.turret - e.heading), -1.9, 1.9)) }
         e.tilt += (atan2(eye.z - 2 - e.crown.z, max(5, far)) - e.tilt) * min(1, dt * 3)
-        guard !you.dead, won == nil else { return (e.windup, e.burst) = (0, 0) }
+        guard !you.dead, won == nil, fallen == nil else { return (e.windup, e.burst) = (0, 0) }
         if e.burst > 0 {
             // The rest of a run from a repeater.
             e.load -= dt
@@ -140,19 +142,20 @@ extension Battle {
         e.clock = dice.roll(4...8)
     }
 
-    private func loose(_ e: Machine, _ arm: Arm, _ far: Double) {
-        let flat = headed(e.turret), side = Vec(flat.y, -flat.x, 0) * (e.kind.walks ? (e.turnAbout % 2 == 0 ? 2.4 : -2.4) * e.kind.scale : 0)
-        let from = Vec(e.at.x, e.at.y, e.z + (e.kind.walks ? e.hip + 1.6 * e.kind.scale : e.body.z * 0.8)) + side
+    /// Fires, from a gun of its own on a giant, or from wherever the machine's gun is.
+    func loose(_ e: Machine, _ arm: Arm, _ far: Double, gun: (from: Vec, heading: Double)? = nil) {
+        let aim = gun?.heading ?? e.turret, flat = headed(aim), side = Vec(flat.y, -flat.x, 0) * (e.kind.walks ? (e.turnAbout % 2 == 0 ? 2.4 : -2.4) * e.kind.scale : 0)
+        let from = gun?.from ?? Vec(e.at.x, e.at.y, e.z + (e.kind.walks ? e.hip + 1.6 * e.kind.scale : e.body.z * 0.8)) + side
         // At the middle of you: the chest of a walker, or the hull of a tank.
         let up = you.z + (you.kind.walks ? you.hip + dice.roll(-1.5...2) : 1.7) - from.z
         // From the arm, not the middle, so that it still comes together where you are.
         let toe = atan2(dot(side, Vec(flat.y, -flat.x, 0)), max(10, far))
-        let dir = headed(e.turret - toe)
+        let dir = headed(aim - toe)
         func going(_ climb: Double, _ aside: Double = 0) -> Vec {
             let d = headed(bearing(dir) + aside)
             return Vec(d.x * cos(climb), d.y * cos(climb), sin(climb))
         }
-        let out = e.body.x + 1.5
+        let out = gun == nil ? e.body.x + 1.5 : 0.5
         switch arm {
         case .lance:
             let d = going(atan2(up, far))
@@ -169,7 +172,7 @@ extension Battle {
                 shells.append(Shell(at: from + d * out, going: d * 130, arm: arm, mine: false, punch: e.kind.hurt(arm)))
             }
         case .mortar:
-            let to = e.at + dir * far, off = Land.way(Point(x: from.x, y: from.y), to)
+            let to = (gun == nil ? e.at : Point(x: from.x, y: from.y)) + dir * far, off = Land.way(Point(x: from.x, y: from.y), to)
             shells.append(Shell(at: from, going: lob(from, off, land.height(to) - from.z), arm: arm, mine: false, punch: e.kind.hurt(arm), mark: to))
         default:
             let speed = arm == .repeater ? 130 : Battle.theirs

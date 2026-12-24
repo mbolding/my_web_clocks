@@ -33,6 +33,8 @@ enum Car { case skate, mule, gunship }
 
 enum Kind: Hashable {
     case walker(Frame), tank(Make), car(Car)
+    /// The crawler at the end, which is in Behemoth.swift.
+    case giant
 
     var name: String {
         switch self {
@@ -48,6 +50,7 @@ enum Kind: Hashable {
         case .tank(.medium): "TANK"
         case .tank(.heavy): "HEAVY TANK"
         case .tank(.landship): "LANDSHIP"
+        case .giant: "BEHEMOTH"
         }
     }
     var walks: Bool { if case .walker = self { true } else { false } }
@@ -70,10 +73,11 @@ enum Kind: Hashable {
         case .car(.mule): Vec(4.2, 2.1, 3.8)
         case .car(.gunship): Vec(3.4, 1.9, 3.2)
         case .tank(let make): make.body
+        case .giant: Vec(16.4, 9, 15)
         }
     }
     /// How high its hips are: anything lower hits the legs.
-    var hip: Double { switch self { case .walker(.heron): 4.5; case .walker(.ox): 5.0; case .walker(.colossus): 9.5; case .walker(.ram): 4.6; case .walker(.tick): 2.9; case .tank, .car: 0 } }
+    var hip: Double { switch self { case .walker(.heron): 4.5; case .walker(.ox): 5.0; case .walker(.colossus): 9.5; case .walker(.ram): 4.6; case .walker(.tick): 2.9; case .tank, .car, .giant: 0 } }
     var speed: Double {
         switch self {
         case .walker(.heron): 13
@@ -88,6 +92,7 @@ enum Kind: Hashable {
         case .tank(.medium): 9
         case .tank(.heavy): 6
         case .tank(.landship): 4.5
+        case .giant: 3.4
         }
     }
     var spin: Double {
@@ -104,6 +109,7 @@ enum Kind: Hashable {
         case .tank(.medium): 0.8
         case .tank(.heavy): 0.38
         case .tank(.landship): 0.22
+        case .giant: 0.1
         }
     }
     /// How much an enemy one takes before it's done for.
@@ -121,6 +127,7 @@ enum Kind: Hashable {
         case .tank(.medium): 85
         case .tank(.heavy): 170
         case .tank(.landship): 520
+        case .giant: 650
         }
     }
     var worth: Int {
@@ -137,6 +144,7 @@ enum Kind: Hashable {
         case .tank(.medium): 300
         case .tank(.heavy): 600
         case .tank(.landship): 3000
+        case .giant: 8000
         }
     }
     /// What an enemy one shoots with, turn about.
@@ -152,6 +160,7 @@ enum Kind: Hashable {
         case .car(.gunship): [.repeater, .rockets]
         case .tank(.scout): [.repeater]
         case .tank(.landship): [.hammer, .hammer, .rockets]
+        case .giant: [.hammer]
         case .tank: [.hammer]
         }
     }
@@ -170,6 +179,7 @@ enum Kind: Hashable {
         case .tank(.medium): 3.4
         case .tank(.heavy): 4.4
         case .tank(.landship): 2.2
+        case .giant: 5
         }
     }
     func hurt(_ arm: Arm) -> Double {
@@ -243,6 +253,8 @@ final class Machine: Chassis {
 
     /// Which way it's really going, for those that slide.
     private(set) var drift = Point()
+    /// The parts of a giant, and the one your sight has picked out.
+    var mounts: [Mount] = [], focus: Int?
     /// When it was last charged into.
     var rammed = -9.0
 
@@ -250,6 +262,7 @@ final class Machine: Chassis {
         self.kind = kind
         (turret, life, legs, load) = (heading, kind.life, kind.life * 0.42, kind.wait)
         super.init(kind.body, at: at, heading: heading)
+        if giant { mounts = Mount.all }
     }
 
     override var velocity: Point { kind.slides ? drift : super.velocity }
@@ -360,6 +373,7 @@ final class Machine: Chassis {
 
     /// Whether a place is inside it, give or take.
     func holds(_ p: Vec, _ extra: Double = 0) -> Bool {
+        if giant { return { solid($0, extra) || part($0, extra) != nil }(inside(p)) }
         let up = p.z - z
         guard up > -0.5, up < body.z * (1 - 0.25 * sunk) + extra else { return false }
         let way = Land.way(at, Point(x: p.x, y: p.y)), f = headed(kind.walks && up > hip ? turret : heading)

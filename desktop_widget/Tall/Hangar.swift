@@ -84,22 +84,25 @@ enum Hangar {
         for part in Part.allCases {
             let i = 2 + part.rawValue, y = 68 + part.rawValue * 14
             line(i, y, part.name(ride))
-            for k in 0..<Kit.most { s.box(100 + k * 9, y, 7, 7, k < kit[part] ? Dash.green : 0xFF303C42) }
-            if let cost = kit.cost(part) { s.write("\(cost)", 134, y, kit.affords(part) ? Dash.amber : 0xFF5C4A34) } else { s.write("FULL", 134, y, Dash.grey) }
+            // What can still be taken back is in blue.
+            for k in 0..<part.most { s.box(100 + k * 9, y, 7, 7, k < kit.settled[part.rawValue] ? Dash.green : k < kit[part] ? Dash.blue : 0xFF303C42) }
+            if let cost = kit.cost(part) { s.write("\(cost)", 150, y, kit.affords(part) ? Dash.amber : 0xFF5C4A34) } else { s.write("FULL", 150, y, Dash.grey) }
         }
         let fire = pad ? "FIRE" : "SPACE"
         let about: String, how: String
+        var undo = "FITS ANY MACHINE"
         switch row {
         case 0: (about, how) = (again ? "THE SAME FIELD, WITH WHAT YOU'VE GOT" : "THE NEXT FIELD", "\(fire) TO GO")
         case 1: (about, how) = (ride.about, "LEFT AND RIGHT TO CHANGE")
         default:
             let part = Part(rawValue: row - 2)!
             (about, how) = (part.about(ride), kit.cost(part) == nil ? "NOTHING MORE TO DO" : kit.affords(part) ? "\(fire) TO FIT IT" : "NOT ENOUGH SALVAGE")
+            if kit.undoes(part) { undo = "LEFT TO TAKE IT BACK" }
         }
         for y in Outlook.height..<Screen.height { s.row(y, 0, Screen.width, 0xFF080C10) }
         s.row(Outlook.height, 0, Screen.width, 0xFF4C6470)
         s.write(about, 14, 188, Dash.cream)
         s.write(how, 14, 201, Dash.amber)
-        s.write("FITS ANY MACHINE", 368 - Screen.wide("FITS ANY MACHINE"), 201, Dash.grey)
+        s.write(undo, 368 - Screen.wide(undo), 201, undo.hasPrefix("LEFT") ? Dash.blue : Dash.grey)
     }
 }
