@@ -191,7 +191,17 @@ final class Win {
             var text = found.text
             // There may be a space there already.
             if text.hasSuffix(" "), cursor.location < buffer.text.length, buffer.text.character(at: cursor.location) == 32 { text.removeLast() }
-            view.insertText(text, replacementRange: NSRange(location: cursor.location - found.back, length: found.back))
+            // An edit of its own, so Undo takes back the completion and leaves what was typed. If
+            // that only needs adding to it's left alone, since Undo selects what it puts back.
+            var range = NSRange(location: cursor.location - found.back, length: found.back)
+            let typed = buffer.text.substring(with: range)
+            if text.utf16.starts(with: typed.utf16) {
+                text = String(decoding: text.utf16.dropFirst(found.back), as: UTF16.self)
+                range = NSRange(location: cursor.location, length: 0)
+            }
+            view.breakUndoCoalescing()
+            view.insertText(text, replacementRange: range)
+            view.breakUndoCoalescing()
         } else if listed == line {
             NSSound.beep()
         } else {
