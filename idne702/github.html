@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handing in on GitHub · IDNE 702 Computational Neuroscience (draft)</title>
+<meta name="description" content="How to hand in work for IDNE 702 on GitHub, in the browser: getting in, making your folder, the weekly steps and what to do when something goes wrong.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="course-name" href="index.html">IDNE 702 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="contents.html">Contents</a></li>
+    <li><a href="modules.html">Schedule</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html" aria-current="true">Computing and tools</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">Computing and tools</p>
+    <h1>Handing in on GitHub</h1>
+    <p class="lede">Everything you hand in goes into your own folder on GitHub, a website for sharing code. You do it all in the browser: nothing to install, no commands to type.</p>
+
+    <ul class="module-nav" aria-label="On this page">
+        <li><a href="#start">Get in</a></li>
+        <li><a href="#folder">Make your folder</a></li>
+        <li><a href="#weekly">Every week</a></li>
+        <li><a href="#files">What goes in it</a></li>
+        <li><a href="#trouble">When something goes wrong</a></li>
+        <li><a href="#git">Prefer git?</a></li>
+    </ul>
+
+    <section class="prose" id="start">
+        <h2>Get in, once</h2>
+        <p>The class shares one set of folders on GitHub, called the class repository. It is private, so you need an invitation.</p>
+        <ol>
+            <li><strong>Make a GitHub account</strong> at <a href="https://github.com">github.com</a> if you do not have one. It is free.</li>
+            <li><strong>Give Dr. Bolding your GitHub username</strong>, in class on January 13 or by text or email.</li>
+            <li><strong>Accept the invitation</strong> to <code>uab-bme450</code>, which is the right name for this course&rsquo;s group on GitHub. It comes by email from GitHub and lapses after 7 days, so accept it the day it arrives. If none has come, or it has lapsed, send Dr. Bolding your username again.</li>
+            <li><strong>Check that you are in.</strong> Signed in to GitHub, open <a href="https://github.com/uab-bme450/idne702-2027">the class repository</a>. You should see a short list of files and folders. &ldquo;Page not found&rdquo; means you have not accepted the invitation yet, or are signed in to a different GitHub account.</li>
+        </ol>
+    </section>
+
+    <section class="prose" id="folder">
+        <h2>Make your folder, once</h2>
+        <p>GitHub makes a folder when you put the first file in it. Yours starts with your learning log.</p>
+        <ol>
+            <li>Open <a href="https://github.com/uab-bme450/idne702-2027/tree/main/students">the <code>students</code> folder</a> in the class repository.</li>
+            <li>Choose <b>Add file</b>, then <b>Create new file</b>.</li>
+            <li>In the box for the file&rsquo;s name, type your GitHub username, a slash and <code>log.md</code>, so that it reads <code>students/YOUR-GITHUB-USERNAME/log.md</code> with your own username in it. Typing the slash is what makes the folder.</li>
+            <li>In the large box, type <code># Learning log</code>.</li>
+            <li id="commit">Click <b>Commit changes</b>. &ldquo;Commit&rdquo; is GitHub&rsquo;s word for save. A box opens: leave <b>Commit directly to the main branch</b> chosen, and click <b>Commit changes</b> again.</li>
+        </ol>
+        <p>Open <a href="https://github.com/uab-bme450/idne702-2027/tree/main/students">the <code>students</code> folder</a> again. A folder with your username is there, with <code>log.md</code> in it. You have now handed something in.</p>
+    </section>
+
+    <section class="prose" id="weekly">
+        <h2>Handing in, every week</h2>
+        <p>Each assignment gets its own folder inside yours: <code>a1</code>, then <code>a2</code> and so on. This is how it goes for A1.</p>
+        <ol>
+            <li><strong>Write the README.</strong> It says what you built, how to run it, what you found, what failed and <a href="grading.html#ai">any AI you used</a>. In your folder choose <b>Add file</b>, <b>Create new file</b>, and name it <code>a1/README.md</code>, which makes the <code>a1</code> folder too. In another tab, open <a href="https://github.com/uab-bme450/idne702-2027/blob/main/README_template.md">the README template</a>, click the copy button above its text (<b>Copy raw file</b>) and paste it into the large box. Fill in the headings (its prompts are written for A1, so change them to fit later assignments) and commit it, <a href="#commit">as before</a>. Text you have not committed is lost if you close the tab.</li>
+            <li><strong>Upload your code and your figure.</strong> Save the figure as a picture file first: in Python, put <code>plt.savefig('a1.png')</code> before <code>plt.show()</code>; in MATLAB, type <code>saveas(gcf, 'a1.png')</code> while the figure is open. Either saves only the last figure drawn: for an earlier one, put the <code>plt.savefig</code> line right after the code that draws it, or in MATLAB click on that figure first. If your files are on Cheaha, <a href="cheaha.html#save">download them to your own computer</a>. On GitHub open your <code>a1</code> folder, choose <b>Add file</b>, <b>Upload files</b>, drag in the files (in MATLAB, every <code>.m</code> file, changed or not), wait for them to appear in the list and commit.</li>
+            <li><strong>From A2 on, add to your learning log.</strong> Open <code>log.md</code> in your folder, click the pencil, type the date, write <a href="grading.html#log">a paragraph</a> under it and commit.</li>
+            <li><strong>Check it.</strong> Open your code file on GitHub and look for the last thing you changed. What you see there is what gets graded.</li>
+        </ol>
+        <p><b>To change something,</b> do that step again. Edit the README and the log with the pencil. Upload a code file again under the same name, and the new one takes the old one&rsquo;s place. You can hand in as often as you like before the deadline.</p>
+        <p id="deadline"><b>The deadline</b> is 2:00 pm on the day you report, when class starts, unless the <a href="modules.html#schedule-heading">schedule</a> says otherwise. What is in your folder then is what gets graded, so hand in before class, not during it.</p>
+        <p id="no-invitation"><b>If you cannot get in by the deadline,</b> email your code, your figure, a README and your learning log if an entry is due, as one zip file, to Dr. Bolding at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a> before it. That counts as on time. Put the same files in your folder once you are in.</p>
+    </section>
+
+    <section class="prose" id="files">
+        <h2>What goes in your folder</h2>
+<pre><code>students/YOUR-GITHUB-USERNAME/
+  log.md      learning log
+  a1/         code, figure, README.md
+  a2/         A2, and so on
+  review.md   topic and outline
+  review.pdf  review paper</code></pre>
+        <p><b>Only your own folder.</b> Everyone in the class can open every folder, and could change it, so take care to work in yours.</p>
+        <p><b>Leave out</b> open datasets you downloaded, such as A4&rsquo;s images (link to them in your README instead), passwords, and anything about another student. GitHub&rsquo;s website takes files up to 25 MB.</p>
+        <p id="recordings"><b>Recordings of yourself can stay out,</b> at no cost to your grade. A5, A7, A8 and A10 use data you record from yourself: <code>a5_voice.wav</code>, <code>a7_rt.csv</code>, <code>a8_localization.csv</code> and <code>a10_motion.csv</code>. To keep one out, do not upload it. Upload the starter&rsquo;s sample file, so that your code still runs for anyone else, and say in your README that you left the recording out, with your own figures and numbers there instead.</p>
+        <p id="classmate"><b>Using a classmate&rsquo;s file,</b> as you will in A13: open it on GitHub, in their folder, and click the download button above it (<b>Download raw file</b>).</p>
+    </section>
+
+    <section class="prose" id="trouble">
+        <h2>When something goes wrong</h2>
+        <dl class="template card">
+            <dt>Page not found</dt>
+            <dd>You are not in yet, or are signed in to a different GitHub account. See <a href="#start">Get in, once</a>, or <a href="#no-invitation">email your work</a> if the deadline is close.</dd>
+            <dt>GitHub offers to fork the repository, or to propose changes</dt>
+            <dd>You can see the repository but not change it. Do not fork it: send Dr. Bolding your username.</dd>
+            <dt>GitHub opened a pull request page</dt>
+            <dd>You chose <b>Create a new branch</b> when you committed, so your files are not in your folder yet. Close that page, go back to your folder and do the step again, leaving <b>Commit directly to the main branch</b> chosen.</dd>
+            <dt>A file or folder is in the wrong place, or has the wrong name</dt>
+            <dd>Make it again in the right place. Then open the wrong file, choose <b>Delete file</b> from the menu with three dots above it, and commit. A folder disappears when its last file is deleted.</dd>
+            <dt>The file on GitHub is an old version</dt>
+            <dd>You uploaded a copy from before your last change. Save the file, download it again if it is on Cheaha, make sure you pick the newest copy in your Downloads folder, which may have a number added to its name, such as <code>a1_starter (1).py</code>, rename it back to <code>a1_starter.py</code>, and upload it.</dd>
+            <dt>You have a zip file</dt>
+            <dd>Unzip it first and upload the files inside. Nobody can read your code inside a zip.</dd>
+        </dl>
+        <p>If your problem is not here, <a href="start.html#stuck">ask Dr. Bolding</a>.</p>
+    </section>
+
+    <section class="prose" id="git">
+        <h2>Prefer git?</h2>
+        <p>Programmers usually send files to GitHub with a program called git, typed in a terminal. If you know it, or want to learn it, <a href="git.html">Using git instead</a> shows how. It is optional and earns no extra credit.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>IDNE 702 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

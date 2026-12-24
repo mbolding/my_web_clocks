@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Using git instead · IDNE 702 Computational Neuroscience (draft)</title>
+<meta name="description" content="Optional: handing in work for IDNE 702 with git, from a terminal on Cheaha or a laptop: a token, a clone, the five lines and what to do when git complains.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="course-name" href="index.html">IDNE 702 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="contents.html">Contents</a></li>
+    <li><a href="modules.html">Schedule</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html" aria-current="true">Computing and tools</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">Computing and tools</p>
+    <h1>Using git instead</h1>
+    <p class="lede">Optional. <a href="github.html">Handing in on GitHub&rsquo;s website</a> is all the course asks for. This page is for anyone who would rather send their work from a terminal, as programmers do: one setup, then five lines a week.</p>
+
+    <ul class="module-nav" aria-label="On this page">
+        <li><a href="#terminal">Open a terminal</a></li>
+        <li><a href="#token">Make a token</a></li>
+        <li><a href="#clone">Clone</a></li>
+        <li><a href="#push">First push</a></li>
+        <li><a href="#weekly">Every week</a></li>
+        <li><a href="#trouble">When git complains</a></li>
+    </ul>
+
+    <p class="callout">First <a href="github.html#start">get in to the class repository</a> on GitHub&rsquo;s website: nothing here can work before that does. Items marked <span class="tbc">To be confirmed</span> are still being checked. If git will not cooperate, hand in on the website and sort git out later.</p>
+
+    <section class="prose" id="terminal">
+        <h2>Open a terminal</h2>
+        <p>Git is run by typing commands in a terminal. Do the setup wherever you will write your code:</p>
+        <dl class="template card">
+            <dt>On Cheaha, with Jupyter</dt>
+            <dd>In a running JupyterLab session, choose <b>File</b>, <b>New</b>, <b>Terminal</b> (see <a href="cheaha.html#jupyter">Start a Jupyter session</a>).</dd>
+            <dt>On Cheaha, with MATLAB</dt>
+            <dd>On the Open OnDemand dashboard, open the <b>Clusters</b> menu and choose <b>Cheaha Shell Access</b>. It is fine for git, which is light work.</dd>
+            <dt>On a Mac</dt>
+            <dd>Open Terminal and type <code>git --version</code>. If git is not installed, the Mac offers to install it: accept, wait for it to finish and try again <span class="tbc">To be confirmed</span>.</dd>
+            <dt>On Windows</dt>
+            <dd>Install Git for Windows from <a href="https://git-scm.com">git-scm.com</a>, keeping its suggested settings, then open <b>Git Bash</b> from the Start menu. Use Git Bash, not the Command Prompt, for every command on this page <span class="tbc">To be confirmed</span>.</dd>
+        </dl>
+        <p>Git should be available in a Cheaha terminal without loading anything <span class="tbc">To be confirmed</span>. To check, type <code>git --version</code>: it should print a version number.</p>
+        <p><b>Running the boxes on this page.</b> Copy the whole box into a plain text file, put your own username wherever it says <code>YOUR-GITHUB-USERNAME</code>, then copy it from there, paste it into the terminal (Ctrl+Shift+V, Cmd+V on a Mac, or right-click, choosing Paste if a menu appears) and press Enter. A line that ends in <code>&amp;&amp;</code> goes on to the next only if it worked, so the last thing printed shows where a box stopped. In a command, <code>~</code> means your home folder, which on Cheaha is <b>Home Directory</b> under <b>Files</b>.</p>
+    </section>
+
+    <section class="prose" id="token">
+        <h2>Make a token</h2>
+        <p>Git cannot use your GitHub password. It needs a personal access token, which works like a password that opens only the class repository. You make it once.</p>
+        <ol>
+            <li>Sign in to GitHub and open <a href="https://github.com/settings/personal-access-tokens/new?name=idne702&amp;target_name=uab-bme450&amp;expires_in=130&amp;contents=write">this new token form</a>, which comes with most of the settings filled in <span class="tbc">To be confirmed</span>.</li>
+            <li><b>Resource owner</b> must be <code>uab-bme450</code>, not your own account. If it is not in the list, you have not accepted the organization&rsquo;s invitation yet: stop, accept it, and open the form again.</li>
+            <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>idne702-2027</code>.</li>
+            <li>Under the repository permissions, <b>Contents</b> must be <b>Read and write</b>. If it is not listed, add it with <b>Add permissions</b> <span class="tbc">To be confirmed</span>. The expiration date must be after the end of the term.</li>
+            <li>Click <b>Generate token</b> and copy the token straight away, since GitHub shows it only once. Keep it somewhere safe, such as a password manager, and never put it in the repository.</li>
+        </ol>
+        <p>If GitHub says the token is pending, or waiting for approval, text or email Dr. Bolding, and wait to clone until it is approved.</p>
+    </section>
+
+    <section class="prose" id="clone">
+        <h2>Clone the class repository</h2>
+        <p>A clone is your own working copy of the class repository. You make it once, with your token ready.</p>
+        <p><b>First, tell git who you are.</b> Put your GitHub username in place of <code>YOUR-GITHUB-USERNAME</code>. In place of <code>YOUR-NOREPLY-ADDRESS</code>, put the private address GitHub gives you under <b>Settings</b>, <b>Emails</b>, which looks like <code>12345678+username@users.noreply.github.com</code> and is in the text about keeping your email addresses private <span class="tbc">To be confirmed</span>, so that no personal email address goes into the class history.</p>
+<pre><code>git config --global user.name "YOUR-GITHUB-USERNAME"
+git config --global user.email "YOUR-NOREPLY-ADDRESS"</code></pre>
+        <p><b>On Cheaha only,</b> run this line too. It saves your token, the first time it works, in a file in your home directory that only you can read. Leave it out if you would rather paste the token each time git asks, usually twice each time you hand in. A laptop usually saves the token by itself <span class="tbc">To be confirmed</span>.</p>
+<pre><code>git config --global credential.helper store</code></pre>
+        <p><b>Then clone.</b></p>
+<pre><code>mkdir -p ~/idne702
+cd ~/idne702
+git clone https://github.com/uab-bme450/idne702-2027.git</code></pre>
+        <p>Git asks for your GitHub username and then a password: paste the token as the password. Nothing appears as you paste, which is normal, so press Enter. On Windows a sign-in window may open instead: choose <b>Token</b> and paste it there <span class="tbc">To be confirmed</span>.</p>
+        <p>It worked if there is no error and <code>ls idne702-2027</code> lists some files. If not, see <a href="#trouble">When git complains</a>.</p>
+        <details class="challenges" id="ssh">
+            <summary>Only if you already use SSH keys: clone with a key instead of a token</summary>
+            <p>If the computer has no key yet, make one with <code>ssh-keygen -t ed25519</code>, pressing Enter at each question; if it asks to overwrite a key, answer <code>n</code> and use the one you have. Show it with <code>cat ~/.ssh/id_ed25519.pub</code>, and paste that line into GitHub under <b>Settings</b>, <b>SSH and GPG keys</b>, <b>New SSH key</b>. Then clone with this line, typing <code>yes</code> if it asks whether to trust github.com:</p>
+<pre><code>git clone git@github.com:uab-bme450/idne702-2027.git</code></pre>
+            <p>If you have already cloned with a token, run <code>git remote set-url origin git@github.com:uab-bme450/idne702-2027.git</code> inside <code>idne702-2027</code> instead. Whether Cheaha lets git reach GitHub over SSH is being checked <span class="tbc">To be confirmed</span>; if it does not, use the token.</p>
+        </details>
+    </section>
+
+    <section class="prose" id="push">
+        <h2>Put your work in the clone and push</h2>
+        <p>Your folder on GitHub is already in the clone. If you have not made one, <a href="github.html#folder">make it on the website</a> now, then run <code>git pull --rebase</code> inside <code>idne702-2027</code>.</p>
+        <p>From now on, do your work inside that folder: keep one copy of each assignment, in the clone. If you have already started A1 in <code>~/idne702/a1</code>, copy it across, then work only on the copy:</p>
+<pre><code>cp -r ~/idne702/a1 ~/idne702/idne702-2027/students/YOUR-GITHUB-USERNAME/</code></pre>
+        <p>On a laptop you can move the files with File Explorer or the Finder instead. The clone is in a folder named <code>idne702</code> in your home folder; on a Mac, <code>open ~/idne702/idne702-2027/students</code> shows it in the Finder.</p>
+        <p>Now send it to GitHub. These five lines are the whole of handing in, this time and every week. Before you paste them, put your username in the second line and what you did between the quotes:</p>
+<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
+git add students/YOUR-GITHUB-USERNAME &amp;&amp;
+git commit -m "A1: starter running" &amp;&amp;
+git pull --rebase &amp;&amp;
+git push</code></pre>
+        <p>They go to your clone, choose your folder, record what changed in it, bring in what classmates have sent, and send your work to GitHub. It worked if the last line printed ends in <code>main -&gt; main</code>. Check it on <a href="https://github.com/uab-bme450/idne702-2027/tree/main/students">GitHub</a>: your files should be in your folder.</p>
+    </section>
+
+    <section class="prose" id="weekly">
+        <h2>Every week after that</h2>
+        <ol>
+            <li>Work in that week&rsquo;s folder, inside your folder in the clone. For its README, copy the template there once; in later weeks, change <code>a1</code> to <code>a2</code> and so on:
+<pre><code>cd ~/idne702/idne702-2027 &amp;&amp;
+mkdir -p students/YOUR-GITHUB-USERNAME/a1 &amp;&amp;
+cp -n README_template.md students/YOUR-GITHUB-USERNAME/a1/README.md</code></pre></li>
+            <li>Save your figure beside your code, fill in the README, add your entry to <code>log.md</code> in your folder, and save everything.</li>
+            <li>Run <a href="#push">the five lines</a>, with a message such as <code>"A1: first version"</code>, before <a href="github.html#deadline">the deadline</a>.</li>
+            <li>Open the file you changed last on GitHub and check that your newest lines are in it. If they are not, you had not saved it: save it and run the five lines again.</li>
+        </ol>
+        <p><b>Changed something on the website, or on another computer?</b> Run <code>git pull --rebase</code> in the clone before you start work. Editing the same file in both places causes conflicts.</p>
+        <p id="recordings"><b>To keep a recording of yourself out</b> (<a href="github.html#recordings">which you may</a>), run this before you push that assignment for the first time, with your username, and the file&rsquo;s name in place of <code>a5_voice.wav</code>. The five lines then skip it.</p>
+<pre><code>cd ~/idne702/idne702-2027/students/YOUR-GITHUB-USERNAME &amp;&amp;
+echo "a5_voice.wav" &gt;&gt; .gitignore</code></pre>
+    </section>
+
+    <section class="prose" id="trouble">
+        <h2>When git complains</h2>
+        <p>Find the words in the message. If yours is not here, or the fix does not work, <a href="github.html#weekly">hand in on the website</a> and send Dr. Bolding the message.</p>
+        <h3>Signing in</h3>
+        <dl class="template card">
+            <dt>Repository not found</dt>
+            <dd>You have not accepted the organization&rsquo;s invitation, the token is still waiting for approval, or it belongs to your own account and not to <code>uab-bme450</code>. The owner of a token cannot be changed, so delete it from <a href="https://github.com/settings/personal-access-tokens">your tokens on GitHub</a>, since GitHub may refuse a second one with the same name <span class="tbc">To be confirmed</span>, <a href="#token">make a new one</a>, then <a href="#new-token">clear the old one</a>.</dd>
+            <dt>Authentication failed</dt>
+            <dd>The token was mistyped or has expired, or you typed your GitHub password. Try again with the token.</dd>
+            <dt>403</dt>
+            <dd>The token cannot write to the class repository. Edit it in <a href="https://github.com/settings/personal-access-tokens">your tokens on GitHub</a>, checking the repository and that <b>Contents</b> is <b>Read and write</b>. If <code>idne702-2027</code> is not among the repositories you can choose, the token belongs to your own account: do as for <b>Repository not found</b>.</dd>
+            <dt id="new-token">You made a new token, but git still fails</dt>
+            <dd>Git keeps sending a saved token without asking. On Cheaha, clear it with <code>rm -f ~/.git-credentials</code>. On a laptop, use <code>printf 'protocol=https\nhost=github.com\n' | git credential reject</code> <span class="tbc">To be confirmed</span>. The next time git asks for a password, paste the new token.</dd>
+        </dl>
+        <h3>Cloning and finding the folder</h3>
+        <dl class="template card">
+            <dt>No such file or directory, or Did not match any files</dt>
+            <dd>If it names <code>idne702-2027</code>, the clone has not worked yet (<a href="#clone">Clone the class repository</a>). If it names something in <code>students</code>, the username is mistyped or that folder is not made yet: <code>ls ~/idne702/idne702-2027/students</code> lists the folders. Correct the line and run the whole box again.</dd>
+            <dt>Not a git repository</dt>
+            <dd>You are in the wrong folder: run <code>cd ~/idne702/idne702-2027</code> and try again.</dd>
+            <dt>Destination path already exists</dt>
+            <dd>If the clone never worked, an ordinary folder is in its way. Rename it with <code>mv ~/idne702/idne702-2027 ~/idne702/old</code> and clone again. If the clone did work, you do not need another one.</dd>
+            <dt>Your folder is called YOUR-GITHUB-USERNAME</dt>
+            <dd>You ran the boxes without changing the username. If you have no folder with your own username yet, run <code>cd ~/idne702/idne702-2027</code>, then <code>git mv students/YOUR-GITHUB-USERNAME students/</code> with your username typed straight after the last <code>/</code>, then <a href="#push">the five lines</a> with your username in them. Run the two <code>git config</code> lines under <a href="#clone">Clone</a> again with your own details too.</dd>
+        </dl>
+        <h3>Committing and pushing</h3>
+        <dl class="template card">
+            <dt>Please tell me who you are</dt>
+            <dd>You skipped the first box under <a href="#clone">Clone</a>. Run its two lines with your own details, then the five lines again.</dd>
+            <dt>Nothing to commit, working tree clean</dt>
+            <dd>Your work is already committed, so the box stopped before sending it: run <code>git pull --rebase</code>, then <code>git push</code>. If you did change something, save the file and run the five lines again.</dd>
+            <dt>Nothing added to commit, or no changes added to commit</dt>
+            <dd>The files git lists are outside your folder. If they are your work, move them into it and run the five lines again. If not, run <code>git stash</code>, which sets changes aside, then <code>git pull --rebase</code> and <code>git push</code>. If you need them after all, <code>git stash pop</code> brings them back.</dd>
+            <dt>You have unstaged changes</dt>
+            <dd>A file has changed since you committed, often a notebook that saved itself. Save your files and run the five lines again. If git still complains, see the entry above.</dd>
+            <dt>Rejected, or fetch first</dt>
+            <dd>A classmate pushed just before you. Run <code>git pull --rebase</code> and <code>git push</code> again.</dd>
+            <dt>CONFLICT, or You are not currently on a branch</dt>
+            <dd>The same lines were changed in two places. This is rare, since everyone works in their own folder. Do not run the five lines again. Run <code>git rebase --abort</code>, which puts everything back as it was, and ask Dr. Bolding.</dd>
+        </dl>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>IDNE 702 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setting up Cheaha · IDNE 702 Computational Neuroscience (draft)</title>
+<meta name="description" content="A step-by-step guide to UAB's Cheaha cluster through Open OnDemand for IDNE 702: the account, Jupyter or MATLAB, the A1 starter, saving your work and what to do when something goes wrong.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="inner">
+        <a class="course-name" href="index.html">IDNE 702 Computational Neuroscience</a>
+        <span class="draft-note" data-course="status">Draft, Spring 2027</span>
+    </div>
+</header>
+<nav class="site-nav" aria-label="Course pages"><ul>
+    <li><a href="start.html">Start here</a></li>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="contents.html">Contents</a></li>
+    <li><a href="modules.html">Schedule</a></li>
+    <li><a href="readings.html">Readings</a></li>
+    <li><a href="grading.html">Grading</a></li>
+    <li><a href="tools.html" aria-current="true">Computing and tools</a></li>
+</ul></nav>
+
+<main>
+    <p class="eyebrow">Computing and tools</p>
+    <h1>Setting up Cheaha</h1>
+    <p class="lede">How to do each step on UAB&rsquo;s computing cluster, from a web browser. <a href="start.html">Start here</a> says which steps to do, and when; come to this page for the how.</p>
+
+    <ul class="module-nav" aria-label="On this page">
+        <li><a href="#account">Your account</a></li>
+        <li><a href="#sign-in">Sign in</a></li>
+        <li><a href="#jupyter">Start Jupyter</a></li>
+        <li><a href="#python">Set up Python</a></li>
+        <li><a href="#matlab">Or MATLAB</a></li>
+        <li><a href="#a1">Run the A1 starter</a></li>
+        <li><a href="#save">Save your work</a></li>
+        <li><a href="#trouble">When something goes wrong</a></li>
+        <li><a href="#without">Without Cheaha</a></li>
+        <li><a href="#help">Help</a></li>
+    </ul>
+
+    <p class="callout">Items marked <span class="tbc">To be confirmed</span> are still being checked, most of them with Research Computing. Follow them for now.</p>
+
+    <section class="prose" id="account">
+        <h2>Your account</h2>
+        <p>Cheaha is UAB&rsquo;s research computing cluster: many large computers, shared by the university, that run your code when you ask for a slice of one. Open OnDemand is the website at <a href="https://rc.uab.edu">rc.uab.edu</a> that lets you ask for that slice and use it in your browser, as Jupyter, MATLAB or a file browser. All UAB students can create their own account:</p>
+        <ol>
+            <li>Go to <a href="https://rc.uab.edu">rc.uab.edu</a> and sign in with your BlazerID. Every Research Computing service needs Duo two-factor sign-in, the same Duo you use for other UAB services, so have your phone or token with you.</li>
+            <li>The first time, a form appears with your BlazerID, name and campus email filled in. Give a reason for access, naming the course: for example, &ldquo;IDNE 702 Computational Neuroscience, spring 2027&rdquo;. Research Computing asks that use be research or in direct support of research; whether coursework counts, and what to write, is being checked <span class="tbc">To be confirmed</span>.</li>
+            <li>Agree to the UAB IT policies and click <b>Create Account</b>. It should take no more than five minutes, and then it takes you into Open OnDemand.</li>
+        </ol>
+        <p>Accounts must be certified again once a year to keep using Cheaha.</p>
+        <h3 id="vpn">Off campus, the UAB VPN</h3>
+        <p>On campus you do not need it. Research Computing now asks off-campus users to connect through the UAB VPN before they reach Cheaha, Open OnDemand included <span class="tbc">To be confirmed</span>. Install the VPN client from <a href="https://www.uab.edu/vpn">uab.edu/vpn</a>. It needs the installed client and Duo: opening the VPN address in a web browser does not connect you.</p>
+    </section>
+
+    <section class="prose" id="sign-in">
+        <h2>First sign-in</h2>
+        <ol>
+            <li>Off campus, connect the UAB VPN first.</li>
+            <li>Go to <a href="https://rc.uab.edu">rc.uab.edu</a>, sign in with your BlazerID and password, and approve the Duo request.</li>
+            <li>You land on the Open OnDemand dashboard. Three menus matter here: <b>Files</b> (a file browser for your storage on Cheaha), <b>Interactive Apps</b> (Jupyter Notebook, JupyterLab, MATLAB, RStudio and a full Linux desktop called HPC Desktop) and <b>My Interactive Sessions</b> (the sessions you have running, and where you reconnect to one if you close its tab).</li>
+            <li>Open <b>Files</b>, then <b>Home Directory</b>, and make a folder called <code>idne702</code> with the <b>New Directory</b> button <span class="tbc">To be confirmed</span>. Keep everything for the course in it.</li>
+        </ol>
+        <p>Your home directory and your user data directory (<code>/data/user/</code> followed by your BlazerID) share a quota of 5 TB, far more than this course needs. Research Computing does not keep traditional backups of them, but both keep read-only snapshots for a while (see <a href="#save">Save your work</a>). Scratch space is temporary: old files there are deleted, so do not keep course work in scratch.</p>
+    </section>
+
+    <section class="prose" id="jupyter">
+        <h2>Start a Jupyter session</h2>
+        <p>A session is a slice of one of Cheaha&rsquo;s computers, held for you for the hours you ask for. Small requests start sooner, and the course code is small, so ask for little.</p>
+        <ol>
+            <li>Under <b>Interactive Apps</b>, choose <b>JupyterLab</b>.</li>
+            <li>Fill in the form with these settings <span class="tbc">To be confirmed</span>:
+                <div class="table-wrap"><table class="kv">
+                    <tbody>
+                        <tr><th scope="row">Hours</th><td>2</td></tr>
+                        <tr><th scope="row">Partition</th><td><code>express</code>, which allows up to 2 hours <span class="tbc">To be confirmed</span>. For a longer session, choose <code>short</code> and more hours.</td></tr>
+                        <tr><th scope="row">Number of CPUs</th><td>1</td></tr>
+                        <tr><th scope="row">Memory per CPU</th><td>4 GB</td></tr>
+                        <tr><th scope="row">Environment Setup</th><td>Leave it empty. Never put <code>module load Anaconda3</code> or <code>conda activate</code> here: Jupyter loads Anaconda itself, and either line breaks the session.</td></tr>
+                    </tbody>
+                </table></div>
+            </li>
+            <li>Click <b>Launch</b>. A card for the job appears under <b>My Interactive Sessions</b>. It is gray while it waits in the queue, blue while it starts and green when it is running.</li>
+            <li>When it is green, click <b>Connect to Jupyter</b> <span class="tbc">To be confirmed</span>. JupyterLab opens in a new tab.</li>
+        </ol>
+        <p>The session ends when its hours run out, even if you are in the middle of something. Save often, and see <a href="#trouble">When something goes wrong</a> if it ends early.</p>
+    </section>
+
+    <section class="prose" id="python">
+        <h2>Set up Python, once</h2>
+        <p>You make a conda environment once: a private set of Python packages that every later session can use. Do it inside a running Jupyter session, so it runs on a compute node and not on the shared login node, which Research Computing asks you not to use for this.</p>
+        <ol>
+            <li>In JupyterLab, open <b>File</b>, <b>New</b>, <b>Terminal</b>. The terminal runs on the same compute node as your session, since every Open OnDemand session runs on a compute node. Do not use <b>Cheaha Shell Access</b> under the <b>Clusters</b> menu for this, since that is a terminal on the login node.</li>
+            <li>Type these two commands. The second takes a few minutes and says <code>done</code> at the end.
+<pre><code>module load Anaconda3
+conda create -y -n idne702 python numpy scipy matplotlib ipykernel</code></pre>
+                The exact command is our suggestion, not one from the Research Computing guide <span class="tbc">To be confirmed</span>. The <code>ipykernel</code> package is what lets Jupyter find the environment.</li>
+            <li><strong>Never run <code>conda init</code> on Cheaha</strong>, even if conda suggests it. It changes your startup files in a way that breaks Open OnDemand sessions.</li>
+            <li>Back in JupyterLab, open a new notebook. In the kernel list, pick the one named after <code>idne702</code>. If it is not there, wait a minute and refresh the browser page. JupyterLab starts in the base environment, so check the kernel name in the top right corner of every new notebook.</li>
+            <li>Check it works by running this in a cell. It should print three version numbers.
+<pre><code>import numpy, scipy, matplotlib
+print(numpy.__version__, scipy.__version__, matplotlib.__version__)</code></pre></li>
+        </ol>
+        <p>In later sessions there is nothing to set up again: start JupyterLab and pick the <code>idne702</code> kernel.</p>
+    </section>
+
+    <section class="prose" id="matlab">
+        <h2>Or MATLAB instead</h2>
+        <p>If you chose MATLAB, skip the Python setup. MATLAB runs as its own Open OnDemand app, and Research Computing recommends the app over loading MATLAB by hand in a terminal. The license covers UAB-affiliated users, which includes students on Cheaha <span class="tbc">To be confirmed</span>.</p>
+        <ol>
+            <li>Under <b>Interactive Apps</b>, choose <b>MATLAB</b>.</li>
+            <li>MATLAB needs more memory than Python: jobs with less than 20 GB in total tend to fail. Ask for 2 hours on <code>express</code>, 2 CPUs and 10 GB per CPU <span class="tbc">To be confirmed</span>.</li>
+            <li>Launch it, wait for the card to turn green, and click the button on the card that opens it. MATLAB opens in a desktop in your browser <span class="tbc">To be confirmed</span>.</li>
+            <li>In MATLAB, use the Current Folder panel to go to your <code>idne702</code> folder.</li>
+        </ol>
+        <p>The MATLAB starters need no toolboxes.</p>
+    </section>
+
+    <section class="prose" id="a1">
+        <h2>Get the A1 starter onto Cheaha and run it</h2>
+        <p>The A1 starter makes the inputs and draws the rasters for a neuron that you write yourself. The goal for now is only to see it run as it is.</p>
+
+        <h3>Put the A1 starter on Cheaha</h3>
+        <ol>
+            <li>On your own computer, download <a href="starter/a1/a1_starter.py" download><code>a1_starter.py</code></a> for Python, or <a href="starter/a1/a1_matlab.zip" download><code>a1_matlab.zip</code></a> for MATLAB, which holds the starter and the seven helper files it calls, in a folder named <code>a1</code>.</li>
+            <li>In Open OnDemand, open <b>Files</b>, <b>Home Directory</b> and go into your <code>idne702</code> folder (not made yet? See <a href="#sign-in">First sign-in</a>).</li>
+            <li>For Python, make a folder <code>a1</code>, go into it, click <b>Upload</b> and choose <code>a1_starter.py</code>.</li>
+            <li>For MATLAB, click <b>Upload</b> and choose <code>a1_matlab.zip</code>. Then in MATLAB, with the current folder set to <code>idne702</code>, run these lines once. They make the <code>a1</code> folder, delete the zip and go into <code>a1</code>.
+<pre><code>unzip('a1_matlab.zip')
+delete('a1_matlab.zip')
+cd a1</code></pre>
+                Unzipping again puts the original files back over any you have edited. If your browser unzipped the download for you (Safari does), you have an <code>a1</code> folder instead of the zip; make <code>a1</code> on Cheaha and upload the files inside it.</li>
+        </ol>
+        <p>Uploads in the browser are meant for small files, under about 1 MB each, which the A1 files are.</p>
+
+        <h3>Run it in Python</h3>
+        <p>In JupyterLab, go into <code>idne702</code> and then <code>a1</code> in the file panel on the left, open a new notebook there with the <code>idne702</code> kernel, type this in the first cell and press Shift+Enter:</p>
+<pre><code>%run a1_starter.py</code></pre>
+        <p>To write your neuron later, double-click <code>a1_starter.py</code> in the file panel, edit it, save it and run the same cell again. A working run draws the two inputs and two empty rasters, and prints:</p>
+<pre style="white-space: pre-wrap"><code>Inputs made: constant 16.0 mV; frozen noise mean 15.38 mV, sd 9.27 mV.
+Mean rate: constant 0.0 Hz, frozen noise 0.0 Hz.
+  constant 16.0 mV, no noise: your neuron   0.0 Hz, formula  17.4 Hz
+  constant 20.0 mV, no noise: your neuron   0.0 Hz, formula  33.6 Hz
+  constant 30.0 mV, no noise: your neuron   0.0 Hz, formula  63.0 Hz
+Reliability: constant nan, frozen noise nan.
+Still to do: write simulate_lif (the rasters are empty); write reliability_corr, or your own simpler number (no reliability number yet).</code></pre>
+        <p>The zeros, the <code>nan</code> and the <b>Still to do</b> line are what you want to see. They mean the code ran from start to finish and is waiting for your neuron. An error message instead is something to fix now: check <a href="#trouble">When something goes wrong</a>, and if that does not cover it, text or email Dr. Bolding the message.</p>
+
+        <h3>Run it in MATLAB</h3>
+        <p>With the current folder set to <code>a1</code>, type this at the prompt, or open the file and run it section by section:</p>
+<pre><code>a1_starter</code></pre>
+        <p>The zeros and <code>NaN</code> it prints are expected. The last line should be:</p>
+<pre style="white-space: pre-wrap"><code>Still to do: write simulate_lif.m (the rasters are empty); write reliability_corr.m, or your own simpler number (no reliability number yet).</code></pre>
+        <p>The mean and spread of the frozen input on the first line differ a little from Python&rsquo;s, since the two languages draw different random numbers from the same seed.</p>
+        <p><b>That is the setup done.</b> For A1 itself, go to <a href="background/a1.html">the A1 page</a>.</p>
+    </section>
+
+    <section class="prose" id="save">
+        <h2>Save and download your work</h2>
+        <ul>
+            <li><strong>Save as you go.</strong> In JupyterLab use <b>File</b>, <b>Save</b> (or Ctrl+S, Cmd+S on a Mac). In MATLAB save each file you change. Files saved in your home directory stay there after the session ends. Anything only in memory, such as variables and plots you have not saved, is lost.</li>
+            <li><strong>Download a copy.</strong> In <b>Files</b>, select the files you want and click <b>Download</b>. A whole folder downloads as a zip file, which you unzip on your own computer. In JupyterLab you can also right-click a file in the left panel and choose <b>Download</b> <span class="tbc">To be confirmed</span>.</li>
+            <li><strong>Hand it in.</strong> Download your code and your figure, then upload them to your folder on GitHub (<a href="github.html#weekly">Handing in, every week</a>). That also gives you a second copy.</li>
+            <li><strong>Get back a file you broke.</strong> Your home directory keeps read-only snapshots, daily for the last 14 days and weekly for the last four Saturdays, in a hidden folder called <code>.snapshots</code> inside it. Each snapshot is a folder named by the date and time it was taken. Copy the old version out of it with <code>cp</code>, or ask Dr. Bolding. Snapshots are not a backup: keep your own copy too.</li>
+        </ul>
+    </section>
+
+    <section class="prose" id="trouble">
+        <h2>When something goes wrong</h2>
+        <dl class="template card">
+            <dt>Your account is not created, or stays pending</dt>
+            <dd>Open a ticket with Research Computing (<a href="#help">Where to get help</a>), tell Dr. Bolding, and do A1 on your own computer meanwhile (<a href="#without">see below</a>).</dd>
+
+            <dt>The session stays gray</dt>
+            <dd>It is waiting in the queue. There is no published wait time. Smaller requests start sooner: 1 CPU starts faster than 4, and 2 hours faster than 10. Stop it and launch it again with less. Jobs whose hours would run into a maintenance window are held until the maintenance ends, so check the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> for planned work. If it stays stuck, work on your own computer (<a href="#without">see below</a>) and move to Cheaha later.</dd>
+
+            <dt>The session ended in the middle</dt>
+            <dd>It reached its hours. Saved files are safe in your home directory; start a new session and run the code again. Ask for more hours next time, staying within the partition&rsquo;s limit, or the job waits in the queue indefinitely. If a session fails to launch at all, click the <b>Session ID</b> link on its card, which opens the session&rsquo;s log folder, download the files there, and send them to Research Computing support with &ldquo;OOD&rdquo; in the subject (see <a href="#help">Where to get help</a>).</dd>
+
+            <dt>No module named numpy (or scipy, or matplotlib)</dt>
+            <dd>The notebook is almost always on the wrong kernel. Check the kernel name in the top right corner and switch to <code>idne702</code>. If a package really is missing from the environment, add it from a terminal inside the session:
+<pre><code>module load Anaconda3
+conda install -y -n idne702 scipy</code></pre>
+                then restart the kernel. If <code>idne702</code> is not in the kernel list at all, check that <code>ipykernel</code> is in the environment and refresh the page.</dd>
+
+            <dt>Out of space, or a disk quota error</dt>
+            <dd>Run <code>quota-report</code> in a terminal to see how much you are using (it updates overnight). Conda environments and their downloaded packages are the usual cause. After <code>module load Anaconda3</code>, <code>conda clean --all</code> deletes the cached downloads <span class="tbc">To be confirmed</span>, and an environment you no longer need can be removed with <code>conda env remove -n</code> followed by its name.</dd>
+
+            <dt>Duo does not arrive</dt>
+            <dd>Use a passcode from the Duo app instead of a push, and check that your phone has a connection. If you have a new phone or Duo does not work for other UAB sites either, that is a UAB IT problem, not a Cheaha one: contact AskIT.</dd>
+
+            <dt>rc.uab.edu does not load off campus</dt>
+            <dd>Connect the UAB VPN first, then try again. If the VPN client will not install or connect, contact AskIT, and meanwhile do A1 on your own computer (<a href="#without">see below</a>).</dd>
+
+        </dl>
+    </section>
+
+    <section class="prose" id="without">
+        <h2>Working without Cheaha</h2>
+        <p>Every <a href="tools.html#starter">starter</a> also runs on an ordinary laptop. If Cheaha is down, your account is not ready, or the queue is long, work locally and move to Cheaha when you can. Nothing in the first assignments needs the cluster. You hand in the same way from either.</p>
+        <p id="editor"><b>Which editor to use.</b> Write your code in a plain text editor made for code, not in Word, Pages or TextEdit. IDLE comes with Python from python.org, Octave has its own, and <a href="https://code.visualstudio.com">VS Code</a> is free. Open the file from inside the editor with <b>File</b>, <b>Open</b>, and save it before you run it or hand it in.</p>
+        <h3>Python</h3>
+        <p>Install Python 3 (from <a href="https://www.python.org">python.org</a>, or Anaconda or Miniforge if you prefer conda), then open a terminal in the folder with the starter. On Windows, open that folder in File Explorer, click the address bar, type <code>cmd</code> and press Enter. On a Mac, open Terminal, type <code>cd</code> and a space, drag the folder onto the window and press Enter. Then type:</p>
+<pre><code>python3 -m pip install numpy scipy matplotlib
+python3 a1_starter.py</code></pre>
+        <p>On Windows, with Python from python.org, type <code>py</code> in place of <code>python3</code>. If Python says it can&rsquo;t open the file, the terminal is in a different folder. The plots open in a window, and the last line prints only after you close it.</p>
+        <h3>GNU Octave</h3>
+        <p>The MATLAB starters are tested in <a href="https://octave.org">GNU Octave</a>, which is free. Install it, open it, change to the folder that holds <code>a1_starter.m</code> and its helper files, and type:</p>
+<pre><code>a1_starter</code></pre>
+        <p>MATLAB on your own laptop also works, if you have a license for it. Whether UAB&rsquo;s campus license covers students&rsquo; own computers is being checked <span class="tbc">To be confirmed</span>.</p>
+    </section>
+
+    <section class="prose" id="help">
+        <h2>Where to get help</h2>
+        <ul>
+            <li><strong>For the course:</strong> Dr. Bolding, through Canvas, by email at <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>, by text at <a href="sms:+12056411398">205-641-1398</a>, or in office hours on Fridays, 8:00 to 11:00 am, scheduled at <a href="https://markbolding.com">markbolding.com</a>.</li>
+            <li><strong>For Cheaha itself:</strong> the Research Computing documentation at <a href="https://docs.rc.uab.edu">docs.rc.uab.edu</a>, and its <a href="https://docs.rc.uab.edu/help/support">support page</a>, which explains how to open a ticket. Research Computing also holds office hours on Zoom on Mondays and Thursdays, 10:00 am to noon Central; the Zoom link is on the support page <span class="tbc">To be confirmed</span>.</li>
+            <li><strong>Is Cheaha down?</strong> Planned maintenance and outages are posted on the <a href="https://docs.rc.uab.edu/news/">Research Computing news</a> page.</li>
+        </ul>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>IDNE 702 Computational Neuroscience, UAB, Spring 2027. Instructor: Mark Bolding, <a href="mailto:mbolding@uab.edu">mbolding@uab.edu</a>.</p>
+    <p>A first draft. Dates, assignments and weights will change as the semester builds itself.</p>
+    <p class="footer-links"><a href="contents.html">Contents</a> &middot; <a href="glossary.html">Glossary</a> &middot; <a href="book-index.html">Index</a></p>
+</footer>
+<script src="course.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
