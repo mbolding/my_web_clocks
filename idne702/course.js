@@ -35,7 +35,8 @@
  * day (demoDay below) rather than at a class.
  *
  * The site is public: no student names, no rosters, no grades, and no
- * contact details other than the instructor's email address and texting number.
+ * contact details other than the instructor's email address, texting number and
+ * web site (markbolding.com, where office hours are scheduled).
  */
 window.COURSE = {
     term: 'Spring 2027',

@@ -34,7 +34,8 @@
  * day (demoDay below) rather than at a class.
  *
  * The site is public: no student names, no rosters, no grades, and no
- * contact details other than the instructor's email address and texting number.
+ * contact details other than the instructor's email address, texting number and
+ * web site (markbolding.com, where office hours are scheduled).
  */
 window.COURSE = {
     term: 'Spring 2027',
@@ -82,8 +83,8 @@ window.COURSE = {
     ],
 
     // Demo day sits in the final exam week, outside the regular classes.
-    demoDay: { start: '2027-04-26', end: '2027-04-30', title: 'Demo day',
-               note: 'In the final exam slot, date to be confirmed. A13 is reported here: the whole class system running, and your part in it. Your final learning log is due by then.' },
+    demoDay: { start: '2027-04-28', end: '2027-04-30', title: 'Demo day',
+               note: 'In final exam week, on Wednesday, April 28 or later, date to be confirmed. A13 is reported here: the whole class system running, and your part in it. Your final learning log is due by then.' },
 
     // The overarching question the whole course works on.
     question: 'How does a noisy, unreliable brain produce reliable behavior?',
