@@ -269,7 +269,7 @@ print('After learning: cue %.3f (sd %.3f, predicted %.3f), reward time %.3f when
       % (after['cue'], after['cue_sd'], predicted['cue'], after['rew_yes'],
          predicted['rew_yes'], after['rew_no'], predicted['rew_no']))
 
-if np.any(np.isnan(list(after.values()) + list(predicted.values()))):
+if np.isnan(after['cue']) or np.any(np.isnan(list(predicted.values()))):
     print('Still to do: the TD rule in run_td (TODO 1), and the error at the cue and '
           'the reward before and after learning, plotted and compared with the '
           'predictions (TODO 2).')
