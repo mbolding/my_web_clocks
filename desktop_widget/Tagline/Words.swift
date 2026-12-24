@@ -103,6 +103,7 @@ struct Words {
     #
     # A link opens. Anything else runs, as a command of Tagline's or in the shell.
     # $* stands for what follows the word or, if nothing does, the selected text.
+    # Leave the quotes off it: selected text is handed over as it is, whatever is in it.
     # Your words come before Tagline's own and the shell's.
     #
     # A few to try, without the # in front:
