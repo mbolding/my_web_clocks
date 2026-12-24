@@ -30,7 +30,7 @@ struct Bot {
             bend = dice.roll(-1...1)
         }
         var out = Drive()
-        func go(_ x: Double, _ y: Double) { (out.left, out.right) = Drive.mixed(clamp(x, -1, 1), clamp(y, -1, 1)) }
+        func go(_ x: Double, _ y: Double) { (out.left, out.right) = Chassis.mixed(clamp(x, -1, 1), clamp(y, -1, 1)) }
         if manner == .masher {
             go(bend, 1)
             out.fire = true

@@ -3,43 +3,9 @@
 
 import Foundation
 
-struct Field {
-    enum Growth { case pine, cactus, snag, rock }
-    enum Weather { case none, snow, ash }
+typealias Foe = Make
 
-    var name: String
-    var hour: String
-    /// The height of the ground from its broad and its fine lumps, each 0 to 1.
-    var shape: (Double, Double) -> Double
-    /// The colour of the ground from its height, how level it is (1 for flat) and a grain from 0 to 1.
-    var ground: (Double, Double, Double) -> Vec
-    var churned: Vec
-    /// The sky from the horizon up.
-    var sky: [Vec]
-    var haze: Vec
-    /// How far away the haze has half hidden things.
-    var clear = 330.0
-    var sunAt: (heading: Double, up: Double)
-    var sun: Vec
-    var sunSize: Double
-    var sunlight: Vec
-    var shade: Vec
-    var stars = false
-    var aurora = false
-    var weather = Weather.none
-    var growth: Growth
-    var plants: Int
-    var plantColor: Vec
-    /// What the enemy paints its tanks, to stand out here.
-    var paint: Vec
-    /// Who comes, a group at a time.
-    var groups: [[Make]]
-
-    var sunWay: Vec {
-        let flat = headed(sunAt.heading)
-        return Vec(flat.x * cos(sunAt.up), flat.y * cos(sunAt.up), sin(sunAt.up))
-    }
-
+extension Field {
     static let all: [Field] = [
         Field(name: "THE LONG DUNES", hour: "DAWN",
               shape: { broad, fine in
