@@ -380,7 +380,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
                 <dt>Stretch goal</dt><dd>${esc(a.stretch || 'To be written.')}</dd>
                 <dt>Show on ${showDay}</dt><dd>${esc(a.show || 'To be written.')}</dd>
                 ${materialsHTML(a)}
-                <dt>To read</dt><dd><a href="#readings">The required reading</a>, at the end of this page.</dd>
+                <dt>To read</dt><dd><a href="#readings">The two required readings</a>, at the end of this page.</dd>
             </dl>`;
     }
     function renderChallenges(el) {

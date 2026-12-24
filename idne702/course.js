@@ -87,15 +87,16 @@ window.COURSE = {
             'Sign up for the weeks you will [lead a paper critique](grading.html#critiques).',
         ] },
         { by: '2027-01-15', title: 'Get set up', note: 'A1 is due the next Wednesday, so do this straight after the first class. Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
-            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. It comes only once Dr. Bolding has your GitHub username.',
+            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text or email it if you have not given it in class.',
             '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
             '[Sign in to Cheaha and make your course folder](cheaha.html#sign-in). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
             '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab).',
             '[Run the A1 starter](cheaha.html#a1) as it is, until it prints its “Still to do” line.',
+            'New to coding? Do [the short tutorial](background/a1.html#building-it) named on the A1 page before you build.',
         ] },
         { by: '2027-01-20', time: '2:00 pm', title: 'Build A1, hand it in and report on it', steps: [
             'Read the two required papers on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
-            '[Hand in](github.html#weekly) your code and a README.',
+            '[Hand in](github.html#weekly) your code, your figure and a README.',
             'Report on A1 in class. Dr. Bolding is away, so [you run this class yourselves](start.html#student-run). If your build does not work yet, hand in what you have, and come anyway to show what failed: saying so clearly earns credit.',
         ] },
         { by: '2027-01-27', time: '2:00 pm', title: 'Hand in A2 and report on it', steps: [
@@ -640,7 +641,7 @@ window.COURSE = {
 
     // Grading weights, in percent. They should add up to 100.
     grading: [
-        { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 30 },
+        { component: 'Weekly builds', detail: 'Code, figure and README in your folder in the class repository', weight: 30 },
         { component: 'Wednesday report-outs', detail: 'The live demo, the figure and the explanation, and the paper critiques you lead', weight: 20 },
         { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 10 },
         { component: 'Review paper', detail: 'On a topic you choose, with a topic and an outline along the way', weight: 20 },

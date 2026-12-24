@@ -80,18 +80,19 @@ window.COURSE = {
             'Skim [the A1 page](background/a1.html) before or after class: it explains the neuron you will build.',
         ] },
         { by: '2027-01-15', title: 'Get set up', note: 'Do this while help is close by: Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
-            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. It comes only once Dr. Bolding has your GitHub username.',
+            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text or email it if you have not given it in class.',
             '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
             '[Sign in to Cheaha and make your course folder](cheaha.html#sign-in). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
             '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab).',
             '[Run the A1 starter](cheaha.html#a1) as it is, until it prints its “Still to do” line.',
+            'New to coding? Do [the short tutorial](background/a1.html#building-it) named on the A1 page before you build.',
         ] },
         { on: ['2027-01-19', '2027-01-21'], title: 'No class: build A1', note: 'The class does not meet on these two days. Use them for A1.', steps: [
             'Finish anything left from the setup list.',
             'Do the required reading on [the A1 page](background/a1.html), then write your neuron and its reliability number.',
         ] },
         { by: '2027-01-26', time: '3:30 pm', title: 'Hand in A1 and report on it', steps: [
-            '[Hand in](github.html#weekly) your code, a README and your first learning log entry, covering weeks 1 and 2.',
+            '[Hand in](github.html#weekly) your code, your figure, a README and your first learning log entry, covering weeks 1 and 2.',
             '[Report on A1](index.html#tuesday) in class. If it does not work yet, hand in what you have, and come anyway to show what failed: saying so clearly earns credit.',
         ] },
     ],
@@ -630,7 +631,7 @@ window.COURSE = {
 
     // Grading weights, in percent. They should add up to 100.
     grading: [
-        { component: 'Weekly builds', detail: 'Code and README in your folder in the class repository', weight: 40 },
+        { component: 'Weekly builds', detail: 'Code, figure and README in your folder in the class repository', weight: 40 },
         { component: 'Tuesday report-outs', detail: 'The live demo, the figure and the explanation', weight: 20 },
         { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 20 },
         { component: 'Demo day and the final class system', detail: 'BME 550 students’ Specific Aims page, due at the last class, is graded here', weight: 20 },
