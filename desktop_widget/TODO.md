@@ -14,20 +14,11 @@ Small apps that are a bit more than widgets: ordinary windowed apps with a menu 
 - **Fourier Epicycles.** Draw a closed curve, or drop an SVG path, and watch a chain of rotating circles trace it, with a slider for how many terms to keep, so the outline sharpens from an ellipse as terms are added. A discrete Fourier transform of the resampled points gives the circles, biggest first. Save the trace as SVG or PNG like Stipple.
 - **Orrery.** The planets where they are today, from Kepler's orbital elements (JPL's approximate elements, good to a fraction of a degree for 1800–2050), with a date scrubber and play speeds, and Polyhedra's turntable to tilt the view out of the ecliptic. Inner and outer planets want separate zooms, or a log scale for distance. The Moon and its phase would follow from the same maths.
 
-## Reveal Codes, and a Word 5.1a beside it
+## Pilcrow
 
-Reveal Codes (`Codes/`) is a Markdown editor dressed as WordPerfect 5.1, built in two halves: `MarkupEngine.swift` reads Markdown as a word processor's hidden codes and `MarkupEditor.swift` edits it by WordPerfect's rules, and neither knows how the text is drawn; `GridLayout.swift` and `ScreenView.swift` are the WordPerfect screen. The engine's tests (headless, in a scratch `main.swift` compiled with the two engine files) cover parsing, the cursor's stops, F6 on and off, blocks, Reveal Codes deletes, Enter in lists and bold, and styles.
+Pilcrow (`Pilcrow/`) is a Markdown editor dressed as Word 5.1a. Its engine is in `Shared/Markup` (named in its `Sources.txt`): `MarkupEngine.swift` reads Markdown as a word processor's hidden codes and `MarkupEditor.swift` edits it by WordPerfect's rules, and neither knows how the text is drawn. The engine's tests (headless, in a scratch `main.swift` compiled with the two engine files) cover parsing, the cursor's stops, F6 on and off, blocks, Reveal Codes deletes, Enter in lists and bold, and styles. Its WordPerfect-style sibling, Reveal Codes, is archived, and its list of things to do is in `Archive/README.md`.
 
-Still to do on the WordPerfect side:
-
-- **The VGA font.** VileR's Oldschool PC Font Pack (int10h.org, CC BY-SA 4.0) has IBM's VGA 8x16 font as a TrueType file. Bundle it in the app's Resources (build.sh would copy it), with credit in the README, in place of Menlo.
-- **Pull-down menus (Alt-=).** 5.1's menu bar across the top of the screen: File, Edit, Search, Layout, Mark, Tools, Font, Graphics, Help, drawn in the grid.
-- **Print (Shift-F7).** The pages as WordPerfect would print them, in a typewriter face with 1" margins, through `NSPrintOperation`, so Save as PDF works too.
-- **Links typed in.** A Link entry on the Font menu that asks for the address on the status line, as F2 asks for the search.
-- **Spell (Ctrl-F2)** through `NSSpellChecker`, word by word on the status line as WordPerfect did it.
-- **The CRT look**, optional: scanlines and a glow, as a Metal shader on the screen layer (build.sh would compile the `.metal` file with `xcrun metal`).
-
-**Pilcrow** (`Pilcrow/`) is the Word 5.1a-style sibling, built on the same engine, which now lives in `Shared/Markup` (named in each app's `Sources.txt`). Its first version has Word's Normal view, the Ribbon, the Ruler, the page box, the styles and Show ¶. Still to do there:
+Its first version has Word's Normal view, the Ribbon, the Ruler, the page box, the styles and Show ¶. Still to do:
 
 - **Outline view** folds the document by heading level, which suits Markdown's headings exactly: a View menu item, with the outline's +/− markers in the margin and ⌃⇧↑/↓ to move a heading and its section.
 - **Page view** with the pages drawn as sheets, their edges and the gaps between, and printing them.

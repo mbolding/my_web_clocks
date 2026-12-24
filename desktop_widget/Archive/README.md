@@ -34,3 +34,38 @@ How it plays and how it's made:
 - A white crate under a green light, dropped between groups when you're the worse for wear, mends 40 of your armour. Scouts can be run over. Losing starts the same field again, with the score back at nothing.
 - The **Game** menu can start at any field, skip to its last group (**⌘B**), and turn off the music (**⇧⌘M**), the engine, the sound effects, the rumble and the old monitor's lines and glow.
 - Like Copperhead it has no picture or sound files and draws into a 384 x 216 picture in memory. The ground (`Shared/Voxel/Land.swift`, shared with Tall Order as are the next two) is a square kilometre of heights drawn a column of the screen at a time, as the voxel landscapes of 1992 were, with the tanks and trees (`Solids.swift`) set into it by `Outlook.swift`. The rules are in `Battle.swift`, the fields in `Fields.swift` and a bot that plays in `Bot.swift`: it drives behind the title, and stands in for a fair player, one who sits still and one who only holds the trigger (who should never win) when checking the balance. All but `App`, `Cabinet`, `Pads`, `Sound` and `Icon` uses only Foundation; keep it that way.
+
+## Reveal Codes
+
+A Markdown editor dressed as WordPerfect 5.1 for DOS, in `Codes/`. Archived in December
+2026. Pilcrow and Markdown Editor still open the same files. Its engine and file type are
+in `Shared/Markup`, which Pilcrow also uses, so that stays where it is.
+Installed, it is `~/Applications/RevealCodes.app`, with its settings in
+`com.mbolding.revealcodes`. Its line in the table was:
+
+```
+  Codes   RevealCodes   com.mbolding.revealcodes   "Reveal Codes"
+```
+
+How it works:
+
+- A Markdown editor dressed as WordPerfect 5.1 for DOS: 80 columns of grey on blue, scaled to fill the window, with nothing else on the screen but the status line, `Doc 1 Pg 1 Ln 1" Pos 1"`. Pos is in bold while bold is on at the cursor, as WordPerfect showed it. Files are plain Markdown, opened and saved like any document (**⌘N**, **⌘O**, **⌘S**, **File → Revert To**, recent files).
+- The Markdown is the formatting codes. Bold shows bright, italic underlined (as a text screen showed it), code in cyan and links in yellow. Headings are bright (a top-level one in capitals), list items get a bullet or their number, a quote a bar down its side, a rule a line across, and a code block a line above and below. Each line of the file is a paragraph: Enter ends it, and wrapping is only on screen, at 6.5" between 1" margins. A dashed line marks every 54th line, a page in WordPerfect's measure.
+- The cursor moves over the text only, skipping the hidden codes, and sits just before the character it's on: on a bold word's first letter it's inside the bold, and on the space after it, outside. **F6** turns bold on, you type, and **F6** again steps past the closing code, as in WordPerfect; inside bold text it turns bold off for what's typed next. **F8** does the same for italic, and **Ctrl-F8** offers strikeout and code. With a block on, they format the block.
+- **Alt-F3** or **F11** is Reveal Codes: the screen splits under a ruler of the margins and tab stops, and the lower half shows the text with its codes written out, `[BOLD]word[bold]`, `[ITALC]`, `[Head 1]`, `[Bullet]`, `[LINK]…[link:address]`, `[CODE BLOCK]`, `[HRt]` at each return and `[SRt]` where a line wraps. There the cursor stops on codes too, and Backspace or Delete on one takes it out with its partner, so deleting `[BOLD]` unbolds the word.
+- Markdown's pipe tables are drawn as WordPerfect 5.1 drew its tables, in box-drawing lines, with a double line under the header, each column as wide as its widest cell (narrowed to fit the page, long cells wrapping inside their column) and aligned left, centre or right as the rule under the header says (`:---`, `:---:`, `---:`). **Tab** and **Shift-Tab** go from cell to cell, Tab in the last cell adds a row, and Enter adds a row below. **Alt-F7** (or **Format → Insert Table**) puts in a new table of two columns. In Reveal Codes the rule under the header is `[Tbl Def:3 cols]` and each `|` is a `[Cell]`.
+- **Alt-F8** is Style, a menu on the status line in WordPerfect's way (`1 Head 1; 2 Head 2; … 8 Normal: 0`), which makes the line (or each line of the block) a heading, a bulleted or numbered list item, a quote, a code block or a plain paragraph. Enter carries a list or quote on to the next line, and Enter on an empty item ends it. Backspace at the start of a list item or heading takes that formatting off first.
+- **Alt-F4** or **F12** turns a block on, which the arrow keys then stretch; Shift and the arrows, or dragging, make one too. **F2** and **Shift-F2** search forward and back, **F10** saves, **Shift-F10** opens, **F7** closes the window, **F1** or **Esc** cancels and **F3** is the help screen. On a Mac laptop the F-keys need **fn** held down.
+- Nobody remembered WordPerfect's keys either: it came with a cardboard template for around the function keys, its labels in four colours, black for the key alone, green with Shift, blue with Alt and red with Ctrl. Here a template strip above the status line shows the keys (`F1 Cancel F2 Search F3 Help F6 Bold …`), and holding Shift, Alt or Ctrl swaps in that set's labels. Click one to use it. **View → Show or Hide Key Template** (**⌥⌘T**) turns it off once the keys stick.
+- The Touch Bar shows the same keys as buttons, in the template's colours, changing as Shift, Alt or Ctrl is held. Tapping one does its job, so there's no need for the F-keys at all. The Touch Bar only shows an app's buttons when it's set to (System Settings → Keyboard → **Touch Bar Settings…** → **Touch Bar shows: App Controls**); set to show Spaces or the Control Strip, it shows them while **fn** is held.
+- The Mac's keys work alongside: **⌘B**, **⌘I**, **⌥⌘R** for Reveal Codes, the **Format** menu (with **Style**, and **⌥⌘1** to **⌥⌘3** for headings), **⌘C**, **⌘X**, **⌘V** (copying the Markdown), **⌘Z** (a run of typing undoes in one), and Home, End, Page Up and Page Down.
+- The engine underneath (`Shared/Markup`) knows nothing about WordPerfect; Pilcrow is the same editing in Word 5.1's dress.
+
+Still to do, if it comes back. `GridLayout.swift` and `ScreenView.swift` are the WordPerfect screen:
+
+- **The VGA font.** VileR's Oldschool PC Font Pack (int10h.org, CC BY-SA 4.0) has IBM's VGA 8x16 font as a TrueType file. Bundle it in the app's Resources (build.sh would copy it), with credit in the README, in place of Menlo.
+- **Pull-down menus (Alt-=).** 5.1's menu bar across the top of the screen: File, Edit, Search, Layout, Mark, Tools, Font, Graphics, Help, drawn in the grid.
+- **Print (Shift-F7).** The pages as WordPerfect would print them, in a typewriter face with 1" margins, through `NSPrintOperation`, so Save as PDF works too.
+- **Links typed in.** A Link entry on the Font menu that asks for the address on the status line, as F2 asks for the search.
+- **Spell (Ctrl-F2)** through `NSSpellChecker`, word by word on the status line as WordPerfect did it.
+- **The CRT look**, optional: scanlines and a glow, as a Metal shader on the screen layer (build.sh would compile the `.metal` file with `xcrun metal`).
