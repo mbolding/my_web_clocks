@@ -76,6 +76,7 @@ CLOCKS=(
   Copperhead Copperhead com.mbolding.copperhead   "Copperhead"
   Pocket  PocketChange  com.mbolding.pocketchange  "Pocket Change"
   HullDown HullDown     com.mbolding.hulldown      "Hull Down"
+  Tall    TallOrder     com.mbolding.tallorder     "Tall Order"
   Tagline Tagline       com.mbolding.tagline       "Tagline"
   Raster  RasterTime    com.mbolding.rastertime    "Raster Time"
 )

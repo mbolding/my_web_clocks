@@ -3,6 +3,21 @@
 
 import Foundation
 
+/// The tanks there are to draw. What each can do is up to the game.
+enum Make {
+    case scout, medium, heavy, landship
+
+    /// Half its length and width, and its height.
+    var body: Vec {
+        switch self {
+        case .scout: Vec(3.2, 2.0, 2.8)
+        case .medium: Vec(4.0, 2.4, 3.5)
+        case .heavy: Vec(4.8, 3.0, 4.0)
+        case .landship: Vec(10, 4.6, 7.5)
+        }
+    }
+}
+
 struct Face3 {
     var corners: [Vec]
     var color: Vec
@@ -144,4 +159,11 @@ struct Solid {
         s.block((-0.3, 0.3, 0.95, 2.42), (-0.3, 0.3, 0.95, 2.46), Vec(0.2, 0.8, 0.35), glows: true)
         return s
     }()
+}
+
+struct Plant {
+    var at: Point, z: Double, size: Double
+    /// When it was knocked down, and which way it fell.
+    var fell: Double?
+    var way = 0.0
 }

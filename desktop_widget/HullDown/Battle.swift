@@ -22,29 +22,12 @@ struct Drive {
     var left = 0.0, right = 0.0
     var fire = false
     var zoom = 0.0
-
-    /// One stick's worth: ahead with y, round with x.
-    static func mixed(_ x: Double, _ y: Double) -> (Double, Double) {
-        let bend = x * abs(x) * 0.35 + x * 0.35
-        return (clamp(y + bend, -1, 1), clamp(y - bend, -1, 1))
-    }
 }
 
-enum Make {
-    case scout, medium, heavy, landship
-
+extension Make {
     var speed: Double { switch self { case .scout: 15; case .medium: 9; case .heavy: 6; case .landship: 4.5 } }
     var spin: Double { switch self { case .scout: 1.3; case .medium: 0.8; case .heavy: 0.38; case .landship: 0.22 } }
     var life: Int { switch self { case .scout: 1; case .medium: 2; case .heavy: 5; case .landship: 14 } }
-    /// Half its length and width, and its height.
-    var body: Vec {
-        switch self {
-        case .scout: Vec(3.2, 2.0, 2.8)
-        case .medium: Vec(4.0, 2.4, 3.5)
-        case .heavy: Vec(4.8, 3.0, 4.0)
-        case .landship: Vec(10, 4.6, 7.5)
-        }
-    }
     var load: Double { switch self { case .scout: 3.4; case .medium: 3.2; case .heavy: 4.6; case .landship: 2.1 } }
     /// What its shell takes off a tank's side.
     var punch: Double { switch self { case .scout: 9; case .medium: 15; case .heavy: 25; case .landship: 18 } }
@@ -76,16 +59,9 @@ enum Event {
     case crate, group(Int), cleared, lost
 }
 
-final class Tank {
+final class Tank: Chassis {
     let make: Make
-    var at: Point
-    var z = 0.0
-    var heading: Double
-    /// How fast each tread is going, metres a second.
-    var left = 0.0, right = 0.0
     var turret: Double
-    /// How it sits on the ground: nose up, and right side down.
-    var pitch = 0.0, roll = 0.0
     var life: Int
     var dead = false, age = 0.0, flash = 0.0
     var sees = false
@@ -96,48 +72,14 @@ final class Tank {
     fileprivate var error = Point()
 
     init(_ make: Make, at: Point, heading: Double) {
-        (self.make, self.at, self.heading, turret) = (make, at, heading, heading)
-        life = make.life
-        load = make.load
+        (self.make, turret, life, load) = (make, heading, make.life, make.load)
+        super.init(make.body, at: at, heading: heading)
     }
 
-    var forward: Point { headed(heading) }
-    var speed: Double { (left + right) / 2 }
-    var velocity: Point { forward * speed }
     var middle: Vec { Vec(at.x, at.y, z + make.body.z * 0.42) }
     var crown: Vec { Vec(at.x, at.y, z + make.body.z * 0.85) }
     /// About to fire, for the glint that gives it away.
     var glint: Double { windup }
-
-    /// Moves on two treads, each heading for its wanted speed (-1 to 1 of the tank's best).
-    func roll(_ wantLeft: Double, _ wantRight: Double, best: Double, spin: Double, _ dt: Double, on land: Land) {
-        func toward(_ now: Double, _ want: Double) -> Double {
-            let aim = want * best * (want < 0 ? 0.65 : 1)
-            // Quicker to stop than to start.
-            let rate = (abs(aim) < abs(now) || aim * now < 0 ? 24.0 : 11.0) * dt
-            return now + clamp(aim - now, -rate, rate)
-        }
-        left = toward(left, wantLeft)
-        right = toward(right, wantRight)
-        heading = turn(heading + (left - right) / (2 * best) * spin * dt)
-        let way = forward, going = speed
-        // Uphill is slow, and a bank is too steep to climb.
-        let rise = (land.height(at + way * (going < 0 ? -3 : 3)) - land.height(at)) / 3
-        let grip = rise > 0 ? max(0, 1 - rise * 0.95) : min(1.25, 1 - rise * 0.35)
-        at += way * (going * grip * dt)
-        at = Point(x: at.x - 1024 * (at.x / 1024).rounded(.down), y: at.y - 1024 * (at.y / 1024).rounded(.down))
-        settle(dt, on: land)
-    }
-
-    func settle(_ dt: Double, on land: Land) {
-        let f = forward, r = Point(x: f.y, y: -f.x), l = make.body.x * 0.8, w = make.body.y * 0.8
-        let front = land.height(at + f * l), back = land.height(at + f * -l)
-        let starboard = land.height(at + r * w), port = land.height(at + r * -w)
-        let pull = min(1, dt * 9)
-        pitch += (atan2(front - back, 2 * l) - pitch) * pull
-        roll += (atan2(port - starboard, 2 * w) - roll) * pull
-        z += (max((front + back) / 2, (port + starboard) / 2, land.height(at) - 0.3) - z) * min(1, dt * 14)
-    }
 
     /// Which side of it something going that way comes in at.
     func face(_ going: Vec) -> Face {
@@ -153,23 +95,12 @@ final class Tank {
     }
 }
 
-extension Point {
-    func along(_ other: Point) -> Double { x * other.x + y * other.y }
-}
-
 struct Shell {
     var at: Vec, going: Vec
     /// Whose it is: nil for yours.
     var from: Make?
     var age = 0.0
     var passed = false
-}
-
-struct Plant {
-    var at: Point, z: Double, size: Double
-    /// When it was knocked down, and which way it fell.
-    var fell: Double?
-    var way = 0.0
 }
 
 final class Battle {
@@ -307,13 +238,6 @@ final class Battle {
     private var muzzle: Vec { Vec(you.at.x, you.at.y, you.z + Battle.gun) }
     var eye: Vec { Vec(you.at.x, you.at.y, you.z + Battle.eye) }
 
-    /// The climb needed to land a shell that far off and that much higher, or nil if it's out of reach.
-    static func climb(_ far: Double, _ up: Double, _ speed: Double) -> Double? {
-        let v = speed * speed, g = gravity, inside = v * v - g * (g * far * far + 2 * up * v)
-        guard inside >= 0, far > 0.1 else { return nil }
-        return atan((v - inside.squareRoot()) / (g * far))
-    }
-
     /// Lays the gun: at the range of whoever is near the sight, or else on the ground ahead.
     private func lay(_ dt: Double) {
         var least = 0.16, found: Tank?
@@ -353,7 +277,7 @@ final class Battle {
         shots += 1
         let way = Land.way(muzzle, aim), far = Point(x: way.x, y: way.y).length
         let stray = Point(angle: dice.roll(0...2 * .pi), wander * dice.roll(0...1))
-        let flat = headed(you.heading + stray.x), up = (Battle.climb(far, way.z, Battle.speed) ?? 0.1) + stray.y * 0.4
+        let flat = headed(you.heading + stray.x), up = (Chassis.climb(far, way.z, Battle.speed, Battle.gravity) ?? 0.1) + stray.y * 0.4
         let going = Vec(flat.x * cos(up), flat.y * cos(up), sin(up))
         shells.append(Shell(at: muzzle + going * 4, going: going * Battle.speed))
         wander = min(0.06, wander + 0.03)
@@ -593,7 +517,7 @@ final class Battle {
         e.load = e.make.load * level.wait * dice.roll(0.85...1.2)
         e.shots -= 1
         let flat = headed(e.turret), from = Vec(e.at.x, e.at.y, e.z + e.make.body.z * 0.8)
-        let up = Battle.climb(far, you.z + 1.7 - from.z, Battle.theirs) ?? 0.2
+        let up = Chassis.climb(far, you.z + 1.7 - from.z, Battle.theirs, Battle.gravity) ?? 0.2
         let going = Vec(flat.x * cos(up), flat.y * cos(up), sin(up)), start = from + going * (e.make.body.x + 1.5)
         shells.append(Shell(at: start, going: going * Battle.theirs, from: e.make))
         events.append(.enemyFired(start))

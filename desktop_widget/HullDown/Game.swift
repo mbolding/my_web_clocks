@@ -97,12 +97,12 @@ final class Game {
         /// Gentle near the middle of the stick, for laying the gun.
         func soft(_ v: Double) -> Double { v * (0.45 + 0.55 * abs(v)) }
         if held.cross.length > 0 {
-            (drive.left, drive.right) = Drive.mixed(held.cross.x, held.cross.y)
+            (drive.left, drive.right) = Chassis.mixed(held.cross.x, held.cross.y)
         } else if treads, hasSticks {
             (drive.left, drive.right) = (soft(held.left.y), soft(held.right.y))
         } else {
             // The other stick turns as well, for anyone used to that.
-            (drive.left, drive.right) = Drive.mixed(clamp(held.left.x + held.right.x, -1, 1), held.left.y)
+            (drive.left, drive.right) = Chassis.mixed(clamp(held.left.x + held.right.x, -1, 1), held.left.y)
         }
         return drive
     }

@@ -1,5 +1,5 @@
 // Outlook — what you see over the gun: the sky, the ground drawn a column of the screen at a time
-// from near to far, as the voxel landscapes of 1992 were, and the tanks, trees and smoke set
+// from near to far, as the voxel landscapes of 1992 were, and the machines, trees and smoke set
 // into it by comparing distances. It uses only Foundation.
 
 import Foundation
@@ -16,18 +16,17 @@ struct Camera {
 }
 
 final class Outlook {
-    static let width = Screen.width, height = 178
-    static let middle = Point(x: 192, y: 84)
+    // Each game says how big its view is: `width`, `height` and `middle`, where the horizon goes.
     static let far = 460.0
 
     var camera = Camera()
     /// One over how far away each pixel is; nothing for the sky.
     private let near: UnsafeMutablePointer<Float>
-    private let screen: Screen
-    private var ahead = Point(), right = Point()
-    private var parts: [Make: Solid.Parts] = [:]
+    let screen: Screen
+    private(set) var ahead = Point(), right = Point()
+    private(set) var parts: [Make: Solid.Parts] = [:]
     private var plant = Solid()
-    private var look: Field
+    private(set) var look: Field
     private var sun = Vec(), haze = Vec()
     /// The lightning, or the flash of the gun, on everything.
     var glare = 0.0
@@ -283,7 +282,7 @@ final class Outlook {
         func along(_ p: Vec) -> Vec { x * p.x + y * p.y + z * p.z }
     }
 
-    private func draw(_ shape: Solid, _ stance: Stance, size: Double = 1, burnt: Bool = false, flash: Double = 0) {
+    func draw(_ shape: Solid, _ stance: Stance, size: Double = 1, burnt: Bool = false, flash: Double = 0) {
         let way = Land.way(camera.at, stance.at), z = Point(x: way.x, y: way.y).length
         let hide = Int(fog(z) * 256), haze = ink(haze)
         for face in shape.faces {
@@ -295,27 +294,6 @@ final class Outlook {
             if flash > 0 { color = blend(color, Vec(1, 1, 0.9), flash * 0.8) }
             color += Vec(repeating: glare * 0.3)
             fill(face.corners.map { stance($0 * size) }, mix(ink(color), haze, hide))
-        }
-    }
-
-    func tank(_ t: Tank, _ clock: Double) {
-        guard let parts = parts[t.make] else { return }
-        let hull = Stance(at: Vec(t.at.x, t.at.y, t.z), heading: t.heading, pitch: t.pitch, roll: t.roll)
-        // It shivers a little with its engine running.
-        let shake = t.dead ? 0 : sin(clock * 47 + t.at.x) * 0.03
-        var body = hull
-        body.at.z += shake
-        draw(parts.hull, body, burnt: t.dead, flash: t.flash)
-        guard !t.dead || t.make == .landship else { return }
-        for (i, spot) in parts.turrets.enumerated() {
-            var turret = Stance(at: Vec(), heading: t.dead ? t.heading + 0.4 : t.turret, pitch: t.pitch * cos(turn(t.turret - t.heading)) - t.roll * sin(turn(t.turret - t.heading)) * 0.5, roll: 0)
-            turret.at = body(spot)
-            draw(parts.turret, turret, size: i == 1 ? 0.8 : 1, burnt: t.dead, flash: t.flash)
-            if t.glint > 0 {
-                // The gun lights up just before it fires.
-                let tip = turret(Vec(t.make.body.x + 1.6, 0, 0.7)), k = 1 - t.glint / 0.85
-                puff(tip, 0.5 + k * 0.7, ink(1, 0.25 + 0.5 * k, 0.1), .light, least: 1.4)
-            }
         }
     }
 
@@ -361,13 +339,33 @@ final class Outlook {
         }
     }
 
-    func shell(_ s: Shell) {
-        // Yours would fill the sight as it leaves the gun.
-        if s.from == nil, s.age < 0.07 { return }
-        let tint = s.from == nil ? Vec(1, 0.95, 0.6) : Vec(1, 0.45, 0.2)
-        for i in 0..<7 {
-            let k = 1 - Double(i) / 7
-            puff(s.at - s.going * (Double(i) * 0.006), 0.28 * k + 0.08, ink(tint * k), .light, least: s.from == nil ? 1 : 1.6 * k, most: 14)
+    /// A straight streak of light between two places, cut off by whatever is in front of it.
+    func streak(_ from: Vec, _ to: Vec, _ radius: Double, _ color: Ink, least: Double = 0.5, most: Double = 14) {
+        func seen(_ p: Vec) -> Vec {
+            let way = Land.way(camera.at, p), flat = Point(x: way.x, y: way.y)
+            return Vec(flat.along(right), way.z, flat.along(ahead))
+        }
+        var a = seen(from), b = seen(to)
+        guard max(a.z, b.z) > 0.6 else { return }
+        if a.z < 0.6 { a += (b - a) * ((0.6 - a.z) / (b.z - a.z)) }
+        if b.z < 0.6 { b += (a - b) * ((0.6 - b.z) / (a.z - b.z)) }
+        func spot(_ v: Vec) -> Vec {
+            let x = Outlook.middle.x + v.x / v.z * camera.reach
+            return Vec(x, camera.horizon + (x - Outlook.middle.x) * camera.slope - v.y / v.z * camera.reach, 1 / v.z)
+        }
+        let p = spot(a), q = spot(b), wide = abs(q.x - p.x) > abs(q.y - p.y)
+        // A step to each row or column, whichever it crosses more of, and as thick as it's near.
+        let (start, end) = wide ? (p.x, q.x) : (p.y, q.y), limit = Double(wide ? Outlook.width : Outlook.height)
+        let low = max(0, min(start, end)), high = min(limit - 1, max(start, end))
+        guard low <= high else { return }
+        for i in Int(low)...Int(high) {
+            let t = abs(end - start) < 0.5 ? 0 : clamp((Double(i) - start) / (end - start), 0, 1), v = p + (q - p) * t
+            let r = min(most, max(least, radius * v.z * camera.reach)), mid = wide ? v.y : v.x, front = Float(v.z)
+            let across = wide ? Outlook.height : Outlook.width
+            for j in max(0, Int((mid - r).rounded()))..<max(0, Int((mid - r).rounded()), min(across, Int((mid + r).rounded()) + 1)) {
+                let k = wide ? j * Outlook.width + i : i * Outlook.width + j
+                if near[k] <= front { screen.pixels[k] = add(screen.pixels[k], color) }
+            }
         }
     }
 
