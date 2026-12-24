@@ -32,7 +32,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── growth_and_form/           # On Growth and Form: interactive figures for D'Arcy Thompson's 1917 book, one page per demo plus img/, listed under "Other Apps"
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (six main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Markdown Editor, Reveal Codes, Pilcrow, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Hull Down, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -313,6 +313,11 @@ its own with a `bot()` that plays the demonstrations and checks the medals, all
 Foundation-only in the same way; it and Copperhead share the screen in memory,
 the lettering, the synthesiser, the Metal set-up and the rumble in
 `Shared/Pixels`, named in each app's `Sources.txt`),
+Hull Down (likewise, in `HullDown/`: a first-person tank battle with a stick to
+each tread, made for an 8BitDo Pro 2 or Xbox pad, over a voxel landscape that
+stops shells and that shells dig up; it shares `Shared/Pixels` too, the rules are
+in `Battle.swift`, and `Bot.swift` plays it to check the balance, all
+Foundation-only in the same way),
 Cat on the Rails (likewise: a cozy game, mouse first, with the keyboard or a
 controller as well, in `Rails/`; a cat travels the world by train and plane,
 tasting three dishes and a glass in each of 19 cities and filling a journal with
