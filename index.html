@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Creative Web Clocks</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        // The page opens on the featured clocks. #all shows the whole gallery, and so
+        // does a page without scripts. Set before the first paint so nothing flashes.
+        if (location.hash !== '#all') document.documentElement.classList.add('front');
+    </script>
     <style>
         :root {
             --bg: #ffffff;
@@ -153,6 +158,85 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Front page: the featured clocks. The gallery takes over for #all or a search. */
+        .front .tabs,
+        .front .category,
+        html:not(.front) .featured {
+            display: none;
+        }
+
+        .featured {
+            margin-top: 28px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+            gap: 24px 14px;
+        }
+
+        @media (min-width: 640px) {
+            .feature-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 32px 24px;
+            }
+        }
+
+        .feature {
+            color: inherit;
+            text-decoration: none;
+            min-width: 0;
+        }
+
+        .feature img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: var(--hover);
+            transition: opacity 0.15s ease;
+        }
+
+        .feature:hover img {
+            opacity: 0.85;
+        }
+
+        .feature-line {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .all-link {
+            display: block;
+            width: fit-content;
+            margin: 36px auto 0;
+            padding: 12px 28px;
+            border-radius: 24px;
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-link {
+            color: inherit;
+        }
+
+        .front .back-link {
+            display: none;
+        }
+
+        .feature:focus-visible,
+        .all-link:focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 3px;
+        }
+
         /* Category sections */
         .category {
             margin-top: 40px;
@@ -265,7 +349,8 @@
     <div class="container">
         <header>
             <h1>Web Clocks</h1>
-            <p class="tagline"><span id="total">85</span> self-contained clocks. Pick one.</p>
+            <p class="tagline"><span class="total">88</span> self-contained clocks. Pick one. <a class="back-link"
+                    href="#">Featured</a></p>
         </header>
 
         <div class="controls">
@@ -284,6 +369,72 @@
             <button class="tab-btn" data-filter="utility">Utility <span class="tab-count">10</span></button>
             </nav>
         </div>
+
+        <section class="featured" aria-label="Featured clocks">
+            <div class="feature-grid">
+                <a href="clocks/art/slow_post_clock.html" class="feature">
+                    <img src="thumbs/slow_post_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">The Slow Post</span>
+                    <span class="feature-line">A short story told in letters.</span>
+                </a>
+                <a href="clocks/art/sisyphus_clock.html" class="feature">
+                    <img src="thumbs/sisyphus_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">The Sisyphus Clock</span>
+                    <span class="feature-line">The boulder goes up the hill once a minute.</span>
+                </a>
+                <a href="clocks/art/metamorphosis_clock.html" class="feature">
+                    <img src="thumbs/metamorphosis_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">The Metamorphosis</span>
+                    <span class="feature-line">Kafka's story, told by Gregor's alarm clock.</span>
+                </a>
+                <a href="clocks/art/old_man_sea_clock.html" class="feature">
+                    <img src="thumbs/old_man_sea_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">The Old Man and the Sea</span>
+                    <span class="feature-line">Three days on the Gulf Stream, every day.</span>
+                </a>
+                <a href="clocks/art/times_table_clock.html" class="feature">
+                    <img src="thumbs/times_table_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Times Table Clock</span>
+                    <span class="feature-line">Multiplication drawn on a dial.</span>
+                </a>
+                <a href="clocks/art/eames_clock.html" class="feature">
+                    <img src="thumbs/eames_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Eames / Nelson Ball</span>
+                    <span class="feature-line">George Nelson's mid-century ball clock.</span>
+                </a>
+                <a href="clocks/simulation/turing_clock.html" class="feature">
+                    <img src="thumbs/turing_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Turing Pattern Clock</span>
+                    <span class="feature-line">Hands that grow like a coat pattern.</span>
+                </a>
+                <a href="clocks/simulation/neural_clock.html" class="feature">
+                    <img src="thumbs/neural_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Neural Oscillator Clock</span>
+                    <span class="feature-line">Two neurons take turns keeping the beat.</span>
+                </a>
+                <a href="clocks/retro/mos6502_clock.html" class="feature">
+                    <img src="thumbs/mos6502_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">6502 Clock</span>
+                    <span class="feature-line">A 6502 computer running a clock program.</span>
+                </a>
+                <a href="clocks/retro/glsl_clock.html" class="feature">
+                    <img src="thumbs/glsl_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">GLSL Clock</span>
+                    <span class="feature-line">Every pixel works out the time for itself.</span>
+                </a>
+                <a href="clocks/nature/sunrise_clock.html" class="feature">
+                    <img src="thumbs/sunrise_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Solar Clock</span>
+                    <span class="feature-line">Sunrise and sunset on the dial, where you are.</span>
+                </a>
+                <a href="clocks/utility/dial_clock.html" class="feature">
+                    <img src="thumbs/dial_clock.jpg" alt="" width="640" height="480" loading="lazy">
+                    <span class="clock-name">Dial Clock</span>
+                    <span class="feature-line">Click the dial to set an alarm or a timer.</span>
+                </a>
+            </div>
+            <a class="all-link" href="#all">All <span class="total">88</span> clocks</a>
+        </section>
 
         <!-- Literary -->
         <section class="category" data-category="literary">
@@ -497,10 +648,6 @@
                         <span class="clock-name">HSV Clock</span>
                         <span class="clock-description">The time as one colour: hours turn the hue through the full spectrum twice a day, minutes set its brightness, seconds its saturation.</span>
                     </a>
-                    <a href="clocks/art/spectrum_clock.html" class="clock-row" title="Hour, minute and second each given their own hue, stacked as bands that slide through the spectrum at their own pace.">
-                        <span class="clock-name">Spectrum Clock</span>
-                        <span class="clock-description">Hour, minute and second each given their own hue, stacked as bands that slide through the spectrum at their own pace.</span>
-                    </a>
                     <a href="clocks/art/word_clock.html" class="clock-row" title="A grid of letters that lights only the words it needs, reading the time aloud in English to the nearest five minutes.">
                         <span class="clock-name">Word Clock</span>
                         <span class="clock-description">A grid of letters that lights only the words it needs, reading the time aloud in English to the nearest five minutes.</span>
@@ -537,10 +684,6 @@
                         <span class="clock-name">DSL Clock</span>
                         <span class="clock-description">A clock you program. A tiny language with its own tokenizer, parser and evaluator decides the text, colour, scale and spin on every frame, and the syntax tree of whatever you type is drawn beside it.</span>
                     </a>
-                    <a href="clocks/art/glitch_clock.html" class="clock-row" title="Digits torn into cyan and magenta channels, shivering apart and snapping back on a nervous loop.">
-                        <span class="clock-name">Glitch Clock</span>
-                        <span class="clock-description">Digits torn into cyan and magenta channels, shivering apart and snapping back on a nervous loop.</span>
-                    </a>
                 </div>
         </section>
 
@@ -566,14 +709,6 @@
                     <a href="clocks/simulation/turing_clock.html" class="clock-row" data-keywords="Alan Turing morphogenesis reaction-diffusion Gray-Scott Turing pattern WebGL zebra leopard animal coat" title="Alan Turing&#x27;s morphogenesis: two chemicals react and diffuse on the GPU, and stripes, spots or a maze grow only where the time allows, so the hands are a coat pattern that keeps reorganising itself as they turn.">
                         <span class="clock-name">Turing Pattern Clock</span>
                         <span class="clock-description">Alan Turing's morphogenesis: two chemicals react and diffuse on the GPU, and stripes, spots or a maze grow only where the time allows, so the hands are a coat pattern that keeps reorganising itself as they turn.</span>
-                    </a>
-                    <a href="clocks/simulation/ode_clock.html" class="clock-row" title="Particles let loose in a vector field of curl, sources and sinks, the flow redrawn by the passing time.">
-                        <span class="clock-name">ODE Clock</span>
-                        <span class="clock-description">Particles let loose in a vector field of curl, sources and sinks, the flow redrawn by the passing time.</span>
-                    </a>
-                    <a href="clocks/simulation/particle_clock.html" class="clock-row" title="Drifting particles pulled into formation to spell each digit, then scattered loose again when the second turns.">
-                        <span class="clock-name">Particle Clock</span>
-                        <span class="clock-description">Drifting particles pulled into formation to spell each digit, then scattered loose again when the second turns.</span>
                     </a>
                     <a href="clocks/simulation/neural_clock.html" class="clock-row" data-keywords="neural network neuron oscillator matsuoka half-centre central pattern generator ring attractor circadian entrainment zeitgeber jet lag brain" title="Two neurons that inhibit each other take turns firing, about once a second, and each beat moves a bump of activity round rings of neurons for seconds, minutes and hours; a pulse of light every real second keeps the pacemaker in step, and without it the clock drifts.">
                         <span class="clock-name">Neural Oscillator Clock</span>
@@ -605,10 +740,6 @@
                 <p class="category-blurb">Binary, flip, ASCII and vintage-computing tributes.</p>
             </div>
                 <div class="clock-list">
-                    <a href="clocks/retro/arcade_clock.html" class="clock-row" title="Glowing cyan pixel type behind CRT scanlines, keeping time the way a cabinet did on its attract screen.">
-                        <span class="clock-name">Arcade Clock</span>
-                        <span class="clock-description">Glowing cyan pixel type behind CRT scanlines, keeping time the way a cabinet did on its attract screen.</span>
-                    </a>
                     <a href="clocks/retro/asteroids_clock.html" class="clock-row" title="The time in glowing vector outlines, adrift among tumbling rocks on a burned-in phosphor screen.">
                         <span class="clock-name">Asteroids Clock</span>
                         <span class="clock-description">The time in glowing vector outlines, adrift among tumbling rocks on a burned-in phosphor screen.</span>
@@ -732,14 +863,6 @@
                     <a href="clocks/utility/random_pomodoro_clock.html" class="clock-row" title="A focus timer that keeps the length to itself: work runs somewhere between 5 and 45 minutes, breaks between 5 and 15, and you only find out when it ends.">
                         <span class="clock-name">Random Pomodoro</span>
                         <span class="clock-description">A focus timer that keeps the length to itself: work runs somewhere between 5 and 45 minutes, breaks between 5 and 15, and you only find out when it ends.</span>
-                    </a>
-                    <a href="clocks/utility/conference_clock.html" class="clock-row" title="A speaker&#x27;s countdown set against the day&#x27;s running order, showing time left in this talk and naming what follows.">
-                        <span class="clock-name">Conference Clock</span>
-                        <span class="clock-description">A speaker&#x27;s countdown set against the day&#x27;s running order, showing time left in this talk and naming what follows.</span>
-                    </a>
-                    <a href="clocks/utility/utility_clock.html" class="clock-row" title="A plain analog face with a timer, stopwatch and alarm behind it, for when the clock has to do actual work.">
-                        <span class="clock-name">Utility Clock</span>
-                        <span class="clock-description">A plain analog face with a timer, stopwatch and alarm behind it, for when the clock has to do actual work.</span>
                     </a>
                 </div>
         </section>
@@ -883,11 +1006,13 @@
                 }
             }
             document.querySelector('.tab-btn[data-filter="all"] .tab-count').textContent = rows.length;
-            document.getElementById('total').textContent = rows.length;
+            for (const el of document.querySelectorAll('.total')) el.textContent = rows.length;
         }
 
         function render() {
             const query = search.value.trim().toLowerCase();
+            const front = location.hash !== '#all' && query === '';
+            document.documentElement.classList.toggle('front', front);
             let visible = 0;
 
             for (const row of rows) {
@@ -920,12 +1045,24 @@
             noResults.classList.toggle('hidden', visible > 0);
         }
 
-        tabs.forEach(tab => tab.addEventListener('click', () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
+        function setFilter(tab) {
+            tabs.forEach(t => t.classList.toggle('active', t === tab));
             filter = tab.dataset.filter;
             render();
-        }));
+        }
+        tabs.forEach(tab => tab.addEventListener('click', () => setFilter(tab)));
+
+        // Moving between the front page and the gallery starts each one fresh, at the top.
+        window.addEventListener('hashchange', () => {
+            search.value = '';
+            setFilter(tabs[0]);
+            window.scrollTo(0, 0);
+        });
+
+        // Leaving a search on the front page forgets any category picked during it.
+        search.addEventListener('input', () => {
+            if (search.value.trim() === '' && location.hash !== '#all') setFilter(tabs[0]);
+        });
 
         search.addEventListener('input', render);
 
@@ -935,7 +1072,7 @@
                 search.focus();
             } else if (e.key === 'Escape' && document.activeElement === search) {
                 search.value = '';
-                render();
+                search.dispatchEvent(new Event('input'));
                 search.blur();
             }
         });

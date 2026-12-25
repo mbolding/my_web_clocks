@@ -20,12 +20,13 @@
 
         body {
             margin: 0;
-            padding: 0;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            padding: 20px 0;
+            box-sizing: border-box;
             background-color: var(--bg-current);
             color: var(--text-color);
             font-family: 'JetBrains Mono', monospace;
@@ -42,22 +43,35 @@
             z-index: 1;
         }
 
+        /* The ring, with the status and the time inside it */
+        .dial {
+            --ring: min(80vw, 46vh, 420px);
+            position: relative;
+            width: var(--ring);
+            height: var(--ring);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
         .status {
-            font-size: clamp(1.5rem, 4vw, 3rem);
-            margin-bottom: 20px;
+            font-size: calc(var(--ring) * 0.07);
+            margin-bottom: calc(var(--ring) * 0.04);
             text-transform: uppercase;
             letter-spacing: 0.2em;
             opacity: 0.9;
         }
 
         .timer {
-            font-size: clamp(4rem, 15vw, 12rem);
+            font-size: calc(var(--ring) * 0.24);
             font-weight: 700;
             line-height: 1;
         }
 
         .controls {
-            margin-top: 40px;
+            margin-top: 28px;
             display: flex;
             gap: 20px;
             justify-content: center;
@@ -71,6 +85,7 @@
         }
 
         .session-note-input input {
+            box-sizing: border-box;
             width: 100%;
             padding: 12px;
             font-family: inherit;
@@ -271,14 +286,11 @@
 
         /* Progress ring */
         .progress-container {
-            position: fixed;
-            top: 50%;
-            left: 20%;
-            transform: translate(-50%, -50%);
-            width: clamp(200px, 30vw, 400px);
-            height: clamp(200px, 30vw, 400px);
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
-            z-index: 0;
         }
 
         circle {
@@ -300,14 +312,15 @@
 
 <body>
 
-    <svg class="progress-container" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" />
-        <circle id="progress" cx="50" cy="50" r="48" pathLength="100" />
-    </svg>
-
     <div class="container">
-        <div class="status" id="status">Focus</div>
-        <div class="timer" id="timer" role="timer" aria-label="Time remaining in the current interval">00:00</div>
+        <div class="dial">
+            <svg class="progress-container" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="48" />
+                <circle id="progress" cx="50" cy="50" r="48" pathLength="100" />
+            </svg>
+            <div class="status" id="status">Focus</div>
+            <div class="timer" id="timer" role="timer" aria-label="Time remaining in the current interval">00:00</div>
+        </div>
 
         <div class="controls">
             <button id="toggleBtn">Start</button>
