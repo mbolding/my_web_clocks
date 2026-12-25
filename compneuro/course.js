@@ -80,7 +80,7 @@ window.COURSE = {
             'Read the short path at the top of [the A1 page](background/a1.html#read-first) before or after class: it explains the neuron you will finish.',
         ] },
         { by: '2027-01-15', title: 'Get set up', note: 'Do this while help is close by: Monday, January 18 is a holiday, and Dr. Bolding is away from January 19 to 21.', steps: [
-            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text or email it if you have not given it in class.',
+            '[Get in to the class repository](github.html#start) on GitHub: accept the invitation the day it arrives by email, since it lapses after 7 days. Dr. Bolding needs your GitHub username before one can be sent, so text it if you have not given it in class.',
             '[Make your folder on GitHub](github.html#folder). This is where you hand everything in.',
             '[Sign in to Cheaha and make your course folder](cheaha.html#sign-in). Off campus, connect [the UAB VPN](cheaha.html#vpn) first.',
             '[Start Jupyter](cheaha.html#jupyter) and [set up Python](cheaha.html#python), or [start MATLAB](cheaha.html#matlab). New to both? Choose Python.',
