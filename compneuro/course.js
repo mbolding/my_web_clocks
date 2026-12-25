@@ -114,7 +114,7 @@ window.COURSE = {
 
     // Demo day sits in the final exam week, outside the regular classes.
     demoDay: { start: '2027-04-28', end: '2027-04-30', title: 'Demo day',
-               note: 'In final exam week, on Wednesday, April 28 or later, date to be confirmed. A13 is reported here: the whole class system running, and your part in it. Your final learning log is due by then.' },
+               note: 'In final exam week, on Wednesday, April 28 or later, date to be confirmed. A13 is reported here: [10 minutes each](grading.html#demo-day) on your layer, the whole class system running, and what it says about the overarching question. Your final learning log is due by then.' },
 
     // The overarching question the whole course works on.
     question: 'How does a noisy, unreliable brain produce reliable behavior?',
@@ -777,9 +777,9 @@ window.COURSE = {
                     },
                     question: 'Put together, do the parts, inputs, core and output make a system that behaves reliably?',
                     start: 'Everyone’s code and READMEs in the class repository, a system/ folder there that Dr. Bolding keeps, with the contract for each boundary that the class settles at the last class, and a harness in which every layer has a simple stand-in, so the whole system runs before your layer is in. A layer with no student on it keeps its stand-in.',
-                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4).',
+                    minimum: 'Your layer, in place of its stand-in, connected to its neighbors and tested against a neighbor’s saved run (or the stand-in’s until theirs is there), with one run of the whole system end to end through it. Dr. Bolding assigns each student one layer (parts, inputs, core or output) at the start of Module 5, and your layer is built from your own work in the module it comes from (parts from Module 1, inputs from Module 2, core from Module 3, output from Module 4). This minimum is all A13 asks for: finals week is short, and it can earn full marks.',
                     stretch: 'Find where noise is amplified or canceled as it passes through the system.',
-                    show: 'The whole system running, and your part in it.',
+                    show: 'In 10 minutes: your layer and the choice in it that matters most, the class system running with your layer in it (live or from a saved run), and what they say about the overarching question.',
                     starter: { files: ["starter/a13/a13_starter.py", "starter/a13/a13_starter.m", "starter/a13/a13_params.m", "starter/a13/stage_seeds.m", "starter/a13/run_system.m", "starter/a13/parts_layer.m", "starter/a13/sensory_input.m", "starter/a13/decide_standin.m", "starter/a13/learn.m", "starter/a13/plan_movement.m", "starter/a13/move_arm.m", "starter/a13/check_boundary.m", "starter/a13/save_boundaries.m", "starter/a13/load_boundaries.m", "starter/a13/boundary_from_file.m", "starter/a13/plot_timeline.m", "starter/a13/spike_bin_counts.m", "starter/a13/hold_values.m", "starter/a13/min_jerk.m", "starter/a13/test_my_layer.m"], zip: "starter/a13/a13_matlab.zip", note: "There is no sample data because everything is simulated. Each run saves a13_my_run.mat, which your neighbors use to test their layers: keep your latest in your own folder in the class repository, and copy a neighbor’s from theirs to put beside yours as a13_neighbor_run.mat." },
                     challenges: [
                         { title: "Better feedback, seen from the whole system", text: "Put your own delay-compensating controller from A12 (the Smith predictor, or the Kalman filter if you did that challenge) into move_arm in place of the starter’s delayed feedback, and leave every other stage as it is. At the starter's 1 cm window nearly every reach already lands on the target it chose, so narrow the window (WIN) to 0.3 cm for both controllers. Then, over a few hundred trials, measure what it changes downstream and upstream: the spread of endpoints, P(hit), and the expected reward V and prediction errors that the core’s learn computes (A9). How much of the gain in endpoint spread survives into P(hit), when a wrong choice misses whatever the arm does? Does V settle higher and do the prediction errors shrink? Then say which stage now limits the system, and whether the whole system is now more reliable than its least reliable stage." },
@@ -807,6 +807,6 @@ window.COURSE = {
         { component: 'Weekly builds', detail: 'Code, figure and README in your folder in the class repository', weight: 40 },
         { component: 'Tuesday report-outs', detail: 'The live demo, the figure and the explanation', weight: 20 },
         { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 20 },
-        { component: 'Demo day and the final class system', detail: 'BME 550 students’ Specific Aims page, due at the last class, is graded here', weight: 20 },
+        { component: 'Demo day and the final class system', detail: 'A13: your layer, and your 10 minutes on demo day. BME 550 students’ Specific Aims page, due at the last class, is graded here', weight: 20 },
     ],
 };
