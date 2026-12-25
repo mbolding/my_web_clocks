@@ -90,9 +90,9 @@
             ':': [[2, 2, 2, 2], [2, 5, 2, 5]] // Dots are handled as tiny lines or rectified later
         };
 
-        const DIGIT_SCALE = 12;
-        const DIGIT_SPACING = 6 * DIGIT_SCALE;
-        const COLON_SPACING = 3 * DIGIT_SCALE;
+        // HH:MM:SS is 42 units wide with its gaps; resize() shrinks the unit to fit a narrow screen.
+        const TIME_UNITS = 42;
+        let DIGIT_SCALE = 12;
 
         // -----------------
         // GAME STATE
@@ -118,6 +118,7 @@
         function resize() {
             width = window.innerWidth;
             height = window.innerHeight;
+            DIGIT_SCALE = Math.min(12, width * 0.9 / TIME_UNITS);
             const dpr = window.devicePixelRatio || 1;
             canvas.style.width = width + 'px';
             canvas.style.height = height + 'px';

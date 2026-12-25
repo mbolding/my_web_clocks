@@ -96,7 +96,7 @@ are not language clocks: most need nothing but plain JavaScript and a canvas, so
 they would go in `clocks/simulation/` or `clocks/art/` rather than beside the
 interpreters. Several would pair well with a language clock, noted where it fits.
 The gallery already covers Fourier series (`epicycle_clock`), differential
-equations (`ode_clock`), chaos (`pendulum_clock`), binary (`binary_clock`) and
+equations (`ode_clock`, now in `archive/`), chaos (`pendulum_clock`), binary (`binary_clock`) and
 polar and Cartesian coordinates (`polar_clock`, `coordinate_clock`), so these
 avoid them.
 

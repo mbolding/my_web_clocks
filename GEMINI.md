@@ -10,7 +10,8 @@ This is a collection of creative, self-contained web clock implementations. Each
 
 ```
 /
-├── index.html                 # Landing page: searchable, category-grouped index of all clocks, plus "Other Apps"
+├── index.html                 # Landing page: 12 featured clocks with pictures, the searchable index of all clocks behind them, plus "Other Apps"
+├── thumbs/                    # Pictures of the featured clocks for the landing page, 640x480 JPEGs
 ├── README.md                  # Public overview of the repo and the live site
 ├── LICENSE                    # MIT
 ├── clocks/
@@ -45,8 +46,10 @@ Two kinds of clock break the one-file rule. `clocks/simulation/state_machine_clo
 
 `archive/` holds clocks that have been retired from the gallery: the two
 expired NeuroGateways '26 event clocks, `life_clock` (superseded by
-`life_zoom_clock`) and three flocking variants now folded into
-`flocking_clock` as modes; `archive/README.md` says why for each. The files stay in the repo and stay
+`life_zoom_clock`), three flocking variants now folded into
+`flocking_clock` as modes, and seven clocks (`conference`, `utility`, `arcade`,
+`glitch`, `spectrum`, `ode`, `particle`) dropped when the gallery was slimmed
+down in December 2026; `archive/README.md` says why for each. The files stay in the repo and stay
 reachable by direct URL, but they are not listed in `index.html`, not counted in
 the collection, and not maintained. Retire a clock by `git mv`-ing it here,
 deleting its `.clock-row` from `index.html`, and adding a short entry to
@@ -429,7 +432,7 @@ The site deploys as static assets via Cloudflare Workers (see `wrangler.jsonc`: 
 1. Pick the right category directory under `clocks/` (`art`, `nature`, `retro`, `simulation`, `utility`); only create a new one if the clock genuinely doesn't fit an existing category.
 2. Name the file `descriptive_clock.html` (snake_case, ends in `_clock.html`).
 3. Keep the clock fully self-contained: styles in `<style>`, logic in `<script>`, no build step. Only pull in a CDN library (Three.js, Matter.js, SunCalc, etc.) when the concept genuinely needs it.
-4. Add an entry to `index.html`: an `<a class="clock-row">` with `href="clocks/<dir>/<file>.html"`, a `title` attribute holding the full description, and `.clock-name` + `.clock-description` spans. Place it in the `.clock-list` of the matching `<section class="category">` — and for a literary clock, in the `.clock-list` under the right `.group-title` sub-group. Add `data-keywords="<author> <source work>"` so the clock is findable by author as well as by title. Counts in the tabs, headings and tagline are derived from the DOM at load, so there is nothing to bump by hand.
+4. Add an entry to `index.html`: an `<a class="clock-row">` with `href="clocks/<dir>/<file>.html"`, a `title` attribute holding the full description, and `.clock-name` + `.clock-description` spans. Place it in the `.clock-list` of the matching `<section class="category">` — and for a literary clock, in the `.clock-list` under the right `.group-title` sub-group. Add `data-keywords="<author> <source work>"` so the clock is findable by author as well as by title. Counts in the tabs, headings and tagline are derived from the DOM at load, so there is nothing to bump by hand. A new clock goes in the index only; to feature it on the front page too, see "`index.html` gallery" below.
 5. If it's part of the literary series, add/update its entry in `LITERARY_CLOCK_IDEAS.md` (move it into "Currently Implemented" with a ✅ and one-line description).
 6. Implement responsive sizing with CSS `clamp()`. Add dark mode via `prefers-color-scheme` where it fits — not all clocks use it; many literary/art clocks are intentionally locked to one themed palette.
 7. If the change affects overall project structure or conventions, mirror it into `CLAUDE.md`, which documents the same architecture for Claude Code.
@@ -477,7 +480,9 @@ const days = ['Sunday', 'Monday', ...];
 const months = ['January', 'February', ...];
 ```
 
-**`index.html` gallery** — a single static file. A sticky `.controls` bar holds a `#search` box and a `.tabs` nav (`data-filter` per button). Below it sits one `<section class="category" data-category="...">` per category, each holding one or more `.clock-list` grids of `.clock-row` links. The Literary section splits its list into sub-groups, each introduced by a `.group-title` `<h3>` immediately before its `.clock-list`.
+**`index.html` gallery** — a single static file with two views. It opens on the front page: the 12 featured clocks as `.feature` cards in `.feature-grid`, each with a picture in `thumbs/<clock file name>.jpg` (640x480), and a button to `#all`, the whole index. A `front` class on `<html>` picks the view; it is set in the head before first paint, and dropped for `#all` or while there is text in the search box, so a search on the front page covers every clock. Keep the featured set at about 12, swapping one out when one goes in; featured clocks stay listed in the index as well.
+
+In the index, a sticky `.controls` bar holds a `#search` box and a `.tabs` nav (`data-filter` per button). Below it sits one `<section class="category" data-category="...">` per category, each holding one or more `.clock-list` grids of `.clock-row` links. The Literary section splits its list into sub-groups, each introduced by a `.group-title` `<h3>` immediately before its `.clock-list`.
 
 The inline `<script>` builds a cached search index per row from the row text, its `data-keywords`, its group heading and its category heading — so "kafka" finds The Trial and "shakespeare" finds all three plays. It then toggles a `.hidden` class on non-matching rows, and on any group heading, list or category left empty. The tab filter and the search box combine with AND. `/` focuses the search box and Escape clears it. Descriptions are truncated to a single line in CSS; the full text stays in the DOM (so search still matches it) and in `title=` for hover.
 

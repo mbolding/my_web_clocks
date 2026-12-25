@@ -6,13 +6,13 @@ A growing collection of creative, self-contained web clock implementations — e
 
 ## What's here
 
-84 clocks across five categories:
+88 clocks across five categories. The front page features 12 of them, and the rest are one tap away under "All clocks":
 
 | Category | What it covers |
 | --- | --- |
 | `clocks/art/` | Color/visual concept clocks, plus a large ongoing **literary clock series** (Kafka, Dante, Ulysses, Hamlet, The Tempest, The Dispossessed, Dune, and dozens more) |
 | `clocks/nature/` | Sun, moon, circadian, and sundial clocks |
-| `clocks/retro/` | Binary, flip, ASCII, arcade, and other vintage-style clocks |
+| `clocks/retro/` | Binary, flip, ASCII, Asteroids, and other vintage-style clocks |
 | `clocks/simulation/` | Physics, particle, and agent simulation clocks (gravity, flocking, epicycles, a chaotic double pendulum, ...) |
 | `clocks/utility/` | Countdown timers, dial/desktop clocks, pomodoro timers, and other practical tools |
 

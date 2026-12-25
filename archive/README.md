@@ -61,3 +61,21 @@ out the genuinely distinct work in that section.
 The consolidated clock also draws the 12-hour dial the flock is steered around,
 so the hour can be read from the simulation rather than only from the digital
 readout pasted over it.
+
+### Seven clocks retired in December 2026
+
+The gallery had grown to 95 clocks, too many to browse, so it was cut to a front
+page of 12 with the rest behind it. These seven were retired at the same time:
+
+- `conference_clock.html`: broken. The hands are drawn away from the dial, since
+  the stylesheet's `transform-origin: center` is applied on top of a rotation
+  that already names its own centre. Its programme is also sample data.
+- `utility_clock.html`: a timer and alarm, which `clocks/utility/dial_clock.html`
+  also has. This one has a stopwatch as well, which Dial Clock does not.
+- `arcade_clock.html`: digits run off the side of a phone screen, and
+  `clocks/retro/asteroids_clock.html` does more with the arcade idea.
+- `spectrum_clock.html`: time as colour, which `clocks/art/hsv_clock.html` does
+  more simply.
+- `ode_clock.html`: hard to read the time from. `clocks/simulation/epicycle_clock.html`
+  tells the time through motion more clearly.
+- `glitch_clock.html`, `particle_clock.html`: digital readouts with one effect each.
