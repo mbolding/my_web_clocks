@@ -104,7 +104,7 @@
                 <stop offset="0%" stop-color="#1e2a3a"/>
                 <stop offset="100%" stop-color="#0d1117"/>
             </radialGradient>
-            <filter id="glow">
+            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
                 <feGaussianBlur stdDeviation="3" result="blur"/>
                 <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
@@ -329,7 +329,6 @@
             const grad = svgEl('linearGradient', { id: gradId, gradientUnits: 'userSpaceOnUse',
                 x1: polarXY(riseAng, r).x, y1: polarXY(riseAng, r).y,
                 x2: polarXY(setAng, r).x,  y2: polarXY(setAng, r).y });
-            grad.appendChild(Object.assign(svgEl('stop', {}), {})  );
             const s0 = svgEl('stop', { offset: '0%',   'stop-color': '#ff9f43' });
             const s1 = svgEl('stop', { offset: '50%',  'stop-color': '#ffd700' });
             const s2 = svgEl('stop', { offset: '100%', 'stop-color': '#ee5a24' });
@@ -398,7 +397,7 @@
         }
 
         // Label line and time
-        const labelR = INNER_ARC - 28;
+        const labelR = NUMERAL_R - 43; // inside the numerals, clear of the marker
         const labelPt = polarXY(angleDeg, labelR);
 
         // Line from marker inward
@@ -413,15 +412,9 @@
         const mm = Math.floor(minutes % 60);
         const timeStr = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
 
-        // Adjust anchor based on which side of the clock the marker is on
-        const normalized = ((angleDeg % 360) + 360) % 360;
-        const isLeft = normalized > 180;
-        const anchor = isLeft ? 'end' : 'start';
-        const dx = isLeft ? -14 : 14;
-
         const tLabel = svgEl('text', {
-            x: labelPt.x + dx, y: labelPt.y - 6,
-            'text-anchor': anchor,
+            x: labelPt.x, y: labelPt.y - 6,
+            'text-anchor': 'middle',
             'dominant-baseline': 'central',
             fill: color,
             'font-size': '13',
@@ -433,8 +426,8 @@
         parent.appendChild(tLabel);
 
         const tAMPM = svgEl('text', {
-            x: labelPt.x + dx, y: labelPt.y + 9,
-            'text-anchor': anchor,
+            x: labelPt.x, y: labelPt.y + 9,
+            'text-anchor': 'middle',
             'dominant-baseline': 'central',
             fill: color,
             'font-size': '10',
