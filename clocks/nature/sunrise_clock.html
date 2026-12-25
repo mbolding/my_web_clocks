@@ -104,7 +104,7 @@
                 <stop offset="0%" stop-color="#1e2a3a"/>
                 <stop offset="100%" stop-color="#0d1117"/>
             </radialGradient>
-            <filter id="glow">
+            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
                 <feGaussianBlur stdDeviation="3" result="blur"/>
                 <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
@@ -166,7 +166,9 @@
     function toDeg(r) { return r * 180 / Math.PI; }
 
     function calcSunTimes(date, lat, lon) {
-        const JD = date.getTime() / 86400000 + 2440587.5;
+        // Take the sun's position at local noon, so the times hold still all day
+        const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+        const JD = noon.getTime() / 86400000 + 2440587.5;
         const n = JD - 2451545.0;
         const L = (280.46 + 0.9856474 * n) % 360;
         const g = toRad((357.528 + 0.9856003 * n) % 360);
@@ -175,28 +177,26 @@
         const sinDec = Math.sin(epsilon) * Math.sin(lambda);
         const dec = Math.asin(sinDec);
 
+        // Equation of time (minutes): the sun's mean longitude less its right ascension
+        const RA = toDeg(Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda)));
+        const EoT = 4 * (((L - RA + 180) % 360 + 360) % 360 - 180);
+        const noonLocal = 720 - 4 * lon - EoT - noon.getTimezoneOffset(); // minutes from midnight local
+
         const cosHA = (Math.cos(toRad(90.833)) - sinDec * Math.sin(toRad(lat)))
                     / (Math.cos(dec) * Math.cos(toRad(lat)));
 
-        if (cosHA < -1) return { sunrise: null, sunset: null, polar: 'day' };
-        if (cosHA >  1) return { sunrise: null, sunset: null, polar: 'night' };
+        if (cosHA < -1) return { sunrise: null, sunset: null, noon: noonLocal, polar: 'day' };
+        if (cosHA >  1) return { sunrise: null, sunset: null, noon: noonLocal, polar: 'night' };
 
         const HA = toDeg(Math.acos(cosHA));
 
-        // Equation of time
-        const B = toRad(360 / 365 * (n - 81));
-        const EoT = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-        const solarNoon = 720 - 4 * lon - EoT; // minutes from midnight UTC
-
-        const tzOffset = -date.getTimezoneOffset(); // minutes
-        const noonLocal = solarNoon + tzOffset;
-
-        const sunriseMin = noonLocal - 4 * HA;
-        const sunsetMin  = noonLocal + 4 * HA;
+        const sunriseMin = Math.round(noonLocal - 4 * HA);
+        const sunsetMin  = Math.round(noonLocal + 4 * HA);
 
         return {
             sunrise: sunriseMin,  // minutes from midnight local
             sunset:  sunsetMin,
+            noon:    noonLocal,
             polar: null
         };
     }
@@ -329,7 +329,6 @@
             const grad = svgEl('linearGradient', { id: gradId, gradientUnits: 'userSpaceOnUse',
                 x1: polarXY(riseAng, r).x, y1: polarXY(riseAng, r).y,
                 x2: polarXY(setAng, r).x,  y2: polarXY(setAng, r).y });
-            grad.appendChild(Object.assign(svgEl('stop', {}), {})  );
             const s0 = svgEl('stop', { offset: '0%',   'stop-color': '#ff9f43' });
             const s1 = svgEl('stop', { offset: '50%',  'stop-color': '#ffd700' });
             const s2 = svgEl('stop', { offset: '100%', 'stop-color': '#ee5a24' });
@@ -398,7 +397,7 @@
         }
 
         // Label line and time
-        const labelR = INNER_ARC - 28;
+        const labelR = NUMERAL_R - 43; // inside the numerals, clear of the marker
         const labelPt = polarXY(angleDeg, labelR);
 
         // Line from marker inward
@@ -413,15 +412,9 @@
         const mm = Math.floor(minutes % 60);
         const timeStr = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
 
-        // Adjust anchor based on which side of the clock the marker is on
-        const normalized = ((angleDeg % 360) + 360) % 360;
-        const isLeft = normalized > 180;
-        const anchor = isLeft ? 'end' : 'start';
-        const dx = isLeft ? -14 : 14;
-
         const tLabel = svgEl('text', {
-            x: labelPt.x + dx, y: labelPt.y - 6,
-            'text-anchor': anchor,
+            x: labelPt.x, y: labelPt.y - 6,
+            'text-anchor': 'middle',
             'dominant-baseline': 'central',
             fill: color,
             'font-size': '13',
@@ -433,8 +426,8 @@
         parent.appendChild(tLabel);
 
         const tAMPM = svgEl('text', {
-            x: labelPt.x + dx, y: labelPt.y + 9,
-            'text-anchor': anchor,
+            x: labelPt.x, y: labelPt.y + 9,
+            'text-anchor': 'middle',
             'dominant-baseline': 'central',
             fill: color,
             'font-size': '10',
@@ -506,14 +499,10 @@
     function initWithCoords(lat, lon, locName) {
         document.getElementById('location-info').textContent = locName;
         const today = new Date();
-        const { sunrise, sunset, polar } = calcSunTimes(today, lat, lon);
+        const { sunrise, sunset, noon, polar } = calcSunTimes(today, lat, lon);
 
-        // Recalculate solar noon and rebuild face with it at top
-        const n = today.getTime() / 86400000 + 2440587.5 - 2451545.0;
-        const B = toRad(360 / 365 * (n - 81));
-        const EoT = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-        const tzOffset = -today.getTimezoneOffset();
-        solarNoonMinutes = 720 - 4 * lon - EoT + tzOffset;
+        // Rebuild the face with solar noon at the top
+        solarNoonMinutes = noon;
 
         document.getElementById('ticks').innerHTML = '';
         document.getElementById('numerals').innerHTML = '';
