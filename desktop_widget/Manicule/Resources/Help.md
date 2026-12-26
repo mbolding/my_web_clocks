@@ -34,7 +34,7 @@ Press Return to run what you just typed. If a command has spaces in it and you'r
 - `Put` saves, and `Del` closes the window. `New` opens an empty one.
 - `Look` finds the selected text, or what follows it, as in `Look mouse`
 - `Cut`, `Snarf` and `Paste`. Snarf is an old word for copy.
-- `Words` opens your own commands, `Scripts` lists your scripts, and `Help` opens this
+- `Words` opens your own commands, `Scripts` describes your scripts, and `Help` opens this
 
 What a command writes appears under the tag line. **Insert** puts it in your text.
 
@@ -126,15 +126,10 @@ Run a sum for its answer: `sqrt(2)*10^3`. It can have + - * / % ^, brackets, pi,
 
 A script is a file of shell commands with a name of its own, for anything too long for `Words`. Tagline and Manicule share them, so one you write in either runs in both.
 
-- `Scripts` lists them
-- `Scripts hello` opens the one called hello, and makes it if it's new. Write it, `Put`, and then `hello` runs it from any document.
+- `Scripts` opens a page that describes them all, those that come with it and your own. A right-click on a name there opens the script.
+- `Scripts hello` opens the one called hello, and makes it if it's new. Write it, `Put`, and then `hello` runs it from any document. A comment at the top, saying what it does, is what goes on the page.
 
-A few come with it, to use or change as you like. The first three open a list in a window of its own, and a right-click on a line there goes to that place:
-
-- `outline` lists this document's headings
-- `changes` lists what you've changed in this document's project since the last git commit
-- `todo` lists every TODO in the project
-- `|table` lines up the columns of a Markdown table you've selected
+Some open a list in a window of its own, where a right-click on a line goes to that place, as `outline` does with this guide's headings. Others change the text you've selected, with a `|` in front of the name, or write something at the cursor, with a `<`.
 
 A script can work Manicule's windows too, with one command, `tagline`, named after the app it began in. These work from here as well:
 

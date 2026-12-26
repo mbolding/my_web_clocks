@@ -287,16 +287,18 @@ final class EditorModel: ObservableObject {
     static func isPlain(_ url: URL) -> Bool {
         let path = url.resolvingSymlinksInPath().path
         func real(_ path: String) -> String { URL(fileURLWithPath: path).resolvingSymlinksInPath().path }
-        return path == real(Words.path) || path.hasPrefix(real(Scripts.folder) + "/")
+        return path == real(Words.path) || path.hasPrefix(real(Scripts.folder) + "/") && !path.hasSuffix(".md")
     }
 
-    /// Lists your scripts, which Tagline runs too, or opens one, making it if it's new.
+    /// Opens the page about your scripts, which Tagline runs too, or one of them, making it if it's new.
     private func openScripts(_ name: String) {
         do {
             try Scripts.prepare()
             if name.isEmpty {
-                let names = try Folder.names(in: Scripts.folder)
-                return say(names.joined(separator: "\n") + "\nScripts and a name, as in Scripts hello, opens one, or makes it if it's new.")
+                let page = URL(fileURLWithPath: Scripts.readme).resolvingSymlinksInPath()
+                // One that's open already may be from before.
+                if let text = try? String(contentsOf: page, encoding: .utf8), Self.refresh(page, with: text) { return }
+                return open(page, Jump())
             }
             guard !name.contains("/"), !name.contains(where: \.isWhitespace) else { return say("Scripts: \(name) can't be a script's name") }
             let path = Scripts.folder + "/" + name
