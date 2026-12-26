@@ -253,7 +253,7 @@ const esc = s => String(s).replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '�
             const state = stateOf(monday(demo.s), demo.e || demo.s);
             const notes = [];
             if (demoReports.length) notes.push(`Report ${demoReports.map(link).join(' and ')}`);
-            if (demo.note) notes.push(esc(demo.note));
+            if (demo.note) notes.push(rich(demo.note));
             rows += `<tr class="exam${state}"><td class="week"><b>Finals</b><span>${fmtShort(monday(demo.s))}</span></td><td colspan="${meetingDays.length}"><div class="session"><span class="date">${fmtRange(demo.s, demo.e)}</span><span class="what">${esc(demo.title || 'Demo day')}</span>${notes.map(n => `<span class="note">${n}</span>`).join('')}</div></td></tr>`;
         }
         el.innerHTML = `<div class="table-wrap"><table class="schedule"><thead><tr><th class="week">Week</th>${meetingDays.map(d => `<th>${DAY_LONG[d]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;

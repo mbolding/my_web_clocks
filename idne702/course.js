@@ -51,7 +51,7 @@ window.COURSE = {
     // The review paper every student writes: when the topic, the outline and
     // the finished paper are due. All three are class days. Keep them in step
     // with the notes on those days under sessions below.
-    reviewPaper: { topic: '2027-02-10', outline: '2027-03-10', due: '2027-03-31' },
+    reviewPaper: { topic: '2027-02-10', outline: '2027-02-24', due: '2027-03-24' },
 
     // The weekly paper critique: at every class with a report-out from this
     // date on, one student leads a critique of the grad: true reading
@@ -116,15 +116,15 @@ window.COURSE = {
           note: 'Dr. Bolding is away, and the class still meets: [you run it yourselves](start.html#student-run). A1 is due at 2:00 pm. [Joined late?](start.html#joined-late)' },
         { date: '2027-01-27', note: 'Your first learning log entry (log.md in your folder, covering weeks 1 and 2) is due by 2:00 pm. From then on, add an entry before class each Wednesday.' },
         { date: '2027-02-10', note: 'Your review paper topic is due by 2:00 pm: a short paragraph and two or three starting papers, in review.md in your folder.' },
-        { date: '2027-03-10', note: 'Your review paper outline is due by 2:00 pm: the argument, the sections and the papers behind each, in review.md.' },
-        { date: '2027-03-31', note: 'Your review paper is due by 2:00 pm, as review.pdf in your folder in the class repository.' },
+        { date: '2027-02-24', note: 'Your review paper outline is due by 2:00 pm: the argument, the sections and the papers behind each, in review.md.' },
+        { date: '2027-03-24', note: 'Your review paper is due by 2:00 pm, as review.pdf in your folder in the class repository.' },
         { date: '2027-04-14', note: 'Dr. Bolding assigns the layers, and the class settles the contract for each boundary between layers. Put a first saved run of your layer in your folder by Sunday, Apr 18, so your neighbors can test against it.' },
         { date: '2027-04-21', title: 'Last class' },
     ],
 
     // Demo day sits in the final exam week, outside the regular classes.
     demoDay: { start: '2027-04-26', end: '2027-04-30', title: 'Demo day',
-               note: 'In final exam week, date to be confirmed. The whole class system runs, and you show your part in it. Your final learning log is due by then.' },
+               note: 'In final exam week, date to be confirmed. [10 minutes each](grading.html#demo-day) on your layer, the whole class system running, and what it says about the overarching question. Your final learning log is due by then.' },
 
     // The overarching question the whole course works on.
     question: 'How does a noisy, unreliable brain produce reliable behavior?',
@@ -816,8 +816,8 @@ window.COURSE = {
     grading: [
         { component: 'Weekly builds', detail: 'Code, figure and README in your folder in the class repository', weight: 30 },
         { component: 'Wednesday report-outs', detail: 'The live demo, the figure and the explanation, and the paper critiques you lead', weight: 20 },
-        { component: 'Learning log', detail: 'A short weekly entry, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 10 },
+        { component: 'Learning log', detail: 'A short weekly entry, a seminar or two written up, and a final log in finals week that shows understanding of every layer, not only the student’s own', weight: 10 },
         { component: 'Review paper', detail: 'On a topic you choose, with a topic and an outline along the way', weight: 20 },
-        { component: 'Demo day and the final class system', detail: 'Your layer, and what you show on demo day', weight: 20 },
+        { component: 'Demo day and the final class system', detail: 'Your layer, and your 10 minutes on demo day', weight: 20 },
     ],
 };
