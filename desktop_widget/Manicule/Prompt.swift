@@ -21,7 +21,7 @@ enum Prompt {
     }
 
     /// The commands of Tagline's that make sense here, but for Edit.
-    static let commands: Set<String> = ["Undo", "Redo", "Put", "Look", "Cut", "Snarf", "Copy", "Paste", "New", "Del", "Words", "Help"]
+    static let commands: Set<String> = ["Undo", "Redo", "Put", "Look", "Cut", "Snarf", "Copy", "Paste", "New", "Del", "Words", "Scripts", "Help"]
 
     /// The command at an index of the tag line: the word there, or the whole of an Edit
     /// script or a sum with no spaces in it, since part of one could mean something else.

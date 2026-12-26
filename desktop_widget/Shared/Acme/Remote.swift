@@ -1,5 +1,6 @@
-// Remote — how a script works Tagline's windows, after Acme's file server but smaller: one
-// command, tagline, that lists, opens, reads and changes them. It's this same program, run
+// Remote — how a script works the windows of the app that ran it, Tagline or Manicule, after
+// Acme's file server but smaller: one command, tagline, that lists, opens, reads and changes
+// them. It's the app's own program, run
 // by the few lines in Resources/bin/tagline, and it asks the app through a socket that only
 // you can open. Everything here is Foundation, so it can be tested without a Mac.
 
@@ -11,13 +12,15 @@ enum Remote {
     /// What the app is started with to be the command instead.
     static let flag = "--script"
 
+    private static var app: String { ProcessInfo.processInfo.processName }
+
     static let usage = """
     usage: tagline list                    every window: its number, name, and "changed" if it isn't saved
            tagline open name               open a file, folder or new window, and print its number
            tagline read [window]           print a window's text
            tagline write [window]          replace a window's text with the input
            tagline add [window]            add the input to the end of a window
-           tagline run [window] command    run one of Tagline's own commands there, as in: tagline run Edit ,d
+           tagline run [window] command    run one of the app's own commands there, as in: tagline run Edit ,d
     Without a number, it's the window the script was run from, $winid.
 
     """
@@ -73,7 +76,7 @@ enum Remote {
             return 2
         }
         do {
-            guard let path = environment[variable] else { throw Problem(description: "only works in what Tagline runs") }
+            guard let path = environment[variable] else { throw Problem(description: "only works in what Tagline or Manicule runs") }
             // All of it first, so that a window can be read and written in one pipeline.
             if [.write, .add].contains(request.verb) {
                 request.text = String(decoding: try FileHandle.standardInput.readToEnd() ?? Data(), as: UTF8.self)
@@ -91,16 +94,28 @@ enum Remote {
     static func ask(_ request: Request, at path: String) throws -> Reply {
         let socket = try makeSocket()
         defer { close(socket) }
-        guard try withAddress(path, { connect(socket, $0, $1) }) == 0 else { throw Problem(description: "Tagline isn't answering") }
+        guard try withAddress(path, { connect(socket, $0, $1) }) == 0 else { throw Problem(description: "\(app) isn't answering") }
         let sent = send(try JSONEncoder().encode(request) + [newline], to: socket)
         shutdown(socket, Int32(SHUT_WR))
         guard sent, let reply = try? JSONDecoder().decode(Reply.self, from: receive(from: socket)) else {
-            throw Problem(description: "Tagline went away")
+            throw Problem(description: "\(app) went away")
         }
         return reply
     }
 
     // MARK: - The app's end
+
+    /// Starts answering scripts, with the socket in the folder given, and sees to it that what
+    /// the app runs finds the tagline command and your scripts. Say this before anything is
+    /// run, since commands start with the app's own environment.
+    static func start(in folder: String, answer: @escaping @Sendable (Request, @escaping @Sendable (Reply) -> Void) -> Void) throws {
+        let bin = (Bundle.main.resourcePath ?? "") + "/bin", socket = folder + "/socket"
+        setenv("PATH", Scripts.path(ProcessInfo.processInfo.environment["PATH"], adding: [bin, Scripts.folder]), 1)
+        setenv(variable, socket, 1)
+        try Scripts.prepare()
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try serve(at: socket, answer: answer)
+    }
 
     /// Answers commands for as long as the app runs. `answer` is called on a thread of the
     /// request's own, and must call what it's given once, from any thread.
@@ -212,20 +227,42 @@ enum Remote {
     }
 }
 
-/// The folder of your own scripts, beside the words file.
+/// The folder of your own scripts, beside the words file. Tagline and Manicule share it.
 enum Scripts {
     static let folder = (Words.path as NSString).deletingLastPathComponent + "/scripts"
 
-    /// Makes the folder the first time, with the examples that come with the app in it.
-    static func prepare(from examples: String?) throws {
+    /// Makes the folder the first time, with an example in it.
+    static func prepare() throws {
         guard !FileManager.default.fileExists(atPath: folder) else { return }
-        try FileManager.default.createDirectory(atPath: (folder as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-        if let examples, Folder.isFolder(examples) {
-            try FileManager.default.copyItem(atPath: examples, toPath: folder)
-        } else {
-            try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: false)
-        }
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try write(todo, to: folder + "/todo")
     }
+
+    /// Writes a new script, ready to run.
+    static func write(_ text: String, to path: String) throws {
+        try text.write(toFile: path, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+    }
+
+    private static let todo = #"""
+    #!/bin/sh
+    # todo: lists every TODO in this project in a window of its own, +todo. Click one there
+    # with the right button to go to it. Run it again to bring the list up to date.
+    # The project is the git repository you're in, or else just this folder. Or name a folder,
+    # as in: todo ~/repos/thing
+
+    cd "${1:-.}" || exit
+    if top=$(git rev-parse --show-toplevel 2>/dev/null); then
+        [ -n "$1" ] || cd "$top" || exit
+        list=$(git grep --untracked -nIw TODO)
+    else
+        list=$(grep -rnIw TODO . | sed 's|^\./||')
+    fi
+
+    window=$(tagline open +todo) || exit
+    echo "${list:-Nothing to do.}" | tagline write "$window"
+
+    """#
 
     /// A PATH with more folders on the end, so that nothing in them stands in for a command
     /// of the Mac's own.

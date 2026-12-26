@@ -5,8 +5,20 @@
 import SwiftUI
 
 @main
+@MainActor
+enum Main {
+    static func main() {
+        // The tagline command, which scripts use, is this program too.
+        if CommandLine.arguments.dropFirst().first == Remote.flag { exit(Remote.command(Array(CommandLine.arguments.dropFirst(2)))) }
+        ManiculeApp.main()
+    }
+}
+
 struct ManiculeApp: App {
-    init() { Reopening.start() }
+    init() {
+        Reopening.start()
+        EditorModel.startServing()
+    }
 
     var body: some Scene {
         DocumentGroup(newDocument: { MarkdownDocument() }) { file in
