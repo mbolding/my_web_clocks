@@ -22,11 +22,16 @@ extension EditorModel {
     /// Takes the name a script gave the new window this is, if one did.
     func takeScriptName() {
         guard scriptName == nil, !Self.expected.isEmpty else { return }
-        let name = Self.expected.removeFirst()
-        scriptName = name
-        nsDocument?.displayName = (name as NSString).lastPathComponent
-        // SwiftUI titles a window without a file itself.
-        text?.window?.title = (name as NSString).lastPathComponent
+        scriptName = Self.expected.removeFirst()
+    }
+
+    /// Shows the name a script gave it, once it's in its window. SwiftUI titles a window
+    /// without a file itself.
+    private func showScriptName() {
+        guard file == nil, let scriptName else { return }
+        let name = (scriptName as NSString).lastPathComponent
+        nsDocument?.displayName = name
+        text?.window?.title = name
     }
 
     private static func answer(_ request: Remote.Request, _ reply: @escaping @Sendable (Remote.Reply) -> Void) {
@@ -94,7 +99,10 @@ extension EditorModel {
             return done(model, nil)
         }
         func wait(_ tries: Int) {
-            if let model = find() { return done(model, nil) }
+            if let model = find() {
+                model.showScriptName()
+                return done(model, nil)
+            }
             guard tries > 0 else {
                 expected.removeAll { $0 == path }
                 return done(nil, "\(path): its window didn't open")
