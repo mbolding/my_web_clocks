@@ -291,7 +291,9 @@ right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Stri
 Foundation, so it can be tested without a Mac, and the parts Manicule also
 uses are in `Shared/Acme`, named in each app's `Sources.txt`; keep it that way, and keep shell
 commands to what the user explicitly runs; the two apps share the words file and the scripts
-folder (the scripts it starts with are in `Shared/Acme/Examples.swift`), and each answers
+folder (the scripts it starts with are in `Shared/Acme/Examples.swift`, and its README.md is
+written from the comment at the top of each, so describe a script there, not in the apps'
+Help, which covers scripts in general), and each answers
 `tagline` for its own windows in its `Serving.swift`; `Shared/Undo`,
 which is AppKit, has the workaround for a macOS bug that spoils Redo in long texts),
 DICOM Viewer (another ordinary windowed app: open or drop DICOM files or folders

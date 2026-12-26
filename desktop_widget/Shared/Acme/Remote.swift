@@ -239,18 +239,55 @@ enum Scripts {
         let given = (try? String(contentsOfFile: list, encoding: .utf8))?.split(separator: "\n").map(String.init)
             ?? (files.fileExists(atPath: folder) ? ["todo"] : [])
         let new = examples.filter { !given.contains($0.name) }
-        guard !new.isEmpty else { return }
+        guard !new.isEmpty else { return try describe() }
         try files.createDirectory(atPath: folder, withIntermediateDirectories: true)
         for example in new where !files.fileExists(atPath: folder + "/" + example.name) {
             try write(example.text, to: folder + "/" + example.name)
         }
         try (given + new.map(\.name)).map { $0 + "\n" }.joined().write(toFile: list, atomically: true, encoding: .utf8)
+        try describe()
     }
 
-    /// Writes a new script, ready to run, or the file that says what they are.
+    static let readme = folder + "/README.md"
+    private static let mark = "written from the comment at the top of each script"
+
+    /// Brings the page that describes your scripts up to date, unless it's one you wrote.
+    static func describe() throws {
+        let now = try? String(contentsOfFile: readme, encoding: .utf8), new = try description()
+        if now == nil && !FileManager.default.fileExists(atPath: readme) || now?.contains(mark) == true && now != new {
+            try new.write(toFile: readme, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// What README.md says: each script's name, and the comment it starts with.
+    static func description() throws -> String {
+        var page = """
+        # Scripts
+
+        These run by name in Tagline and Manicule. A `|` in front, as in `|table`, puts the text you've selected through a script, `<` puts what it writes at the cursor, and `>` only gives it the selection to read.
+
+        Your project is the git repository the file you're in belongs to, all of it, or just the file's folder if it isn't in one.
+
+        Click a script's name with the right button to read it or change it. This page is \(mark), your own too. To change what it says, change that, and run `Scripts` again.
+
+        """
+        for name in try Folder.names(in: folder) where !name.hasSuffix("/") {
+            guard let text = try? String(contentsOfFile: folder + "/" + name, encoding: .utf8), text.hasPrefix("#!") else { continue }
+            let comment = text.split(separator: "\n", omittingEmptySubsequences: false).dropFirst()
+                .prefix { $0.hasPrefix("#") }
+                .map { $0.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces) }
+            // Its lines run together, but for the blank ones between paragraphs.
+            var about = comment.split(separator: "").map { $0.joined(separator: " ") }.joined(separator: "\n\n")
+            if about.hasPrefix(name + ":") { about = about.dropFirst(name.count + 1).trimmingCharacters(in: .whitespaces) }
+            if about.isEmpty { about = "It doesn't say what it does. A comment on its second line would." }
+            page += "\n## [\(name)](\(name))\n\n\(about.prefix(1).uppercased())\(about.dropFirst())\n"
+        }
+        return page
+    }
+
+    /// Writes a new script, ready to run.
     static func write(_ text: String, to path: String) throws {
         try text.write(toFile: path, atomically: true, encoding: .utf8)
-        guard text.hasPrefix("#!") else { return }
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
     }
 
@@ -264,6 +301,7 @@ enum Scripts {
     /// Lets a script saved in the folder be run, which a new file can't be.
     static func allow(_ path: String, text: String) {
         guard path.hasPrefix(folder + "/"), text.hasPrefix("#!") else { return }
+        defer { try? describe() }
         let real = FileText.real(path)
         guard let mode = (try? FileManager.default.attributesOfItem(atPath: real))?[.posixPermissions] as? Int, mode & 0o100 == 0 else { return }
         try? FileManager.default.setAttributes([.posixPermissions: mode | 0o100], ofItemAtPath: real)
