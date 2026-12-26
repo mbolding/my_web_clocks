@@ -214,7 +214,8 @@ final class EditorModel: ObservableObject {
     /// Runs an Edit. What it prints, or what's wrong, goes under the tag line, or to `done` once it's over.
     func edit(_ script: String, done: (@MainActor (String, String?) -> Void)? = nil) {
         guard let text else { done?("", "Edit: the window is closed"); return }
-        let whole = text.string as NSString, dot = text.selectedRange(), version = version
+        // The view's own string goes on changing as you type, so the Edit needs a copy.
+        let whole = (text.string as NSString).copy() as! NSString, dot = text.selectedRange(), version = version
         let folder = folder, environment = environment, name = file?.lastPathComponent ?? ""
         // Off the main thread: it may wait on a command, or a slow regular expression.
         Thread.detachNewThread { [weak self] in
