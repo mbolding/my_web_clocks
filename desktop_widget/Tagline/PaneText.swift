@@ -47,6 +47,7 @@ final class PaneText: NSTextView {
     private var typedFrom: Int?
 
     static func make(storage: NSTextStorage, isTag: Bool, desk: Desk) -> PaneText {
+        _ = Pieces.separate
         let layout = PaneLayout()
         layout.selection = isTag ? Look.tagSelection : Look.bodySelection
         layout.sweeps = [Look.execute, Look.find]
@@ -108,6 +109,11 @@ final class PaneText: NSTextView {
 
     /// Replaces a range as an edit that can be undone, whichever view has the keyboard.
     func replace(_ range: NSRange, with new: String) {
+        // Only here, where there is a change: a step with nothing in it would still take an Undo.
+        if !isTag, let buffer = pane?.buffer, buffer.scripted {
+            buffer.scripted = false
+            return buffer.step { replace(range, with: new) }
+        }
         guard shouldChangeText(in: range, replacementString: new) else { return }
         textStorage?.replaceCharacters(in: range, with: NSAttributedString(string: new, attributes: typingAttributes))
         didChangeText()

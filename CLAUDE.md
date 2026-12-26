@@ -287,7 +287,7 @@ keep them that way, and keep it so that a click in ordinary prose runs nothing),
 Tagline (likewise, but in plain AppKit: an editor and shell after Plan 9's Acme,
 with tiled windows under editable tags, where the middle button runs text and the
 right one opens or finds it; the engine, `Address`, `Sam`, `Plumb`, `Tag`, `Strip`,
-`Files`, `Shell`, `Words` (your own commands, from a file), `Terminal`, the pty behind its `win` windows, and `Completion`, their Tab, uses only
+`Files`, `Shell`, `Words` (your own commands, from a file), `Terminal`, the pty behind its `win` windows, `Completion`, their Tab, and `Remote`, the `tagline` command that scripts work its windows with, uses only
 Foundation, so it can be tested without a Mac, and the parts Manicule also
 uses are in `Shared/Acme`, named in each app's `Sources.txt`; keep it that way, and keep shell
 commands to what the user explicitly runs),

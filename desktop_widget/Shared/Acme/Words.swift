@@ -21,7 +21,7 @@ struct Words {
     static let builtIn: Set<String> = [
         "Cut", "Snarf", "Copy", "Paste", "Undo", "Redo", "New", "Newcol", "Del", "Delete", "Delcol", "Sort", "Zerox",
         "Get", "Put", "Putall", "Look", "Edit", "Font", "Tab", "Indent", "ID", "Kill", "Dump", "Load", "Help", "Exit",
-        "win", "Local", "Words", "Timer", "Alarm", "Mail", "Share",
+        "win", "Local", "Words", "Scripts", "Timer", "Alarm", "Mail", "Share",
     ]
 
     static let argument = "TAGLINE_ARG"
@@ -119,7 +119,7 @@ struct Words {
     # A few to try, without the # in front:
     #   gs = git status -s
     #   fmt = |fmt -w 72
-    #   todo = Edit ,x/TODO.*/=
+    #   long = Edit ,x/.{100,}/=
     #   ann = mailto:ann@example.com        then: Mail ann lunch on Friday
     #   box = win ssh me@example.com
 
