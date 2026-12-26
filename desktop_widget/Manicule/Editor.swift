@@ -38,6 +38,7 @@ struct MarkdownTextView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         // TextKit 1: with TextKit 2, the Find bar finds matches in the coloured text but
         // never highlights them or scrolls to them.
+        _ = Pieces.separate
         let text = EditorTextView(usingTextLayoutManager: false)
         text.layoutManager?.allowsNonContiguousLayout = true
         text.minSize = .zero
@@ -80,7 +81,7 @@ struct MarkdownTextView: NSViewRepresentable {
         guard let text = coordinator.textView, let storage = text.textStorage else { return }
         coordinator.undoManager = undoManager
         model.file = file
-        let isPlain = file?.resolvingSymlinksInPath() == URL(fileURLWithPath: Words.path).resolvingSymlinksInPath()
+        let isPlain = file.map(EditorModel.isPlain) ?? false
         if coordinator.highlighter.theme != theme || coordinator.highlighter.isPlain != isPlain {
             coordinator.highlighter.isPlain = isPlain
             coordinator.highlighter.theme = theme
@@ -177,6 +178,11 @@ final class EditorTextView: MouseTextView {
         textStorage?.replaceCharacters(in: range, with: NSAttributedString(string: new, attributes: typingAttributes))
         didChangeText()
         breakUndoCoalescing()
+    }
+
+    /// Makes a change no click or key asked for a step of its own to undo.
+    func step(_ change: () -> Void) {
+        if let undoManager { undoManager.step(change) } else { change() }
     }
 
     func reveal(_ range: NSRange) {

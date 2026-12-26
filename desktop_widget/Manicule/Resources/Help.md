@@ -9,6 +9,7 @@ This guide is a document like any other, so you can try its examples on it. **He
 - [Edit](#edit), for changing text by pattern
 - [The shell](#the-shell)
 - [Sums and your own words](#sums-and-your-own-words)
+- [Scripts](#scripts)
 - [Keys](#keys)
 
 ## The mouse
@@ -33,7 +34,7 @@ Press Return to run what you just typed. If a command has spaces in it and you'r
 - `Put` saves, and `Del` closes the window. `New` opens an empty one.
 - `Look` finds the selected text, or what follows it, as in `Look mouse`
 - `Cut`, `Snarf` and `Paste`. Snarf is an old word for copy.
-- `Words` opens your own commands, and `Help` opens this
+- `Words` opens your own commands, `Scripts` lists your scripts, and `Help` opens this
 
 What a command writes appears under the tag line. **Insert** puts it in your text.
 
@@ -120,6 +121,28 @@ Command-. stops a command that's taking too long.
 Run a sum for its answer: `sqrt(2)*10^3`. It can have + - * / % ^, brackets, pi, e, sqrt, sin, cos, tan, ln, log and abs.
 
 `Words` opens a file of commands you make up, one to a line, as *word = what it does*. Tagline uses the same file. Where a word has `$*` in it, that's what you write after it or, if you write nothing, the selected text. So select something, then run `g` to search for it. To begin with there are `g` for Google, `w` for Wikipedia, `map` for Maps and `hn` for Hacker News.
+
+## Scripts
+
+A script is a file of shell commands with a name of its own, for anything too long for `Words`. Tagline and Manicule share them, so one you write in either runs in both.
+
+- `Scripts` lists them
+- `Scripts hello` opens the one called hello, and makes it if it's new. Write it, `Put`, and then `hello` runs it from any document.
+
+A few come with it, to use or change as you like. The first three open a list in a window of its own, and a right-click on a line there goes to that place:
+
+- `outline` lists this document's headings
+- `changes` lists what you've changed in this document's project since the last git commit
+- `todo` lists every TODO in the project
+- `|table` lines up the columns of a Markdown table you've selected
+
+A script can work Manicule's windows too, with one command, `tagline`, named after the app it began in. These work from here as well:
+
+- `tagline list` shows every window's number and name
+- `tagline read | wc -w` counts the words in this one
+- `tagline read | sort | tagline write` sorts its lines, and `Undo` puts them back
+
+There are also `tagline add`, which puts text on the end, `tagline open notes.md`, which opens a file or a new window and prints its number, and `tagline run`, as in `tagline run Edit ,s/cat/dog/g`. Give a number, as in `tagline read 2`, for a window other than this one. In Manicule they reach Manicule's windows, and in Tagline, Tagline's.
 
 ## Keys
 

@@ -172,7 +172,7 @@ extension Desk {
                 // A command that failed with nothing to show shouldn't wipe out the selection.
                 if failure != nil, output.isEmpty { return }
                 if let pane, pane.column != nil, pane.buffer.version == version {
-                    pane.buffer.step { pane.body.replace(range, with: output) }
+                    pane.buffer.undo.step { pane.body.replace(range, with: output) }
                     pane.body.select(NSRange(location: range.location, length: (output as NSString).length), scrolling: false)
                 } else {
                     self.report("\(command.name): the text changed while it ran, so here is what it wrote:\n" + output, in: folder)
@@ -218,7 +218,7 @@ extension Desk {
                     guard buffer.version == version else {
                         return finish(result.output, result.changes.isEmpty ? nil : "Edit: the text changed while it ran, so nothing was done")
                     }
-                    if let change = Sam.combined(result.changes, in: text) { buffer.step { body.replace(change.range, with: change.text) } }
+                    if let change = Sam.combined(result.changes, in: text) { buffer.undo.step { body.replace(change.range, with: change.text) } }
                     if result.undos > 0 {
                         for _ in 0..<result.undos { self.undo(in: pane) }
                     } else {

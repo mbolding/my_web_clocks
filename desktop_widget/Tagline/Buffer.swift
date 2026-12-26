@@ -99,24 +99,6 @@ final class Buffer: NSObject {
         markSaved(file, at: path)
     }
 
-    /// Makes a change that no click or key asked for, such as a script's, one step to undo.
-    /// The undo manager ends its steps only when an event comes, so left to itself it would
-    /// run these together.
-    func step(_ change: () -> Void) {
-        guard undo.groupsByEvent else { return change() }
-        while undo.groupingLevel > 0 { undo.endUndoGrouping() }
-        undo.groupsByEvent = false
-        undo.beginUndoGrouping()
-        change()
-        if undo.groupingLevel > 0 { undo.endUndoGrouping() }
-        undo.groupsByEvent = true
-        // It may think it still has a step open for the last event, so give it a new one.
-        if let event = NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
-                                          context: nil, subtype: 0, data1: 0, data2: 0) {
-            NSApp.postEvent(event, atStart: true)
-        }
-    }
-
     /// The file as it was when unsaved changes to it were put away for next time.
     func restore(saved file: FileText, at path: String, modified: Date?) {
         markSaved(file, at: path)
