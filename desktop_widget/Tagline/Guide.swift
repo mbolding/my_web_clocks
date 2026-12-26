@@ -28,7 +28,7 @@ enum Guide {
     \t|sort\t\tpipe the selection through it
     \t<date\treplace the selection with what it writes
     \t>wc\t\tsend the selection to it
-    Other output goes to a window called +Errors.
+    Other output goes to a window called +Errors. The right of the top line says how the last command went, and that it wrote nothing if so.
 
     CHORDS
     Select with the left button and, before letting go, click the middle to cut or the right to paste. Both, in that order, copies. On a trackpad, tap Option or Command instead.

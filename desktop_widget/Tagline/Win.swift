@@ -170,6 +170,7 @@ final class Win {
         change(NSRange(location: buffer.storage.length, length: 0), to: "\n")
         sent(in: view)
         terminal.send(line)
+        view.desk?.noteSent(line)
         return true
     }
 
@@ -239,6 +240,7 @@ final class Win {
         insert(line + "\n")
         printed.newLine()
         terminal.send(line + "\n")
+        buffer.panes.first?.desk.noteSent(line)
     }
 
     private var unsent: String { buffer.text.substring(from: mark) }
