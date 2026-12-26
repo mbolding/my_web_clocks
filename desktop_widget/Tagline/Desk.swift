@@ -18,8 +18,6 @@ final class Desk: NSView {
     /// Commands still running, whose names lead the top tag.
     private(set) var running: [ShellCommand] = []
     private var runningNames = ""
-    private let noteView = NoteView.make()
-    private var notes = 0
 
     override var isFlipped: Bool { true }
 
@@ -28,8 +26,6 @@ final class Desk: NSView {
         tagView = TagView(desk: self, box: nil)
         tagView.set(Desk.startingTag)
         tagView.onEdit = { [weak self] in self?.arrange() }
-        noteView.font = Look.font(fixed: false)
-        tagView.note = noteView
         addSubview(tagView)
     }
 
@@ -188,7 +184,7 @@ final class Desk: NSView {
     // MARK: - Messages
 
     /// Adds to the +Errors window of a folder, opening it if need be.
-    func report(_ message: String, in folder: String = Names.home + "/") {
+    func report(_ message: String, in folder: String = Names.home + "/", onNewLine: Bool = false) {
         guard !message.isEmpty else { return }
         let path = folder + "+Errors"
         let pane: PaneView
@@ -198,25 +194,14 @@ final class Desk: NSView {
             pane = add(Buffer(name: Names.shown(path)), in: columns.last)
         }
         let end = pane.buffer.storage.length
-        pane.buffer.append(message)
+        // What a command wrote last may not have ended its line.
+        let apart = onNewLine && end > 0 && pane.buffer.text.character(at: end - 1) != 10
+        pane.buffer.append((apart ? "\n" : "") + message)
         pane.column?.show(pane)
         // Show the end, unless you've clicked back up in it to read something.
         if pane.body.selectedRange().location >= end || window?.firstResponder !== pane.body {
             pane.body.setSelectedRange(NSRange(location: pane.buffer.storage.length, length: 0))
             pane.body.scrollRangeToVisible(pane.body.selectedRange())
-        }
-    }
-
-    /// Shows a few words at the right of the top tag, until the next ones or for a while.
-    func note(_ words: String) {
-        notes += 1
-        let this = notes
-        noteView.stringValue = words
-        noteView.isHidden = words.isEmpty
-        arrange()
-        guard !words.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + NoteView.lasts) { [weak self] in
-            if let self, notes == this { note("") }
         }
     }
 
