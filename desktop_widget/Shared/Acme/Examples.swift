@@ -2,7 +2,29 @@
 // folder, to change as you like; see Scripts.prepare.
 
 extension Scripts {
-    static let examples = [(name: "todo", text: todo), (name: "outline", text: outline), (name: "changes", text: changes), (name: "table", text: table)]
+    static let examples = [(name: "todo", text: todo), (name: "outline", text: outline), (name: "changes", text: changes), (name: "table", text: table),
+                           (name: "README.md", text: readme)]
+
+    /// What the scripts are, in the folder with them rather than in either app's help, so that
+    /// yours can be in it too.
+    private static let readme = #"""
+    # Scripts
+
+    Run one by its name, in Tagline or in Manicule. Click a line in a list with the right button to go to that place. A project is the git repository you're in, or else just the folder.
+
+    Each script says more about itself in its first lines. This file is yours to change, so add a line here when you write a script of your own.
+
+    ## Lists, each in a window of its own
+
+    - `outline`: this file's headings
+    - `todo`: every TODO in the project
+    - `changes`: what you've changed in the project since the last git commit
+
+    ## For the text you've selected
+
+    - `|table` lines up the columns of a Markdown table
+
+    """#
 
     private static let todo = #"""
     #!/bin/sh

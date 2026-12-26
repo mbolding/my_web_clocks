@@ -129,12 +129,9 @@ A script is a file of shell commands with a name of its own, for anything too lo
 - `Scripts` lists them
 - `Scripts hello` opens the one called hello, and makes it if it's new. Write it, `Put`, and then `hello` runs it from any document.
 
-A few come with it, to use or change as you like. The first three open a list in a window of its own, and a right-click on a line there goes to that place:
+A few come with it, to use or change as you like. `Scripts README.md` opens a file that says what each one does. It's yours too, so add your own to it.
 
-- `outline` lists this document's headings
-- `changes` lists what you've changed in this document's project since the last git commit
-- `todo` lists every TODO in the project
-- `|table` lines up the columns of a Markdown table you've selected
+Some scripts open a list in a window of its own, and a right-click on a line there goes to that place. One that changes text goes after a bar, as in `|table`, and works on what you've selected.
 
 A script can work Manicule's windows too, with one command, `tagline`, named after the app it began in. These work from here as well:
 

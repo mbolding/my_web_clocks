@@ -247,9 +247,10 @@ enum Scripts {
         try (given + new.map(\.name)).map { $0 + "\n" }.joined().write(toFile: list, atomically: true, encoding: .utf8)
     }
 
-    /// Writes a new script, ready to run.
+    /// Writes a new script, ready to run, or the file that says what they are.
     static func write(_ text: String, to path: String) throws {
         try text.write(toFile: path, atomically: true, encoding: .utf8)
+        guard text.hasPrefix("#!") else { return }
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
     }
 
