@@ -47,6 +47,7 @@ final class PaneText: NSTextView {
     private var typedFrom: Int?
 
     static func make(storage: NSTextStorage, isTag: Bool, desk: Desk) -> PaneText {
+        _ = Pieces.separate
         let layout = PaneLayout()
         layout.selection = isTag ? Look.tagSelection : Look.bodySelection
         layout.sweeps = [Look.execute, Look.find]
