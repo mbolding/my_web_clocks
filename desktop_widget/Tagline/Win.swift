@@ -170,7 +170,7 @@ final class Win {
         change(NSRange(location: buffer.storage.length, length: 0), to: "\n")
         sent(in: view)
         terminal.send(line)
-        view.desk?.noteSent(line)
+        view.desk?.explain(line, in: buffer.folder)
         return true
     }
 
@@ -240,7 +240,7 @@ final class Win {
         insert(line + "\n")
         printed.newLine()
         terminal.send(line + "\n")
-        buffer.panes.first?.desk.noteSent(line)
+        buffer.panes.first?.desk.explain(line, in: buffer.folder)
     }
 
     private var unsent: String { buffer.text.substring(from: mark) }
