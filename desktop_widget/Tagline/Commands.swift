@@ -207,7 +207,7 @@ extension Desk {
                     done?("", "Edit: the window was closed while it ran")
                     return
                 }
-                func finish(_ output: String, _ problem: String?) {
+                @MainActor func finish(_ output: String, _ problem: String?) {
                     if let done { return done(output, problem) }
                     self.report(output + (problem.map { $0 + "\n" } ?? ""), in: folder)
                 }
