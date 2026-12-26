@@ -159,7 +159,8 @@ final class ScrollBar: NSView {
 }
 
 final class PaneView: NSView {
-    private static var lastID = 0
+    /// The number the next window will have, for a shell that's started just before it.
+    private(set) static var nextID = 1
     let id: Int
     let buffer: Buffer
     let tagView: TagView
@@ -174,8 +175,8 @@ final class PaneView: NSView {
     override var isFlipped: Bool { true }
 
     init(buffer: Buffer, desk: Desk, tagRest: String = " Look ") {
-        Self.lastID += 1
-        id = Self.lastID
+        id = Self.nextID
+        Self.nextID += 1
         self.buffer = buffer
         self.desk = desk
         tagView = TagView(desk: desk, box: box)

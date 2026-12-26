@@ -99,6 +99,21 @@ enum Guide {
     \twifi\t\t\tthe Mac's Wi-Fi settings
     Sweep all of g plan 9, not just the g. In a win window, run them from its tag, since what's in the window goes to its shell.
 
+    SCRIPTS
+    A script is a file of shell commands, and one that Tagline runs can work its windows. Run this in any folder for a list of its TODOs in a window of their own, and go to one with the right button:
+    \ttodo
+    Run Scripts for the folder it's in. To add one of your own, run New hello from that window's tag, write it with #!/bin/sh as the first line, and Put. Then hello runs it, from any window.
+    What a script says to Tagline is one command, which you can try from here too:
+    \ttagline list\t\t\tevery window, with its number
+    \ttagline open notes.txt\topen a file, or a new window, and print its number
+    \ttagline read 3\t\t\tprint the text of window 3
+    \tdate | tagline write 3\treplace the text of window 3
+    \tdate | tagline add 3\t\tadd to the end of it
+    \ttagline run 3 Put\t\trun one of Tagline's commands there; Edit is the useful one
+    Leave out the number for the window the script was run from. So this one line is a script that sorts it:
+    \ttagline read | sort | tagline write
+    Undo takes back what a script did to a window, one tagline command at a time.
+
     SUMS AND TIMERS
     Run a sum for its answer. It can have + - * / % ^, brackets, pi, e, sqrt, sin, cos, tan, ln, log and abs:
     \t2+2*3
@@ -131,7 +146,7 @@ enum Guide {
     Kill: stops the commands that are running, or just those you name after it.
     Putall: saves every file that has changes.
     Dump: writes the whole desk to a file, ~/tagline.dump unless you name one. Load brings it back.
-    Words: opens the file of your own commands, as above.
+    Words: opens the file of your own commands, as above. Scripts opens the folder of your scripts.
     Help: opens this guide, or goes to the top of it.
     Exit: quits. Your windows and unsaved text come back next time.
 
