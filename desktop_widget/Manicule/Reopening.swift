@@ -9,7 +9,7 @@ enum Reopening {
     static let key = "NSQuitAlwaysKeepsWindows"
     private static let places = "places"
     private static let most = 200
-    private static let words = "wordsOpen"
+    private static let plain = "plainOpen"
 
     /// On, unless Settings turned it off, whatever the Mac does for other apps.
     static func start() {
@@ -17,18 +17,21 @@ enum Reopening {
         let own = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0) }
         if own?[key] == nil { defaults.set(true, forKey: key) }
 
-        // The Mac can't bring your words back itself, as their file's name doesn't say it's text.
+        // The Mac can't bring your words and scripts back itself, as their names don't say they're text.
         let center = NotificationCenter.default
         center.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
-                let isOpen = NSDocumentController.shared.document(for: URL(fileURLWithPath: Words.path)) != nil
-                UserDefaults.standard.set(isOpen, forKey: words)
+                let open = NSDocumentController.shared.documents.compactMap(\.fileURL).filter(EditorModel.isPlain)
+                UserDefaults.standard.set(open.map(\.path), forKey: plain)
             }
         }
         center.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 let defaults = UserDefaults.standard
-                if defaults.bool(forKey: key), defaults.bool(forKey: words) { try? EditorModel.openWords() }
+                guard defaults.bool(forKey: key) else { return }
+                for path in defaults.stringArray(forKey: plain) ?? [] where FileManager.default.fileExists(atPath: path) {
+                    try? EditorModel.openPlain(URL(fileURLWithPath: path))
+                }
             }
         }
     }

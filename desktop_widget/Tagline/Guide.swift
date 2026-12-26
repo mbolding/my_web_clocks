@@ -102,6 +102,10 @@ enum Guide {
     SCRIPTS
     A script is a file of shell commands, and one that Tagline runs can work its windows. Run this in any folder for a list of its TODOs in a window of their own, and go to one with the right button:
     \ttodo
+    Three more come with it. outline lists the headings of a Markdown file, from its own window. changes lists what you've changed in a project since its last git commit. |table lines up a Markdown table you've selected:
+    \toutline
+    \tchanges
+    \t|table
     Run Scripts for the folder it's in. To add one of your own, run New hello from that window's tag, write it with #!/bin/sh as the first line, and Put. Then hello runs it, from any window.
     What a script says to Tagline is one command, which you can try from here too:
     \ttagline list\t\t\tevery window, with its number

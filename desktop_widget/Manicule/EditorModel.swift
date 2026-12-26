@@ -13,6 +13,12 @@ final class EditorModel: ObservableObject {
     @Published private(set) var output = ""
     @Published private(set) var running: ShellCommand?
 
+    /// The window's number, which scripts know it by.
+    let id: Int
+    private static var lastID = 0
+    /// The path a script gave a window that has no file, such as +todo in a project's folder.
+    var scriptName: String?
+
     weak var text: EditorTextView?
     weak var tagView: TagTextView?
     var file: URL?
@@ -28,6 +34,8 @@ final class EditorModel: ObservableObject {
     private var quitting: NSObjectProtocol?
 
     init() {
+        Self.lastID += 1
+        id = Self.lastID
         Self.all.add(self)
         quitting = NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -42,7 +50,10 @@ final class EditorModel: ObservableObject {
     }
 
     /// The folder commands run in and file names start from.
-    private var folder: String { (file?.deletingLastPathComponent().path ?? Names.home) + "/" }
+    private var folder: String {
+        if file == nil, let scriptName { return Names.folder(of: scriptName) }
+        return (file?.deletingLastPathComponent().path ?? Names.home) + "/"
+    }
 
     // MARK: - Running
 
@@ -105,16 +116,18 @@ final class EditorModel: ObservableObject {
         }
     }
 
-    private func builtIn(_ name: String, _ rest: String) {
+    func builtIn(_ name: String, _ rest: String) {
         guard let text else { return }
         switch name {
         case "Undo": if text.undoManager?.canUndo == true { text.undoManager?.undo() } else { say("Nothing to undo") }
         case "Redo": if text.undoManager?.canRedo == true { text.undoManager?.redo() } else { say("Nothing to redo") }
-        case "Cut": text.cut(nil)
-        case "Snarf", "Copy": text.copy(nil)
+        // With nothing selected these would empty the clipboard.
+        case "Cut": if text.selectedRange().length > 0 { text.cut(nil) }
+        case "Snarf", "Copy": if text.selectedRange().length > 0 { text.copy(nil) }
         case "Paste": text.pasteAsPlainText(nil)
         case "Look": find(rest.isEmpty ? (text.string as NSString).substring(with: text.selectedRange()) : rest)
         case "Words": openWords()
+        case "Scripts": openScripts(rest)
         case "Help": Help.open()
         case "New": NSDocumentController.shared.newDocument(nil)
         // Through the window's own document, so Save asks for a name when there isn't one,
@@ -162,7 +175,7 @@ final class EditorModel: ObservableObject {
 
     private var environment: [String: String] {
         let path = file?.path ?? ""
-        return ["samfile": path, "%": path]
+        return ["samfile": path, "%": path, "winid": String(id)]
     }
 
     private func shell(_ line: String, pipe: Character?, environment extra: [String: String]) {
@@ -193,23 +206,32 @@ final class EditorModel: ObservableObject {
                 guard self.version == version else {
                     return self.say("The text changed while \(command.name) ran, so here is what it wrote:\n" + collected.text)
                 }
-                text.replace(range, with: collected.text)
+                text.step { text.replace(range, with: collected.text) }
                 text.reveal(NSRange(location: range.location, length: (collected.text as NSString).length))
             } }
         }
     }
 
-    private func edit(_ script: String) {
-        guard let text else { return }
-        let whole = text.string as NSString, dot = text.selectedRange(), version = version
+    /// Runs an Edit. What it prints, or what's wrong, goes under the tag line, or to `done` once it's over.
+    func edit(_ script: String, done: (@MainActor (String, String?) -> Void)? = nil) {
+        guard let text else { done?("", "Edit: the window is closed"); return }
+        // The view's own string goes on changing as you type, so the Edit needs a copy.
+        let whole = (text.string as NSString).copy() as! NSString, dot = text.selectedRange(), version = version
         let folder = folder, environment = environment, name = file?.lastPathComponent ?? ""
         // Off the main thread: it may wait on a command, or a slow regular expression.
         Thread.detachNewThread { [weak self] in
             let shell: Sam.Shell = { line, input in
                 let command = ShellCommand(line, folder: folder, environment: environment, input: input)
                 let collected = Collected()
-                DispatchQueue.main.sync { MainActor.assumeIsolated { self?.running = command } }
-                defer { DispatchQueue.main.async { MainActor.assumeIsolated { self?.running = nil } } }
+                // The script that asked for this Edit, if one did, is running too.
+                let outer = DispatchQueue.main.sync { MainActor.assumeIsolated {
+                    let outer = self?.running
+                    self?.running = command
+                    return outer
+                } }
+                defer { DispatchQueue.main.async { MainActor.assumeIsolated {
+                    if self?.running === command { self?.running = outer }
+                } } }
                 let status = try command.run(output: { collected.add($0) }, errors: { piece in
                     DispatchQueue.main.sync { MainActor.assumeIsolated { self?.output += piece } }
                 })
@@ -219,21 +241,28 @@ final class EditorModel: ObservableObject {
             }
             let outcome = Result { try Sam.run(script, on: whole, dot: dot, name: name, shell: shell) }
             DispatchQueue.main.async { MainActor.assumeIsolated {
-                guard let self, let text = self.text else { return }
+                guard let self, let text = self.text else {
+                    done?("", "Edit: the window was closed while it ran")
+                    return
+                }
+                @MainActor func finish(_ output: String, _ problem: String?) {
+                    if let done { return done(output, problem) }
+                    if !output.isEmpty { self.say(output) }
+                    if let problem { self.say(problem) }
+                }
                 switch outcome {
-                case .failure(let error): self.say("\(error)")
+                case .failure(let error): finish("", "\(error)")
                 case .success(let result):
-                    if !result.output.isEmpty { self.say(result.output) }
                     guard self.version == version else {
-                        if !result.changes.isEmpty { self.say("The text changed while it ran, so nothing was done") }
-                        return
+                        return finish(result.output, result.changes.isEmpty ? nil : "The text changed while it ran, so nothing was done")
                     }
-                    if let change = Sam.combined(result.changes, in: whole) { text.replace(change.range, with: change.text) }
+                    if let change = Sam.combined(result.changes, in: whole) { text.step { text.replace(change.range, with: change.text) } }
                     if result.undos > 0 {
                         for _ in 0..<result.undos where text.undoManager?.canUndo == true { text.undoManager?.undo() }
                     } else {
                         text.reveal(Sam.moved(result.dot, by: result.changes))
                     }
+                    finish(result.output, nil)
                 }
             } }
         }
@@ -251,6 +280,32 @@ final class EditorModel: ObservableObject {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Words.standard.write(to: url, atomically: true, encoding: .utf8)
         }
+        try openPlain(url)
+    }
+
+    /// Whether a file is your words or one of your scripts: text, though its name doesn't say so.
+    static func isPlain(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().path
+        func real(_ path: String) -> String { URL(fileURLWithPath: path).resolvingSymlinksInPath().path }
+        return path == real(Words.path) || path.hasPrefix(real(Scripts.folder) + "/")
+    }
+
+    /// Lists your scripts, which Tagline runs too, or opens one, making it if it's new.
+    private func openScripts(_ name: String) {
+        do {
+            try Scripts.prepare()
+            if name.isEmpty {
+                let names = try Folder.names(in: Scripts.folder)
+                return say(names.joined(separator: "\n") + "\nScripts and a name, as in Scripts hello, opens one, or makes it if it's new.")
+            }
+            guard !name.contains("/"), !name.contains(where: \.isWhitespace) else { return say("Scripts: \(name) can't be a script's name") }
+            let path = Scripts.folder + "/" + name
+            if !FileManager.default.fileExists(atPath: path) { try Scripts.write("#!/bin/sh\n", to: path) }
+            try Self.openPlain(URL(fileURLWithPath: path))
+        } catch { say("Scripts: \(error.localizedDescription)") }
+    }
+
+    static func openPlain(_ url: URL) throws {
         if let window = showing(url.resolvingSymlinksInPath())?.text?.window { return window.makeKeyAndOrderFront(nil) }
         // Its name has no extension to say it's text, so opening it the usual way would fail.
         let documents = NSDocumentController.shared
@@ -335,6 +390,10 @@ final class EditorModel: ObservableObject {
     private func open(_ url: URL, _ jump: Jump) {
         // Through any links, or one to a program would pass for something else.
         let url = url.resolvingSymlinksInPath()
+        if Self.isPlain(url), !Folder.isFolder(url.path) {
+            do { try Self.openPlain(url) } catch { say("\(url.lastPathComponent): \(error.localizedDescription)") }
+            return
+        }
         guard let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType else { return say("Can't read \(url.path)") }
         if type.conforms(to: .markdown) || type.conforms(to: .plainText) {
             if let model = Self.showing(url) {
@@ -355,13 +414,14 @@ final class EditorModel: ObservableObject {
         }
     }
 
-    private static func showing(_ url: URL) -> EditorModel? {
-        all.allObjects.first { model in
-            // A closed window can outlive its document, and what's typed there couldn't be saved.
-            guard let window = model.text?.window, NSDocumentController.shared.document(for: window) != nil else { return false }
-            return model.file?.resolvingSymlinksInPath() == url
-        }
-    }
+    /// The window's document. A closed window can outlive its own, and what's typed there
+    /// couldn't be saved.
+    var nsDocument: NSDocument? { text?.window.flatMap { NSDocumentController.shared.document(for: $0) } }
+
+    /// Every open window, oldest first.
+    static var open: [EditorModel] { all.allObjects.filter { $0.nsDocument != nil }.sorted { $0.id < $1.id } }
+
+    static func showing(_ url: URL) -> EditorModel? { open.first { $0.file?.resolvingSymlinksInPath() == url } }
 
     /// Puts the guide back as it was in a window that has it open. Undo brings back changes.
     static func refresh(_ url: URL, with new: String) -> Bool {
@@ -386,7 +446,8 @@ final class EditorModel: ObservableObject {
     /// text arrives, so it waits for the window to be laid out before scrolling.
     func settle() {
         DispatchQueue.main.async { [weak self] in
-            guard let self, let text = self.text, let file = self.file else { return }
+            guard let self, let text = self.text else { return }
+            guard let file = self.file else { return self.takeScriptName() }
             if let tag = Reopening.tag(for: file) { self.tag = tag }
             if let jump = Self.jumps.removeValue(forKey: file.resolvingSymlinksInPath().path), jump.heading ?? jump.address != nil {
                 return self.jump(jump)

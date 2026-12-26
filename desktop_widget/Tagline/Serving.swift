@@ -7,13 +7,8 @@ extension Desk {
     /// command and your scripts. Say this before anything is run, since commands and the
     /// shells in win windows start with the app's own environment.
     func startServing() {
-        let resources = Bundle.main.resourcePath ?? ""
-        let socket = (Words.path as NSString).deletingLastPathComponent + "/socket"
-        setenv("PATH", Scripts.path(ProcessInfo.processInfo.environment["PATH"], adding: [resources + "/bin", Scripts.folder]), 1)
-        setenv(Remote.variable, socket, 1)
         do {
-            try Scripts.prepare(from: resources + "/scripts")
-            try Remote.serve(at: socket) { [weak self] request, reply in
+            try Remote.start(in: (Words.path as NSString).deletingLastPathComponent) { [weak self] request, reply in
                 DispatchQueue.main.async {
                     MainActor.assumeIsolated {
                         guard let self else { return reply(Remote.Reply(problem: "Tagline is closing")) }
@@ -27,7 +22,7 @@ extension Desk {
     }
 
     func openScripts(in column: ColumnView?) {
-        do { try Scripts.prepare(from: nil) } catch { return report("Scripts: \(error.localizedDescription)\n") }
+        do { try Scripts.prepare() } catch { return report("Scripts: \(error.localizedDescription)\n") }
         open(Scripts.folder + "/", in: column, jumping: false)
     }
 
@@ -63,7 +58,7 @@ extension Desk {
             // As an edit, so that Undo takes it back.
             let end = buffer.storage.length, whole = request.verb == .write
             pane.body.breakUndoCoalescing()
-            buffer.step { pane.body.replace(NSRange(location: whole ? 0 : end, length: whole ? end : 0), with: text) }
+            buffer.undo.step { pane.body.replace(NSRange(location: whole ? 0 : end, length: whole ? end : 0), with: text) }
             if whole { pane.body.select(NSRange()) }
             reply(Remote.Reply())
         case .run:

@@ -112,7 +112,7 @@ final class PaneText: NSTextView {
         // Only here, where there is a change: a step with nothing in it would still take an Undo.
         if !isTag, let buffer = pane?.buffer, buffer.scripted {
             buffer.scripted = false
-            return buffer.step { replace(range, with: new) }
+            return buffer.undo.step { replace(range, with: new) }
         }
         guard shouldChangeText(in: range, replacementString: new) else { return }
         textStorage?.replaceCharacters(in: range, with: NSAttributedString(string: new, attributes: typingAttributes))

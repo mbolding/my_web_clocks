@@ -1,0 +1,4 @@
+#!/bin/sh
+# tagline: lets a script work Manicule's documents, as Tagline's own does its windows. The
+# app itself does it; see Shared/Acme/Remote.swift.
+exec "${0%/*}/../../MacOS/Manicule" --script "$@"
