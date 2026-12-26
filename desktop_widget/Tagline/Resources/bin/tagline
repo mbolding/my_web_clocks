@@ -1,0 +1,3 @@
+#!/bin/sh
+# tagline: lets a script work Tagline's windows. The app itself does it; see Remote.swift.
+exec "${0%/*}/../../MacOS/Tagline" --script "$@"

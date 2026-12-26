@@ -265,19 +265,21 @@ extension Desk {
     /// Opens a window with a shell in it, or a command that needs one, or starts a shell
     /// again in a window whose own has ended.
     func win(_ command: String, from pane: PaneView?, in folder: String, column: ColumnView?) {
+        let last = pane?.buffer.name.split(separator: "/").last
+        // A window whose shell has ended is used again.
+        let reused = pane.flatMap { command.isEmpty && $0.buffer.win == nil && last?.hasPrefix("-") == true ? $0 : nil }
         let terminal: Terminal
         do {
-            terminal = try Terminal(command, folder: folder, environment: ["TAGLINE": "1"])
+            terminal = try Terminal(command, folder: folder, environment: ["winid": String(reused?.id ?? PaneView.nextID)])
         } catch {
             return report("win: \(error)\n", in: folder)
         }
         let window: PaneView
-        let last = pane?.buffer.name.split(separator: "/").last
-        if let pane, command.isEmpty, pane.buffer.win == nil, last?.hasPrefix("-") == true {
-            window = pane
-            let text = pane.buffer.text
-            if text.length > 0, text.character(at: text.length - 1) != 10 { pane.buffer.append("\n") }
-            pane.buffer.undo.removeAllActions()
+        if let reused {
+            window = reused
+            let text = reused.buffer.text
+            if text.length > 0, text.character(at: text.length - 1) != 10 { reused.buffer.append("\n") }
+            reused.buffer.undo.removeAllActions()
         } else {
             let buffer = Buffer(name: Win.name(terminal.name, in: folder))
             buffer.tab = 8

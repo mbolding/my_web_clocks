@@ -10,6 +10,8 @@ import AppKit
 @MainActor
 enum TaglineApp {
     static func main() {
+        // The tagline command, which scripts use, is this program too.
+        if CommandLine.arguments.dropFirst().first == Remote.flag { exit(Remote.command(Array(CommandLine.arguments.dropFirst(2)))) }
         let app = NSApplication.shared, delegate = AppDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.regular)
@@ -48,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         NSApp.activate()
 
         restoreSession()
+        desk.startServing()
         desk.panes.first.map { _ = window.makeFirstResponder($0.body) }
         for url in waiting { desk.open(url.path) }
         waiting = []

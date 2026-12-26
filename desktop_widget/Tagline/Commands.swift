@@ -111,6 +111,7 @@ extension Desk {
         case "Load": load(from: rest.isEmpty ? Session.dumpPath : Names.path(rest, in: folder))
         case "Help": help()
         case "Words": openWords(in: column)
+        case "Scripts": openScripts(in: column)
         case "Timer": timer(rest, in: folder)
         case "Alarm": alarm(rest, in: folder)
         case "Mail": mail(rest, in: folder)
@@ -138,7 +139,6 @@ extension Desk {
         }
         guard !line.isEmpty else { return }
         var environment = extra
-        environment["TAGLINE"] = "1"
         if let pane {
             environment["samfile"] = pane.buffer.path
             environment["%"] = pane.buffer.path
@@ -183,14 +183,15 @@ extension Desk {
 
     // MARK: - Edit
 
-    private func edit(_ pane: PaneView, _ script: String) {
+    /// Runs an Edit. What it prints, or what's wrong, goes to +Errors, or to `done` once it's over.
+    func edit(_ pane: PaneView, _ script: String, done: (@MainActor (String, String?) -> Void)? = nil) {
         let body = pane.body, buffer = pane.buffer, folder = buffer.folder
         let text = buffer.snapshot, dot = body.selectedRange(), version = buffer.version
-        let name = buffer.name, path = buffer.path
+        let name = buffer.name, path = buffer.path, id = pane.id
         Thread.detachNewThread { [weak self, weak pane] in
             // Off the main thread: it may wait on a command, or a slow regular expression.
             let shell: Sam.Shell = { line, input in
-                let command = ShellCommand(line, folder: folder, environment: ["samfile": path, "%": path], input: input)
+                let command = ShellCommand(line, folder: folder, environment: ["samfile": path, "%": path, "winid": String(id)], input: input)
                 let collected = Collected()
                 DispatchQueue.main.sync { MainActor.assumeIsolated { self?.started(command) } }
                 defer { DispatchQueue.main.async { MainActor.assumeIsolated { self?.finished(command) } } }
@@ -202,15 +203,20 @@ extension Desk {
             }
             let outcome = Result { try Sam.run(script, on: text, dot: dot, name: name, shell: shell) }
             DispatchQueue.main.async { MainActor.assumeIsolated {
-                guard let self, let pane, pane.column != nil else { return }
+                guard let self, let pane, pane.column != nil else {
+                    done?("", "Edit: the window was closed while it ran")
+                    return
+                }
+                func finish(_ output: String, _ problem: String?) {
+                    if let done { return done(output, problem) }
+                    self.report(output + (problem.map { $0 + "\n" } ?? ""), in: folder)
+                }
                 switch outcome {
                 case .failure(let error):
-                    self.report("Edit: \(error)\n", in: folder)
+                    finish("", "Edit: \(error)")
                 case .success(let result):
-                    self.report(result.output, in: folder)
                     guard buffer.version == version else {
-                        if !result.changes.isEmpty { self.report("Edit: the text changed while it ran, so nothing was done\n", in: folder) }
-                        return
+                        return finish(result.output, result.changes.isEmpty ? nil : "Edit: the text changed while it ran, so nothing was done")
                     }
                     if let change = Sam.combined(result.changes, in: text) { body.replace(change.range, with: change.text) }
                     if result.undos > 0 {
@@ -218,6 +224,7 @@ extension Desk {
                     } else {
                         body.select(Sam.moved(result.dot, by: result.changes))
                     }
+                    finish(result.output, nil)
                 }
             } }
         }
@@ -314,7 +321,7 @@ extension Desk {
 
     /// Reads a file or folder into a new buffer. A picture or the like is handed to the
     /// app for it instead, and nil comes back.
-    private func read(_ path: String, reportingTo folder: String, creating: Bool = false) -> Buffer? {
+    func read(_ path: String, reportingTo folder: String, creating: Bool = false) -> Buffer? {
         do {
             if Folder.isFolder(path) {
                 let buffer = Buffer(name: Names.shown(path.hasSuffix("/") ? path : path + "/"))
@@ -397,6 +404,7 @@ extension Desk {
         var file = buffer.file
         file.text = buffer.snapshot as String
         do { try file.write(to: path) } catch { return refuse("\(Names.shown(path)): \(error.localizedDescription)") }
+        Scripts.allow(path, text: file.text)
         if path == buffer.path { buffer.markSaved(file, at: path) }
         return true
     }
