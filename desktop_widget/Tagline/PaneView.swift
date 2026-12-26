@@ -8,6 +8,8 @@ final class TagView: NSView {
     let text: PaneText
     let box: BoxView?
     private let undo = UndoManager()
+    /// Only the desk's has one.
+    var note: NoteView? { didSet { if let note { addSubview(note) } } }
     var onEdit: (() -> Void)?
 
     override var isFlipped: Bool { true }
@@ -43,11 +45,17 @@ final class TagView: NSView {
         let attributes = Look.attributes(fixed: false, tab: 4)
         storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
         text.typingAttributes = attributes
+        note?.font = Look.font(fixed: false)
+    }
+
+    /// The text's width, which a note takes some of.
+    private func textWidth(in width: CGFloat) -> CGFloat {
+        max(20, width - Look.barWidth - (note?.room(in: width) ?? 0))
     }
 
     /// How tall it is at a width; a long tag wraps rather than hiding its end.
     func height(at width: CGFloat) -> CGFloat {
-        let inner = max(20, width - Look.barWidth)
+        let inner = textWidth(in: width)
         if text.frame.width != inner { text.setFrameSize(NSSize(width: inner, height: text.frame.height)) }
         guard let layout = text.layoutManager, let container = text.textContainer else { return 20 }
         layout.ensureLayout(for: container)
@@ -56,7 +64,11 @@ final class TagView: NSView {
     }
 
     func arrange() {
-        text.frame = NSRect(x: Look.barWidth, y: 0, width: max(20, bounds.width - Look.barWidth), height: bounds.height)
+        text.frame = NSRect(x: Look.barWidth, y: 0, width: textWidth(in: bounds.width), height: bounds.height)
+        if let note {
+            let height = ceil(note.intrinsicContentSize.height)
+            note.frame = NSRect(x: text.frame.maxX, y: 2, width: max(0, bounds.width - text.frame.maxX - 6), height: height)
+        }
         box?.frame = NSRect(x: 0, y: 0, width: Look.barWidth, height: bounds.height)
         needsDisplay = true
     }
