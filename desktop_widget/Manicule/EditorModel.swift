@@ -121,8 +121,9 @@ final class EditorModel: ObservableObject {
         switch name {
         case "Undo": if text.undoManager?.canUndo == true { text.undoManager?.undo() } else { say("Nothing to undo") }
         case "Redo": if text.undoManager?.canRedo == true { text.undoManager?.redo() } else { say("Nothing to redo") }
-        case "Cut": text.cut(nil)
-        case "Snarf", "Copy": text.copy(nil)
+        // With nothing selected these would empty the clipboard.
+        case "Cut": if text.selectedRange().length > 0 { text.cut(nil) }
+        case "Snarf", "Copy": if text.selectedRange().length > 0 { text.copy(nil) }
         case "Paste": text.pasteAsPlainText(nil)
         case "Look": find(rest.isEmpty ? (text.string as NSString).substring(with: text.selectedRange()) : rest)
         case "Words": openWords()

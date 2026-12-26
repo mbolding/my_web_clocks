@@ -25,6 +25,8 @@ extension EditorModel {
         let name = Self.expected.removeFirst()
         scriptName = name
         nsDocument?.displayName = (name as NSString).lastPathComponent
+        // SwiftUI titles a window without a file itself.
+        text?.window?.title = (name as NSString).lastPathComponent
     }
 
     private static func answer(_ request: Remote.Request, _ reply: @escaping @Sendable (Remote.Reply) -> Void) {
