@@ -231,11 +231,20 @@ enum Remote {
 enum Scripts {
     static let folder = (Words.path as NSString).deletingLastPathComponent + "/scripts"
 
-    /// Makes the folder the first time, with an example in it.
+    /// Makes the folder, and puts the examples in it, each only once: one you've changed stays
+    /// changed and one you've thrown away stays gone, while a newer app can still bring more.
     static func prepare() throws {
-        guard !FileManager.default.fileExists(atPath: folder) else { return }
-        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        try write(todo, to: folder + "/todo")
+        let files = FileManager.default, list = folder + "/.examples"
+        // The first version had only todo and kept no list.
+        let given = (try? String(contentsOfFile: list, encoding: .utf8))?.split(separator: "\n").map(String.init)
+            ?? (files.fileExists(atPath: folder) ? ["todo"] : [])
+        let new = examples.filter { !given.contains($0.name) }
+        guard !new.isEmpty else { return }
+        try files.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        for example in new where !files.fileExists(atPath: folder + "/" + example.name) {
+            try write(example.text, to: folder + "/" + example.name)
+        }
+        try (given + new.map(\.name)).map { $0 + "\n" }.joined().write(toFile: list, atomically: true, encoding: .utf8)
     }
 
     /// Writes a new script, ready to run.
@@ -243,26 +252,6 @@ enum Scripts {
         try text.write(toFile: path, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
     }
-
-    private static let todo = #"""
-    #!/bin/sh
-    # todo: lists every TODO in this project in a window of its own, +todo. Click one there
-    # with the right button to go to it. Run it again to bring the list up to date.
-    # The project is the git repository you're in, or else just this folder. Or name a folder,
-    # as in: todo ~/repos/thing
-
-    cd "${1:-.}" || exit
-    if top=$(git rev-parse --show-toplevel 2>/dev/null); then
-        [ -n "$1" ] || cd "$top" || exit
-        list=$(git grep --untracked -nIw TODO)
-    else
-        list=$(grep -rnIw TODO . | sed 's|^\./||')
-    fi
-
-    window=$(tagline open +todo) || exit
-    echo "${list:-Nothing to do.}" | tagline write "$window"
-
-    """#
 
     /// A PATH with more folders on the end, so that nothing in them stands in for a command
     /// of the Mac's own.
