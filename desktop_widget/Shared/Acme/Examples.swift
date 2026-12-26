@@ -196,12 +196,16 @@ extension Scripts {
 
     [ $# -gt 0 ] || set -- "$(head -n 1)"
     [ -n "$*" ] || { echo "search: for what?" >&2; exit 1; }
+    # The app may not say what language you use, and without that an É isn't an é.
+    export LC_ALL="${LC_ALL:-${LANG:-en_US.UTF-8}}"
+    # Long lines are cut short, but not in the middle of a character.
+    short() { perl -CSD -pe 's/^(.{300}).+/$1/'; }
 
     if top=$(git rev-parse --show-toplevel 2>/dev/null); then
         cd "$top" || exit
-        list=$(git grep --untracked -nIiF -e "$*" | cut -c 1-300 | head -n 2000)
+        list=$(git grep --untracked -nIiF -e "$*" | head -n 2000 | short)
     else
-        list=$(grep -rnIiF -e "$*" . | sed 's|^\./||' | cut -c 1-300 | head -n 2000)
+        list=$(grep -rnIiF -e "$*" . | sed 's|^\./||' | head -n 2000 | short)
     fi
 
     window=$(tagline open +search) || exit
@@ -286,10 +290,13 @@ extension Scripts {
     # The names its headings go by, the way GitHub makes them, and any written out in HTML.
     sub names {
         my (%names, %seen);
+        my $above = '';
         for (@_) {
             $names{lc $1} = 1 while /<[^>]*\b(?:id|name)\s*=\s*["']([^"']+)["']/g;
-            next unless /^ {0,3}#{1,6}\s+(.*)$/;
-            my $title = lc $1;
+            # A line of = or - makes a heading of the one above it.
+            my $title = /^ {0,3}#{1,6}\s+(.*)$/ ? lc $1 : /^ {0,3}(?:=+|-+)\s*$/ ? lc $above =~ s/^\s+//r : '';
+            $above = $_;
+            next if $title eq '';
             $title =~ s/\s+#*\s*$//;
             $title =~ s/!?\[([^\]]*)\]\([^)]*\)/$1/g;
             $title =~ s/[^\w\- ]//g;
@@ -429,8 +436,13 @@ extension Scripts {
     shift @headings if $titles == 1 && @headings > 1 && $headings[0][0] == 1;
     die "toc: there are no headings\n" if !@headings;
 
-    my ($top) = sort { $a <=> $b } map { $_->[0] } @headings;
-    print '  ' x ($_->[0] - $top), "- [$_->[1]](#$_->[2])\n" for @headings;
+    # Set in by the headings it's under, since a list that skips a step turns into code.
+    my @above;
+    for (@headings) {
+        pop @above while @above && $above[-1] >= $_->[0];
+        print '  ' x @above, "- [$_->[1]](#$_->[2])\n";
+        push @above, $_->[0];
+    }
 
     """#
 
@@ -446,6 +458,7 @@ extension Scripts {
 
     # With 0, as unwrap asks for, a paragraph becomes one line.
     my $most = @ARGV ? $ARGV[0] : 72;
+    die "wrap: $most isn't a length\n" if $most !~ /^\d+$/;
 
     # A paragraph's lines, filled again.
     sub fill {
@@ -531,30 +544,42 @@ extension Scripts {
     use open qw(:std :encoding(UTF-8));
 
     my $first = @ARGV ? $ARGV[0] : 1;
-    my (@depths, %next, $fence);
+    die "number: $first isn't a number\n" if $first !~ /^\d+$/;
+    # For each list a line is in, by how far in it is: the next number, where its text starts,
+    # and how far that moved when 9 became 10, say, since what's under an item moves with it.
+    my (@depths, %next, %text, %moved, $fence, $blank);
 
     while (my $line = <STDIN>) {
+        if ($line =~ /^\s*$/) { $blank = 1; print $line; next }
+        my $depth = length(($line =~ /^(\s*)/)[0] =~ s/\t/    /gr);
         if ($line =~ /^\s*(`{3,}|~{3,})/) {
             my $mark = $1;
             if (!defined $fence) { $fence = $mark }
             elsif (index($mark, $fence) == 0) { undef $fence }
-        } elsif (!defined $fence && $line =~ /^(\s*)(?:(\d+)([.)])|[-+*])(\s.*)$/s) {
-            my ($indent, $number, $mark, $rest) = ($1, $2, $3, $4);
-            my $depth = length($indent =~ s/\t/    /gr);
+        } elsif (!defined $fence && $line =~ /^(\s*)(?:(\d+)([.)])|[-+*])(\s+)(.*)$/s) {
+            my ($indent, $number, $mark, $gap, $rest) = ($1, $2, $3, $4, $5);
             # Back out of a list, the ones inside it are over.
             while (@depths && $depths[-1] > $depth) { delete $next{ pop @depths } }
             push @depths, $depth if !@depths || $depths[-1] < $depth;
+            $text{$depth} = $depth + length($number // '') + 1 + length $gap;
+            $moved{$depth} = 0;
             if (defined $number) {
                 $next{$depth} //= $depth == $depths[0] ? $first : 1;
-                $line = $indent . $next{$depth}++ . $mark . $rest;
+                my $new = $next{$depth}++;
+                $moved{$depth} = length($new) - length $number;
+                $line = $indent . $new . $mark . $gap . $rest;
             } else {
                 delete $next{$depth};
             }
-        } elsif (!defined $fence && $line =~ /^\S/) {
+        } elsif (!defined $fence && $line =~ /^\S/ && ($blank || $line =~ /^#/)) {
             # Text at the edge ends the list, so what's after it is another.
             @depths = ();
             %next = ();
         }
+        my $by = 0;
+        $by += $moved{$_} for grep { $text{$_} <= $depth } @depths;
+        if ($by > 0) { $line = ' ' x $by . $line } elsif ($by < 0) { my $less = -$by; $line =~ s/^ {0,$less}// }
+        $blank = 0;
         print $line;
     }
 
@@ -562,10 +587,11 @@ extension Scripts {
 
     private static let cite = #"""
     #!/usr/bin/perl
-    # cite: turns a DOI into a reference in APA style. Select the DOI, or a link to it, and run
-    # `|cite`, or say it, as in `cite 10.1038/nature14539`. It asks doi.org, so it needs the
-    # internet, and the DOI is all it sends. The details are the publisher's, so check them.
-    # For another style, change apa in the script to nature, vancouver or the like.
+    # cite: turns a DOI or a PubMed number into a reference in APA style. Select it, or a link to
+    # it, and run `|cite`, or say it, as in `cite 10.1038/nature14539` or `cite 26017442`. It
+    # needs the internet: a DOI goes to doi.org and a PubMed number to the National Library of
+    # Medicine (pmc.ncbi.nlm.nih.gov), and that's all it sends. Check the details, which are the
+    # publisher's. For a DOI in another style, change apa in the script to nature or the like.
 
     use strict;
     use warnings;
@@ -590,15 +616,30 @@ extension Scripts {
         # A full stop after it belongs to the sentence it was in.
         ($doi = $kept) =~ s/[.,;:']+$//;
     }
-    die "cite: there's no DOI there, such as 10.1038/nature14539\n" if !defined $doi;
+    # A PubMed number has to be all there is, since any number could be one.
+    my ($pubmed) = $text =~ m{^\s*(?:PMID:?\s*|https?://pubmed\.ncbi\.nlm\.nih\.gov/)?(\d{1,8})/?\s*$}i;
+    die "cite: there's no DOI or PubMed number there, such as 10.1038/nature14539 or 26017442\n" if !defined $doi && !defined $pubmed;
 
-    my $address = $doi =~ s{([^A-Za-z0-9./()_;:-])}{ my $c = $1; utf8::encode($c); join '', map { sprintf '%%%02X', ord } split //, $c }ger;
-    open my $answer, '-|', 'curl', '-sSfL', '--max-time', '20', '-H', "Accept: text/x-bibliography; style=$style",
-        "https://doi.org/$address" or die "cite: $!\n";
+    my ($from, @ask) = ('PubMed', "https://pmc.ncbi.nlm.nih.gov/api/ctxp/v1/pubmed/?format=citation&id=" . ($pubmed // ''));
+    if (defined $doi) {
+        my $address = $doi =~ s{([^A-Za-z0-9./()_;:-])}{ my $c = $1; utf8::encode($c); join '', map { sprintf '%%%02X', ord } split //, $c }ger;
+        ($from, @ask) = ('doi.org', '-H', "Accept: text/x-bibliography; style=$style", "https://doi.org/$address");
+    }
+    open my $answer, '-|', 'curl', '-sSfL', '--max-time', '20', @ask or die "cite: $!\n";
     my $reference = join '', <$answer>;
     close $answer;
+    my $failed = $?;
+    # PubMed's comes in several styles, each with a name.
+    if (!defined $doi) {
+        ($reference) = $reference =~ /"apa":\s*\{[^{}]*?"format":\s*"((?:[^"\\]|\\.)*)"/;
+        ($reference //= '') =~ s/\\u([0-9A-Fa-f]{4})|\\(.)/defined $1 ? chr hex $1 : $2/ge;
+    }
+    # Some titles have a web page's marks in them.
+    my %means = (amp => '&', lt => '<', gt => '>', quot => '"', nbsp => ' ');
+    $reference =~ s{</?(?:i|b|em|strong|sub|sup|scp|span)\b[^>]*>}{}gi;
+    $reference =~ s/&(?:#(\d+)|(amp|lt|gt|quot|nbsp));/defined $1 ? chr $1 : $means{$2}/ge;
     $reference =~ s/^\s+|\s+$//g;
-    die "cite: doi.org gave nothing for $doi\n" if $? || $reference eq '';
+    die "cite: $from gave nothing for " . ($doi // $pubmed) . "\n" if $failed || $reference eq '';
     print $reference, $end;
 
     """#
