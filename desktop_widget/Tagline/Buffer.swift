@@ -34,6 +34,8 @@ final class Buffer: NSObject {
     /// What was last warned about; asking again goes ahead.
     var warned: String?
     private var refreshing = false
+    /// Set while a script's command runs, for its change to be a step of its own.
+    var scripted = false
     /// The shell running in it, if it's a win window.
     var win: Win?
 

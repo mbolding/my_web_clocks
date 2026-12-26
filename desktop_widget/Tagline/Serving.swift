@@ -78,7 +78,9 @@ extension Desk {
                 }
             }
             if ["Cut", "Paste", "Get"].contains(first) {
-                buffer.step { execute(request.words, in: pane.tagView.text, expanded: true) }
+                buffer.scripted = true
+                execute(request.words, in: pane.tagView.text, expanded: true)
+                buffer.scripted = false
             } else {
                 execute(request.words, in: pane.tagView.text, expanded: true)
             }

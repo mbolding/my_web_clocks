@@ -92,7 +92,7 @@ enum Remote {
         let socket = try makeSocket()
         defer { close(socket) }
         guard try withAddress(path, { connect(socket, $0, $1) }) == 0 else { throw Problem(description: "Tagline isn't answering") }
-        let sent = send(try JSONEncoder().encode(request), to: socket)
+        let sent = send(try JSONEncoder().encode(request) + [newline], to: socket)
         shutdown(socket, Int32(SHUT_WR))
         guard sent, let reply = try? JSONDecoder().decode(Reply.self, from: receive(from: socket)) else {
             throw Problem(description: "Tagline went away")
@@ -127,7 +127,7 @@ enum Remote {
                 prepare(caller)
                 Thread.detachNewThread {
                     defer { close(caller) }
-                    guard let request = try? JSONDecoder().decode(Request.self, from: receive(from: caller)) else { return }
+                    guard let request = try? JSONDecoder().decode(Request.self, from: receive(from: caller, line: true)) else { return }
                     let box = Box(), done = DispatchSemaphore(value: 0)
                     answer(request) { box.reply = $0; done.signal() }
                     done.wait()
@@ -195,14 +195,19 @@ enum Remote {
         }
     }
 
-    /// Everything up to where the other end stops.
-    private static func receive(from socket: Int32) -> Data {
+    /// Ends a request, which has none in it. Shutting down the socket isn't enough: now and
+    /// then macOS doesn't pass that on, if it comes just as the app takes the call.
+    private static let newline: UInt8 = 10
+
+    /// Everything up to where the other end stops, or up to a newline if it's a `line`.
+    private static func receive(from socket: Int32, line: Bool = false) -> Data {
         var data = Data(), buffer = [UInt8](repeating: 0, count: 1 << 16)
         while true {
             let count = recv(socket, &buffer, buffer.count, 0)
             if count < 0, errno == EINTR { continue }
             if count <= 0 { return data }
             data.append(contentsOf: buffer[..<count])
+            if line, buffer[count - 1] == newline { return data }
         }
     }
 }
