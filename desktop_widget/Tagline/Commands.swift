@@ -148,12 +148,13 @@ extension Desk {
         let command = ShellCommand(line, folder: folder, environment: environment, input: input)
         let replaces = kind == "|" || kind == "<"
         let range = pane?.body.selectedRange() ?? NSRange(), version = pane?.buffer.version
-        let collected = Collected()
+        let collected = Collected(), written = Collected()
         started(command)
         Thread.detachNewThread { [weak self, weak pane] in
             // Waiting for the main thread to take each piece keeps a fast command from
             // running far ahead of the window.
             let show: @Sendable (String) -> Void = { text in
+                written.add(String(text.prefix(1)))
                 DispatchQueue.main.sync { MainActor.assumeIsolated { self?.report(text, in: folder) } }
             }
             var status: Int32 = 0, problem: String?
@@ -167,6 +168,8 @@ extension Desk {
                 guard let self else { return }
                 self.finished(command)
                 if let failure { self.report(failure, in: folder) }
+                let shown = !written.text.isEmpty
+                self.note(command, status: problem == nil ? status : nil, wrote: shown || !collected.text.isEmpty, replaced: !shown)
                 guard replaces else { return }
                 let output = collected.text
                 // A command that failed with nothing to show shouldn't wipe out the selection.

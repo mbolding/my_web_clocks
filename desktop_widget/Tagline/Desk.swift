@@ -18,6 +18,8 @@ final class Desk: NSView {
     /// Commands still running, whose names lead the top tag.
     private(set) var running: [ShellCommand] = []
     private var runningNames = ""
+    private let noteView = NoteView.make()
+    private var notes = 0
 
     override var isFlipped: Bool { true }
 
@@ -26,6 +28,8 @@ final class Desk: NSView {
         tagView = TagView(desk: self, box: nil)
         tagView.set(Desk.startingTag)
         tagView.onEdit = { [weak self] in self?.arrange() }
+        noteView.font = Look.font(fixed: false)
+        tagView.note = noteView
         addSubview(tagView)
     }
 
@@ -200,6 +204,19 @@ final class Desk: NSView {
         if pane.body.selectedRange().location >= end || window?.firstResponder !== pane.body {
             pane.body.setSelectedRange(NSRange(location: pane.buffer.storage.length, length: 0))
             pane.body.scrollRangeToVisible(pane.body.selectedRange())
+        }
+    }
+
+    /// Shows a few words at the right of the top tag, until the next ones or for a while.
+    func note(_ words: String) {
+        notes += 1
+        let this = notes
+        noteView.stringValue = words
+        noteView.isHidden = words.isEmpty
+        arrange()
+        guard !words.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + NoteView.lasts) { [weak self] in
+            if let self, notes == this { note("") }
         }
     }
 
