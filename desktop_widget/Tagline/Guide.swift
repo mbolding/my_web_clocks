@@ -112,7 +112,7 @@ enum Guide {
     \ttagline run 3 Put\t\trun one of Tagline's commands there; Edit is the useful one
     Leave out the number for the window the script was run from. So this one line is a script that sorts it:
     \ttagline read | sort | tagline write
-    Undo takes back what a script did to a window.
+    Undo takes back what a script did to a window, one tagline command at a time.
 
     SUMS AND TIMERS
     Run a sum for its answer. It can have + - * / % ^, brackets, pi, e, sqrt, sin, cos, tan, ln, log and abs:

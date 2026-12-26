@@ -63,7 +63,7 @@ extension Desk {
             // As an edit, so that Undo takes it back.
             let end = buffer.storage.length, whole = request.verb == .write
             pane.body.breakUndoCoalescing()
-            pane.body.replace(NSRange(location: whole ? 0 : end, length: whole ? end : 0), with: text)
+            buffer.step { pane.body.replace(NSRange(location: whole ? 0 : end, length: whole ? end : 0), with: text) }
             if whole { pane.body.select(NSRange()) }
             reply(Remote.Reply())
         case .run:
@@ -77,7 +77,11 @@ extension Desk {
                     reply(Remote.Reply(output: output, problem: problem))
                 }
             }
-            execute(request.words, in: pane.tagView.text, expanded: true)
+            if ["Cut", "Paste", "Get"].contains(first) {
+                buffer.step { execute(request.words, in: pane.tagView.text, expanded: true) }
+            } else {
+                execute(request.words, in: pane.tagView.text, expanded: true)
+            }
             reply(Remote.Reply())
         case .list, .open: break
         }
