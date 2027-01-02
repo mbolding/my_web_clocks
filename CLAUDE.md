@@ -34,7 +34,7 @@ This is a collection of creative, self-contained web clock implementations. Each
 ├── compneuro/                 # BME 450/550 Computational Neuroscience: course site, Spring 2027 draft laid out as a textbook (five main pages + contents, glossary and index + a background page and demo per assignment in background/ + starter code in starter/ + browser tasks in tasks/ + course.js data + site.js + demo.js + neuron.js + style.css), listed under "Other Apps"
 ├── idne702/                   # IDNE 702 Topics in Neuroengineering II: a close copy of compneuro/ for a separate weekly graduate class, listed under "Other Apps"
 ├── dicom/                     # DICOM Explorer: single-file three-plane DICOM viewer + tag browser, listed under "Other Apps"
-├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Manicule, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
+├── desktop_widget/            # Native macOS apps (SwiftUI): desktop clocks, Soma Player, Dial Timer, Month Calendar, Text Drawer, SDF Post, Server List, Dock Clock, Dock Load, Map Browser, Text Extractor, Manicule, Tagline, DICOM Viewer, Stipple, Polyhedra, Gopher Browser, News Reader, Relay Chat, Offsite, Panorama, Planner, Airwaves, Magpie, Rushlight, Copperhead, Pocket Change, Tall Order, Thin Air, Star Turret, Cat on the Rails, Raster Time (a screen saver), Widget Bar — not web pages
 ├── games/                     # Standalone games — not clocks, listed only under "Other Apps"
 ├── plate/                     # Standalone installable PWA (QR code generator) — not a clock, listed under "Other Apps"
 └── wrangler.jsonc             # Cloudflare Workers static-assets config for deployment
@@ -368,6 +368,12 @@ box, the shapes and vector sums are in `Shared/Solid`, which Tall Order uses too
 and the screen, synthesiser and rumble in `Shared/Pixels`; the rules are in
 `Fight.swift`, the raiders in `Minds.swift`, and `Bot.swift` plays it, all
 Foundation-only in the same way),
+Star Turret (in `Turret/`, apart from the rest: a seated space gunner for a Windows
+Mixed Reality headset, in C++, Objective-C++ and Metal, with a Makefile of its own
+because build.sh only compiles Swift, and needing macOS 26 and Homebrew's hidapi
+and libusb; the rules are in `Turret/src/game.cpp`, plain C++ that a bot plays in
+`make test`, which needs no headset; never commit the calibration of a real
+headset, which carries its serial number),
 Cat on the Rails (likewise: a cozy game, mouse first, with the keyboard or a
 controller as well, in `Rails/`; a cat travels the world by train and plane,
 tasting three dishes and a glass in each of 19 cities and filling a journal with

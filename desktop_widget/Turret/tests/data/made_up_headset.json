@@ -1,0 +1,395 @@
+{
+ "CalibrationInformation": {
+  "Metadata": {
+   "DeviceName": "made up for tests"
+  },
+  "Cameras": [
+   {
+    "Purpose": "CALIBRATION_CameraPurposeHeadTracking",
+    "Location": "CALIBRATION_CameraLocationHT0",
+    "SensorWidth": 640,
+    "SensorHeight": 480,
+    "MetricRadius": 2.8,
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Intrinsics": {
+     "ModelType": "CALIBRATION_LensDistortionModelRational6KT",
+     "ModelParameterCount": 15,
+     "ModelParameters": [
+      0.5,
+      0.5,
+      0.42,
+      0.56,
+      0.7,
+      0.4,
+      0,
+      1,
+      0.5,
+      0.06,
+      0,
+      0,
+      0,
+      0,
+      2.8
+     ]
+    }
+   },
+   {
+    "Purpose": "CALIBRATION_CameraPurposeHeadTracking",
+    "Location": "CALIBRATION_CameraLocationHT1",
+    "SensorWidth": 640,
+    "SensorHeight": 480,
+    "MetricRadius": 2.8,
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      -0.11,
+      0,
+      0
+     ]
+    },
+    "Intrinsics": {
+     "ModelType": "CALIBRATION_LensDistortionModelRational6KT",
+     "ModelParameterCount": 15,
+     "ModelParameters": [
+      0.5,
+      0.5,
+      0.42,
+      0.56,
+      0.7,
+      0.4,
+      0,
+      1,
+      0.5,
+      0.06,
+      0,
+      0,
+      0,
+      0,
+      2.8
+     ]
+    }
+   }
+  ],
+  "Displays": [
+   {
+    "AssignedEye": "CALIBRATION_DisplayEyeLeft",
+    "DisplayWidth": 2880,
+    "DisplayHeight": 1440,
+    "Affine": [
+     885,
+     0,
+     718,
+     0,
+     885,
+     712,
+     0,
+     0,
+     1
+    ],
+    "VisibleAreaCenter": {
+     "X": 718,
+     "Y": 712
+    },
+    "VisibleAreaRadius": 740,
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      -0.0235,
+      0,
+      0.06
+     ]
+    },
+    "DistortionRed": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      716,
+      710,
+      4.8e-07,
+      0,
+      1.5e-18
+     ]
+    },
+    "DistortionGreen": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      718,
+      712,
+      5.2e-07,
+      0,
+      1.5e-18
+     ]
+    },
+    "DistortionBlue": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      721,
+      715,
+      6.1e-07,
+      0,
+      1.5e-18
+     ]
+    }
+   },
+   {
+    "AssignedEye": "CALIBRATION_DisplayEyeRight",
+    "DisplayWidth": 2880,
+    "DisplayHeight": 1440,
+    "Affine": [
+     885,
+     0,
+     2157,
+     0,
+     885,
+     712,
+     0,
+     0,
+     1
+    ],
+    "VisibleAreaCenter": {
+     "X": 2157,
+     "Y": 712
+    },
+    "VisibleAreaRadius": 740,
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      -0.0865,
+      0,
+      0.06
+     ]
+    },
+    "DistortionRed": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      2155,
+      710,
+      4.8e-07,
+      0,
+      1.5e-18
+     ]
+    },
+    "DistortionGreen": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      2157,
+      712,
+      5.2e-07,
+      0,
+      1.5e-18
+     ]
+    },
+    "DistortionBlue": {
+     "ModelType": "CALIBRATION_DisplayDistortionModelPolynomial3K",
+     "ModelParameterCount": 5,
+     "ModelParameters": [
+      2160,
+      715,
+      6.1e-07,
+      0,
+      1.5e-18
+     ]
+    }
+   }
+  ],
+  "InertialSensors": [
+   {
+    "SensorType": "CALIBRATION_InertialSensorType_Gyro",
+    "MixingMatrixTemperatureModel": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "BiasTemperatureModel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "SensorType": "CALIBRATION_InertialSensorType_Accelerometer",
+    "MixingMatrixTemperatureModel": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "BiasTemperatureModel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Rt": {
+     "Rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "Translation": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ }
+}
