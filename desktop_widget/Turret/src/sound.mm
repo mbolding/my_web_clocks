@@ -69,7 +69,7 @@ static AVAudioPCMBuffer *fill(AVAudioFormat *f, std::vector<std::vector<float>> 
         if (![self ready]) return;
         if (on && !self->_playing) { [self->_tune scheduleBuffer:self->_music atTime:nil options:AVAudioPlayerNodeBufferLoops completionHandler:nil]; self->_tune.volume = self->_level = 0; [self->_tune play]; self->_playing = YES; }
         if (!on && self->_playing) { [self->_tune stop]; self->_playing = NO; }
-        float want = loud ? 0.42f : 0.2f;
+        float want = loud ? 0.62f : 0.5f;
         if (self->_playing && fabsf(want - self->_level) > 0.002f) { self->_level += (want - self->_level) * 0.03f; self->_tune.volume = self->_level; }
         double now = NSProcessInfo.processInfo.systemUptime;
         if (now - self->_turned > 0.03) {

@@ -49,20 +49,32 @@ static inline std::vector<float> sound(Snd s)
 // Eight bars that go round: a slow bass, a soft beat and a few high notes.
 static inline std::vector<float> music(int channel)
 {
-    const double beat = 60 / 104.0, step = beat / 4; const int steps = 128;
+    const double beat = 60 / 104.0, step = beat / 4; const int steps = 256; // sixteen bars: the second eight have the tune
     size_t n = (size_t)(steps * step * kRate);
     std::vector<double> v(n);
     static const double roots[] = {55, 55, 43.654, 43.654, 65.406, 65.406, 48.999, 48.999}, arp[] = {4, 6, 8, 9.514, 12, 9.514, 8, 6};
     auto lay = [&](double at, double secs, auto f) { size_t from = (size_t)(at * kRate), m = (size_t)(secs * kRate); for (size_t i = 0; i < m; i++) v[(from + i) % n] += f(i / kRate) * fmin(1, (secs - i / kRate) / 0.01); }; // what rings on past the end goes on at the start
     for (int s = 0; s < steps; s++) {
-        double at = s * step, root = roots[s / 16]; Noisy noise; noise.r += s * 7919;
+        double at = s * step, root = roots[s / 16 % 8]; Noisy noise; noise.r += s * 7919;
         if (s % 16 == 0) lay(at, step * 18, [&](double t) { double y = 0; for (double d : {1.0, 1.5, 2.0, 3.0}) y += sin(2 * M_PI * root * 2 * d * (1 + (channel ? 0.0015 : -0.0015)) * t) / d; return y * 0.055 * fmin(1, t / 0.5) * fmin(1, (step * 18 - t) / 0.4); });
         static const int bass[] = {1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0};
-        if (bass[s % 16]) { Low f; lay(at, step * 1.8, [&, f](double t) mutable { double saw = 2 * fmod(root * t, 1) - 1; return f(saw, 260 + 900 * exp(-t * 14)) * 0.34 * exp(-t * 4) * fmin(1, t / 0.003); }); }
+        if (bass[s % 16]) { Low f; lay(at, step * 1.8, [&, f](double t) mutable { double saw = 2 * fmod(root * t, 1) - 1; return f(saw, 260 + 900 * exp(-t * 14)) * 0.3 * exp(-t * 4) * fmin(1, t / 0.003); });
+            // The same notes two octaves up, for speakers too small for the low ones.
+            Low g; lay(at, step * 1.8, [&, g](double t) mutable { double saw = 2 * fmod(root * 4 * t, 1) - 1; return g(saw, 500 + 2200 * exp(-t * 18)) * 0.12 * exp(-t * 7) * fmin(1, t / 0.003); }); }
         if (s % 8 == 0) { Slide k; lay(at, 0.25, [&, k](double t) mutable { return k(150, 42, 30, t) * 0.5 * exp(-t * 14); }); }
         if (s % 16 == 8) { Low f; lay(at, 0.2, [&, f](double t) mutable { double x = noise(); return (x - f(x, 900)) * 0.13 * exp(-t * 22); }); }
         if (s % 2 == 0) { Low f; lay(at, 0.05, [&, f](double t) mutable { double x = noise(); return (x - f(x, 6000)) * (s % 4 == 2 ? 0.07 : 0.035) * exp(-t * 90); }); }
-        if (s >= 32 && (s * 5) % 8 < 4) { double hz = root * arp[(s * 3 + s / 16) % 8], side = (s % 4 < 2) == (channel == 0) ? 1 : 0.45; lay(at, 0.5, [&](double t) { return (sin(2 * M_PI * hz * t) + 0.25 * sin(4 * M_PI * hz * t)) * 0.045 * side * exp(-t * 8) * fmin(1, t / 0.004); }); }
+        if (s >= 16 && (s * 5) % 8 < 4) { double hz = root * arp[(s * 3 + s / 16) % 8], side = (s % 4 < 2) == (channel == 0) ? 1 : 0.45; lay(at, 0.5, [&](double t) { return (sin(2 * M_PI * hz * t) + 0.25 * sin(4 * M_PI * hz * t)) * 0.09 * side * exp(-t * 8) * fmin(1, t / 0.004); }); }
+    }
+    // The tune, over A minor, F, C and G: step, note (MIDI), length in steps.
+    static const int tune[][3] = {{0, 76, 6}, {6, 74, 2}, {8, 72, 4}, {12, 69, 4}, {16, 71, 4}, {20, 72, 4}, {24, 74, 8}, {32, 72, 6}, {38, 71, 2}, {40, 69, 4}, {44, 65, 4}, {48, 67, 4}, {52, 69, 12},
+        {64, 79, 6}, {70, 76, 2}, {72, 72, 4}, {76, 76, 4}, {80, 74, 4}, {84, 72, 4}, {88, 67, 8}, {96, 71, 6}, {102, 72, 2}, {104, 74, 4}, {108, 79, 4}, {112, 74, 14}};
+    for (auto &k : tune) {
+        double hz = 440 * pow(2, (k[1] - 69) / 12.0), len = k[2] * step; Low f;
+        auto note = [=](double t) mutable { double w = hz * t + 0.003 * sin(2 * M_PI * 5.2 * t) * fmin(1, t / 0.4) * hz / 33, a = 2 * fmod(w * (channel ? 1.002 : 0.998), 1) - 1, b = sin(2 * M_PI * w);
+            return f(a * 0.5 + b, 1500 + 1500 * exp(-t * 6)) * fmin(1, t / 0.012) * (0.55 + 0.45 * exp(-t * 3)) * fmin(1, fmax(0, len - t) / 0.06); };
+        lay((128 + k[0]) * step, len, [&](double t) { return note(t) * 0.15; });
+        auto echo = note; lay((131 + k[0]) * step, len, [&](double t) { return echo(t) * (channel ? 0.05 : 0.025); });
     }
     std::vector<float> out(n);
     for (size_t i = 0; i < n; i++) out[i] = (float)tanh(v[i] * 1.1);

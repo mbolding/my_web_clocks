@@ -18,6 +18,8 @@ It was made for an Acer AH101. A Lenovo Explorer should work too, but has not be
 | D-pad, left stick | arrows | turn the seat 30 degrees; choose in a menu |
 | + (or −) | Esc | pause |
 
+For rumble, set the Pro 2's switch to X and connect it over Bluetooth. Plugged in by USB as a generic controller, macOS offers no rumble for it.
+
 Around the sight: shield on the left, heat of the guns on the right, arrows to what is out of view (red: urgent). A carrier comes every fifth wave: its four pods first, then the core. The menu has three difficulties, and "Enemies: in front only" for a sofa.
 
 ## Build and check
